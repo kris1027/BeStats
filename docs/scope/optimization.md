@@ -1,0 +1,51 @@
+# Scope: BeStats Optimization
+
+A speed and cost pass over what users actually run: the mobile app, the `/api/v1` routes that serve it, and the Supabase queries behind them. Nothing new for the user to do; the same app, faster and cheaper to run.
+
+**Build approach:** Measure first. O1 records a baseline and you approve a target for each metric; every later feature names the metric it moves and ships with its before and after number.
+**Workflow:** Beta (after develop, run `/check verify` then `/test`), the same default as [scope.md](scope.md). Features that touch auth, the caching of private data, or RLS and indexes carry a `· GA` tag, which adds a fresh model review and `/document`. `/architect` is the recommended first stop for a feature with a real decision, but skippable when you already know the build.
+
+_These are recommendations to keep your build orderly, not requirements. Skip anything that does not fit. You decide when a feature is `done`._
+
+_This is the third scope for BeStats, after [scope.md](scope.md) (features 1 to 29) and [games.md](games.md) (G1 to G10); optimization features are numbered O1 onward so the three never collide. The stack, tooling and product rules stay in `AGENTS.md`. The decisions below were settled in a grilling session on 2026-11-29._
+
+## Settled decisions (2026-11-29)
+
+- **Why:** a general pass driven by how the app feels on a real phone, not a single complaint. Speed (start time, frame rate, response time, payload size) and cost (Netlify credits, TMDB and IGDB calls) are in; code health refactoring is not.
+- **Surfaces:** the Expo app (`apps/mobile/`), `/api/v1` with the `lib/tmdb/` and `lib/igdb/` caching behind it, and Supabase queries and indexes. The web pages (403 in production since 2026-11-21) and the build, CI and dev loop are out.
+- **Where we measure:** a release build (EAS preview or local release) on a real iPhone, and the live Netlify API. A dev build or the simulator is never a baseline number; local runs only check a fix before it ships. Android is measured only if an emulator is already set up, otherwise it is recorded as not measured, never estimated.
+- **How we measure:** one off scripts in `scripts/` plus React Native DevTools and Expo's bundle tools, run by hand. No monitoring or analytics service is added, so no new processor, and `/privacy`, `/terms`, `PROCESSORS` and the store answers stay as they are.
+- **Baseline set:** cold start to an interactive Home, the Home carousels, a show page with seasons, marking an episode watched, the library pages, and search. For each `/api/v1` route behind them: p50 and p95 time, response size, and the TMDB and IGDB calls one request makes.
+- **Targets:** set after O1 from what it finds, approved by you per metric, then recorded in this file.
+- **Guardrails:** no behavior or product rule changes and no redesign. Catalog metadata is still never stored in Postgres (see `AGENTS.md` section 7); a fix that would need it comes back to you as its own decision. Private responses stay out of shared caches (section 11). One small PR per fix, each carrying its before and after number.
+- **Both hosts:** a caching or header change must behave the same on Netlify (primary) and Vercel (fallback); it is checked against both and measured on Netlify.
+- **Regression guards:** where a guard is cheap and deterministic (upstream call counts per request, payload size, bundle size) it lands in CI with its fix. Timings are too noisy for CI and live only in this file.
+- **Done when:** every approved target is met or explicitly dropped by you, and every guard is in CI.
+
+## At a glance
+
+| # | Feature | Phase | Status |
+|---|---------|-------|--------|
+| O1 | Performance baseline and targets | Foundation | planned |
+
+## Foundations
+
+### O1. Performance baseline and targets · planned
+Measure the app as users get it, so every later fix has a number to beat and a target to reach.
+**Done when:** repeatable measurement scripts live in `scripts/`; a baseline report records cold start and each screen in the baseline set on a release build on a real iPhone (Android marked measured or not measured), and p50, p95, response size and upstream call count for every `/api/v1` route behind them on live Netlify; the JS bundle size is recorded; the report ranks the slowest and costliest findings; you approve a target per metric and the targets are written into this file.
+- [ ] Design it (spec): `/architect performance baseline and targets`
+- [ ] Build it: `/develop performance baseline and targets`
+- [ ] Verify it: `/check verify performance baseline and targets`
+- [ ] Turn the findings into numbered features: `/scope`
+
+## O2 onward: candidates
+
+Likely fixes, not yet committed to. After O1, `/scope` promotes the ones the baseline supports into numbered features, each naming the metric it moves and its guard.
+
+- List virtualization for long mobile lists (library pages, seasons, search results).
+- TanStack Query tuning: prefetching the next screen, `staleTime` per query, what the persisted cache keeps.
+- Image sizes: requesting TMDB and IGDB images at the size each card actually shows.
+- Upstream request batching and deduping inside one `/api/v1` request.
+- Cache lifetimes for catalog reads, keeping time sensitive metadata fresh (`AGENTS.md` section 12).
+- Indexes for the library and progress queries · GA.
+- JS bundle trimming on mobile.
