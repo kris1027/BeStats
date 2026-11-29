@@ -48,6 +48,7 @@ _2026-10-06: the `design/` artboards were removed. The UI built from them carrie
 | 27 | Library page URLs follow their names | Slice 13 | done |
 | 28 | Mobile app (iOS and Android) | Slice 14 | done |
 | 29 | Mobile look: the web's visual language, a native feel | Slice 15 | done |
+| 30 | Version check on CDN cached answers | Slice 16 | planned |
 
 ## Foundations
 
@@ -554,6 +555,13 @@ The app takes the web's visual language (warm still page background, frosted gla
 - [x] Review it (fresh model): `/check review mobile look` (2026-11-25, on sonnet over 208 files: Approve with nits, no blocker or major, 8 minors and 4 nits in [docs/reviews/2026-11-25-feat-mobile-look-close.md](../reviews/2026-11-25-feat-mobile-look-close.md); the 8 minors handled the same day under [prompts/mobile-look-review-fixes.md](../../prompts/mobile-look-review-fixes.md), the nits left open; simulator check the same day, iPhone 18 Pro, local stack, signed in: Trailer and "All options on TMDB" open outside the app, one batched `/me/titles` read per card section and none per card, a wrong current password still marked under its field)
 - [x] Document it: `/document mobile look` (2026-11-25: PR description for `feat/mobile-look-close`)
 spec: none (decisions in [prompts/mobile-web-parity-foundation.md](../../prompts/mobile-web-parity-foundation.md)) · code in `apps/mobile/src/components/glass/`, `apps/mobile/src/components/page-background.tsx`, `apps/mobile/src/components/text.tsx`, `apps/mobile/src/theme/`, `packages/core/scripts/tokens.ts`
+
+## Slice 16: API versioning
+
+### 30. Version check on CDN cached answers · needs a decision
+Found by the performance baseline (O1, finding 6): the CDN serves a cached public `/api/v1` answer with 200 even with no `X-BeStats-App-Version`, so the 400 and the 426 (app too old) only show on a cache miss. An app below the minimum version can keep reading cached answers.
+**Done when:** a public answer without a valid version header gets the same 400 or 426 on a CDN hit as on a miss, on Netlify and Vercel; a supported app still gets CDN hits at the O1 rate; answer bodies are unchanged.
+- [ ] Design it (spec): `/architect version check on CDN cached answers`
 
 ## Deferred
 Out of scope for the current build pass, kept so the plan stays honest.
