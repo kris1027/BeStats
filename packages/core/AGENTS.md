@@ -27,6 +27,10 @@
 - `src/tokens.generated.ts`: written by `pnpm tokens` (`scripts/tokens.ts`) from the `@theme` and `:root` blocks of `apps/web/app/globals.css`, which stays the one place a colour is written. It also holds `TOKENS_SRGB` (each oklch token as sRGB hex, since React Native cannot draw oklch) and `GLASS` (the glass utilities' gradients and shadow, read from their `@utility` rules). Run `pnpm tokens` after changing a token; `src/tokens.test.ts` fails while the copy is stale. Biome skips it, and the colour boundary test exempts it plus `scripts/tokens.ts` and `src/tokens.test.ts`, which parse oklch to convert it.
 - `apps/web/public/.well-known/apple-app-site-association` and `assetlinks.json`: written by `pnpm app-links --apple-team-id <id> --android-sha256 <fp>` (`scripts/app-links.ts`) from the builders in `src/links/app-links.ts`, whose `isAppLinkPath` is also the app's incoming link rule and whose `APP_BUNDLE_ID` must equal `app.json`. `src/links/app-links.test.ts` fails when a committed file drifts from the builders. The script imports `.ts` paths, hence `allowImportingTsExtensions`.
 
+## Product version
+
+`scripts/version.ts` (`pnpm version:bump [patch|minor|major]`, `pnpm version:check`) owns the one product version and its five files (`VERSION_FILES`); `src/version.test.ts` fails when they drift. Rules: root AGENTS.md, Code conventions.
+
 ## Legal text
 
 `src/legal/operator.ts` (operator facts, `IGDB_ATTRIBUTION`, the legal page paths and labels the web footer and the app's About share, the credit line's `CREDIT_LINE_PREFIX`, `PROCESSORS`, `LEGAL_LAST_UPDATED`) and `src/legal/attribution.ts` (`TMDB_ATTRIBUTION` for the web, `TMDB_APP_ATTRIBUTION` for the app, both from one template sentence) are the only homes of those strings; `apps/web/lib/legal/boundary.test.ts` checks it, and checks that `docs/store-privacy-labels.md` names every processor and records the current `LEGAL_LAST_UPDATED`.
