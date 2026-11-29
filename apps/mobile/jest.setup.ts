@@ -80,18 +80,65 @@ jest.mock("expo-glass-effect", () => {
     isGlassEffectAPIAvailable: jest.fn(() => false),
   };
 });
-// The media switch's SwiftUI segmented picker is a native view. The stand
-// in draws each tagged `Text` as a pressable tab with its selected state,
-// so a test picks a type as a user would (the system's own announcement is
-// checked with VoiceOver in the simulator;
-// prompts/mobile-native-segmented-switch.md).
+// SwiftUI views are native. The stand ins draw them as plain views: the
+// segmented picker's tagged `Text`s as pressable tabs with their selected
+// state, a `Button` as a pressable named by its `accessibilityLabel`
+// modifier or label, disabled and selected from its modifiers, and a
+// `BottomSheet`'s content only while it is presented, so a test drives each
+// as a user would (the system's own announcements are checked with
+// VoiceOver in the simulator; prompts/mobile-native-segmented-switch.md).
 jest.mock("@expo/ui/swift-ui", () => {
   const React = require("react");
   const { Pressable, Text, View } = require("react-native");
   const PickerContext = React.createContext(null);
+  type MockModifier = Record<string, unknown>;
+  const read = (modifiers: MockModifier[] | undefined, key: string) =>
+    modifiers?.find((modifier) => key in modifier)?.[key];
+  const Box = ({ children }: { children?: unknown }) =>
+    React.createElement(View, null, children);
+  const Grid = Box as typeof Box & { Row: typeof Box };
+  Grid.Row = Box;
   return {
-    Host: ({ children }: { children: unknown }) =>
-      React.createElement(View, null, children),
+    Host: Box,
+    VStack: Box,
+    HStack: Box,
+    Grid,
+    Spacer: () => null,
+    BottomSheet: ({
+      isPresented,
+      children,
+    }: {
+      isPresented: boolean;
+      children?: unknown;
+    }) => (isPresented ? React.createElement(View, null, children) : null),
+    Button: ({
+      label,
+      onPress,
+      modifiers,
+      children,
+    }: {
+      label?: string;
+      onPress?: () => void;
+      modifiers?: MockModifier[];
+      children?: unknown;
+    }) => {
+      const disabled = Boolean(read(modifiers, "disabled"));
+      const traits = (read(modifiers, "traits") as string[] | undefined) ?? [];
+      return React.createElement(
+        Pressable,
+        {
+          accessibilityRole: "button",
+          accessibilityLabel: read(modifiers, "accessibilityLabel") ?? label,
+          accessibilityState: {
+            disabled,
+            selected: traits.includes("isSelected"),
+          },
+          disabled,
+          onPress,
+        },
+        label ? React.createElement(Text, null, label) : children,
+      );
+    },
     Picker: ({
       label,
       selection,
@@ -121,7 +168,14 @@ jest.mock("@expo/ui/swift-ui", () => {
     }) => {
       const picker = React.useContext(PickerContext);
       const tagged = modifiers?.find((modifier) => "tag" in modifier);
-      const label = React.createElement(Text, null, children);
+      const traits = read(modifiers as MockModifier[], "traits") as
+        | string[]
+        | undefined;
+      const label = React.createElement(
+        Text,
+        traits?.includes("isHeader") ? { accessibilityRole: "header" } : null,
+        children,
+      );
       if (!picker || !tagged) return label;
       return React.createElement(
         Pressable,
@@ -137,9 +191,18 @@ jest.mock("@expo/ui/swift-ui", () => {
 });
 jest.mock("@expo/ui/swift-ui/modifiers", () => ({
   tag: (value: unknown) => ({ tag: value }),
+  accessibilityLabel: (value: string) => ({ accessibilityLabel: value }),
+  accessibilityAddTraits: (traits: string[]) => ({ traits }),
+  disabled: (value = true) => ({ disabled: value }),
   pickerStyle: () => ({}),
   controlSize: () => ({}),
   dynamicTypeSize: () => ({}),
+  buttonStyle: () => ({}),
+  font: () => ({}),
+  foregroundStyle: () => ({}),
+  frame: () => ({}),
+  padding: () => ({}),
+  tint: () => ({}),
 }));
 // Material's dropdown menu (the Android card menu) is a native view. The
 // stand in draws its items only while it is expanded, each a pressable

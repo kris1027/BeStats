@@ -1,7 +1,6 @@
 import { GLASS, type TokenName } from "@bestats/core/tokens.generated";
 
 import { PLATE_ROLES, type PlateRole } from "@/components/glass/plate";
-import { SHEET_DIM } from "@/components/score-sheet";
 
 import { fractionToken, tokenColor } from "./token-vars";
 
@@ -59,9 +58,6 @@ function stops(name: keyof typeof GLASS.gradients) {
 
 const WHITE: Rgb = [1, 1, 1];
 
-/** White artwork under the score sheet's backdrop, which dims the whole screen. */
-const DIMMED_WHITE = (): Rgb => over(hex("color-background"), SHEET_DIM, WHITE);
-
 /**
  * An upper bound on the still background's brightest pixel
  * (`components/page-background.tsx`): its brightest base stop, every blob
@@ -109,13 +105,14 @@ const TEXT: TokenName[] = [
 
 /**
  * What can sit behind each role. Panels and controls sit on the page; the
- * score sheet sits over screen content under its dimming backdrop, and the
+ * filters sheet is a full screen modal over its own page background (the
+ * score sheet is the system's), and the
  * toast over screen content, artwork included, with no dimming at all.
  */
 const ROLES: { role: PlateRole; behind: Rgb; text: TokenName[] }[] = [
   { role: "control", behind: PEAK, text: TEXT },
   { role: "panel", behind: PEAK, text: TEXT },
-  { role: "sheet", behind: DIMMED_WHITE(), text: TEXT },
+  { role: "sheet", behind: PEAK, text: TEXT },
   { role: "float", behind: WHITE, text: TEXT },
   {
     role: "score",

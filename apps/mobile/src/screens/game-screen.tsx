@@ -25,7 +25,7 @@ import { CatalogNotice } from "@/components/catalog-notice";
 import { DetailHeader, DetailSection } from "@/components/detail-header";
 import { GlassButton } from "@/components/glass-button";
 import { RatingStar } from "@/components/glass-pill";
-import { ScoreSheet } from "@/components/score-sheet";
+import { ScoreSheet } from "@/components/native/score-sheet";
 import { ScreenshotRow } from "@/components/screenshot-row";
 import { Text } from "@/components/text";
 import {
