@@ -15,39 +15,36 @@ Build the measuring tools spec [0037](../docs/specs/0037-performance-baseline-ta
 
 ## Skills used
 
-`develop`; `supabase` for the counting fetch on the bearer client; `next-dev-loop` for checking the header in `next dev`; `vercel-react-native-skills` and `react-native-best-practices` when writing the protocol and reading the findings. No schema change, so no Postgres skill.
+`develop`; `supabase` for the counting fetch on the bearer client; `next-dev-loop` for checking the header in `next dev`; `vercel-react-native-skills` and `react-native-best-practices` when reading the bundle findings. No schema change, so no Postgres skill.
 
 ## Decisions and assumptions
 
 - The spec settles every load bearing choice; this plan only orders the work.
 - The counter is `AsyncLocalStorage` in `apps/web/lib/perf/upstream-count.ts`. Next.js does not need to know about it.
-- `routeName` for the mobile `[perf]` log is the path with every numeric or ID segment replaced by its pattern (`/api/v1/shows/[id]`), derived from the path string in `apiRequest`, so no caller changes.
 - Local runs against `pnpm dev:docker` only prove the tools work. No local number goes into a report (spec key invariant).
 
 ## What this run builds, and where it stops
 
-Code I can build and check here: spec build plan tasks 1 to 4, 7 to 11, and the code half of task 6 (sign in, redaction, recipe, seed script).
+Code I can build and check here: spec build plan tasks 1 to 4, 7 to 9, and the code half of task 6 (sign in, redaction, recipe, seed script).
 
 Steps that need you, where I stop and ask:
 
 1. Task 5: the Netlify deploy (about 15 credits) and the Vercel check. I ask before deploying.
 2. Task 6: you create the measure account in the app and confirm its email, and fill `scripts/perf/.env.perf.local`. Then I run `perf:seed` twice.
-3. Task 12: the phone protocol on a release build, and the 5 minute recorded session.
-4. Task 13: you approve, edit or drop each proposed target.
+3. Task 11: you approve, edit or drop each proposed target.
 
 ## Expected files
 
 New:
 - `apps/web/lib/perf/upstream-count.ts` and `upstream-count.test.ts`
 - `apps/web/app/api/v1/upstream-calls.test.ts`, `apps/web/app/api/v1/upstream-ceilings.json`
-- `scripts/perf/routes.ts`, `api.ts`, `seed.ts`, `recipe.ts`, `session-count.ts`, `bundle.ts`, `lib.ts` (sign in, redaction, env), `routes.test.ts` (AC-17 coverage, run by the web Vitest config), `.env.perf.example`
-- `docs/perf/protocol.md`, later `docs/perf/baseline-<date>.md` and `docs/perf/raw/`
+- `scripts/perf/routes.ts`, `api.ts`, `seed.ts`, `recipe.ts`, `bundle.ts`, `lib.ts` (sign in, redaction, env), `routes.test.ts` (AC-17 coverage, run by the web Vitest config), `.env.perf.example`
+- Later, `docs/perf/baseline-<date>.md` and `docs/perf/raw/`
 
 Changed:
 - `apps/web/lib/api/v1/with-v1.ts` (store around `handle`, header on every answer) and its test
 - `apps/web/lib/tmdb/client.ts`, `lib/igdb/client.ts`, `lib/igdb/token.ts`, `lib/supabase/bearer.ts` (one count per attempt)
-- `apps/mobile/src/lib/api.ts` (`__DEV__` only `[perf]` line) and its test
-- Root `package.json` (`perf:api`, `perf:seed`, `perf:session`, `perf:bundle`)
+- Root `package.json` (`perf:api`, `perf:seed`, `perf:bundle`)
 - Spec 0037 status line, the spec build plan ticks, and the O1 milestone boxes in `docs/scope/optimization.md`
 
 ## Requirements
@@ -60,12 +57,11 @@ AC-1 to AC-17 of spec 0037, unchanged.
 - Counting is wrapped so a failure is swallowed and never changes an answer.
 - No `Cache-Control`, status or body changes; `me` stays `private, no-store`.
 - Scripts use the publishable key and the measure account's own session (RLS applies), never a service role key. Credentials live only in the gitignored `scripts/perf/.env.perf.local`; the token stays in memory and is redacted from any printed error; raw JSON holds no email, token or user ID.
-- The `[perf]` log runs only under `__DEV__`, prints the route pattern and never an ID, and is stripped from release builds.
 - No new processor, so `/privacy`, `/terms`, `PROCESSORS` and the store answers stay as they are.
 
 ## Acceptance criteria
 
-Spec 0037 AC-1 to AC-17. This run closes AC-1 to AC-3, AC-5, AC-8 (code), AC-9 (code), AC-10, AC-11, AC-12, AC-14, AC-16, AC-17, and AC-6 and AC-7 locally. AC-4, AC-6 and AC-7 live, AC-13 and AC-15 wait for the steps that need you.
+Spec 0037 AC-1 to AC-17. This run closes AC-1 to AC-3, AC-5, AC-8 (code), AC-9 (code), AC-10, AC-11, AC-16, AC-17, and AC-6 and AC-7 locally. AC-4, AC-6 and AC-7 live, AC-13 and AC-15 wait for the steps that need you.
 
 ## Automated checks
 
@@ -79,4 +75,3 @@ Spec 0037 AC-1 to AC-17. This run closes AC-1 to AC-3, AC-5, AC-8 (code), AC-9 (
 4. Run `curl -sI -H 'X-BeStats-App-Version: 1.0.0' localhost:3000/api/v1/me/library`. Expect 401 and the header with zeros.
 5. Run `PERF_API_BASE=http://localhost:3000 pnpm perf:api` with the local env file. Expect a table with cold, p50, p95, sizes and counts per route, and a raw JSON file (a local check only, not a baseline).
 6. Run `pnpm perf:bundle`. Expect the Hermes bundle bytes printed and a raw JSON file.
-7. Save a short Metro log with a few `[perf]` lines and run `pnpm perf:session <file>`. Expect a count per route.
