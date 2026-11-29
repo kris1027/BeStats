@@ -1,7 +1,7 @@
 # 0037. Performance baseline and targets
 
 **Date**: 2026-11-29
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

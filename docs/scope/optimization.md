@@ -26,11 +26,11 @@ _This is the third scope for BeStats, after [scope.md](scope.md) (features 1 to 
 
 | # | Feature | Phase | Status |
 |---|---------|-------|--------|
-| O1 | Performance baseline and targets | Foundation | in-progress |
+| O1 | Performance baseline and targets | Foundation | done |
 
 ## Foundations
 
-### O1. Performance baseline and targets · in-progress
+### O1. Performance baseline and targets · done
 Measure the app as users get it, so every later fix has a number to beat and a target to reach. Spec: [0037](../specs/0037-performance-baseline-targets/index.md).
 **Done when:** repeatable measurement scripts live in `scripts/`; a baseline report records p50, p95, response size and upstream call count for every `/api/v1` route behind the baseline screens on live Netlify; the JS bundle size is recorded; the report ranks the slowest and costliest findings; you approve a target per metric and the targets are written into this file.
 - [x] Design it (spec): `/architect performance baseline and targets`
@@ -39,7 +39,7 @@ Measure the app as users get it, so every later fix has a number to beat and a t
   - [x] Every count and every route: IGDB, token, `db` and `auth` counting, the measure account with its recipe and seed, the full route map with the episode write pairs, the coverage test and the fixture harness with ceilings (AC-5 to AC-9, AC-17)
   - [x] App side tools: `perf:bundle` (AC-11)
   - [x] The baseline run and report in `docs/perf/`, then your approved target per metric written into this file (AC-13, AC-15): [baseline-2026-11-29.md](../perf/baseline-2026-11-29.md)
-- [ ] Verify it: `/check verify performance baseline and targets`
+- [x] Verify it: `/check verify performance baseline and targets` (2026-11-29; the Vercel half of AC-4 dropped by you)
 - [x] Test it: `/test performance baseline and targets`
 - [ ] Turn the findings into numbered features: `/scope`
 
