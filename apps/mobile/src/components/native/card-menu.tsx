@@ -1,0 +1,10 @@
+import type { CardMenuProps } from "./card-menu-props";
+
+/**
+ * iOS draws a card's actions in Expo Router's native link menu beside its
+ * preview (`components/card-link.tsx`), so there is no second menu here
+ * (prompts/mobile-native-segmented-switch.md, part 2, decision 7).
+ */
+export function CardMenu(_props: CardMenuProps) {
+  return null;
+}

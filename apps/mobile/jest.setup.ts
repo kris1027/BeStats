@@ -141,3 +141,63 @@ jest.mock("@expo/ui/swift-ui/modifiers", () => ({
   controlSize: () => ({}),
   dynamicTypeSize: () => ({}),
 }));
+// Material's dropdown menu (the Android card menu) is a native view. The
+// stand in draws its items only while it is expanded, each a pressable
+// `menuitem` with its disabled state, so a test opens and picks from it as a
+// user would (prompts/mobile-native-segmented-switch.md, part 2, decision 7).
+jest.mock("@expo/ui/jetpack-compose", () => {
+  const React = require("react");
+  const { Pressable, Text, View } = require("react-native");
+  const Slot = ({ children }: { children?: unknown }) =>
+    React.createElement(React.Fragment, null, children);
+  const DropdownMenu = ({
+    expanded,
+    children,
+  }: {
+    expanded?: boolean;
+    children?: unknown;
+  }) => {
+    const items = React.Children.toArray(children).filter(
+      (child: { type?: unknown }) => child.type === Items,
+    );
+    return expanded
+      ? React.createElement(View, { accessibilityRole: "menu" }, items)
+      : null;
+  };
+  const Items = Slot;
+  DropdownMenu.Trigger = Slot;
+  DropdownMenu.Items = Items;
+  const DropdownMenuItem = ({
+    enabled = true,
+    onClick,
+    children,
+  }: {
+    enabled?: boolean;
+    onClick?: () => void;
+    children?: unknown;
+  }) =>
+    React.createElement(
+      Pressable,
+      {
+        accessibilityRole: "menuitem",
+        accessibilityState: { disabled: !enabled },
+        disabled: !enabled,
+        onPress: onClick,
+      },
+      children,
+    );
+  DropdownMenuItem.Text = Slot;
+  return {
+    DropdownMenu,
+    DropdownMenuItem,
+    Host: ({ children }: { children?: unknown }) =>
+      React.createElement(View, null, children),
+    Spacer: () => null,
+    Text: ({ children }: { children?: unknown }) =>
+      React.createElement(Text, null, children),
+  };
+});
+jest.mock("@expo/ui/jetpack-compose/modifiers", () => ({
+  size: () => ({}),
+  fillMaxWidth: () => ({}),
+}));

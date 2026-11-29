@@ -5,10 +5,11 @@ import {
   screen,
   userEvent,
   waitFor,
+  within,
 } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 import type { PropsWithChildren } from "react";
-import { Alert, Platform } from "react-native";
+import { Platform } from "react-native";
 
 import { ApiError } from "@/lib/api";
 import { MediaTypeProvider } from "@/lib/media-type";
@@ -30,6 +31,10 @@ import { CARD_FONT_SCALE_CAP } from "@/theme/font-scale";
  * and still writes) and AC-8 (the card's text has the card's width and the text size cap).
  */
 const mockApi = createApiMock();
+// Jest resolves the iOS files; the Android tests need the Android menu.
+jest.mock("@/components/native/card-menu", () =>
+  jest.requireActual("@/components/native/card-menu.android"),
+);
 jest.mock("@/lib/api", () => ({
   ...jest.requireActual("@/lib/api"),
   apiRequest: (...args: [string, unknown, Record<string, unknown>]) =>
@@ -357,9 +362,8 @@ test("a failed card opens with no menu; a missing card does not open", async () 
   expect(links[0]?.props.accessibilityActions).toEqual([]);
 });
 
-test("on Android a long press asks with an alert of the enabled actions", async () => {
+test("on Android a long press opens Material's menu with the enabled actions", async () => {
   jest.replaceProperty(Platform, "OS", "android");
-  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
   await openPage("movie", "/coming-soon", [
     {
       ...PLANNED_MOVIE,
@@ -367,12 +371,15 @@ test("on Android a long press asks with an alert of the enabled actions", async 
     },
   ]);
 
-  fireEvent(await link(/^The Matrix/), "longPress");
-  expect(alert).toHaveBeenCalledWith("The Matrix", undefined, [
-    expect.objectContaining({ text: "Remove from plan", style: "destructive" }),
-    { text: "Cancel", style: "cancel" },
-  ]);
-  alert.mockRestore();
+  expect(screen.queryAllByRole("menuitem")).toEqual([]);
+  await fireEvent(await link(/^The Matrix/), "longPress");
+  const items = screen.getAllByRole("menuitem");
+  const enabled = items.filter(
+    (item) => !item.props.accessibilityState.disabled,
+  );
+  expect(
+    enabled.map((item) => within(item).getByText(/./).props.children),
+  ).toEqual(["Remove from plan"]);
   jest.restoreAllMocks();
 });
 
