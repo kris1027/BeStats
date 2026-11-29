@@ -36,7 +36,7 @@ Measure the app as users get it, so every later fix has a number to beat and a t
 - [x] Design it (spec): `/architect performance baseline and targets`
 - [ ] Build it: `/develop performance baseline and targets`
   - [ ] The thin thread: the request scoped counter and `Server-Timing` header in `withV1` and `tmdbRequest`, `use cache` counting proven, one route timed live on Netlify and checked on Vercel (AC-1 to AC-4, AC-6, AC-10)
-  - [ ] Every count and every route: IGDB, token, `db` and `auth` counting, the measure account with its recipe and seed, the full route map with the episode write pairs, the coverage test and the fixture harness with ceilings (AC-5 to AC-9, AC-17)
+  - [x] Every count and every route: IGDB, token, `db` and `auth` counting, the measure account with its recipe and seed, the full route map with the episode write pairs, the coverage test and the fixture harness with ceilings (AC-5 to AC-9, AC-17)
   - [x] App side tools: `perf:bundle`, the `__DEV__` request log with `perf:session`, and `docs/perf/protocol.md` (AC-11, AC-12, AC-14, AC-16)
   - [ ] The baseline run and report in `docs/perf/`, then your approved target per metric written into this file (AC-13, AC-15)
 - [ ] Verify it: `/check verify performance baseline and targets`
