@@ -1,0 +1,176 @@
+{
+  "config": {
+    "tmdb": 0,
+    "igdb": 0,
+    "db": 0,
+    "auth": 0
+  },
+  "genres.tv": {
+    "tmdb": 1,
+    "igdb": 0,
+    "db": 0,
+    "auth": 0
+  },
+  "lists.tv.airing-today": {
+    "tmdb": 2,
+    "igdb": 0,
+    "db": 0,
+    "auth": 0
+  },
+  "lists.tv.on-the-air": {
+    "tmdb": 2,
+    "igdb": 0,
+    "db": 0,
+    "auth": 0
+  },
+  "lists.tv.popular": {
+    "tmdb": 2,
+    "igdb": 0,
+    "db": 0,
+    "auth": 0
+  },
+  "lists.tv.top-rated": {
+    "tmdb": 2,
+    "igdb": 0,
+    "db": 0,
+    "auth": 0
+  },
+  "lists.tv.trending": {
+    "tmdb": 2,
+    "igdb": 0,
+    "db": 0,
+    "auth": 0
+  },
+  "me.episodes.put.mark": {
+    "tmdb": 2,
+    "igdb": 0,
+    "db": 1,
+    "auth": 1
+  },
+  "me.library.game.want-to-play": {
+    "tmdb": 0,
+    "igdb": 0,
+    "db": 1,
+    "auth": 1
+  },
+  "me.library.movie.watched": {
+    "tmdb": 0,
+    "igdb": 0,
+    "db": 1,
+    "auth": 1
+  },
+  "me.library.movie.watchlist": {
+    "tmdb": 0,
+    "igdb": 0,
+    "db": 1,
+    "auth": 1
+  },
+  "me.library.tv.up-next": {
+    "tmdb": 0,
+    "igdb": 0,
+    "db": 1,
+    "auth": 1
+  },
+  "me.library.tv.upcoming": {
+    "tmdb": 0,
+    "igdb": 0,
+    "db": 1,
+    "auth": 1
+  },
+  "me.library.tv.watched": {
+    "tmdb": 0,
+    "igdb": 0,
+    "db": 1,
+    "auth": 1
+  },
+  "me.shows.1396.season": {
+    "tmdb": 0,
+    "igdb": 0,
+    "db": 1,
+    "auth": 1
+  },
+  "me.shows.1416.season": {
+    "tmdb": 0,
+    "igdb": 0,
+    "db": 1,
+    "auth": 1
+  },
+  "me.titles.1396": {
+    "tmdb": 6,
+    "igdb": 0,
+    "db": 2,
+    "auth": 1
+  },
+  "me.titles.1416": {
+    "tmdb": 6,
+    "igdb": 0,
+    "db": 2,
+    "auth": 1
+  },
+  "me.titles.home": {
+    "tmdb": 24,
+    "igdb": 0,
+    "db": 2,
+    "auth": 1
+  },
+  "platforms": {
+    "tmdb": 0,
+    "igdb": 2,
+    "db": 0,
+    "auth": 0
+  },
+  "search.game.platform": {
+    "tmdb": 0,
+    "igdb": 4,
+    "db": 0,
+    "auth": 0
+  },
+  "search.movie.genre": {
+    "tmdb": 2,
+    "igdb": 0,
+    "db": 0,
+    "auth": 0
+  },
+  "search.tv": {
+    "tmdb": 3,
+    "igdb": 0,
+    "db": 0,
+    "auth": 0
+  },
+  "shows.1396": {
+    "tmdb": 2,
+    "igdb": 0,
+    "db": 0,
+    "auth": 0
+  },
+  "shows.1396.extras": {
+    "tmdb": 2,
+    "igdb": 0,
+    "db": 0,
+    "auth": 0
+  },
+  "shows.1396.season": {
+    "tmdb": 2,
+    "igdb": 0,
+    "db": 0,
+    "auth": 0
+  },
+  "shows.1416": {
+    "tmdb": 2,
+    "igdb": 0,
+    "db": 0,
+    "auth": 0
+  },
+  "shows.1416.extras": {
+    "tmdb": 2,
+    "igdb": 0,
+    "db": 0,
+    "auth": 0
+  },
+  "shows.1416.season": {
+    "tmdb": 2,
+    "igdb": 0,
+    "db": 0,
+    "auth": 0
+  }
+}
