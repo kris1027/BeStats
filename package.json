@@ -23,7 +23,6 @@
     "api:local": "./scripts/api-local.sh",
     "perf:api": "node scripts/perf/api.ts",
     "perf:seed": "node scripts/perf/seed.ts",
-    "perf:session": "node scripts/perf/session-count.ts",
     "perf:bundle": "node scripts/perf/bundle.ts",
     "perf:ceilings": "PERF_UPDATE_CEILINGS=1 pnpm --filter @bestats/web exec vitest run app/api/v1/upstream-calls.test.ts",
     "db:types": "supabase gen types typescript --schema public > packages/core/src/supabase/database.types.ts",
