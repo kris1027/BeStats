@@ -133,6 +133,7 @@ Planned in [docs/scope/games.md](docs/scope/games.md) (G1 to G10, all shipped). 
 ## Code conventions
 
 - Work on a `feat/<slug>` branch off `main`, write conventional commit subjects (`feat(supabase): ...`), merge through a pull request.
+- Every PR raises the product version: run `pnpm version:bump` (patch) as its last commit, `chore(release): 0.0.N`; `minor` or `major` only when the owner asks. It writes the one version into the root, `apps/web`, `packages/core` and `apps/mobile` `package.json` and `apps/mobile/app.json`; `packages/core/src/version.test.ts` fails on drift, CI's `version` job fails a PR not above the latest `v*` tag, and `release.yml` tags and releases each version after merge. `MIN_APP_VERSION` is separate and moves only for an API break.
 - Exported functions carry a JSDoc block saying why the code is shaped this way, citing the governing `AGENTS.md` section. Comments explain reasons, not mechanics.
 
 ## Context files

@@ -8,11 +8,13 @@ import { z } from "zod";
  * the server refuses anything below `MIN_APP_VERSION` with 426, so an old
  * build can be told to update instead of meeting a changed contract. Raising
  * the minimum is a core change plus a web deploy, shipped only after the store
- * build that meets it is live on both stores.
+ * build that meets it is live on both stores. It is not the product version:
+ * that one rises on every merge (AGENTS.md, Code conventions), while this
+ * floor moves only when an API change breaks older apps.
  */
 
 /** The oldest app version the API still serves. */
-export const MIN_APP_VERSION = "1.0.0";
+export const MIN_APP_VERSION = "0.0.100";
 
 /** The API generation; a breaking change creates `/api/v2`. */
 export const API_VERSION = 1;

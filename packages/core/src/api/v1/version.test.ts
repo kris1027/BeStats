@@ -18,7 +18,7 @@ describe("checkAppVersion", () => {
   });
 
   it("asks an older app to update", () => {
-    expect(checkAppVersion("0.9.0")).toBe("upgrade_required");
+    expect(checkAppVersion("0.0.99")).toBe("upgrade_required");
   });
 
   it("refuses a missing or malformed header", () => {

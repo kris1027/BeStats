@@ -66,7 +66,7 @@ describe("the version check", () => {
 
   it("answers 426 below the minimum, never cached", async () => {
     const response = await publicRoute(
-      request({ "X-BeStats-App-Version": "0.9.0" }),
+      request({ "X-BeStats-App-Version": "0.0.99" }),
       ctx(),
     );
     expect(response.status).toBe(426);
@@ -163,7 +163,7 @@ describe("bearer routes", () => {
 
   it("keep the 426 private on a me route", async () => {
     const response = await meRoute(
-      request({ "X-BeStats-App-Version": "0.1.0" }),
+      request({ "X-BeStats-App-Version": "0.0.99" }),
       ctx(),
     );
     expect(response.status).toBe(426);
@@ -321,7 +321,7 @@ describe("logging", () => {
   });
 
   it("logs every 4xx and 5xx once, by route name and code only", async () => {
-    await publicRoute(request({ "X-BeStats-App-Version": "0.9.0" }), ctx());
+    await publicRoute(request({ "X-BeStats-App-Version": "0.0.99" }), ctx());
     const missing = withV1({
       name: "test.missing",
       auth: "public",

@@ -43,6 +43,28 @@ jobs:
 
       - run: pnpm build
 
+  # Every merge raises the product version (AGENTS.md, Code conventions), so a
+  # pull request must carry a version above the latest release tag. Tags come
+  # from release.yml after each merge; with none yet, any valid version passes.
+  version:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm version:check
+
   # Spec 0003 gates this on supabase/** so it stays quiet, and cannot fail, on a
   # change that touches no database file. The gate is per job rather than on the
   # trigger, because a workflow level `paths:` filter would silence the fast

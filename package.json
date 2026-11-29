@@ -1,6 +1,6 @@
 {
   "name": "bestats",
-  "version": "0.1.0",
+  "version": "0.0.100",
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
@@ -12,6 +12,8 @@
     "lint:ci": "biome ci --error-on-warnings",
     "format": "biome check --write",
     "tokens": "node packages/core/scripts/tokens.ts",
+    "version:bump": "node packages/core/scripts/version.ts bump",
+    "version:check": "node packages/core/scripts/version.ts check",
     "app-links": "node packages/core/scripts/app-links.ts",
     "typecheck": "pnpm -r --if-present typecheck && apps/web/node_modules/.bin/tsc -p scripts/perf",
     "test": "pnpm -r --if-present test",

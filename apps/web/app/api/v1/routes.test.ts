@@ -94,7 +94,7 @@ describe("GET /api/v1/config", () => {
     const response = await getConfig(req("/api/v1/config", {}), ctx());
     expect(response.status).toBe(200);
     expect(v1ConfigSchema.parse(await response.json())).toEqual({
-      minAppVersion: "1.0.0",
+      minAppVersion: "0.0.100",
       apiVersion: 1,
     });
     expect(response.headers.get("Cache-Control")).toBe("public, s-maxage=60");
@@ -151,7 +151,7 @@ describe("GET /api/v1/movies/{id}", () => {
 
   it("answers 426 to an old app", async () => {
     const response = await getMovie(
-      req("/api/v1/movies/550", { "X-BeStats-App-Version": "0.9.0" }),
+      req("/api/v1/movies/550", { "X-BeStats-App-Version": "0.0.99" }),
       ctx({ id: "550" }),
     );
     expect(response.status).toBe(426);

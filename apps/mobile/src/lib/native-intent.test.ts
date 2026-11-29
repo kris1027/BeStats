@@ -139,7 +139,7 @@ describe("EAS Update config", () => {
     const store = configForVariant();
     expect(store.updates?.url).toMatch(/^https:\/\/u\.expo\.dev\//);
     expect(store.updates?.enabled).not.toBe(false);
-    expect(store.runtimeVersion).toEqual({ policy: "appVersion" });
+    expect(store.runtimeVersion).toEqual({ policy: "fingerprint" });
 
     expect(configForVariant("personal").updates?.enabled).toBe(false);
   });
