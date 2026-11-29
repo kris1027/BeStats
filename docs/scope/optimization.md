@@ -27,6 +27,11 @@ _This is the third scope for BeStats, after [scope.md](scope.md) (features 1 to 
 | # | Feature | Phase | Status |
 |---|---------|-------|--------|
 | O1 | Performance baseline and targets | Foundation | done |
+| O2 | Perf scripts keep the baseline files | Foundation | planned |
+| O3 | Fewer database round trips per `me` answer | Server | planned |
+| O4 | `me.titles` TMDB fan out | Server | planned |
+| O5 | Functions near the database | Hosting | planned |
+| O6 | Icon bundle trim | Mobile | planned |
 
 ## Foundations
 
@@ -41,7 +46,7 @@ Measure the app as users get it, so every later fix has a number to beat and a t
   - [x] The baseline run and report in `docs/perf/`, then your approved target per metric written into this file (AC-13, AC-15): [baseline-2026-11-29.md](../perf/baseline-2026-11-29.md)
 - [x] Verify it: `/check verify performance baseline and targets` (2026-11-29; the Vercel half of AC-4 dropped by you)
 - [x] Test it: `/test performance baseline and targets`
-- [ ] Turn the findings into numbered features: `/scope`
+- [x] Turn the findings into numbered features: `/scope` (2026-11-29: O2 to O6, and feature 30 in [scope.md](scope.md))
 
 **Approved targets (2026-11-29).** Measured the same way as the [baseline](../perf/baseline-2026-11-29.md): warm p95 from `pnpm perf:api` on live Netlify, call counts from the fixture harness, bundle bytes from `pnpm perf:bundle`.
 
@@ -56,14 +61,45 @@ Measure the app as users get it, so every later fix has a number to beat and a t
 | TMDB calls, `me.titles.home`, cold | 24 | ≤ 6 |
 | Hermes bundle size, iOS | 9.15 MB | ≤ 7.5 MB |
 
+### O2. Perf scripts keep the baseline files
+A check run of `perf:api` or `perf:bundle` on the day of a baseline saves its output over `docs/perf/raw/<date>-*.json`, so a quick check can quietly replace the numbers a report cites. Every later before and after number leans on those files.
+**Done when:** a check run (`--only`, `--no-write`, or any run on a day whose raw file is committed) never replaces a committed raw file; a new baseline still saves on purpose; the script tests cover both.
+- [ ] Build it: `/develop perf scripts keep the baseline files`
+
+## Server
+
+### O3. Fewer database round trips per `me` answer · needs a decision · GA
+Each `db` call costs about 100 to 150 ms today, and `me.library.tv.up-next` and `.watched` make 4 of them. Fewer round trips per answer helps on any host. The library ceilings only guard an empty fixture library, so the guard needs a seeded one.
+**Done when:** `me.library.*` warm p95 ≤ 600 ms and `me.shows.*.season` ≤ 400 ms on live Netlify; answers, statuses and `Cache-Control` are unchanged; RLS still limits every read to the owner; the harness guards the `db` count on a seeded library.
+- [ ] Design it (spec): `/architect fewer database round trips per me answer`
+
+### O4. `me.titles` TMDB fan out · needs a decision
+On a cold cache the Home answer reads 24 TMDB titles per request, and each show answer reads 6. Fewer upstream reads per request cuts TMDB load and the Home wait.
+**Done when:** `me.titles.home` makes ≤ 6 TMDB calls cold in the harness (ceiling lowered to match); `me.titles.*` warm p95 ≤ 500 ms on live Netlify; catalog metadata is still never stored in Postgres; the answer body is unchanged.
+- [ ] Design it (spec): `/architect me.titles TMDB fan out`
+
+## Hosting
+
+### O5. Functions near the database · needs a decision · GA
+Netlify's Free plan runs the functions in Ohio while Supabase sits in Frankfurt, so every `db` and `auth` call crosses the Atlantic. This is the biggest single lever on every `me` route and the episode mark, but it is a hosting choice, and `/privacy` states where the functions run.
+**Done when:** the functions run in or next to the database's region (or you decide to stay in Ohio and drop this); every `me` target and the episode mark ≤ 400 ms are met on live Netlify; `/privacy`, `PROCESSORS` and `docs/deploy.md` state the new region in the same PR.
+- [ ] Design it (spec): `/architect functions near the database`
+
+## Mobile
+
+### O6. Icon bundle trim · needs a decision
+`lucide-react-native` ships its whole icon set, 28% of the bundle, while the app uses a few dozen icons.
+**Done when:** the iOS Hermes bundle is ≤ 7.5 MB from `pnpm perf:bundle`; every icon still renders the same; a cheap guard keeps the bundle under its new size.
+- [ ] Design it (spec): `/architect icon bundle trim`
+
 ## O2 onward: candidates
 
-Likely fixes, not yet committed to. After O1, `/scope` promotes the ones the baseline supports into numbered features, each naming the metric it moves and its guard.
+Likely fixes, not yet committed to. On 2026-11-29 the baseline promoted O2 to O6; the rest stay here until a measurement (a phone run, for example) supports them.
 
 - List virtualization for long mobile lists (library pages, seasons, search results).
 - TanStack Query tuning: prefetching the next screen, `staleTime` per query, what the persisted cache keeps.
 - Image sizes: requesting TMDB and IGDB images at the size each card actually shows.
-- Upstream request batching and deduping inside one `/api/v1` request.
+- Upstream request batching and deduping inside one `/api/v1` request. _Promoted for `me.titles` as O4._
 - Cache lifetimes for catalog reads, keeping time sensitive metadata fresh (`AGENTS.md` section 12).
-- Indexes for the library and progress queries · GA.
-- JS bundle trimming on mobile.
+- Indexes for the library and progress queries · GA. _Folded into O3._
+- JS bundle trimming on mobile. _Promoted for the icons as O6._
