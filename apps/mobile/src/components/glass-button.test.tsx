@@ -1,31 +1,36 @@
-import { render } from "@testing-library/react-native";
+import { render, screen } from "@testing-library/react-native";
+
+import { tokenColor } from "@/theme/token-vars";
 
 import { GlassButton } from "./glass-button";
 
-const mockRimTones: (string | undefined)[] = [];
-jest.mock("./glass/rim", () => ({
-  ...jest.requireActual("./glass/rim"),
-  Rim: (props: { tone?: string }) => {
-    mockRimTones.push(props.tone);
-    return null;
-  },
-}));
-
-beforeEach(() => {
-  mockRimTones.length = 0;
-});
-
 /**
- * covers: prompts/mobile-web-parity-foundation.md, AC-4: the personal score
- * trigger draws the cyan score rim, as the web's
- * `glassPillClassName("score")`; any other button keeps the plain rim.
+ * covers: prompts/mobile-web-parity-foundation.md, AC-4, now drawn by the
+ * system's button (prompts/mobile-native-segmented-switch.md, part 2,
+ * decision 12): the personal score trigger takes the personal cyan, so it
+ * never reads as a community rating (AGENTS.md section 9); any other button
+ * keeps the system's look, and a toggle that is on reads as selected.
  */
-test("a score button draws the score rim", async () => {
+test("a score button takes the personal cyan", async () => {
   await render(<GlassButton label="8" score onPress={() => {}} />);
-  expect(mockRimTones.at(-1)).toBe("score");
+  expect(screen.getByRole("button", { name: "8" }).props.tint).toBe(
+    tokenColor("color-score-personal"),
+  );
 });
 
-test("a plain button keeps the default rim", async () => {
+test("a plain button keeps the system's look", async () => {
   await render(<GlassButton label="Plan" onPress={() => {}} />);
-  expect(mockRimTones.at(-1)).toBe("default");
+  expect(
+    screen.getByRole("button", { name: "Plan" }).props.tint,
+  ).toBeUndefined();
+});
+
+test("a toggle that is on reads as selected", async () => {
+  await render(<GlassButton label="Watched" pressed onPress={() => {}} />);
+  expect(screen.getByRole("button", { name: "Watched" })).toBeSelected();
+});
+
+test("a busy button is disabled and keeps its name", async () => {
+  await render(<GlassButton label="Save" busy onPress={() => {}} />);
+  expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
 });

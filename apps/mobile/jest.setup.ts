@@ -240,6 +240,8 @@ jest.mock("@expo/ui/swift-ui", () => {
           accessibilityRole: traits.includes("isLink") ? "link" : "button",
           accessibilityLabel: read(modifiers, "accessibilityLabel") ?? label,
           accessibilityHint: read(modifiers, "accessibilityHint"),
+          // Read by tests that check a button's colour (the personal cyan).
+          tint: read(modifiers, "tint"),
           accessibilityState: {
             disabled,
             selected: traits.includes("isSelected"),
@@ -318,7 +320,7 @@ jest.mock("@expo/ui/swift-ui/modifiers", () => ({
   autocorrectionDisabled: () => ({}),
   textInputAutocapitalization: () => ({}),
   onSubmit: (handler: () => void) => ({ onSubmit: handler }),
-  tint: () => ({}),
+  tint: (color: unknown) => ({ tint: color }),
 }));
 // Material's dropdown menu (the Android card menu) is a native view. The
 // stand in draws its items only while it is expanded, each a pressable
