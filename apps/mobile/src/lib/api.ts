@@ -123,33 +123,6 @@ function unreadable(status: number): ApiError {
   return new ApiError(status, "internal", V1_ERROR_MESSAGES.internal);
 }
 
-/**
- * The route a path calls, as the API's route folder names it
- * (`shows/[id]/seasons/[n]`), with every ID and the query left out. It is
- * what the development request log prints, so a saved session can be
- * counted per route and joined to `pnpm perf:api` (spec 0037, AC-14), and a
- * log line never carries an ID (AGENTS.md section 11).
- *
- * @param path An `/api/v1/...` path, query included or not.
- */
-export function routePattern(path: string): string {
-  const segments = path
-    .split("?")[0]
-    .replace(/^\/api\/v1\/?/, "")
-    .split("/")
-    .filter(Boolean);
-  if (segments[0] === "lists") return "lists/[type]/[list]";
-  return segments
-    .map((segment, index) => {
-      if (!/^\d+$/.test(segment)) return segment;
-      const before = segments[index - 1];
-      if (before === "seasons") return "[n]";
-      if (before === "episodes") return "[episodeId]";
-      return "[id]";
-    })
-    .join("/");
-}
-
 /** One answer, its body already read (`null` when it is not JSON). */
 type Answer = { status: number; ok: boolean; body: unknown };
 
@@ -164,13 +137,6 @@ async function send(
   };
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
   if (token) headers.Authorization = `Bearer ${token}`;
-
-  // Development builds only: Metro replaces `__DEV__` with false in a
-  // release build and drops this line, so no store build logs requests
-  // (spec 0037, AC-14 and AC-16).
-  if (__DEV__) {
-    console.log(`[perf] ${options.method ?? "GET"} ${routePattern(path)}`);
-  }
 
   // One timer spans the headers and the body, so an answer that stalls
   // halfway fails as `network` too rather than spinning on.
