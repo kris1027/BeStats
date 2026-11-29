@@ -319,8 +319,12 @@ export function median(values: number[]): number | null {
   return percentile(values, 50);
 }
 
-/** True for a base URL that is this machine, whose numbers are never saved. */
+/**
+ * True for a base URL that is this machine, whose numbers are never saved
+ * (spec 0037, key invariants). `URL` keeps the brackets on an IPv6 hostname,
+ * so the loopback address reads `[::1]`, never `::1`.
+ */
 export function isLocal(base: string): boolean {
   const host = new URL(base).hostname;
-  return host === "localhost" || host === "127.0.0.1" || host === "::1";
+  return host === "localhost" || host === "127.0.0.1" || host === "[::1]";
 }
