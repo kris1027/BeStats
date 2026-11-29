@@ -125,7 +125,7 @@
     },
     "owner": "kris1027dev",
     "runtimeVersion": {
-      "policy": "appVersion"
+      "policy": "fingerprint"
     },
     "updates": {
       "url": "https://u.expo.dev/87727533-e590-47f5-bc93-3670ce25d07f"
