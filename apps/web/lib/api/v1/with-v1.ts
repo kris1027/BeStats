@@ -15,6 +15,11 @@ import type { NextRequest } from "next/server";
 import type { z } from "zod";
 
 import { AUTH_EVENT, logAuthEvent } from "@/lib/auth/log";
+import {
+  formatServerTiming,
+  runWithUpstreamCount,
+  SERVER_TIMING,
+} from "@/lib/perf/upstream-count";
 import { type BearerUser, verifyBearer } from "@/lib/supabase/bearer";
 
 import { logV1Failure } from "./log";
@@ -126,14 +131,18 @@ export const V1_HANDLER = Symbol.for("bestats.v1.handler");
  *    (AGENTS.md section 11);
  * 5. logs every failure through the structural helpers: a refused token
  *    through `logAuthEvent`, anything else through `logV1Failure`, never a
- *    header, token or body.
+ *    header, token or body;
+ * 6. runs all of the above inside a request scoped upstream tally and writes
+ *    it as `Server-Timing` on every answer, early returns included, in this
+ *    one place (spec 0037, AC-1 to AC-3). The header changes no status, body
+ *    or `Cache-Control`, and a counting failure leaves the answer as it was.
  *
  * A handler that throws answers 500 `internal`, never a stack or message.
  */
 export function withV1<S extends V1InputSchemas = Record<never, never>>(
   options: PublicOptions<S> | BearerOptions<S>,
 ) {
-  const handle = async (
+  const respond = async (
     request: NextRequest,
     context: RouteContext,
   ): Promise<Response> => {
@@ -192,6 +201,20 @@ export function withV1<S extends V1InputSchemas = Record<never, never>>(
       // details that must not reach a log line (AGENTS.md section 11).
       return fail(v1Fail("internal"));
     }
+  };
+  const handle = async (
+    request: NextRequest,
+    context: RouteContext,
+  ): Promise<Response> => {
+    const { result, tally } = await runWithUpstreamCount(() =>
+      respond(request, context),
+    );
+    try {
+      result.headers.set(SERVER_TIMING, formatServerTiming(tally));
+    } catch {
+      // Counting never changes an answer (spec 0037, key invariants).
+    }
+    return result;
   };
   return Object.assign(handle, { [V1_HANDLER]: true as const });
 }
