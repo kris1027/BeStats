@@ -217,3 +217,48 @@ test("clears its timer once the answer is read", async () => {
     jest.useRealTimers();
   }
 });
+
+describe("the development request log (spec 0037, AC-14)", () => {
+  const { routePattern } = require("./api") as typeof import("./api");
+  let log: jest.SpyInstance;
+  beforeEach(() => {
+    log = jest.spyOn(console, "log").mockImplementation(() => {});
+  });
+  afterEach(() => {
+    log.mockRestore();
+    (global as unknown as { __DEV__: boolean }).__DEV__ = true;
+  });
+
+  test("names the route pattern, never an ID or the query", () => {
+    expect(routePattern("/api/v1/shows/1396/seasons/2")).toBe(
+      "shows/[id]/seasons/[n]",
+    );
+    expect(routePattern("/api/v1/me/episodes/62085")).toBe(
+      "me/episodes/[episodeId]",
+    );
+    expect(routePattern("/api/v1/me/shows/1396/seasons/1")).toBe(
+      "me/shows/[id]/seasons/[n]",
+    );
+    expect(routePattern("/api/v1/lists/tv/top-rated?page=2")).toBe(
+      "lists/[type]/[list]",
+    );
+    expect(routePattern("/api/v1/me/titles?ids=tv:1396,movie:550")).toBe(
+      "me/titles",
+    );
+    expect(routePattern("/api/v1/config")).toBe("config");
+  });
+
+  test("prints one line per request in a development build", async () => {
+    (global as unknown as { __DEV__: boolean }).__DEV__ = true;
+    fetchMock.mockResolvedValue(respond(200, { ok: true }));
+    await apiRequest("/api/v1/shows/1396", schema);
+    expect(log).toHaveBeenCalledWith("[perf] GET shows/[id]");
+  });
+
+  test("prints nothing when __DEV__ is false, as in a release build", async () => {
+    (global as unknown as { __DEV__: boolean }).__DEV__ = false;
+    fetchMock.mockResolvedValue(respond(200, { ok: true }));
+    await apiRequest("/api/v1/shows/1396", schema);
+    expect(log).not.toHaveBeenCalled();
+  });
+});
