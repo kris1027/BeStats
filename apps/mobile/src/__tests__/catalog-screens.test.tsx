@@ -273,6 +273,36 @@ test("Search offers Try again when the catalog fails", async () => {
   );
 });
 
+// prompts/mobile-native-controls-review-fixes.md, decisions 7 and 8
+test("the filters sheet reopens on Filters with an empty platform filter", async () => {
+  const user = userEvent.setup();
+  await renderRouter(
+    { search: SearchScreen },
+    { initialUrl: "/search", wrapper },
+  );
+  await user.press(await screen.findByRole("tab", { name: "Games" }));
+  await user.press(await screen.findByRole("button", { name: "Filters" }));
+  await user.press(await screen.findByRole("button", { name: "Any platform" }));
+  await user.type(await screen.findByLabelText("Filter platforms"), "play");
+  expect(
+    screen.queryByRole("checkbox", { name: "Nintendo Switch" }),
+  ).toBeNull();
+  await user.press(screen.getByRole("button", { name: "Done" }));
+
+  await user.press(screen.getByRole("button", { name: "Filters" }));
+  await user.press(await screen.findByRole("button", { name: "Any platform" }));
+  expect(
+    await screen.findByRole("checkbox", { name: "Nintendo Switch" }),
+  ).toBeOnTheScreen();
+
+  await user.type(screen.getByLabelText("Filter platforms"), "play");
+  await user.press(screen.getByRole("button", { name: "Back to filters" }));
+  await user.press(screen.getByRole("button", { name: "Any platform" }));
+  expect(
+    await screen.findByRole("checkbox", { name: "Nintendo Switch" }),
+  ).toBeOnTheScreen();
+});
+
 // prompts/mobile-look-search.md, AC-3 and AC-5
 test("a games search filters by platform, and other catalogs offer none", async () => {
   const user = userEvent.setup();

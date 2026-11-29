@@ -10,7 +10,7 @@ import { pickerUnavailable } from "@bestats/core/search/messages";
 import { minYear, type SearchParams } from "@bestats/core/search/params";
 import { isPickerFull } from "@bestats/core/search/picker";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { catalogKeys, fetchGenres, fetchPlatforms } from "@/lib/catalog";
 
@@ -76,10 +76,22 @@ export function FiltersSheet({
     staleTime: 24 * 60 * 60 * 1000,
   });
   const [view, setView] = useState<"filters" | "platforms">("filters");
-  // A sheet opens on its filters, whatever view it was closed on.
-  useEffect(() => {
-    if (!visible) setView("filters");
-  }, [visible]);
+  const [platformFilter, setPlatformFilter] = useState("");
+  // A sheet opens on its filters with an empty platform filter, whatever it
+  // was closed on. Reset during render, never in an effect, which would
+  // commit a frame of the old view (apps/mobile/AGENTS.md, `src/lib`).
+  const [wasVisible, setWasVisible] = useState(visible);
+  if (visible !== wasVisible) {
+    setWasVisible(visible);
+    if (!visible) {
+      setView("filters");
+      setPlatformFilter("");
+    }
+  }
+  function showView(next: "filters" | "platforms") {
+    setView(next);
+    setPlatformFilter("");
+  }
   const cap = SEARCH_CATALOGS[params.type].maxFilterIds;
 
   const current: Filters = {
@@ -112,8 +124,8 @@ export function FiltersSheet({
     visible,
     onClose,
     view,
-    onOpenPlatforms: () => setView("platforms"),
-    onBack: () => setView("filters"),
+    onOpenPlatforms: () => showView("platforms"),
+    onBack: () => showView("filters"),
     genres: genres.isPending
       ? { state: "loading" }
       : genres.isError
@@ -144,6 +156,8 @@ export function FiltersSheet({
           list: platforms.isError ? null : platforms.data?.platforms,
           selected: current.platformIds,
           max: SEARCH_CATALOGS.game.maxFilterIds ?? Infinity,
+          filter: platformFilter,
+          onFilter: setPlatformFilter,
           onToggle: (id) =>
             onChange({
               ...current,

@@ -23,8 +23,6 @@ import {
   semantics,
   weight,
 } from "@expo/ui/jetpack-compose/modifiers";
-import { useEffect, useState } from "react";
-
 import { tokenColor } from "@/theme/token-vars";
 
 import type { FilterOption, FiltersModel } from "./filters-model";
@@ -45,11 +43,7 @@ const CHIP_COLORS = {
  * visible. Every rule comes from the `FiltersModel`.
  */
 export function NativeFiltersSheet({ model }: { model: FiltersModel }) {
-  const [filter, setFilter] = useState("");
   const platformsView = model.view === "platforms";
-  useEffect(() => {
-    if (!platformsView) setFilter("");
-  }, [platformsView]);
   if (!model.visible) return null;
 
   return (
@@ -85,11 +79,7 @@ export function NativeFiltersSheet({ model }: { model: FiltersModel }) {
             </TextButton>
           </Row>
           {platformsView && model.platforms ? (
-            <PlatformsList
-              platforms={model.platforms}
-              filter={filter}
-              onFilter={setFilter}
-            />
+            <PlatformsList platforms={model.platforms} />
           ) : (
             <FiltersList model={model} />
           )}
@@ -211,12 +201,8 @@ function FiltersList({ model }: { model: FiltersModel }) {
 
 function PlatformsList({
   platforms,
-  filter,
-  onFilter,
 }: {
   platforms: NonNullable<FiltersModel["platforms"]>;
-  filter: string;
-  onFilter: (next: string) => void;
 }) {
   if (platforms.list === undefined) return <LoadingIndicator />;
   if (platforms.list === null) {
@@ -230,14 +216,14 @@ function PlatformsList({
     platforms.list,
     platforms.selected,
     platforms.max,
-    filter,
+    platforms.filter,
   );
   return (
     <LazyColumn>
       <Heading>{PICKER_COPY.platformsLegend}</Heading>
       <OutlinedTextField
         singleLine
-        onValueChange={onFilter}
+        onValueChange={platforms.onFilter}
         modifiers={[fillMaxWidth()]}
       >
         <OutlinedTextField.Placeholder>

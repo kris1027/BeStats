@@ -29,8 +29,6 @@ import {
   tag,
   tint,
 } from "@expo/ui/swift-ui/modifiers";
-import { useEffect, useState } from "react";
-
 import { tokenColor } from "@/theme/token-vars";
 
 import type { FiltersModel } from "./filters-model";
@@ -50,12 +48,7 @@ const SECONDARY = { type: "hierarchical", style: "secondary" } as const;
  * from the `FiltersModel` `components/filters-sheet.tsx` builds.
  */
 export function NativeFiltersSheet({ model }: { model: FiltersModel }) {
-  const [filter, setFilter] = useState("");
   const platformsView = model.view === "platforms";
-  // The platform filter starts empty each time the view opens.
-  useEffect(() => {
-    if (!platformsView) setFilter("");
-  }, [platformsView]);
 
   return (
     <Host
@@ -98,11 +91,7 @@ export function NativeFiltersSheet({ model }: { model: FiltersModel }) {
             />
           </HStack>
           {platformsView && model.platforms ? (
-            <PlatformsForm
-              platforms={model.platforms}
-              filter={filter}
-              onFilter={setFilter}
-            />
+            <PlatformsForm platforms={model.platforms} />
           ) : (
             <FiltersForm model={model} />
           )}
@@ -202,12 +191,8 @@ function FiltersForm({ model }: { model: FiltersModel }) {
 
 function PlatformsForm({
   platforms,
-  filter,
-  onFilter,
 }: {
   platforms: NonNullable<FiltersModel["platforms"]>;
-  filter: string;
-  onFilter: (next: string) => void;
 }) {
   if (platforms.list === undefined) {
     return (
@@ -227,7 +212,7 @@ function PlatformsForm({
     platforms.list,
     platforms.selected,
     platforms.max,
-    filter,
+    platforms.filter,
   );
   return (
     <Form modifiers={FORM}>
@@ -237,7 +222,7 @@ function PlatformsForm({
       >
         <TextField
           placeholder={PICKER_COPY.filterPlatforms}
-          onTextChange={onFilter}
+          onTextChange={platforms.onFilter}
           modifiers={[accessibilityLabel(PICKER_COPY.filterPlatforms)]}
         />
       </Section>

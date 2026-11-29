@@ -23,6 +23,8 @@ function platformsModel(
   selected: readonly number[],
   max: number,
   onToggle: (id: number) => void,
+  filter = "",
+  onFilter: (next: string) => void = () => {},
 ): FiltersModel {
   return {
     visible: true,
@@ -39,6 +41,8 @@ function platformsModel(
       selected,
       max,
       onToggle,
+      filter,
+      onFilter,
     },
     year: ANY,
     years: [],
@@ -54,14 +58,21 @@ function platformsModel(
 
 function Harness({ max = 20 }: { max?: number }) {
   const [selected, setSelected] = useState<number[]>([]);
+  const [filter, setFilter] = useState("");
   return (
     <NativeFiltersSheet
-      model={platformsModel(PLATFORMS, selected, max, (id) =>
-        setSelected((current) =>
-          current.includes(id)
-            ? current.filter((value) => value !== id)
-            : [...current, id],
-        ),
+      model={platformsModel(
+        PLATFORMS,
+        selected,
+        max,
+        (id) =>
+          setSelected((current) =>
+            current.includes(id)
+              ? current.filter((value) => value !== id)
+              : [...current, id],
+          ),
+        filter,
+        setFilter,
       )}
     />
   );

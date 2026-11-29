@@ -37,6 +37,9 @@ export type FiltersModel = {
     selected: readonly number[];
     max: number;
     onToggle: (id: number) => void;
+    /** The platforms view's name filter, empty each time the view opens. */
+    filter: string;
+    onFilter: (next: string) => void;
   } | null;
   year: string;
   years: FilterOption<string>[];
