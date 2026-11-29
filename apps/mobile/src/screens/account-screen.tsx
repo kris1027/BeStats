@@ -15,7 +15,6 @@ import {
   USERNAME_HINT,
   USERNAME_MAX_LENGTH,
 } from "@bestats/core/auth/username";
-import { SIGN_IN_ACTION_LABEL } from "@bestats/core/tracking/messages";
 import { useRouter } from "expo-router";
 import { type ReactNode, useEffect, useState } from "react";
 import { ScrollView } from "react-native";
@@ -77,11 +76,7 @@ export function AccountScreen({ notice }: { notice?: string }) {
       <AccountForm
         model={{
           kind: "signed-out",
-          title: ACCOUNT_COPY.signedOutTitle,
-          description: ACCOUNT_COPY.signedOutTrack,
-          signInLabel: SIGN_IN_ACTION_LABEL,
           onSignIn: () => router.push("/sign-in"),
-          createLabel: ACCOUNT_COPY.createAccount,
           onCreate: () => router.push("/sign-up"),
           rows: [aboutRow],
         }}

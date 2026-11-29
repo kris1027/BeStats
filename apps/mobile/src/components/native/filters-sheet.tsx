@@ -33,6 +33,7 @@ import { tokenColor } from "@/theme/token-vars";
 
 import type { FiltersModel } from "./filters-model";
 import { platformRows } from "./filters-platform-rows";
+import { SHEET_COPY } from "./sheet-copy";
 import { buttonLook } from "./system-glass";
 
 /** The sheet's own glass shows through the grouped list. */
@@ -69,7 +70,7 @@ export function NativeFiltersSheet({ model }: { model: FiltersModel }) {
                 modifiers={[
                   buttonStyle(buttonLook(false)),
                   controlSize("large"),
-                  accessibilityLabel("Back to filters"),
+                  accessibilityLabel(SHEET_COPY.backToFilters),
                 ]}
               >
                 <Image systemName="chevron.left" />
@@ -81,11 +82,11 @@ export function NativeFiltersSheet({ model }: { model: FiltersModel }) {
                 accessibilityAddTraits(["isHeader"]),
               ]}
             >
-              {platformsView ? "Platforms" : "Filters"}
+              {platformsView ? SHEET_COPY.platforms : SHEET_COPY.filters}
             </Text>
             <Spacer />
             <Button
-              label="Done"
+              label={SHEET_COPY.done}
               onPress={model.onClose}
               modifiers={[buttonStyle(buttonLook(false)), controlSize("large")]}
             />
@@ -105,7 +106,7 @@ function FiltersForm({ model }: { model: FiltersModel }) {
   const { genres, platforms } = model;
   return (
     <Form modifiers={FORM}>
-      <Section title="Genres">
+      <Section title={SHEET_COPY.genres}>
         {genres.state === "loading" ? (
           <ProgressView modifiers={[accessibilityLabel("Loading genres")]} />
         ) : genres.state === "failed" ? (
@@ -123,7 +124,7 @@ function FiltersForm({ model }: { model: FiltersModel }) {
         )}
       </Section>
       {platforms ? (
-        <Section title="Platforms">
+        <Section title={SHEET_COPY.platforms}>
           {platforms.failedMessage ? (
             <Text modifiers={[foregroundStyle(SECONDARY)]}>
               {platforms.failedMessage}
@@ -144,7 +145,7 @@ function FiltersForm({ model }: { model: FiltersModel }) {
       ) : null}
       <Section>
         <Picker<string>
-          label="Year"
+          label={SHEET_COPY.year}
           selection={model.year}
           onSelectionChange={model.onYear}
           modifiers={[pickerStyle("menu")]}
@@ -160,7 +161,7 @@ function FiltersForm({ model }: { model: FiltersModel }) {
         footer={model.ratingNote ? <Text>{model.ratingNote}</Text> : undefined}
       >
         <Picker<string>
-          label="Rating"
+          label={SHEET_COPY.rating}
           selection={model.rating}
           onSelectionChange={model.onRating}
           modifiers={[pickerStyle("menu")]}
@@ -180,7 +181,7 @@ function FiltersForm({ model }: { model: FiltersModel }) {
       </Section>
       <Section>
         <Button
-          label="Clear filters"
+          label={SHEET_COPY.clearFilters}
           onPress={model.onClear}
           modifiers={[disabled(!model.canClear)]}
         />

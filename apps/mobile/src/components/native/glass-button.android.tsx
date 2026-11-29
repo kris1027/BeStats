@@ -9,10 +9,10 @@ import {
 } from "@expo/ui/jetpack-compose";
 import { semantics } from "@expo/ui/jetpack-compose/modifiers";
 import type { ReactNode } from "react";
-import { View } from "react-native";
 
 import { tokenColor } from "@/theme/token-vars";
 
+import { DecorativeIcon } from "./decorative-icon";
 import type { GlassButtonProps } from "./glass-button-props";
 
 /**
@@ -87,12 +87,7 @@ export function NativeGlassButton({
 function Icon({ children }: { children: ReactNode }) {
   return (
     <RNHostView matchContents>
-      <View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        {children}
-      </View>
+      <DecorativeIcon>{children}</DecorativeIcon>
     </RNHostView>
   );
 }

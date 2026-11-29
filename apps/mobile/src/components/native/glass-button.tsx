@@ -17,10 +17,10 @@ import {
   tint,
 } from "@expo/ui/swift-ui/modifiers";
 import type { ReactNode } from "react";
-import { View } from "react-native";
 
 import { tokenColor } from "@/theme/token-vars";
 
+import { DecorativeIcon } from "./decorative-icon";
 import type { GlassButtonProps } from "./glass-button-props";
 import { buttonLook } from "./system-glass";
 
@@ -84,13 +84,7 @@ export function NativeGlassButton({
 function Icon({ children }: { children: ReactNode }) {
   return (
     <RNHostView matchContents>
-      <View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        pointerEvents="none"
-      >
-        {children}
-      </View>
+      <DecorativeIcon>{children}</DecorativeIcon>
     </RNHostView>
   );
 }

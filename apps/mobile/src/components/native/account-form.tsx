@@ -1,3 +1,5 @@
+import { ACCOUNT_COPY } from "@bestats/core/auth/messages";
+import { SIGN_IN_ACTION_LABEL } from "@bestats/core/tracking/messages";
 import {
   Button,
   Form,
@@ -29,6 +31,7 @@ import { tokenColor } from "@/theme/token-vars";
 
 import type { AccountFormModel, UsernameSection } from "./account-form-model";
 import { Rows } from "./grouped-rows";
+import { SHEET_COPY } from "./sheet-copy";
 
 const SECONDARY = { type: "hierarchical", style: "secondary" } as const;
 
@@ -57,13 +60,16 @@ export function AccountForm({ model }: { model: AccountFormModel }) {
                 accessibilityAddTraits(["isHeader"]),
               ]}
             >
-              {model.title}
+              {ACCOUNT_COPY.signedOutTitle}
             </Text>
             <Text modifiers={[foregroundStyle(SECONDARY)]}>
-              {model.description}
+              {ACCOUNT_COPY.signedOutTrack}
             </Text>
-            <Button label={model.signInLabel} onPress={model.onSignIn} />
-            <Button label={model.createLabel} onPress={model.onCreate} />
+            <Button label={SIGN_IN_ACTION_LABEL} onPress={model.onSignIn} />
+            <Button
+              label={ACCOUNT_COPY.createAccount}
+              onPress={model.onCreate}
+            />
           </Section>
         ) : model.usernameFirst ? (
           <>
@@ -97,7 +103,7 @@ function Who({
           <Text modifiers={[foregroundStyle(SECONDARY)]}>{model.email}</Text>
         ) : null}
       </VStack>
-      <Button label="Sign out" onPress={model.onSignOut} />
+      <Button label={SHEET_COPY.signOut} onPress={model.onSignOut} />
     </Section>
   );
 }
@@ -112,7 +118,7 @@ function UsernameForm({ section }: { section: UsernameSection }) {
   }, [text, section.initial]);
   return (
     <Section
-      title="Username"
+      title={SHEET_COPY.username}
       footer={
         <VStack alignment="leading" spacing={4}>
           {section.error ? (
@@ -132,11 +138,11 @@ function UsernameForm({ section }: { section: UsernameSection }) {
       {section.notice ? <Text>{section.notice}</Text> : null}
       <TextField
         text={text}
-        placeholder="Username"
+        placeholder={SHEET_COPY.username}
         maxLength={section.maxLength}
         onTextChange={section.onChange}
         modifiers={[
-          accessibilityLabel("Username"),
+          accessibilityLabel(SHEET_COPY.username),
           accessibilityHint(section.hint),
           disabled(section.locked),
           textInputAutocapitalization("never"),

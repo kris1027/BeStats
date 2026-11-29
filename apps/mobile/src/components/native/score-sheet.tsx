@@ -31,6 +31,7 @@ import {
   type ScoreSheetProps,
   scoreLabel,
 } from "./score-sheet-props";
+import { SHEET_COPY } from "./sheet-copy";
 import { buttonLook } from "./system-glass";
 
 const ROWS = [SCORES.slice(0, 5), SCORES.slice(5)];
@@ -79,11 +80,11 @@ export function ScoreSheet({
                 accessibilityAddTraits(["isHeader"]),
               ]}
             >
-              Your score
+              {SHEET_COPY.yourScore}
             </Text>
             <Spacer />
             <Button
-              label="Done"
+              label={SHEET_COPY.done}
               onPress={onClose}
               modifiers={[buttonStyle(buttonLook(false)), controlSize("large")]}
             />

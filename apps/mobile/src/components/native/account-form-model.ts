@@ -22,16 +22,14 @@ export type UsernameSection = {
 /**
  * What the native Account screen draws (prompts/mobile-native-segmented-switch.md,
  * part 2, decision 11), built in `screens/account-screen.tsx`, which keeps
- * every rule: the session, the profile read, the username save.
+ * every rule: the session, the profile read, the username save. It carries
+ * state and actions only; the forms import their words from core and
+ * `sheet-copy.ts`.
  */
 export type AccountFormModel =
   | {
       kind: "signed-out";
-      title: string;
-      description: string;
-      signInLabel: string;
       onSignIn: () => void;
-      createLabel: string;
       onCreate: () => void;
       rows: GroupedRow[];
     }

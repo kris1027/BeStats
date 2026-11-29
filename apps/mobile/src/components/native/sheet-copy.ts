@@ -1,0 +1,19 @@
+/**
+ * The words the iOS and Android native views both draw, kept once so the
+ * two platforms never drift apart (prompts/mobile-native-controls-review-fixes.md,
+ * decision 9). Screen state and the rules stay in each view's model; copy
+ * shared with the web comes from `@bestats/core` instead.
+ */
+export const SHEET_COPY = {
+  yourScore: "Your score",
+  done: "Done",
+  filters: "Filters",
+  platforms: "Platforms",
+  genres: "Genres",
+  year: "Year",
+  rating: "Rating",
+  backToFilters: "Back to filters",
+  clearFilters: "Clear filters",
+  signOut: "Sign out",
+  username: "Username",
+} as const;

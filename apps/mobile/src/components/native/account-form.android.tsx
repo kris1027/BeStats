@@ -1,3 +1,5 @@
+import { ACCOUNT_COPY } from "@bestats/core/auth/messages";
+import { SIGN_IN_ACTION_LABEL } from "@bestats/core/tracking/messages";
 import {
   Button,
   Card,
@@ -17,6 +19,7 @@ import { tokenColor } from "@/theme/token-vars";
 
 import type { AccountFormModel, UsernameSection } from "./account-form-model";
 import { Rows } from "./grouped-rows";
+import { SHEET_COPY } from "./sheet-copy";
 
 const CARD = { containerColor: tokenColor("color-card") };
 
@@ -39,19 +42,19 @@ export function AccountForm({ model }: { model: AccountFormModel }) {
               modifiers={[padding(20, 20, 20, 20)]}
             >
               <Text style={{ typography: "titleLarge", fontWeight: "bold" }}>
-                {model.title}
+                {ACCOUNT_COPY.signedOutTitle}
               </Text>
               <Text color={tokenColor("color-text-secondary")}>
-                {model.description}
+                {ACCOUNT_COPY.signedOutTrack}
               </Text>
               <Button onClick={model.onSignIn} modifiers={[fillMaxWidth()]}>
-                <Text>{model.signInLabel}</Text>
+                <Text>{SIGN_IN_ACTION_LABEL}</Text>
               </Button>
               <OutlinedButton
                 onClick={model.onCreate}
                 modifiers={[fillMaxWidth()]}
               >
-                <Text>{model.createLabel}</Text>
+                <Text>{ACCOUNT_COPY.createAccount}</Text>
               </OutlinedButton>
             </Column>
           </Card>
@@ -90,7 +93,7 @@ function Who({
           <Text color={tokenColor("color-text-secondary")}>{model.email}</Text>
         ) : null}
         <OutlinedButton onClick={model.onSignOut} modifiers={[fillMaxWidth()]}>
-          <Text>Sign out</Text>
+          <Text>{SHEET_COPY.signOut}</Text>
         </OutlinedButton>
       </Column>
     </Card>
@@ -112,7 +115,7 @@ function UsernameCard({ section }: { section: UsernameSection }) {
         modifiers={[padding(20, 20, 20, 20)]}
       >
         <Text style={{ typography: "titleLarge", fontWeight: "bold" }}>
-          Username
+          {SHEET_COPY.username}
         </Text>
         <Text color={tokenColor("color-text-secondary")}>
           {section.description}
@@ -128,7 +131,7 @@ function UsernameCard({ section }: { section: UsernameSection }) {
           modifiers={[fillMaxWidth()]}
         >
           <OutlinedTextField.Label>
-            <Text>Username</Text>
+            <Text>{SHEET_COPY.username}</Text>
           </OutlinedTextField.Label>
           <OutlinedTextField.SupportingText>
             <Text>{section.error ?? section.hint}</Text>

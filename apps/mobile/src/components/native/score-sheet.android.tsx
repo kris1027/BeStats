@@ -25,6 +25,7 @@ import {
   type ScoreSheetProps,
   scoreLabel,
 } from "./score-sheet-props";
+import { SHEET_COPY } from "./sheet-copy";
 
 const ROWS = [SCORES.slice(0, 5), SCORES.slice(5)];
 
@@ -64,11 +65,11 @@ export function ScoreSheet({
         >
           <Row verticalAlignment="center" modifiers={[fillMaxWidth()]}>
             <Text style={{ typography: "titleLarge", fontWeight: "bold" }}>
-              Your score
+              {SHEET_COPY.yourScore}
             </Text>
             <Spacer modifiers={[weight(1)]} />
             <TextButton onClick={onClose}>
-              <Text>Done</Text>
+              <Text>{SHEET_COPY.done}</Text>
             </TextButton>
           </Row>
           {unavailableNote ? (
