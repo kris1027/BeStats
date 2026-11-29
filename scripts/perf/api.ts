@@ -75,12 +75,19 @@ type Summary = {
   hitP50: number | null;
 };
 
-function summarize(samples: Sample[]): Summary {
+/**
+ * Percentiles and sizes come from the warm samples alone; the call counts
+ * pool every sample the CDN missed, the cold one included, so a route whose
+ * warm samples were all CDN hits still reports what its fill cost (AC-6).
+ */
+function summarize(samples: Sample[], cold: Sample): Summary {
   const good = samples.filter((sample) => sample.error === null);
   const complete =
     good.length >= WARM_SAMPLES && good.length === samples.length;
   const times = good.map((sample) => sample.ms);
-  const fresh = good.filter((sample) => sample.cache !== "hit");
+  const fresh = [cold, ...good].filter(
+    (sample) => sample.error === null && sample.cache !== "hit",
+  );
   const hits = good.filter((sample) => sample.cache === "hit");
   const counts = (key: "db" | "auth") =>
     median(
@@ -127,7 +134,7 @@ async function measureRead(entry: RouteEntry): Promise<RouteResult> {
     cold: strip(cold),
     warm: warm.map(strip),
     decodedBytes: identity.error === null ? identity.wireBytes : null,
-    summary: summarize(warm),
+    summary: summarize(warm, cold),
   };
 }
 
@@ -251,7 +258,7 @@ async function measureWrite(): Promise<RouteResult[]> {
       cold: strip(cold),
       warm: warm.map(strip),
       decodedBytes: null,
-      summary: summarize(warm),
+      summary: summarize(warm, cold),
     };
   };
   return [result("mark", marks), result("unmark", unmarks)];
