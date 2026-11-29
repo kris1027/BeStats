@@ -40,7 +40,7 @@ Measure the app as users get it, so every later fix has a number to beat and a t
   - [x] App side tools: `perf:bundle`, the `__DEV__` request log with `perf:session`, and `docs/perf/protocol.md` (AC-11, AC-12, AC-14, AC-16)
   - [x] The baseline run and report in `docs/perf/`, then your approved target per metric written into this file (AC-13, AC-15). The phone part was skipped by your choice on 2026-11-29: [baseline-2026-11-29.md](../perf/baseline-2026-11-29.md)
 - [ ] Verify it: `/check verify performance baseline and targets`
-- [ ] Test it: `/test performance baseline and targets`
+- [x] Test it: `/test performance baseline and targets`
 - [ ] Turn the findings into numbered features: `/scope`
 
 **Approved targets (2026-11-29).** Measured the same way as the [baseline](../perf/baseline-2026-11-29.md): warm p95 from `pnpm perf:api` on live Netlify, call counts from the fixture harness, bundle bytes from `pnpm perf:bundle`. No screen time or frame smoothness target, since the phone run was skipped.
