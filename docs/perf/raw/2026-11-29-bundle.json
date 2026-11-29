@@ -1,0 +1,15 @@
+{
+  "kind": "perf:bundle",
+  "platform": "ios",
+  "commit": "2ae0e7574489b8739277e58f76b7e28c5a472756",
+  "appVersion": "1.1.0",
+  "ranAt": "2026-11-29T11:37:04.897Z",
+  "bytes": 9153975,
+  "files": [
+    {
+      "file": "_expo/static/js/ios/entry-bc224a8899c56064502fb9b10ea8d58c.hbc",
+      "bytes": 9153975,
+      "gzipBytes": 3232017
+    }
+  ]
+}
