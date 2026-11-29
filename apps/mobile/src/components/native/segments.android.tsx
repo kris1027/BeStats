@@ -8,15 +8,20 @@ import { fillMaxWidth } from "@expo/ui/jetpack-compose/modifiers";
 
 import { tokenColor } from "@/theme/token-vars";
 
-import { MEDIA_OPTIONS, type MediaSegmentsProps } from "./media-options";
+import type { SegmentsProps } from "./segment-options";
 
 /**
- * The Android switch, Material 3's single choice segmented buttons
- * (prompts/mobile-native-segmented-switch.md, decisions 1, 2 and 5): text
- * segments in the app's neutral tokens, never the primary cyan. Compose
- * keeps each button's touch area at least 48dp, above the 44pt rule.
+ * The Android segmented control, Material 3's single choice segmented
+ * buttons (prompts/mobile-native-segmented-switch.md, part 1 decisions 1, 2
+ * and 5): text segments in the app's neutral tokens, never the primary
+ * cyan. Compose keeps each button's touch area at least 48dp, above the
+ * 44pt rule (AGENTS.md section 3).
  */
-export function MediaSegments({ value, onChange }: MediaSegmentsProps) {
+export function Segments<T extends string>({
+  options,
+  value,
+  onChange,
+}: SegmentsProps<T>) {
   const colors = {
     activeContainerColor: tokenColor("color-secondary"),
     activeContentColor: tokenColor("color-foreground"),
@@ -32,12 +37,12 @@ export function MediaSegments({ value, onChange }: MediaSegmentsProps) {
       style={{ width: "100%" }}
     >
       <SingleChoiceSegmentedButtonRow modifiers={[fillMaxWidth()]}>
-        {MEDIA_OPTIONS.map((option) => (
+        {options.map((option) => (
           <SegmentedButton
-            key={option.type}
-            selected={option.type === value}
+            key={option.value}
+            selected={option.value === value}
             onClick={() => {
-              if (option.type !== value) onChange(option.type);
+              if (option.value !== value) onChange(option.value);
             }}
             colors={colors}
           >

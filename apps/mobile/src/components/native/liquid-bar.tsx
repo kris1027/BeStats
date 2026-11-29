@@ -5,11 +5,9 @@ import {
 } from "expo-glass-effect";
 import type { ReactNode } from "react";
 import { Platform, type ViewProps } from "react-native";
-
+import { GlassPlate } from "@/components/glass/plate";
 import { useReduceTransparency } from "@/lib/reduce-transparency";
 import { PILL_RADIUS } from "@/theme/pill";
-
-import { GlassPlate } from "./plate";
 
 /**
  * Whether this phone draws Apple's Liquid Glass: iOS 26 or later with the

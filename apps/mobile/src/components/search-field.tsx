@@ -6,7 +6,7 @@ import { TextInput } from "@/components/text";
 import { PILL_FONT_SCALE_CAP } from "@/theme/pill";
 import { tokenColor } from "@/theme/token-vars";
 
-import { LiquidBar } from "./glass/liquid-bar";
+import { LiquidBar } from "./native/liquid-bar";
 
 /** The field's height, a little under the switch's above it. */
 const FIELD_HEIGHT = 48;

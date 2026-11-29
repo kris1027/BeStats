@@ -2,7 +2,8 @@ import type { LibraryType } from "@bestats/core/catalog/media-type";
 
 import { useMediaType } from "@/lib/media-type";
 
-import { MediaSegments } from "./media-segments";
+import { MEDIA_OPTIONS } from "./media-options";
+import { Segments } from "./native/segments";
 
 /**
  * The Shows, Movies, Games switch Home and Search share
@@ -17,8 +18,8 @@ export function MediaSwitch() {
 /**
  * The switch itself, the platform's own segmented control
  * (prompts/mobile-native-segmented-switch.md): SwiftUI's segmented picker on
- * iOS (`media-segments.tsx`), Material segmented buttons on Android
- * (`media-segments.android.tsx`). The system announces each segment and its
+ * iOS, Material segmented buttons on Android (`native/segments.tsx` and its
+ * `.android.tsx` twin), at the largest size. The system announces each segment and its
  * selected state. The Library tab drives it with its own type, which is not
  * Home's (prompts/mobile-library-tabs.md, decision 3).
  */
@@ -29,5 +30,13 @@ export function MediaSwitchView({
   value: LibraryType;
   onChange: (next: LibraryType) => void;
 }) {
-  return <MediaSegments value={value} onChange={onChange} />;
+  return (
+    <Segments
+      label="Media type"
+      options={MEDIA_OPTIONS}
+      value={value}
+      onChange={onChange}
+      size="extraLarge"
+    />
+  );
 }
