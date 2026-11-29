@@ -1,3 +1,10 @@
+// The tests run as a current iPhone, where the state panels are the system's
+// `ContentUnavailableView` (iOS 17 and later); React Native's Jest preset
+// leaves the version unset.
+Object.defineProperty(require("react-native").Platform, "Version", {
+  configurable: true,
+  get: () => "27.2",
+});
 // Native modules have no implementation under Jest; these are the libraries'
 // own in memory stand ins.
 jest.mock("@react-native-async-storage/async-storage", () =>
@@ -252,6 +259,24 @@ jest.mock("@expo/ui/swift-ui", () => {
         label ? React.createElement(Text, null, label) : children,
       );
     },
+    // The system's empty and error view: its words as text and its actions
+    // beside them (prompts/mobile-native-state-panel.md, decision 7).
+    ContentUnavailableView: ({
+      title,
+      description,
+      actions,
+    }: {
+      title?: string;
+      description?: string;
+      actions?: unknown;
+    }) =>
+      React.createElement(
+        View,
+        null,
+        title ? React.createElement(Text, null, title) : null,
+        description ? React.createElement(Text, null, description) : null,
+        actions ?? null,
+      ),
     Picker: ({
       label,
       selection,

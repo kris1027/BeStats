@@ -24,3 +24,14 @@ export function buttonLook(prominent: boolean) {
   if (prominent) return glass ? "glassProminent" : "borderedProminent";
   return glass ? "glass" : "bordered";
 }
+
+/**
+ * Whether SwiftUI's `ContentUnavailableView` exists: iOS 17 and later. The
+ * app supports iOS 16.4, where the state panels keep the app's own glass
+ * plate (prompts/mobile-native-state-panel.md, decision 3).
+ */
+export function contentUnavailableAvailable(): boolean {
+  return (
+    Platform.OS === "ios" && Number.parseInt(String(Platform.Version), 10) >= 17
+  );
+}

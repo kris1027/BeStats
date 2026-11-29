@@ -1,0 +1,62 @@
+import { Button, ContentUnavailableView, Host } from "@expo/ui/swift-ui";
+import {
+  buttonStyle,
+  controlSize,
+  dynamicTypeSize,
+  tint,
+} from "@expo/ui/swift-ui/modifiers";
+
+import { tokenColor } from "@/theme/token-vars";
+
+import type { StatePanelTone, StatePanelViewProps } from "./state-panel-props";
+import { buttonLook } from "./system-glass";
+
+/** Each tone's SF Symbol, the twin of the web's Lucide icon. */
+const SYMBOLS = {
+  empty: "tray",
+  error: "exclamationmark.triangle",
+  "signed-out": "person.crop.circle",
+} as const satisfies Record<StatePanelTone, string>;
+
+/**
+ * An empty, error or signed out state as Apple's own `ContentUnavailableView`
+ * on iOS 17 and later (prompts/mobile-native-state-panel.md, decision 2): the
+ * system symbol, title and description in the system's text styles, which
+ * follow Dynamic Type, and the one way out as a native button, drawn as
+ * `PlatformButton` draws its primary action (`controlSize("large")` for 44pt,
+ * AGENTS.md section 3). No card: the page background shows through.
+ */
+export function NativeStatePanel({
+  tone,
+  title,
+  description,
+  action,
+}: StatePanelViewProps) {
+  return (
+    <Host
+      colorScheme="dark"
+      matchContents={{ vertical: true }}
+      style={{ width: "100%" }}
+    >
+      <ContentUnavailableView
+        title={title}
+        systemImage={SYMBOLS[tone]}
+        description={description}
+        actions={
+          action ? (
+            <Button
+              label={action.label}
+              onPress={action.onPress}
+              modifiers={[
+                buttonStyle(buttonLook(true)),
+                tint(tokenColor("color-secondary")),
+                controlSize("large"),
+                dynamicTypeSize({ max: "accessibility1" }),
+              ]}
+            />
+          ) : undefined
+        }
+      />
+    </Host>
+  );
+}
