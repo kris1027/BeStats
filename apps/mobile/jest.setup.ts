@@ -105,6 +105,8 @@ jest.mock("@expo/ui/swift-ui", () => {
     Grid,
     Spacer: () => null,
     Image: () => null,
+    RNHostView: ({ children }: { children?: unknown }) =>
+      React.createElement(React.Fragment, null, children),
     Form: Box,
     Section: ({
       title,
@@ -154,20 +156,62 @@ jest.mock("@expo/ui/swift-ui", () => {
         React.createElement(Text, null, label),
       );
     },
+    useNativeState: (initial: unknown) => {
+      const [state] = React.useState(() => {
+        const listeners = new Set<(mockValue: unknown) => void>();
+        let current = initial;
+        return {
+          get: () => current,
+          set: (next: unknown) => {
+            current = next;
+            for (const listener of listeners) listener(next);
+          },
+          subscribe: (listener: (mockValue: unknown) => void) => {
+            listeners.add(listener);
+            return () => listeners.delete(listener);
+          },
+        };
+      });
+      return state;
+    },
     TextField: ({
+      ref,
+      text,
       placeholder,
       onTextChange,
+      onSubmit,
       modifiers,
     }: {
+      ref?: { current: unknown };
+      text?: {
+        get: () => string;
+        subscribe: (listener: (mockValue: string) => void) => () => void;
+      };
       placeholder?: string;
       onTextChange?: (text: string) => void;
+      onSubmit?: () => void;
       modifiers?: MockModifier[];
     }) => {
       const { TextInput } = require("react-native");
+      const [value, setValue] = React.useState(() => text?.get() ?? "");
+      React.useEffect(() => text?.subscribe(setValue), [text]);
+      React.useImperativeHandle(ref, () => ({
+        setText: async (text: string) => setValue(text),
+        clear: async () => setValue(""),
+        focus: async () => {},
+        blur: async () => {},
+      }));
+      const disabled = Boolean(read(modifiers, "disabled"));
       return React.createElement(TextInput, {
         accessibilityLabel: read(modifiers, "accessibilityLabel"),
         placeholder,
-        onChangeText: onTextChange,
+        value,
+        editable: !disabled,
+        onChangeText: (text: string) => {
+          setValue(text);
+          onTextChange?.(text);
+        },
+        onSubmitEditing: read(modifiers, "onSubmit") ?? onSubmit,
       });
     },
     BottomSheet: ({
@@ -193,8 +237,9 @@ jest.mock("@expo/ui/swift-ui", () => {
       return React.createElement(
         Pressable,
         {
-          accessibilityRole: "button",
+          accessibilityRole: traits.includes("isLink") ? "link" : "button",
           accessibilityLabel: read(modifiers, "accessibilityLabel") ?? label,
+          accessibilityHint: read(modifiers, "accessibilityHint"),
           accessibilityState: {
             disabled,
             selected: traits.includes("isSelected"),
@@ -269,6 +314,10 @@ jest.mock("@expo/ui/swift-ui/modifiers", () => ({
   frame: () => ({}),
   padding: () => ({}),
   scrollContentBackground: () => ({}),
+  accessibilityHint: (hint: string) => ({ accessibilityHint: hint }),
+  autocorrectionDisabled: () => ({}),
+  textInputAutocapitalization: () => ({}),
+  onSubmit: (handler: () => void) => ({ onSubmit: handler }),
   tint: () => ({}),
 }));
 // Material's dropdown menu (the Android card menu) is a native view. The

@@ -15,21 +15,14 @@ import {
   USERNAME_HINT,
   USERNAME_MAX_LENGTH,
 } from "@bestats/core/auth/username";
+import { SIGN_IN_ACTION_LABEL } from "@bestats/core/tracking/messages";
 import { useRouter } from "expo-router";
 import { type ReactNode, useEffect, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { ScrollView } from "react-native";
 
-import {
-  LoadingState,
-  SignedOutState,
-  StatePanel,
-} from "@/components/centered-state";
-import { ChevronRow } from "@/components/chevron-row";
-import { FormField } from "@/components/form-field";
-import { GlassButton } from "@/components/glass-button";
-import { GlassPanel } from "@/components/glass-panel";
-import { Notice } from "@/components/notice";
-import { Text } from "@/components/text";
+import { LoadingState, StatePanel } from "@/components/centered-state";
+import { AccountForm } from "@/components/native/account-form";
+import type { UsernameSection } from "@/components/native/account-form-model";
 import { useProfile, useSaveUsername } from "@/lib/account";
 import { ApiError } from "@/lib/api";
 import { useSession } from "@/lib/session";
@@ -44,21 +37,33 @@ const LOCK_FORMAT: Intl.DateTimeFormatOptions = {
 
 /**
  * The Account tab (spec 0035, Account screen; prompts/mobile-account-deletion.md,
- * decision 5; prompts/mobile-look-account.md, decisions 3, 7 and 8), private
- * state shown only once the server confirms it (AGENTS.md section 11). It
- * takes the large title, so every state sits in one scroll view the
- * translucent bar lies over. Signed out: Sign in or Create account. Signed
- * in, one column of glass panels: your username in bold with your email under
- * it and Sign out, your username field, then the rows Change password (only
- * for an account with an email password), Delete account and About. While
- * the username is unclaimed its panel comes first, with the taken notice when
- * sign up lost the name in between (`notice` param, only a known key shows
- * anything, as on the web).
+ * decision 5; prompts/mobile-look-account.md, decisions 3 and 7), private
+ * state shown only once the server confirms it (AGENTS.md section 11).
+ * Signed in or out it is the platform's own grouped list
+ * (`components/native/account-form.tsx`; prompts/mobile-native-segmented-switch.md,
+ * part 2, decision 11): who you are with Sign out, the username field and
+ * Save, then the rows Change password (only for an account with an email
+ * password), Delete account and About. While the username is unclaimed its
+ * section comes first, with the taken notice when sign up lost the name in
+ * between (`notice` param, only a known key shows anything, as on the web).
+ * Loading and a failed read keep the shared state panels in a scroll view
+ * the large title bar lies over.
  */
 export function AccountScreen({ notice }: { notice?: string }) {
   const router = useRouter();
   const { session, loading, signOut } = useSession();
   const profile = useProfile(Boolean(session));
+  const username = useUsernameSection(
+    profile.data?.username ?? null,
+    profile.data?.usernameChangeableAt ?? null,
+    !profile.data?.username && notice === ACCOUNT_NOTICE.usernameTaken
+      ? ACCOUNT_NOTICES[ACCOUNT_NOTICE.usernameTaken]
+      : null,
+  );
+  const aboutRow = {
+    label: "About",
+    onPress: () => router.push("/account/about"),
+  };
 
   if (loading) {
     return (
@@ -69,19 +74,18 @@ export function AccountScreen({ notice }: { notice?: string }) {
   }
   if (!session) {
     return (
-      <AccountScroll>
-        <SignedOutState description={ACCOUNT_COPY.signedOutTrack}>
-          <View className="-mt-6 items-center px-6">
-            <GlassButton
-              label={ACCOUNT_COPY.createAccount}
-              onPress={() => router.push("/sign-up")}
-            />
-          </View>
-          <View className="mt-6 self-stretch px-4">
-            <AboutRow />
-          </View>
-        </SignedOutState>
-      </AccountScroll>
+      <AccountForm
+        model={{
+          kind: "signed-out",
+          title: ACCOUNT_COPY.signedOutTitle,
+          description: ACCOUNT_COPY.signedOutTrack,
+          signInLabel: SIGN_IN_ACTION_LABEL,
+          onSignIn: () => router.push("/sign-in"),
+          createLabel: ACCOUNT_COPY.createAccount,
+          onCreate: () => router.push("/sign-up"),
+          rows: [aboutRow],
+        }}
+      />
     );
   }
 
@@ -105,71 +109,49 @@ export function AccountScreen({ notice }: { notice?: string }) {
     );
   }
 
-  const { username, usernameChangeableAt } = profile.data;
-  const takenNotice =
-    !username && notice === ACCOUNT_NOTICE.usernameTaken
-      ? ACCOUNT_NOTICES[ACCOUNT_NOTICE.usernameTaken]
-      : null;
-
-  const header = (
-    <GlassPanel key="header">
-      <View className="gap-1">
-        <Text className="text-lg font-bold text-foreground">
-          {username ?? session.user.email}
-        </Text>
-        {username && session.user.email ? (
-          <Text className="text-text-secondary">{session.user.email}</Text>
-        ) : null}
-      </View>
-      <GlassButton label="Sign out" onPress={signOut} />
-    </GlassPanel>
-  );
-  const usernamePanel = (
-    <UsernamePanel
-      key="username"
-      username={username}
-      changeableAt={usernameChangeableAt}
-      notice={takenNotice}
-    />
-  );
-
+  const name = profile.data.username;
+  const email = session.user.email ?? null;
   return (
-    <AccountScroll padded>
-      {username ? [header, usernamePanel] : [usernamePanel, header]}
-      {hasPasswordIdentity(session.user.identities) ? (
-        <ChevronRow
-          label={CHANGE_PASSWORD_COPY.heading}
-          onPress={() => router.push("/account/password")}
-        />
-      ) : null}
-      <ChevronRow
-        label={DELETE_ACCOUNT_COPY.heading}
-        tone="destructive"
-        onPress={() => router.push("/account/delete")}
-      />
-      <AboutRow />
-    </AccountScroll>
+    <AccountForm
+      model={{
+        kind: "signed-in",
+        name: name ?? email ?? "",
+        email: name ? email : null,
+        onSignOut: signOut,
+        usernameFirst: !name,
+        username,
+        rows: [
+          ...(hasPasswordIdentity(session.user.identities)
+            ? [
+                {
+                  label: CHANGE_PASSWORD_COPY.heading,
+                  onPress: () => router.push("/account/password"),
+                },
+              ]
+            : []),
+          {
+            label: DELETE_ACCOUNT_COPY.heading,
+            tone: "destructive" as const,
+            onPress: () => router.push("/account/delete"),
+          },
+          aboutRow,
+        ],
+      }}
+    />
   );
 }
 
 /**
- * The one scroll view every Account state sits in, inset by UIKit under the
- * translucent large title bar, so nothing hides under it and the title
- * collapses as you scroll (prompts/mobile-look-account.md, decision 7).
+ * The one scroll view Account's loading and failed states sit in, inset by
+ * UIKit under the translucent large title bar, so nothing hides under it
+ * (prompts/mobile-look-account.md, decision 7).
  */
-function AccountScroll({
-  children,
-  padded = false,
-}: {
-  children: ReactNode;
-  padded?: boolean;
-}) {
+function AccountScroll({ children }: { children: ReactNode }) {
   return (
     <ScrollView
       className="flex-1"
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerClassName={padded ? "gap-4 px-4 py-6" : "flex-grow"}
-      keyboardShouldPersistTaps="handled"
+      contentContainerClassName="flex-grow"
     >
       {children}
     </ScrollView>
@@ -177,34 +159,17 @@ function AccountScroll({
 }
 
 /**
- * The row to About, where TMDB's and IGDB's logos and attribution live (spec
- * 0033, AC-14), shown signed in and signed out alike, so both states open it
- * through this one route (AGENTS.md section 12: attribution follows the
- * providers' terms).
- */
-function AboutRow() {
-  const router = useRouter();
-  return (
-    <ChevronRow label="About" onPress={() => router.push("/account/about")} />
-  );
-}
-
-/**
- * The username field and Save, through `PUT /api/v1/me/profile`. The weekly
+ * The username field's rules, through `PUT /api/v1/me/profile`. The weekly
  * lock shown here comes from the server's `usernameChangeableAt`; the
  * database trigger is what refuses an early change, and its 409 still shows
  * here if the two ever disagree. Success is shown only after the server
  * answers (AGENTS.md section 11).
  */
-function UsernamePanel({
-  username,
-  changeableAt,
-  notice,
-}: {
-  username: string | null;
-  changeableAt: string | null;
-  notice: string | null;
-}) {
+function useUsernameSection(
+  username: string | null,
+  changeableAt: string | null,
+  notice: string | null,
+): UsernameSection {
   const save = useSaveUsername();
   const [value, setValue] = useState(username ?? "");
   const [message, setMessage] = useState<{
@@ -246,49 +211,26 @@ function UsernamePanel({
     });
   }
 
-  return (
-    <GlassPanel>
-      <Text
-        accessibilityRole="header"
-        className="text-xl font-bold text-foreground"
-      >
-        Username
-      </Text>
-      <Text className="text-text-secondary">
-        {username
-          ? AUTH_MESSAGES[AUTH_OUTCOME.usernameLocked]
-          : ACCOUNT_COPY.chooseUsername}
-      </Text>
-      {notice ? <Notice message={notice} /> : null}
-      <FormField
-        label="Username"
-        hint={
-          locked
-            ? `${ACCOUNT_COPY.usernameUnlocksOn} ${new Intl.DateTimeFormat(
-                "en",
-                LOCK_FORMAT,
-              ).format(new Date(changeableAt))}.`
-            : USERNAME_HINT
-        }
-        error={message?.tone === "error" ? message.text : null}
-        value={value}
-        onChangeText={setValue}
-        editable={!locked}
-        autoCapitalize="none"
-        autoCorrect={false}
-        autoComplete="username-new"
-        maxLength={USERNAME_MAX_LENGTH}
-        returnKeyType="done"
-        onSubmitEditing={submit}
-      />
-      {message?.tone === "info" ? <Notice message={message.text} /> : null}
-      <GlassButton
-        variant="primary"
-        label={ACCOUNT_COPY.saveUsername}
-        busy={save.isPending}
-        disabled={locked}
-        onPress={submit}
-      />
-    </GlassPanel>
-  );
+  return {
+    description: username
+      ? AUTH_MESSAGES[AUTH_OUTCOME.usernameLocked]
+      : ACCOUNT_COPY.chooseUsername,
+    notice,
+    initial: username ?? "",
+    onChange: setValue,
+    onSubmit: submit,
+    maxLength: USERNAME_MAX_LENGTH,
+    hint:
+      locked && changeableAt
+        ? `${ACCOUNT_COPY.usernameUnlocksOn} ${new Intl.DateTimeFormat(
+            "en",
+            LOCK_FORMAT,
+          ).format(new Date(changeableAt))}.`
+        : USERNAME_HINT,
+    error: message?.tone === "error" ? message.text : null,
+    info: message?.tone === "info" ? message.text : null,
+    locked,
+    saving: save.isPending,
+    saveLabel: ACCOUNT_COPY.saveUsername,
+  };
 }
