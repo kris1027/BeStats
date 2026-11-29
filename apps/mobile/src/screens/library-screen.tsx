@@ -127,9 +127,9 @@ function ScrollState({
 /**
  * The type's pages as the platform's segmented control, core's pages by
  * core's names (prompts/mobile-native-segmented-switch.md, part 2, decision
- * 6), `large` so each segment keeps the 44pt touch target (AGENTS.md
- * section 3) while still reading as a level below the `extraLarge` media
- * switch.
+ * 6), at the default `regular` size (about 31pt) so it reads as a quiet
+ * level below the `extraLarge` media switch: the owner's written exception
+ * to the 44pt rule (AGENTS.md section 3) for this one control, 2026-11-29.
  */
 function PageSegments({
   type,
@@ -151,7 +151,6 @@ function PageSegments({
         options={options}
         value={page}
         onChange={onSelect}
-        size="large"
       />
     </View>
   );
