@@ -85,11 +85,16 @@ test("only components/icons imports lucide-react-native", () => {
   expect(offenders).toEqual([]);
 });
 
-/** covers: prompts/mobile-media-switch-glass.md, decision 4. */
-test("only components/icons imports expo-symbols", () => {
+/**
+ * covers: prompts/mobile-native-segmented-switch.md, decision 8. The system
+ * controls from `@expo/ui` enter only through the media switch's platform
+ * files, so a stray SwiftUI or Compose view is reviewed on purpose.
+ */
+test("only components/media-segments imports @expo/ui", () => {
   const offenders = FILES.filter(
     ({ path, text }) =>
-      !path.startsWith("components/icons/") && /from "expo-symbols"/.test(text),
+      !/^components\/media-segments(\.android)?\.tsx$/.test(path) &&
+      /from "@expo\/ui/.test(text),
   ).map(({ path }) => path);
   expect(offenders).toEqual([]);
 });

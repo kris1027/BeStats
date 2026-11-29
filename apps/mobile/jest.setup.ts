@@ -18,12 +18,8 @@ jest.mock("react-native-reanimated", () =>
 // (src/components/swipe-row.tsx).
 jest.mock("react-native-gesture-handler", () => {
   const { View } = require("react-native");
-  // The media switch's drag is a pan the tests never perform; its taps are
-  // the segments' own presses (src/components/media-switch.tsx).
   return {
     GestureHandlerRootView: View,
-    GestureDetector: ({ children }: { children: unknown }) => children,
-    usePanGesture: () => ({}),
   };
 });
 jest.mock("react-native-gesture-handler/ReanimatedSwipeable", () => {
@@ -72,10 +68,9 @@ jest.mock("expo-router/build/link/preview/native", () => {
     NativeLinkPreviewContent: () => null,
   };
 });
-// Liquid Glass and system symbols are native views. Glass reports itself
-// unavailable, so plates take the `GlassPlate` path unless a test says
-// otherwise (`media-switch.test.tsx`), and a symbol is a plain view named
-// by its SF Symbol (prompts/mobile-media-switch-glass.md).
+// Liquid Glass is a native view. It reports itself unavailable, so plates
+// take the `GlassPlate` path unless a test says otherwise
+// (prompts/mobile-media-switch-glass.md).
 jest.mock("expo-glass-effect", () => {
   const { View } = require("react-native");
   return {
@@ -85,11 +80,64 @@ jest.mock("expo-glass-effect", () => {
     isGlassEffectAPIAvailable: jest.fn(() => false),
   };
 });
-jest.mock("expo-symbols", () => {
+// The media switch's SwiftUI segmented picker is a native view. The stand
+// in draws each tagged `Text` as a pressable tab with its selected state,
+// so a test picks a type as a user would (the system's own announcement is
+// checked with VoiceOver in the simulator;
+// prompts/mobile-native-segmented-switch.md).
+jest.mock("@expo/ui/swift-ui", () => {
   const React = require("react");
-  const { View } = require("react-native");
+  const { Pressable, Text, View } = require("react-native");
+  const PickerContext = React.createContext(null);
   return {
-    SymbolView: ({ name, ...rest }: { name: { ios: string } }) =>
-      React.createElement(View, { ...rest, testID: `symbol-${name.ios}` }),
+    Host: ({ children }: { children: unknown }) =>
+      React.createElement(View, null, children),
+    Picker: ({
+      label,
+      selection,
+      onSelectionChange,
+      children,
+    }: {
+      label?: string;
+      selection?: unknown;
+      onSelectionChange?: (next: unknown) => void;
+      children: unknown;
+    }) =>
+      React.createElement(
+        PickerContext.Provider,
+        { value: { selection, onSelectionChange } },
+        React.createElement(
+          View,
+          { accessibilityRole: "tablist", accessibilityLabel: label },
+          children,
+        ),
+      ),
+    Text: ({
+      modifiers,
+      children,
+    }: {
+      modifiers?: { tag?: unknown }[];
+      children: unknown;
+    }) => {
+      const picker = React.useContext(PickerContext);
+      const tagged = modifiers?.find((modifier) => "tag" in modifier);
+      const label = React.createElement(Text, null, children);
+      if (!picker || !tagged) return label;
+      return React.createElement(
+        Pressable,
+        {
+          accessibilityRole: "tab",
+          accessibilityState: { selected: picker.selection === tagged.tag },
+          onPress: () => picker.onSelectionChange?.(tagged.tag),
+        },
+        label,
+      );
+    },
   };
 });
+jest.mock("@expo/ui/swift-ui/modifiers", () => ({
+  tag: (value: unknown) => ({ tag: value }),
+  pickerStyle: () => ({}),
+  controlSize: () => ({}),
+  dynamicTypeSize: () => ({}),
+}));
