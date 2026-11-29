@@ -13,7 +13,7 @@ _This is the third scope for BeStats, after [scope.md](scope.md) (features 1 to 
 
 - **Why:** a general pass driven by how the app feels on a real phone, not a single complaint. Speed (start time, frame rate, response time, payload size) and cost (Netlify credits, TMDB and IGDB calls) are in; code health refactoring is not.
 - **Surfaces:** the Expo app (`apps/mobile/`), `/api/v1` with the `lib/tmdb/` and `lib/igdb/` caching behind it, and Supabase queries and indexes. The web pages (403 in production since 2026-11-21) and the build, CI and dev loop are out.
-- **Where we measure:** a release build (EAS preview or local release) on a real iPhone, and the live Netlify API. A dev build or the simulator is never a baseline number; local runs only check a fix before it ships. Android is measured only if an emulator is already set up, otherwise it is recorded as not measured, never estimated.
+- **Where we measure:** the live Netlify API, the fixture harness for upstream call counts, and the iOS Hermes bundle from `pnpm perf:bundle`. Real phone checks (screen times, frame smoothness, the request log on a device, release build checks) are out of this scope by your call on 2026-11-29; the phone protocol in `docs/perf/protocol.md` stays for a later run. A local run only checks a fix before it ships and is never a baseline number.
 - **How we measure:** one off scripts in `scripts/` plus React Native DevTools and Expo's bundle tools, run by hand. No monitoring or analytics service is added, so no new processor, and `/privacy`, `/terms`, `PROCESSORS` and the store answers stay as they are.
 - **Baseline set:** cold start to an interactive Home, the Home carousels, a show page with seasons, marking an episode watched, the library pages, and search. For each `/api/v1` route behind them: p50 and p95 time, response size, and the TMDB and IGDB calls one request makes.
 - **Targets:** set after O1 from what it finds, approved by you per metric, then recorded in this file.
@@ -32,14 +32,14 @@ _This is the third scope for BeStats, after [scope.md](scope.md) (features 1 to 
 
 ### O1. Performance baseline and targets · in-progress
 Measure the app as users get it, so every later fix has a number to beat and a target to reach. Spec: [0037](../specs/0037-performance-baseline-targets/index.md).
-**Done when:** repeatable measurement scripts live in `scripts/`; a baseline report records cold start and each screen in the baseline set on a release build on a real iPhone (Android marked measured or not measured), and p50, p95, response size and upstream call count for every `/api/v1` route behind them on live Netlify; the JS bundle size is recorded; the report ranks the slowest and costliest findings; you approve a target per metric and the targets are written into this file.
+**Done when:** repeatable measurement scripts live in `scripts/`; a baseline report records p50, p95, response size and upstream call count for every `/api/v1` route behind the baseline screens on live Netlify; the JS bundle size is recorded; the report ranks the slowest and costliest findings; you approve a target per metric and the targets are written into this file.
 - [x] Design it (spec): `/architect performance baseline and targets`
 - [x] Build it: `/develop performance baseline and targets`
   - [x] The thin thread: the request scoped counter and `Server-Timing` header in `withV1` and `tmdbRequest`, `use cache` counting proven, one route timed live on Netlify and checked on Vercel (AC-1 to AC-4, AC-6, AC-10). Two changes from the plan: Next.js 16.3.5 fills `use cache` reads outside the request's store, so the live header carries `db` and `auth` only and the catalog counts come from the fixture harness (build plan step 2 fallback); the Vercel check is blocked while that account is blocked
   - [x] Every count and every route: IGDB, token, `db` and `auth` counting, the measure account with its recipe and seed, the full route map with the episode write pairs, the coverage test and the fixture harness with ceilings (AC-5 to AC-9, AC-17)
   - [x] App side tools: `perf:bundle`, the `__DEV__` request log with `perf:session`, and `docs/perf/protocol.md` (AC-11, AC-12, AC-14, AC-16)
   - [x] The baseline run and report in `docs/perf/`, then your approved target per metric written into this file (AC-13, AC-15). The phone part was skipped by your choice on 2026-11-29: [baseline-2026-11-29.md](../perf/baseline-2026-11-29.md)
-- [ ] Verify it: `/check verify performance baseline and targets`
+- [ ] Verify it: `/check verify performance baseline and targets` (the real phone steps in verify.md are out of scope, your call on 2026-11-29)
 - [x] Test it: `/test performance baseline and targets`
 - [ ] Turn the findings into numbered features: `/scope`
 
