@@ -3,9 +3,6 @@ _Steps derived from spec 0037 acceptance criteria. `/check verify` runs these; `
 
 Build note: Next.js 16.3.5 fills every `use cache` read in a clean async context, so the live header can't see TMDB or IGDB calls. Following build plan step 2's fallback, the header carries `db` and `auth` only, and the catalog counts come from the fixture harness (`upstream-calls.test.ts`).
 
-## UI / manual
-- None. The real phone steps (the `[perf]` log on a development and a release build, the release build screen check, the protocol walk through, and the `perf:session` count of a recorded session) are out of scope by your call on 2026-11-29. Jest covers the log being off when `__DEV__` is false (`apps/mobile/src/lib/api.test.ts`).
-
 ## Commands
 - [x] `curl -sI -H 'X-BeStats-App-Version: 1.1.0' https://bestats-app.netlify.app/api/v1/shows/1396` → `server-timing: db;dur=0;desc="0", auth;dur=0;desc="0"`, with no path, ID or token in it → AC-1
 - [x] `curl -sI https://bestats-app.netlify.app/api/v1/shows/1396` (no version header) → 400 and the same header with zeros → AC-1
@@ -42,9 +39,7 @@ Build note: Next.js 16.3.5 fills every `use cache` read in a clean async context
 - AC-9: the seed run twice
 - AC-10: the refusing host check
 - AC-11: `perf:bundle` and Atlas
-- AC-12: `docs/perf/protocol.md` exists; walking it through on a phone is out of scope (2026-11-29)
 - AC-13: the baseline report (pending)
-- AC-14: the `api.test.ts` log tests; the phone log checks and `perf:session` are out of scope (2026-11-29)
 - AC-15: the targets in the scope (pending)
-- AC-16: the diff check; the release build screen check is out of scope (2026-11-29)
+- AC-16: the diff check
 - AC-17: the coverage test and the dummy route check

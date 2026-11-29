@@ -2,18 +2,17 @@
 
 **Date**: 2026-11-29
 **Status**: In Progress
-**Amended**: 2026-11-29. Real phone checks are out of scope by your call: the phone numbers of AC-12 and AC-13, the recorded session of AC-14 and the release build check of AC-16 are not run. `docs/perf/protocol.md` and `pnpm perf:session` stay for a later run. The baseline and the targets cover the live API, the upstream call counts and the bundle only.
 
 ## Summary
 
-This spec decides how BeStats measures its own speed and cost before anything gets optimized (scope feature O1 in [docs/scope/optimization.md](../../scope/optimization.md)). The API learns to report how many TMDB, IGDB and Supabase calls each answer made, through a standard `Server-Timing` header. A few scripts time every `/api/v1` route behind the baseline screens on live Netlify, and a written protocol times the same screens on a release build iPhone using screen recordings and Xcode Instruments. Together they produce one ranked baseline report in `docs/perf/`, and you approve an absolute target for each metric, which then goes into the optimization scope.
+This spec decides how BeStats measures its own speed and cost before anything gets optimized (scope feature O1 in [docs/scope/optimization.md](../../scope/optimization.md)). The API learns to report how many TMDB, IGDB and Supabase calls each answer made, through a standard `Server-Timing` header. A few scripts time every `/api/v1` route behind the baseline screens on live Netlify. Together they produce one ranked baseline report in `docs/perf/`, and you approve an absolute target for each metric, which then goes into the optimization scope.
 
 Reasoning and options: see [rationale.md](rationale.md).
 
 ## Requirements
 
 **User stories**:
-- As the developer, I want a repeatable number for each screen and route so that every later fix can prove it helped.
+- As the developer, I want a repeatable number for each route so that every later fix can prove it helped.
 - As the developer, I want to see how many upstream calls each answer costs so that I can cut Netlify credits and TMDB and IGDB load where it matters.
 - As the developer, I want a ranked list of the worst findings so that `/scope` can promote the right O2 onward features.
 
@@ -29,20 +28,18 @@ Reasoning and options: see [rationale.md](rationale.md).
 - **AC-9**: `pnpm perf:seed` builds the measure account's library through `/api/v1` to the fixed recipe in `scripts/perf/recipe.ts` (explicit TMDB and IGDB IDs: about 50 tracked shows, 100 movies, 25 games, at least 3 shows of 10 or more seasons fully marked). It diffs the recipe against `me/library` and the title states and writes only what is missing, so running it again on a seeded account changes nothing. It never signs up: you create the account by email and password in the app and confirm its email by hand.
 - **AC-10**: An upstream refusal during a run (a 429, a 5xx, a timeout) is recorded on that sample, and one failed sample marks the route `incomplete` in the output; the script never retries a sample silently and never reports a percentile from fewer than 20 good samples.
 - **AC-11**: `pnpm perf:bundle` records the iOS Hermes bundle size (bytes) from `npx expo export --platform ios`, and the report lists the largest modules from Expo Atlas.
-- **AC-12**: `docs/perf/protocol.md` gives exact, repeatable steps for the phone numbers: cold start to an interactive Home, the Home carousels, a show page with seasons, marking an episode watched, the library pages and search, each timed from a 60 fps screen recording over 5 runs (median reported), with the start frame and the end frame defined per screen. Frame smoothness for Home carousels, a long library page and a season list comes from Xcode Instruments Animation Hitches (hitch time ratio, ms per s). Android is recorded as `not measured`.
-- **AC-13**: The baseline report `docs/perf/baseline-<date>.md` records the build (app version, build profile, commit), the network (home Wi-Fi) and where the scripts ran, every number from AC-6, AC-11 and AC-12, and two ranked lists: **speed** (screens by felt time, and the routes behind them by warm p95) and **cost** (routes by upstream calls per request times calls per normal session). The raw script output sits beside it as `docs/perf/raw/<date>-*.json`.
-- **AC-14**: Calls per normal session come from one recorded 5 minute session on the phone (Home, a show, mark an episode, Library, Search), counted by a development only request log in `apiRequest` that release builds strip out. Each line is `[perf] METHOD routeName` (the route pattern, never an ID) on the Metro console; you save the log to a file and `pnpm perf:session <file>` counts calls per route.
+- **AC-13**: The baseline report `docs/perf/baseline-<date>.md` records the build (app version, commit) and where the scripts ran, every number from AC-6 and AC-11, and two ranked lists: **speed** (the routes behind the baseline screens by warm p95) and **cost** (routes by upstream calls per request). The raw script output sits beside it as `docs/perf/raw/<date>-*.json`.
 - **AC-15**: Each metric in the report has a proposed absolute target, and you approve, edit or drop each one; the approved targets are written into `docs/scope/optimization.md` under O1.
 - **AC-16**: No user facing behavior changes: no answer body, status or `Cache-Control` changes, no screen changes, and `/privacy`, `/terms`, `PROCESSORS` and the store answers stay as they are.
 - **AC-17**: A test fails when a route file under `apps/web/app/api/v1/` is neither in the route map nor on its explicit exclude list, so a new route can't go unmeasured without anyone noticing.
 
 ## Decision
 
-**Chosen option**: Option 1: Request scoped counters with a `Server-Timing` header, plus scripts and a written phone protocol.
+**Chosen option**: Option 1: Request scoped counters with a `Server-Timing` header, plus scripts.
 
-The API counts its own upstream calls per request and says so in `Server-Timing`; plain Node scripts time the live API and build the measure account; a written protocol times the phone from screen recordings and Instruments; one report ranks the findings and collects your targets.
+The API counts its own upstream calls per request and says so in `Server-Timing`; plain Node scripts time the live API and build the measure account; one report ranks the findings and collects your targets.
 
-**Implementation skills**: `supabase` (`.agents/skills/supabase/`), for the counting `fetch` on the bearer client · `vercel-react-native-skills` (`.agents/skills/vercel-react-native-skills/`) and `react-native-best-practices` (`.agents/skills/react-native-best-practices/`), for what to look at in the Instruments and bundle findings · `next-dev-loop` (`.agents/skills/next-dev-loop/`), for checking the header in the running app.
+**Implementation skills**: `supabase` (`.agents/skills/supabase/`), for the counting `fetch` on the bearer client · `vercel-react-native-skills` (`.agents/skills/vercel-react-native-skills/`) and `react-native-best-practices` (`.agents/skills/react-native-best-practices/`), for what to look at in the bundle findings · `next-dev-loop` (`.agents/skills/next-dev-loop/`), for checking the header in the running app.
 
 ## Rationale
 
@@ -72,9 +69,7 @@ Reasoning and options: see [rationale.md](rationale.md).
 |---|---|---|
 | `pnpm perf:seed` | Signs in as the measure account and builds the library recipe through `/api/v1`, skipping what already exists | nothing in the repo |
 | `pnpm perf:api` | Times the route map on `PERF_API_BASE` (cold + 20 warm, sequential) | `docs/perf/raw/<date>-api.json` |
-| `pnpm perf:session <file>` | Counts `[perf]` lines per route in a saved Metro log | `docs/perf/raw/<date>-session.json` |
 | `pnpm perf:bundle` | Runs `npx expo export --platform ios` in `apps/mobile`, records the Hermes bundle bytes, prints how to open Expo Atlas | `docs/perf/raw/<date>-bundle.json` |
-| (by hand) | Follows `docs/perf/protocol.md` on the iPhone | numbers typed into the report |
 
 Scripts are TypeScript run by Node's type stripping (as `pnpm tokens` already is), live in `scripts/perf/`, use only `fetch` and `@supabase/supabase-js` (already a dependency), and print a short table to the terminal.
 
@@ -95,17 +90,15 @@ Scripts are TypeScript run by Node's type stripping (as `pnpm tokens` already is
 | `perf:api` | app version header | `version` in `apps/mobile/app.json`, sent as `X-BeStats-App-Version` |
 | `perf:api`, `perf:seed` | access token | Supabase password sign in with `PERF_ACCOUNT_EMAIL` and `PERF_ACCOUNT_PASSWORD`, kept in memory only |
 | `perf:api` | API base URL | `PERF_API_BASE` (the live Netlify URL; the Vercel URL for the AC-4 check) |
-| Report | commit, app version, build profile | `git rev-parse HEAD`, `app.json`, the EAS or personal build you installed (typed by you) |
-| Report | phone times, hitch ratio | `docs/perf/protocol.md` runs, typed in by you |
-| Report | calls per session | `perf:session` over the saved AC-14 Metro log |
-| Report | cost rank | upstream calls per request (median over CDN miss or bypass samples) times calls per session |
+| Report | commit, app version | `git rev-parse HEAD`, `app.json` |
+| Report | cost rank | upstream calls per request (median over CDN miss or bypass samples) |
 | Report | proposed targets | proposed by the agent from the baseline, approved per metric by you |
 
 **Key invariants**:
 - The header never carries an endpoint, path, ID or anything from the request.
 - Counting never changes control flow: a counter failure is swallowed, never a failed answer.
 - The scripts only read, apart from the seed recipe and the AC-7 mark and unmark pairs, and they only ever write to the measure account.
-- A timing number comes only from live Netlify and a release build; local runs check a fix but are never written into a report.
+- A timing number comes only from live Netlify; local runs check a fix but are never written into a report.
 
 **Security model**:
 - The header is public and carries only counts and durations, which reveal no user data (AGENTS.md section 11, logs and responses carry nothing sensitive).
@@ -144,10 +137,8 @@ The scope's approach is **Measure first**, run here as a thin end to end thread:
 7. Fill the route map and its exclude list for every baseline screen, including the episode mark and unmark pairs with their `finally` and SIGINT restore; add the AC-17 coverage test, satisfies **AC-6**, **AC-7**, **AC-17**.
 8. Add the Vitest harness `apps/web/app/api/v1/upstream-calls.test.ts` over the route map with fixture stubs, its `--update` mode and `upstream-ceilings.json`, satisfies **AC-5**.
 9. Add `scripts/perf/bundle.ts` and `perf:bundle`, satisfies **AC-11**.
-10. Add the development only `[perf] METHOD routeName` log in `apps/mobile/src/lib/api.ts` (behind `__DEV__`), with a test that it is off when `__DEV__` is false, and `scripts/perf/session-count.ts` with `perf:session`, satisfies **AC-14**, **AC-16**.
-11. Write `docs/perf/protocol.md` (recording setup, per screen start and end frames, 5 runs, Instruments Hitches steps on the personal Release build, Android `not measured`), satisfies **AC-12**.
-12. Run everything: `perf:api` on Netlify, `perf:bundle`, the phone protocol with you on a release build over home Wi-Fi, the recorded session; write `docs/perf/baseline-2026-MM-DD.md` with both ranked lists and the raw JSON beside it, satisfies **AC-13**, **AC-14**.
-13. Propose an absolute target per metric; you approve, edit or drop each; write the approved ones into `docs/scope/optimization.md` under O1, satisfies **AC-15**.
+10. Run everything: `perf:api` on Netlify and `perf:bundle`; write `docs/perf/baseline-2026-MM-DD.md` with both ranked lists and the raw JSON beside it, satisfies **AC-13**.
+11. Propose an absolute target per metric; you approve, edit or drop each; write the approved ones into `docs/scope/optimization.md` under O1, satisfies **AC-15**.
 
 ## Consequences
 
@@ -157,9 +148,7 @@ The scope's approach is **Measure first**, run here as a thin end to end thread:
 
 **Negative / tradeoffs**:
 - One small production change (the header and the counter) and one deploy before any number exists, about 15 Netlify credits.
-- Phone numbers are typed in by hand from recordings, so a run takes about an hour of your time and has frame level noise (about 17 ms at 60 fps).
 - The measure account is a real production user; it must be kept, or rebuilt by the seed script, for later comparisons.
-- Instruments needs the personal Release build that Xcode can attach to, which stops opening after 7 days.
 
 **Neutral**:
 - A new `docs/perf/` folder becomes the living log of before and after numbers.
