@@ -331,3 +331,79 @@ jest.mock("@expo/ui/jetpack-compose/modifiers", () => ({
   size: () => ({}),
   fillMaxWidth: () => ({}),
 }));
+// The native header's search bar and toolbar draw in the navigation bar,
+// which a screen rendered alone in a test has none of. The stand ins draw
+// them inline: the search bar as a field named by its placeholder with a
+// Clear search button and the `setText` / `clearText` commands, the toolbar
+// buttons as pressables named by their label
+// (prompts/mobile-native-segmented-switch.md, part 2, decision 10).
+jest.mock("expo-router", () => {
+  const React = require("react");
+  const { Pressable, Text, TextInput, View } = require("react-native");
+  const actual = jest.requireActual("expo-router");
+  type MockSearchBarProps = {
+    ref?: { current: unknown };
+    placeholder?: string;
+    onChangeText?: (event: { nativeEvent: { text: string } }) => void;
+  };
+  function SearchBar({ ref, placeholder, onChangeText }: MockSearchBarProps) {
+    const [value, setValue] = React.useState("");
+    const change = (text: string) => {
+      setValue(text);
+      onChangeText?.({ nativeEvent: { text } });
+    };
+    React.useImperativeHandle(ref, () => ({
+      setText: (text: string) => setValue(text),
+      clearText: () => setValue(""),
+      focus: () => {},
+      blur: () => {},
+      toggleCancelButton: () => {},
+      cancelSearch: () => {},
+    }));
+    return React.createElement(
+      View,
+      null,
+      React.createElement(TextInput, {
+        accessibilityLabel: placeholder,
+        placeholder,
+        value,
+        onChangeText: change,
+      }),
+      value === ""
+        ? null
+        : React.createElement(
+            Pressable,
+            {
+              accessibilityRole: "button",
+              accessibilityLabel: "Clear search",
+              onPress: () => change(""),
+            },
+            React.createElement(Text, null, "Clear search"),
+          ),
+    );
+  }
+  function Toolbar({ children }: { children?: unknown }) {
+    return React.createElement(View, null, children);
+  }
+  Toolbar.Button = ({
+    accessibilityLabel,
+    onPress,
+  }: {
+    accessibilityLabel?: string;
+    onPress?: () => void;
+  }) =>
+    React.createElement(
+      Pressable,
+      { accessibilityRole: "button", accessibilityLabel, onPress },
+      React.createElement(Text, null, accessibilityLabel),
+    );
+  Toolbar.Label = ({ children }: { children?: string }) => children ?? null;
+  Toolbar.Badge = () => null;
+  Toolbar.Icon = () => null;
+  const Stack = Object.assign(
+    (props: object) => React.createElement(actual.Stack, props),
+    actual.Stack,
+    { SearchBar, Toolbar },
+  );
+  return { ...actual, Stack };
+});

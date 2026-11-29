@@ -13,9 +13,10 @@ import { SearchScreen } from "@/screens/search-screen";
 
 /**
  * covers: prompts/mobile-look-search.md, AC-2, and
- * prompts/mobile-media-switch-glass.md, Search follow up (the title field
- * pinned under the switch runs the title search after the pause, cuts text
- * past `MAX_QUERY_LENGTH`, and Clear search shows browse results again).
+ * prompts/mobile-native-segmented-switch.md, part 2, decision 10 (the
+ * native search bar, drawn inline by `jest.setup.ts`, runs the title search
+ * after the pause, cuts text past `MAX_QUERY_LENGTH`, and Clear search shows
+ * browse results again).
  */
 jest.mock("@/lib/session", () => ({
   useSession: () => ({ session: null }),

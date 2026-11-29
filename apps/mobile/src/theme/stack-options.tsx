@@ -79,7 +79,7 @@ export function largeTitleScreenOptions(title: string) {
 }
 
 /**
- * Home's, Search's and Library's header: none, since the pinned media
+ * Home's and Library's header: none, since the pinned media
  * switch takes the top of the screen (prompts/mobile-media-switch-glass.md,
  * decision 5). The title still names the screen for the back label of a
  * pushed title.
@@ -88,8 +88,20 @@ export function pinnedSwitchScreenOptions(title: string) {
   return { title, headerShown: false } as const;
 }
 
-/** Search's screen options; its title field sits under the switch. */
-export const SEARCH_SCREEN_OPTIONS = pinnedSwitchScreenOptions("Search");
+/**
+ * Search's header (prompts/mobile-native-segmented-switch.md, part 2,
+ * decision 10): the platform's own bar, titled Search, holding the native
+ * search bar (which on iOS 26 and later joins the Search tab) and the
+ * Filters toolbar button. It is clear over the page background, as the
+ * pinned switch's fade under it paints the bar colour; the switch sits
+ * below it (`usePinnedBar` with the header's height).
+ */
+export const SEARCH_SCREEN_OPTIONS = {
+  title: "Search",
+  headerShown: true,
+  ...BACKDROP_HEADER_OPTIONS,
+  headerTitleStyle: { fontFamily: FONT_FAMILY, fontWeight: "600" },
+} as const;
 
 /** Library's screen options. */
 export const LIBRARY_SCREEN_OPTIONS = pinnedSwitchScreenOptions("Library");
