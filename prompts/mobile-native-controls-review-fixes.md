@@ -67,11 +67,7 @@ pass) are out of scope here.
 
 ### Version
 
-Two bumps (0.0.101 and 0.0.102) are already on the branch and pushed. The rule wants the PR's last commit to be the bump. The approach depends on your answer:
-
-- (a) A normal `pnpm version:bump` to 0.0.103.
-- (b) A last commit that sets 0.0.101, so the PR raises the version once.
-- (c) A rebase that drops the 0.0.101 commit, followed by a force push.
+The PR raises the version once. On 2026-11-29 the owner asked for that, so every intermediate `chore(release)` commit (0.0.101 to 0.0.105) was dropped with a rebase and a force push, and one `pnpm version:bump` to 0.0.101 is the PR's last commit.
 
 ## Expected files
 
