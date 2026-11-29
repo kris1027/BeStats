@@ -4,6 +4,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Text } from "@/components/text";
 import { OFFLINE_BANNER_MESSAGE, useIsOffline } from "@/lib/offline";
+import { lengthToken } from "@/theme/token-vars";
+
+import { LiquidSurface } from "./native/liquid-surface";
 
 /**
  * The offline banner (spec 0033, AC-13; prompts/mobile-offline-about.md,
@@ -27,14 +30,18 @@ export function OfflineBanner() {
       className="bg-background px-4 pb-1"
       style={{ paddingTop: insets.top + 4 }}
     >
-      <View
+      {/* Liquid Glass where the phone has it, the panel plate elsewhere
+          (prompts/mobile-native-segmented-switch.md, part 2, decision 13). */}
+      <LiquidSurface
+        plate="panel"
+        radius={lengthToken("radius-panel")}
         accessibilityLiveRegion="polite"
-        className="rounded-2xl border border-border bg-glass-plate-panel px-4 py-2"
+        className="px-4 py-2"
       >
         <Text className="text-center text-sm text-text-secondary">
           {OFFLINE_BANNER_MESSAGE}
         </Text>
-      </View>
+      </LiquidSurface>
     </View>
   );
 }

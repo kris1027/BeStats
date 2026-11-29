@@ -10,7 +10,8 @@ import { formatCommunityRating } from "@/lib/community-rating";
 import { PILL_FONT_SCALE_CAP, PILL_RADIUS } from "@/theme/pill";
 import { tokenColor } from "@/theme/token-vars";
 
-import { GlassPlate, SURFACES } from "./glass/plate";
+import { SURFACES } from "./glass/plate";
+import { LiquidSurface } from "./native/liquid-surface";
 import { Text } from "./text";
 
 type PillProps = {
@@ -47,8 +48,16 @@ export function GlassPill({
   children,
 }: PillProps) {
   return (
-    <GlassPlate
+    // Liquid Glass where the phone has it, tinted the plate's dark so its
+    // white text keeps its contrast over bright artwork; a personal score's
+    // glass takes the personal cyan, as its rim did, so it never reads as a
+    // community rating (AGENTS.md section 9;
+    // prompts/mobile-native-segmented-switch.md, part 2, decision 13).
+    <LiquidSurface
       {...SURFACES[tone]}
+      tint={tokenColor(
+        tone === "score" ? "color-score-personal" : "color-glass-plate",
+      )}
       shadow
       radius={PILL_RADIUS}
       accessible={accessibilityLabel !== undefined}
@@ -64,7 +73,7 @@ export function GlassPill({
       >
         {children}
       </Text>
-    </GlassPlate>
+    </LiquidSurface>
   );
 }
 
