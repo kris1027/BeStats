@@ -7,13 +7,6 @@ import { lengthToken, tokenColor } from "@/theme/token-vars";
 import { GlassPlate } from "./glass/plate";
 import { Notice } from "./notice";
 
-/**
- * The flat 44pt field the filters sheet's platform search still uses. Every
- * form field goes through `FormField` below instead.
- */
-export const INPUT_CLASS =
-  "min-h-11 rounded-2xl border-[1.5px] border-input bg-glass-plate px-4 text-base text-foreground";
-
 type FieldProps = Omit<
   ComponentProps<typeof TextInput>,
   "className" | "accessibilityLabel" | "accessibilityHint" | "secureTextEntry"

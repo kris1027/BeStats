@@ -104,15 +104,14 @@ const TEXT: TokenName[] = [
 ];
 
 /**
- * What can sit behind each role. Panels and controls sit on the page; the
- * filters sheet is a full screen modal over its own page background (the
- * score sheet is the system's), and the
- * toast over screen content, artwork included, with no dimming at all.
+ * What can sit behind each role. Panels and controls sit on the page, and
+ * the toast over screen content, artwork included, with no dimming at all.
+ * Sheets are the system's (prompts/mobile-native-segmented-switch.md,
+ * part 2), so no plate role draws one.
  */
 const ROLES: { role: PlateRole; behind: Rgb; text: TokenName[] }[] = [
   { role: "control", behind: PEAK, text: TEXT },
   { role: "panel", behind: PEAK, text: TEXT },
-  { role: "sheet", behind: PEAK, text: TEXT },
   { role: "float", behind: WHITE, text: TEXT },
   {
     role: "score",

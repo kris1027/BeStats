@@ -104,6 +104,72 @@ jest.mock("@expo/ui/swift-ui", () => {
     HStack: Box,
     Grid,
     Spacer: () => null,
+    Image: () => null,
+    Form: Box,
+    Section: ({
+      title,
+      footer,
+      children,
+    }: {
+      title?: string;
+      footer?: unknown;
+      children?: unknown;
+    }) =>
+      React.createElement(
+        View,
+        null,
+        title
+          ? React.createElement(Text, { accessibilityRole: "header" }, title)
+          : null,
+        children,
+        footer ?? null,
+      ),
+    ProgressView: ({ modifiers }: { modifiers?: MockModifier[] }) => {
+      const { ActivityIndicator } = require("react-native");
+      return React.createElement(ActivityIndicator, {
+        accessibilityLabel: read(modifiers, "accessibilityLabel"),
+      });
+    },
+    Toggle: ({
+      label,
+      isOn,
+      onIsOnChange,
+      modifiers,
+    }: {
+      label?: string;
+      isOn?: boolean;
+      onIsOnChange?: (next: boolean) => void;
+      modifiers?: MockModifier[];
+    }) => {
+      const disabled = Boolean(read(modifiers, "disabled"));
+      return React.createElement(
+        Pressable,
+        {
+          accessibilityRole: "checkbox",
+          accessibilityLabel: label,
+          accessibilityState: { checked: Boolean(isOn), disabled },
+          disabled,
+          onPress: () => onIsOnChange?.(!isOn),
+        },
+        React.createElement(Text, null, label),
+      );
+    },
+    TextField: ({
+      placeholder,
+      onTextChange,
+      modifiers,
+    }: {
+      placeholder?: string;
+      onTextChange?: (text: string) => void;
+      modifiers?: MockModifier[];
+    }) => {
+      const { TextInput } = require("react-native");
+      return React.createElement(TextInput, {
+        accessibilityLabel: read(modifiers, "accessibilityLabel"),
+        placeholder,
+        onChangeText: onTextChange,
+      });
+    },
     BottomSheet: ({
       isPresented,
       children,
@@ -202,6 +268,7 @@ jest.mock("@expo/ui/swift-ui/modifiers", () => ({
   foregroundStyle: () => ({}),
   frame: () => ({}),
   padding: () => ({}),
+  scrollContentBackground: () => ({}),
   tint: () => ({}),
 }));
 // Material's dropdown menu (the Android card menu) is a native view. The

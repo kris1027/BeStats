@@ -1,12 +1,16 @@
+import type { CatalogRef } from "@bestats/core/search/params";
 import { render, screen, userEvent } from "@testing-library/react-native";
 import { useState } from "react";
 
-import { PlatformPicker } from "./platform-picker";
+import { ANY, type FiltersModel } from "./filters-model";
+import { NativeFiltersSheet } from "./filters-sheet";
 
 /**
  * covers: prompts/mobile-look-search.md, decision 3 and AC-4 (the web's
  * platforms list: the filter box, hidden ticks kept, the cap, and the
- * `No platforms match` and `Platforms unavailable` copy)
+ * `No platforms match` and `Platforms unavailable` copy), drawn by the
+ * native sheet's platforms view
+ * (prompts/mobile-native-segmented-switch.md, part 2, decision 9)
  */
 const PLATFORMS = [
   { id: 6, name: "PC (Microsoft Windows)" },
@@ -14,20 +18,51 @@ const PLATFORMS = [
   { id: 167, name: "PlayStation 5" },
 ];
 
+function platformsModel(
+  list: readonly CatalogRef[] | null,
+  selected: readonly number[],
+  max: number,
+  onToggle: (id: number) => void,
+): FiltersModel {
+  return {
+    visible: true,
+    onClose: () => {},
+    view: "platforms",
+    onOpenPlatforms: () => {},
+    onBack: () => {},
+    genres: { state: "loading" },
+    onToggleGenre: () => {},
+    platforms: {
+      summary: "Any platform",
+      failedMessage: list === null ? "Platforms unavailable" : null,
+      list,
+      selected,
+      max,
+      onToggle,
+    },
+    year: ANY,
+    years: [],
+    onYear: () => {},
+    rating: ANY,
+    ratings: [],
+    onRating: () => {},
+    ratingNote: null,
+    canClear: false,
+    onClear: () => {},
+  };
+}
+
 function Harness({ max = 20 }: { max?: number }) {
   const [selected, setSelected] = useState<number[]>([]);
   return (
-    <PlatformPicker
-      platforms={PLATFORMS}
-      selected={selected}
-      max={max}
-      onToggle={(id) =>
+    <NativeFiltersSheet
+      model={platformsModel(PLATFORMS, selected, max, (id) =>
         setSelected((current) =>
           current.includes(id)
             ? current.filter((value) => value !== id)
             : [...current, id],
-        )
-      }
+        ),
+      )}
     />
   );
 }
@@ -71,12 +106,7 @@ test("at the cap the unticked rows are disabled and Up to N says why", async () 
 
 test("a failed list reads Platforms unavailable, never an empty list", async () => {
   await render(
-    <PlatformPicker
-      platforms={null}
-      selected={[]}
-      max={20}
-      onToggle={() => {}}
-    />,
+    <NativeFiltersSheet model={platformsModel(null, [], 20, () => {})} />,
   );
   expect(screen.getByText("Platforms unavailable")).toBeOnTheScreen();
   expect(screen.queryByText("No platforms match")).toBeNull();
