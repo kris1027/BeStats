@@ -4,6 +4,7 @@ import type { Database } from "@bestats/core/supabase/database.types";
 import { createClient } from "@supabase/supabase-js";
 
 import { getPublicEnv } from "@/lib/env";
+import { countingFetch } from "@/lib/perf/upstream-count";
 import { withJwtSkewRetry } from "@/lib/supabase/jwt-skew-retry";
 import type { TrackingClient } from "@/lib/tracking/commands/run";
 
@@ -68,7 +69,9 @@ export async function verifyBearer(
           detectSessionInUrl: false,
         },
         global: {
-          fetch: withJwtSkewRetry(fetch),
+          // Counted inside the skew retry, so each attempt is a call; token
+          // checks count under `auth`, queries under `db` (spec 0037).
+          fetch: withJwtSkewRetry(countingFetch(fetch)),
           headers: { Authorization: `Bearer ${token}` },
         },
       },
