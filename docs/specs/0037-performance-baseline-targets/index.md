@@ -2,6 +2,7 @@
 
 **Date**: 2026-11-29
 **Status**: In Progress
+**Amended**: 2026-11-29. Real phone checks are out of scope by your call: the phone numbers of AC-12 and AC-13, the recorded session of AC-14 and the release build check of AC-16 are not run. `docs/perf/protocol.md` and `pnpm perf:session` stay for a later run. The baseline and the targets cover the live API, the upstream call counts and the bundle only.
 
 ## Summary
 
