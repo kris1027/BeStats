@@ -127,7 +127,9 @@ function ScrollState({
 /**
  * The type's pages as the platform's segmented control, core's pages by
  * core's names (prompts/mobile-native-segmented-switch.md, part 2, decision
- * 6), at the default size so it reads as a level below the media switch.
+ * 6), `large` so each segment keeps the 44pt touch target (AGENTS.md
+ * section 3) while still reading as a level below the `extraLarge` media
+ * switch.
  */
 function PageSegments({
   type,

@@ -19,7 +19,12 @@ import {
 
 import { tokenColor } from "@/theme/token-vars";
 
-import { SCORES, type ScoreSheetProps, scoreLabel } from "./score-sheet-props";
+import {
+  clearRatingLabel,
+  SCORES,
+  type ScoreSheetProps,
+  scoreLabel,
+} from "./score-sheet-props";
 
 const ROWS = [SCORES.slice(0, 5), SCORES.slice(5)];
 
@@ -113,7 +118,10 @@ export function ScoreSheet({
             <OutlinedButton
               onClick={onClear}
               colors={{ contentColor: tokenColor("color-foreground") }}
-              modifiers={[fillMaxWidth()]}
+              modifiers={[
+                fillMaxWidth(),
+                semantics({ contentDescription: clearRatingLabel(title) }),
+              ]}
             >
               <Text>{CLEAR_RATING_LABEL}</Text>
             </OutlinedButton>

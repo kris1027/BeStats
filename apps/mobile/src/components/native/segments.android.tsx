@@ -4,7 +4,7 @@ import {
   SingleChoiceSegmentedButtonRow,
   Text,
 } from "@expo/ui/jetpack-compose";
-import { fillMaxWidth } from "@expo/ui/jetpack-compose/modifiers";
+import { fillMaxWidth, semantics } from "@expo/ui/jetpack-compose/modifiers";
 
 import { tokenColor } from "@/theme/token-vars";
 
@@ -15,9 +15,11 @@ import type { SegmentsProps } from "./segment-options";
  * buttons (prompts/mobile-native-segmented-switch.md, part 1 decisions 1, 2
  * and 5): text segments in the app's neutral tokens, never the primary
  * cyan. Compose keeps each button's touch area at least 48dp, above the
- * 44pt rule (AGENTS.md section 3).
+ * 44pt rule (AGENTS.md section 3). The row carries the group's name, as
+ * the iOS picker's label does, so TalkBack names what the choice is.
  */
 export function Segments<T extends string>({
+  label,
   options,
   value,
   onChange,
@@ -36,7 +38,9 @@ export function Segments<T extends string>({
       matchContents={{ vertical: true }}
       style={{ width: "100%" }}
     >
-      <SingleChoiceSegmentedButtonRow modifiers={[fillMaxWidth()]}>
+      <SingleChoiceSegmentedButtonRow
+        modifiers={[fillMaxWidth(), semantics({ contentDescription: label })]}
+      >
         {options.map((option) => (
           <SegmentedButton
             key={option.value}

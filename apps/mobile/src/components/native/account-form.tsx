@@ -53,7 +53,7 @@ export function AccountForm({ model }: { model: AccountFormModel }) {
           <Section>
             <Text
               modifiers={[
-                font({ size: 20, weight: "bold" }),
+                font({ textStyle: "title3", weight: "bold" }),
                 accessibilityAddTraits(["isHeader"]),
               ]}
             >
@@ -90,7 +90,7 @@ function Who({
   return (
     <Section>
       <VStack alignment="leading" spacing={2}>
-        <Text modifiers={[font({ size: 17, weight: "bold" })]}>
+        <Text modifiers={[font({ textStyle: "headline", weight: "bold" })]}>
           {model.name}
         </Text>
         {model.email ? (

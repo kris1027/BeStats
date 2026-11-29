@@ -19,6 +19,7 @@ import {
   accessibilityAddTraits,
   accessibilityLabel,
   buttonStyle,
+  controlSize,
   disabled,
   font,
   foregroundStyle,
@@ -74,6 +75,7 @@ export function NativeFiltersSheet({ model }: { model: FiltersModel }) {
                 onPress={model.onBack}
                 modifiers={[
                   buttonStyle(buttonLook(false)),
+                  controlSize("large"),
                   accessibilityLabel("Back to filters"),
                 ]}
               >
@@ -82,7 +84,7 @@ export function NativeFiltersSheet({ model }: { model: FiltersModel }) {
             ) : null}
             <Text
               modifiers={[
-                font({ size: 22, weight: "bold" }),
+                font({ textStyle: "title2", weight: "bold" }),
                 accessibilityAddTraits(["isHeader"]),
               ]}
             >
@@ -92,7 +94,7 @@ export function NativeFiltersSheet({ model }: { model: FiltersModel }) {
             <Button
               label="Done"
               onPress={model.onClose}
-              modifiers={[buttonStyle(buttonLook(false))]}
+              modifiers={[buttonStyle(buttonLook(false)), controlSize("large")]}
             />
           </HStack>
           {platformsView && model.platforms ? (

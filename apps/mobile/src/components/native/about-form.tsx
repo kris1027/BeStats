@@ -47,7 +47,7 @@ export function AboutForm(props: AboutFormProps) {
         <Section>
           <Text
             modifiers={[
-              font({ size: 28, weight: "bold" }),
+              font({ textStyle: "title", weight: "bold" }),
               accessibilityAddTraits(["isHeader"]),
             ]}
           >

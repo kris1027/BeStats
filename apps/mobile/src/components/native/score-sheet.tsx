@@ -15,6 +15,7 @@ import {
   buttonStyle,
   controlSize,
   disabled,
+  dynamicTypeSize,
   font,
   foregroundStyle,
   frame,
@@ -24,7 +25,12 @@ import {
 
 import { tokenColor } from "@/theme/token-vars";
 
-import { SCORES, type ScoreSheetProps, scoreLabel } from "./score-sheet-props";
+import {
+  clearRatingLabel,
+  SCORES,
+  type ScoreSheetProps,
+  scoreLabel,
+} from "./score-sheet-props";
 import { buttonLook } from "./system-glass";
 
 const ROWS = [SCORES.slice(0, 5), SCORES.slice(5)];
@@ -69,7 +75,7 @@ export function ScoreSheet({
           <HStack>
             <Text
               modifiers={[
-                font({ size: 22, weight: "bold" }),
+                font({ textStyle: "title2", weight: "bold" }),
                 accessibilityAddTraits(["isHeader"]),
               ]}
             >
@@ -79,7 +85,7 @@ export function ScoreSheet({
             <Button
               label="Done"
               onPress={onClose}
-              modifiers={[buttonStyle(buttonLook(false))]}
+              modifiers={[buttonStyle(buttonLook(false)), controlSize("large")]}
             />
           </HStack>
           {unavailableNote ? (
@@ -91,7 +97,13 @@ export function ScoreSheet({
               {unavailableNote}
             </Text>
           ) : null}
-          <Grid horizontalSpacing={8} verticalSpacing={8}>
+          <Grid
+            horizontalSpacing={8}
+            verticalSpacing={8}
+            // Fixed height buttons: the digits grow, then stop where five
+            // still fit a row (apps/mobile/AGENTS.md, Styling).
+            modifiers={[dynamicTypeSize({ max: "accessibility1" })]}
+          >
             {ROWS.map((row) => (
               <Grid.Row key={row[0]}>
                 {row.map((value) => {
@@ -118,7 +130,7 @@ export function ScoreSheet({
                     >
                       <Text
                         modifiers={[
-                          font({ size: 17, weight: "semibold" }),
+                          font({ textStyle: "headline" }),
                           frame({
                             maxWidth: Number.POSITIVE_INFINITY,
                             minHeight: 32,
@@ -140,7 +152,7 @@ export function ScoreSheet({
               modifiers={[
                 buttonStyle(buttonLook(false)),
                 controlSize("large"),
-                accessibilityLabel(`${CLEAR_RATING_LABEL} for ${title}`),
+                accessibilityLabel(clearRatingLabel(title)),
               ]}
             />
           ) : null}
