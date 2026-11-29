@@ -11,7 +11,7 @@ import {
 import { Text } from "@/components/text";
 import { sizedImageUri } from "@/lib/images";
 
-import { GlassButton } from "./glass-button";
+import { PlatformButton } from "./native/platform-button";
 
 const THUMB_WIDTH = 240;
 
@@ -92,7 +92,7 @@ export function ScreenshotRow({
             )}
           />
           <View className="absolute right-4 top-14">
-            <GlassButton label="Close" onPress={() => setOpen(null)} />
+            <PlatformButton label="Close" onPress={() => setOpen(null)} />
           </View>
         </View>
       </Modal>

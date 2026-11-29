@@ -21,7 +21,7 @@ import type { ReactNode } from "react";
 import { tokenColor } from "@/theme/token-vars";
 
 import { DecorativeIcon } from "./decorative-icon";
-import type { GlassButtonProps } from "./glass-button-props";
+import type { PlatformButtonProps } from "./platform-button-props";
 import { buttonLook } from "./system-glass";
 
 /**
@@ -35,9 +35,12 @@ import { buttonLook } from "./system-glass";
  * tall (AGENTS.md section 3), and the label stops growing at
  * `accessibility1`, as the pill cap did. An icon stays React Native (the
  * app's SVG marks) inside `RNHostView`, hidden from screen readers since the
- * label names it.
+ * label names it. Named for what it is on both platforms (glass on iOS,
+ * Material on Android), and imported from here directly, with no
+ * pass-through component (prompts/mobile-native-controls-review-fixes.md,
+ * decisions 12 and 13).
  */
-export function NativeGlassButton({
+export function PlatformButton({
   label,
   onPress,
   accessibilityLabel: spoken,
@@ -48,7 +51,7 @@ export function NativeGlassButton({
   icon,
   iconAfter,
   score,
-}: GlassButtonProps) {
+}: PlatformButtonProps) {
   const prominent = variant === "primary" || Boolean(pressed);
   const fill = score
     ? tokenColor("color-score-personal")

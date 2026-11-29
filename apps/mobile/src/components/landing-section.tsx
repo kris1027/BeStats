@@ -11,7 +11,7 @@ import { communityRatingText } from "@/lib/community-rating";
 import { isAccessibilityTextSize } from "@/theme/font-scale";
 
 import { cardDateLabel } from "./dated-card";
-import { GlassButton } from "./glass-button";
+import { PlatformButton } from "./native/platform-button";
 import { cardHref, PosterCard } from "./poster-card";
 import { PosterRowSkeleton } from "./skeleton";
 
@@ -111,7 +111,7 @@ export function LandingSection({ list, count, variant, label, blurb }: Props) {
           <Text className="text-text-secondary">
             Couldn't load {list.rowTitle}
           </Text>
-          <GlassButton label="Try again" onPress={() => query.refetch()} />
+          <PlatformButton label="Try again" onPress={() => query.refetch()} />
         </View>
       ) : items.length === 0 ? (
         <Text className="px-4 text-sm text-muted-foreground">

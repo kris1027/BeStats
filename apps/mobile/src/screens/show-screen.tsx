@@ -20,8 +20,8 @@ import { Pressable, View } from "react-native";
 import { CastRow } from "@/components/cast-row";
 import { CatalogNotice } from "@/components/catalog-notice";
 import { DetailHeader } from "@/components/detail-header";
-import { GlassButton } from "@/components/glass-button";
 import { RatingStar } from "@/components/glass-pill";
+import { PlatformButton } from "@/components/native/platform-button";
 import { RatingLine, ratedCount } from "@/components/rating-line";
 import { Text } from "@/components/text";
 import {
@@ -175,7 +175,7 @@ function ShowTracking({
   return (
     <View className="gap-3">
       <View className="flex-row">
-        <GlassButton
+        <PlatformButton
           label={
             state.tracked
               ? SHOW_TRACKING_COPY.tracking

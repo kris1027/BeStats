@@ -14,9 +14,9 @@ import {
 } from "react-native";
 import { LoadingState, SignedOutState } from "@/components/centered-state";
 import { FormField } from "@/components/form-field";
-import { GlassButton } from "@/components/glass-button";
 import { GlassPanel } from "@/components/glass-panel";
 import { TriangleAlertIcon } from "@/components/icons";
+import { PlatformButton } from "@/components/native/platform-button";
 import { Notice } from "@/components/notice";
 import { Text } from "@/components/text";
 import { useToast } from "@/components/toast";
@@ -135,7 +135,7 @@ export function DeleteAccountScreen() {
           spellCheck={false}
         />
         {error ? <Notice tone="error" message={error} /> : null}
-        <GlassButton
+        <PlatformButton
           variant="destructive"
           label={DELETE_ACCOUNT_COPY.button}
           disabled={!armed}

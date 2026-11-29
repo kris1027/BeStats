@@ -17,7 +17,7 @@ import { useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 import { AuthIntro } from "@/components/auth-intro";
 import { FormAlert, FormField } from "@/components/form-field";
-import { GlassButton } from "@/components/glass-button";
+import { PlatformButton } from "@/components/native/platform-button";
 import { Notice } from "@/components/notice";
 import { authErrorOutcome } from "@/lib/auth-errors";
 import { getPublicEnv } from "@/lib/env";
@@ -106,19 +106,19 @@ export default function SignIn() {
           onSubmitEditing={submit}
         />
         {emailDelivery === "on" ? (
-          <GlassButton
+          <PlatformButton
             label="Forgot password?"
             onPress={() => router.push("/forgot-password")}
           />
         ) : null}
         <FormAlert state={state} />
-        <GlassButton
+        <PlatformButton
           variant="primary"
           label={SIGN_IN_ACTION_LABEL}
           busy={busy}
           onPress={submit}
         />
-        <GlassButton
+        <PlatformButton
           label={ACCOUNT_COPY.createAccount}
           onPress={() => router.replace("/sign-up")}
         />

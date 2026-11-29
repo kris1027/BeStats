@@ -13,7 +13,7 @@ import { Text } from "@/components/text";
 import { lengthToken, tokenColor } from "@/theme/token-vars";
 
 import { GlassPlate } from "./glass/plate";
-import { GlassButton } from "./glass-button";
+import { PlatformButton } from "./native/platform-button";
 import {
   AccountSkeleton,
   PageSkeleton,
@@ -127,7 +127,7 @@ export function StatePanel({
         </View>
         {way ? (
           <View className="pt-1">
-            <GlassButton label={way.label} onPress={way.onPress} />
+            <PlatformButton label={way.label} onPress={way.onPress} />
           </View>
         ) : null}
       </GlassPlate>

@@ -15,10 +15,9 @@ import { JUSTWATCH_ATTRIBUTION } from "@bestats/core/legal/operator";
 import { Image } from "expo-image";
 import type { ReactNode } from "react";
 import { FlatList, Pressable, View } from "react-native";
-
-import { GlassButton } from "@/components/glass-button";
 import { GlassPill } from "@/components/glass-pill";
 import { ExternalLinkIcon, PlayIcon } from "@/components/icons";
+import { PlatformButton } from "@/components/native/platform-button";
 import { PosterCard } from "@/components/poster-card";
 import { PosterRowSkeleton, Skeleton } from "@/components/skeleton";
 import { Text } from "@/components/text";
@@ -63,7 +62,7 @@ export function TrailerButton({
   if (url === null) return null;
   return (
     <View className="flex-row">
-      <GlassButton
+      <PlatformButton
         label="Trailer"
         accessibilityLabel={`Play the ${title} trailer on YouTube`}
         icon={<PlayIcon size={16} color={tokenColor("color-foreground")} />}
@@ -104,7 +103,7 @@ function SectionError({
       <Text className="text-text-secondary">
         Couldn't load {what} from {source}.
       </Text>
-      <GlassButton label="Try again" onPress={() => retry()} />
+      <PlatformButton label="Try again" onPress={() => retry()} />
     </View>
   );
 }

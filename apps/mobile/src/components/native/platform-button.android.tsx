@@ -13,7 +13,7 @@ import type { ReactNode } from "react";
 import { tokenColor } from "@/theme/token-vars";
 
 import { DecorativeIcon } from "./decorative-icon";
-import type { GlassButtonProps } from "./glass-button-props";
+import type { PlatformButtonProps } from "./platform-button-props";
 
 /**
  * The app's button on Android, Material 3's own
@@ -23,7 +23,7 @@ import type { GlassButtonProps } from "./glass-button-props";
  * otherwise, the destructive token's text for a destructive one. Material
  * keeps the touch area at least 48dp.
  */
-export function NativeGlassButton({
+export function PlatformButton({
   label,
   onPress,
   accessibilityLabel: spoken,
@@ -34,7 +34,7 @@ export function NativeGlassButton({
   icon,
   iconAfter,
   score,
-}: GlassButtonProps) {
+}: PlatformButtonProps) {
   const filled = variant === "primary" || Boolean(pressed) || Boolean(score);
   const enabled = !(off || busy);
   const content = (

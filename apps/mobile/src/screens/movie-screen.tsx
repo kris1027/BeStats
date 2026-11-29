@@ -22,8 +22,8 @@ import { View } from "react-native";
 import { CastRow } from "@/components/cast-row";
 import { CatalogNotice } from "@/components/catalog-notice";
 import { DetailHeader } from "@/components/detail-header";
-import { GlassButton } from "@/components/glass-button";
 import { RatingStar } from "@/components/glass-pill";
+import { PlatformButton } from "@/components/native/platform-button";
 import { ScoreSheet } from "@/components/native/score-sheet";
 import { Text } from "@/components/text";
 import {
@@ -179,7 +179,7 @@ function MovieTracking({
   });
 
   const planPill = (
-    <GlassButton
+    <PlatformButton
       label={
         state.planned
           ? MOVIE_TRACKING_LABELS.planned
@@ -202,7 +202,7 @@ function MovieTracking({
       <View className="flex-row flex-wrap items-center gap-2">
         {planPill}
         {planOnly ? null : (
-          <GlassButton
+          <PlatformButton
             label={
               watched
                 ? MOVIE_TRACKING_LABELS.watched
@@ -223,7 +223,7 @@ function MovieTracking({
           />
         )}
         {watched ? (
-          <GlassButton
+          <PlatformButton
             label={formatPersonalScore(state.rating)}
             score
             icon={<RatingStar tone="personal" />}

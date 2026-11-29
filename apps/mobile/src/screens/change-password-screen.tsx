@@ -17,7 +17,7 @@ import {
 } from "react-native";
 import { LoadingState, SignedOutState } from "@/components/centered-state";
 import { FormAlert, FormField } from "@/components/form-field";
-import { GlassButton } from "@/components/glass-button";
+import { PlatformButton } from "@/components/native/platform-button";
 import { Text } from "@/components/text";
 import { useToast } from "@/components/toast";
 import { changePassword } from "@/lib/password";
@@ -143,7 +143,7 @@ export function ChangePasswordScreen() {
           onSubmitEditing={submit}
         />
         <FormAlert state={state} />
-        <GlassButton
+        <PlatformButton
           variant="primary"
           label={CHANGE_PASSWORD_COPY.button}
           busy={busy}

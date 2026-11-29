@@ -33,10 +33,10 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LoadingState, StatePanel } from "@/components/centered-state";
-import { GlassButton } from "@/components/glass-button";
 import { GRID, gridCardWidth } from "@/components/grid-layout";
 import { LibraryCard } from "@/components/library-card";
 import { MediaSwitchView } from "@/components/media-switch";
+import { PlatformButton } from "@/components/native/platform-button";
 import { Segments } from "@/components/native/segments";
 import { PinnedBar, usePinnedBar } from "@/components/pinned-bar";
 import { PosterCardSkeleton } from "@/components/skeleton";
@@ -265,7 +265,7 @@ export function LibraryScreen() {
           <Text className="text-sm text-text-secondary">
             {LIBRARY_NOTES.failed(first.failedCount, type)}
           </Text>
-          <GlassButton label="Retry" onPress={() => query.refetch()} />
+          <PlatformButton label="Retry" onPress={() => query.refetch()} />
         </View>
       ) : null}
     </View>
@@ -320,7 +320,7 @@ export function LibraryScreen() {
           ) : nextFailed ? (
             <View accessibilityRole="alert" className="items-center gap-3 py-6">
               <Text className="text-text-secondary">{LIBRARY_LIST_FAILED}</Text>
-              <GlassButton
+              <PlatformButton
                 label="Retry"
                 onPress={() => query.fetchNextPage()}
               />

@@ -25,7 +25,7 @@ import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 import { AuthIntro } from "@/components/auth-intro";
 import { FormAlert, FormField } from "@/components/form-field";
-import { GlassButton } from "@/components/glass-button";
+import { PlatformButton } from "@/components/native/platform-button";
 import { profileKey, putUsername } from "@/lib/account";
 import { ApiError } from "@/lib/api";
 import { newPasswordFailure } from "@/lib/auth-errors";
@@ -168,12 +168,12 @@ export default function SignUp() {
         />
         <FormAlert state={state} />
         {registered ? (
-          <GlassButton
+          <PlatformButton
             label={ACCOUNT_COPY.signInInstead}
             onPress={() => router.replace("/sign-in")}
           />
         ) : null}
-        <GlassButton
+        <PlatformButton
           variant="primary"
           label="Create account"
           busy={busy}

@@ -44,9 +44,9 @@ import {
   SeasonSkeleton,
 } from "@/components/episode-row";
 import { Rim } from "@/components/glass/rim";
-import { GlassButton } from "@/components/glass-button";
 import { RatingStar } from "@/components/glass-pill";
 import { WatchedIcon } from "@/components/icons";
+import { PlatformButton } from "@/components/native/platform-button";
 import { ScoreSheet } from "@/components/native/score-sheet";
 import { RatingLine, ratedCount } from "@/components/rating-line";
 import { SeasonNav } from "@/components/season-nav";
@@ -338,14 +338,14 @@ function SeasonTracking({
       <View className="gap-3">
         <View className="flex-row flex-wrap items-center gap-3">
           {summary.state === "none_aired" ? (
-            <GlassButton
+            <PlatformButton
               label={SEASON_PAGE_COPY.nothingAired}
               accessibilityLabel={`Mark ${season.name} watched: ${SEASON_PAGE_COPY.nothingAired.toLowerCase()}`}
               disabled
               onPress={() => {}}
             />
           ) : (
-            <GlassButton
+            <PlatformButton
               label={
                 seasonWatched
                   ? SEASON_PAGE_COPY.seasonWatched
@@ -429,7 +429,7 @@ function SeasonTracking({
                 </Text>
               ) : (
                 <View className="flex-row flex-wrap gap-2">
-                  <GlassButton
+                  <PlatformButton
                     label={
                       shown.watched
                         ? SEASON_PAGE_COPY.watched
@@ -443,7 +443,7 @@ function SeasonTracking({
                     disabled={!view.canMark}
                     onPress={toggleWatched}
                   />
-                  <GlassButton
+                  <PlatformButton
                     label={formatPersonalScore(shown.rating)}
                     score
                     icon={<RatingStar tone="personal" />}

@@ -8,7 +8,7 @@ import { ActivityIndicator, View } from "react-native";
 import { CatalogNotice } from "@/components/catalog-notice";
 import { LoadingState, StatePanel } from "@/components/centered-state";
 import { cardDateLabel } from "@/components/dated-card";
-import { GlassButton } from "@/components/glass-button";
+import { PlatformButton } from "@/components/native/platform-button";
 import { PosterGrid } from "@/components/poster-grid";
 import { Text } from "@/components/text";
 import { ApiError } from "@/lib/api";
@@ -104,7 +104,7 @@ export function CatalogListScreen({ list }: { list: CatalogList }) {
                 <Text className="text-text-secondary">
                   {source} didn't respond. Try again in a moment.
                 </Text>
-                <GlassButton
+                <PlatformButton
                   label="Try again"
                   onPress={() => query.fetchNextPage()}
                 />

@@ -17,7 +17,7 @@ import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { AuthIntro } from "@/components/auth-intro";
 import { FormAlert, FormField } from "@/components/form-field";
-import { GlassButton } from "@/components/glass-button";
+import { PlatformButton } from "@/components/native/platform-button";
 import { Notice } from "@/components/notice";
 import { authErrorOutcome } from "@/lib/auth-errors";
 import { getPublicEnv } from "@/lib/env";
@@ -116,7 +116,7 @@ export default function ForgotPassword() {
         />
         <FormAlert state={state} />
         {sent ? <Notice message={RESET_REQUESTED_MESSAGE} /> : null}
-        <GlassButton
+        <PlatformButton
           variant="primary"
           label="Send the reset link"
           busy={busy}

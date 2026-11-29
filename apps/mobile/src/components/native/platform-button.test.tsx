@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react-native";
 
 import { tokenColor } from "@/theme/token-vars";
 
-import { GlassButton } from "./glass-button";
+import { PlatformButton } from "./platform-button";
 
 /**
  * covers: prompts/mobile-web-parity-foundation.md, AC-4, now drawn by the
@@ -12,25 +12,25 @@ import { GlassButton } from "./glass-button";
  * keeps the system's look, and a toggle that is on reads as selected.
  */
 test("a score button takes the personal cyan", async () => {
-  await render(<GlassButton label="8" score onPress={() => {}} />);
+  await render(<PlatformButton label="8" score onPress={() => {}} />);
   expect(screen.getByRole("button", { name: "8" }).props.tint).toBe(
     tokenColor("color-score-personal"),
   );
 });
 
 test("a plain button keeps the system's look", async () => {
-  await render(<GlassButton label="Plan" onPress={() => {}} />);
+  await render(<PlatformButton label="Plan" onPress={() => {}} />);
   expect(
     screen.getByRole("button", { name: "Plan" }).props.tint,
   ).toBeUndefined();
 });
 
 test("a toggle that is on reads as selected", async () => {
-  await render(<GlassButton label="Watched" pressed onPress={() => {}} />);
+  await render(<PlatformButton label="Watched" pressed onPress={() => {}} />);
   expect(screen.getByRole("button", { name: "Watched" })).toBeSelected();
 });
 
 test("a busy button is disabled and keeps its name", async () => {
-  await render(<GlassButton label="Save" busy onPress={() => {}} />);
+  await render(<PlatformButton label="Save" busy onPress={() => {}} />);
   expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
 });

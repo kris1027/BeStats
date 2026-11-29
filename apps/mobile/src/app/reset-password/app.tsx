@@ -22,7 +22,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { AuthIntro } from "@/components/auth-intro";
 import { LoadingState } from "@/components/centered-state";
 import { FormAlert, FormField } from "@/components/form-field";
-import { GlassButton } from "@/components/glass-button";
+import { PlatformButton } from "@/components/native/platform-button";
 import { Notice } from "@/components/notice";
 import { newPasswordFailure } from "@/lib/auth-errors";
 import { getPublicEnv } from "@/lib/env";
@@ -90,7 +90,7 @@ export default function AppResetPassword() {
           tone="error"
           message={AUTH_MESSAGES[AUTH_OUTCOME.invalidLink]}
         />
-        <GlassButton
+        <PlatformButton
           variant="primary"
           label="Request a new reset link"
           onPress={() => router.replace("/forgot-password")}
@@ -153,7 +153,7 @@ export default function AppResetPassword() {
           onSubmitEditing={submit}
         />
         <FormAlert state={state} />
-        <GlassButton
+        <PlatformButton
           variant="primary"
           label="Set new password"
           busy={busy}

@@ -4,7 +4,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 
 import { tokenColor } from "@/theme/token-vars";
 
-import { GlassButton } from "./glass-button";
+import { PlatformButton } from "./native/platform-button";
 
 type SeasonLink = { seasonNumber: number; name: string };
 
@@ -32,7 +32,7 @@ export function SeasonNav({
   return (
     <View className="flex-row flex-wrap justify-between gap-2">
       {previous ? (
-        <GlassButton
+        <PlatformButton
           label={previous.name}
           icon={
             <ChevronLeftIcon size={18} color={tokenColor("color-foreground")} />
@@ -44,7 +44,7 @@ export function SeasonNav({
         <View />
       )}
       {next ? (
-        <GlassButton
+        <PlatformButton
           label={next.name}
           icon={
             <ChevronRightIcon

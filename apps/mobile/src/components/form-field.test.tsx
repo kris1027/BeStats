@@ -22,7 +22,7 @@ test("hides a password until the eye shows it, and says which it will do", async
 
   await userEvent.press(screen.getByRole("button", { name: "Show password" }));
   expect(screen.getByLabelText("Password").props.secureTextEntry).toBe(false);
-  // The app's pressed toggle state (as GlassButton and the score sheet), the
+  // The app's pressed toggle state (as PlatformButton and the score sheet), the
   // web's `aria-pressed`.
   expect(screen.getByRole("button", { name: "Hide password" })).toBeSelected();
 });

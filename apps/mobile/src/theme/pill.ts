@@ -8,7 +8,7 @@ export const PILL_RADIUS = 999;
 /**
  * How far Dynamic Type may grow a pill-shaped control's label before it would
  * clip in its fixed height or cut into the round ends: the pills, the tab-like
- * toggles and `GlassButton` (apps/mobile/AGENTS.md, Styling; the plan's
+ * toggles and `PlatformButton` (apps/mobile/AGENTS.md, Styling; the plan's
  * decision 8, amended after the largest text pass in the simulator).
  */
 export const PILL_FONT_SCALE_CAP = 1.4;

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-/** What every button in the app takes (`components/glass-button.tsx`). */
-export type GlassButtonProps = {
+/** What every button in the app takes (`native/platform-button.tsx`). */
+export type PlatformButtonProps = {
   label: string;
   onPress: () => void;
   /** The screen reader name when it differs from the visible label. */

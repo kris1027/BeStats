@@ -18,8 +18,8 @@ import type { SearchBarCommands } from "react-native-screens";
 import { CatalogNotice } from "@/components/catalog-notice";
 import { LoadingState, StatePanel } from "@/components/centered-state";
 import { FiltersSheet } from "@/components/filters-sheet";
-import { GlassButton } from "@/components/glass-button";
 import { MediaSwitch } from "@/components/media-switch";
+import { PlatformButton } from "@/components/native/platform-button";
 import { PinnedBar, usePinnedBar } from "@/components/pinned-bar";
 import { PosterGrid } from "@/components/poster-grid";
 import { Text } from "@/components/text";
@@ -189,11 +189,11 @@ export function SearchScreen() {
       <Text className="text-text-secondary">
         {source} didn't respond. Try again in a moment.
       </Text>
-      <GlassButton label="Try again" onPress={() => query.fetchNextPage()} />
+      <PlatformButton label="Try again" onPress={() => query.fetchNextPage()} />
     </View>
   ) : filteredSearch && !ended ? (
     <View className="items-center py-6">
-      <GlassButton label="Load more" onPress={() => query.fetchNextPage()} />
+      <PlatformButton label="Load more" onPress={() => query.fetchNextPage()} />
     </View>
   ) : null;
 
