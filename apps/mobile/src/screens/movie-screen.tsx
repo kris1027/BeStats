@@ -20,7 +20,6 @@ import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { CastRow } from "@/components/cast-row";
-import { CatalogNotice } from "@/components/catalog-notice";
 import { DetailHeader } from "@/components/detail-header";
 import { RatingStar } from "@/components/glass-pill";
 import { PlatformButton } from "@/components/native/platform-button";
@@ -137,7 +136,6 @@ export function MovieScreen() {
           <View className="pt-6">
             <FactsPanel facts={movieFacts(detail)} />
           </View>
-          <CatalogNotice type="movie" />
         </TitleScroll>
       )}
     </TitleRead>

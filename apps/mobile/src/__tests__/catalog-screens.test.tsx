@@ -16,7 +16,7 @@ import { SearchScreen } from "@/screens/search-screen";
  * covers: prompts/mobile-app-shell-catalog.md decisions 4, 6 and 7: Home's
  * sections come from core's slots and one failed list stays in its section;
  * a list ends quietly at a 404; Search sends core's params and the media
- * switch moves Home and Search together; AC-14's catalog notice shows;
+ * switch moves Home and Search together; the catalog notice stays on About;
  * prompts/mobile-look-card-actions.md R1 and R6: signed in, Home's rows show
  * each card's own state from one `/me/titles` read per row
  */
@@ -129,7 +129,8 @@ test("Home shows every landing section of Shows, with the TMDB notice", async ()
     ).toBeOnTheScreen();
   }
   expect(screen.getByText("On TV today")).toBeOnTheScreen();
-  expect(screen.getByText(TMDB_APP_ATTRIBUTION)).toBeOnTheScreen();
+  // The catalog notice lives on About alone.
+  expect(screen.queryByText(TMDB_APP_ATTRIBUTION)).toBeNull();
   expect(mockFetchList).toHaveBeenCalledWith("tv", "airing-today", 1);
 });
 

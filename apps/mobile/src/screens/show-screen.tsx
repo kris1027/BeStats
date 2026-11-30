@@ -18,7 +18,6 @@ import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { View } from "react-native";
 import { CastRow } from "@/components/cast-row";
-import { CatalogNotice } from "@/components/catalog-notice";
 import { DetailHeader } from "@/components/detail-header";
 import { PlatformButton } from "@/components/native/platform-button";
 import { SeasonRows } from "@/components/native/season-rows";
@@ -149,7 +148,6 @@ export function ShowScreen() {
             <View className="pt-6">
               <FactsPanel facts={showFacts(detail)} />
             </View>
-            <CatalogNotice type="tv" />
           </TitleScroll>
         );
       }}

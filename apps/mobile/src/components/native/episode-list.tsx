@@ -44,7 +44,7 @@ import { SHEET_COPY } from "./sheet-copy";
 const SECONDARY = { type: "hierarchical", style: "secondary" } as const;
 const PERSONAL = tokenColor("color-score-personal");
 const CLEAR_ROW = listRowBackground(tokenColorAlpha("color-background", 0));
-/** The header and footer sit on the page, not in a row card. */
+/** The header and the empty panel sit on the page, not in a row card. */
 const BARE_ROW = [
   CLEAR_ROW,
   listRowInsets({ top: 0, leading: 0, bottom: 0, trailing: 0 }),
@@ -56,7 +56,7 @@ const DESTRUCTIVE_ROLE = "destructive" as const;
  * A season on iOS as one SwiftUI `List` (prompts/mobile-native-controls-part-3.md,
  * decisions 13 to 15): the header (React Native, so the poster, rating line
  * and Mark season watched stay the app's), then one native row per episode
- * with its still as a thumbnail, and the catalog notice. Signed in, a full
+ * with its still as a thumbnail. Signed in, a full
  * trailing swipe toggles Watched (only on an episode core lets you mark), a
  * leading swipe opens Rate, and a long press offers Watched or Unwatch,
  * Rate and Clear rating; each calls the same bound write as before, so its
@@ -66,7 +66,6 @@ export function EpisodeList({
   header,
   rows,
   empty,
-  footer,
   onRefresh,
 }: EpisodeListProps) {
   return (
@@ -99,11 +98,6 @@ export function EpisodeList({
             ))}
           </Section>
         )}
-        <Section>
-          <VStack modifiers={BARE_ROW}>
-            <RNHostView matchContents={{ vertical: true }}>{footer}</RNHostView>
-          </VStack>
-        </Section>
       </List>
     </Host>
   );

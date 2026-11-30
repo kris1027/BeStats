@@ -38,7 +38,6 @@ import { Image } from "expo-image";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Platform, Pressable, ScrollView, View } from "react-native";
-import { CatalogNotice } from "@/components/catalog-notice";
 import { StatePanel } from "@/components/centered-state";
 import {
   EpisodeRow,
@@ -248,11 +247,6 @@ function SeasonBody({
             ),
           )}
           empty={empty}
-          footer={
-            <View collapsable={false} className="px-4">
-              <CatalogNotice type="tv" />
-            </View>
-          }
           onRefresh={onRefresh}
         />
         {tracking.sheet}
@@ -280,7 +274,6 @@ function SeasonBody({
           );
         })}
         {nav}
-        <CatalogNotice type="tv" />
       </View>
       {tracking.sheet}
     </ScrollView>

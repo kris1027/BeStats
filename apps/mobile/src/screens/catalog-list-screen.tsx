@@ -5,7 +5,6 @@ import { todayUtc } from "@bestats/core/tv/air-status";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
-import { CatalogNotice } from "@/components/catalog-notice";
 import { LoadingState, StatePanel } from "@/components/centered-state";
 import { cardDateLabel } from "@/components/dated-card";
 import { PlatformButton } from "@/components/native/platform-button";
@@ -110,7 +109,6 @@ export function CatalogListScreen({ list }: { list: CatalogList }) {
                 />
               </View>
             ) : null}
-            <CatalogNotice type={list.mediaType} />
           </View>
         }
       />

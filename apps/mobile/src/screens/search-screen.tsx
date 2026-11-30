@@ -15,7 +15,6 @@ import { HeaderHeightContext } from "expo-router/react-navigation";
 import { type ReactNode, use, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, View } from "react-native";
 import type { SearchBarCommands } from "react-native-screens";
-import { CatalogNotice } from "@/components/catalog-notice";
 import { LoadingState, StatePanel } from "@/components/centered-state";
 import { FiltersSheet } from "@/components/filters-sheet";
 import { MediaSwitch } from "@/components/media-switch";
@@ -232,7 +231,6 @@ export function SearchScreen() {
               <StatePanel title={view.title} description={view.description} />
             ) : null}
             {view === null || view.kind === "no_matches" ? null : more}
-            <CatalogNotice type={params.type} />
           </View>
         }
       />

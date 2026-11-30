@@ -8,7 +8,6 @@ import { useDeferredValue, useState } from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { CatalogNotice } from "@/components/catalog-notice";
 import { LandingSection } from "@/components/landing-section";
 import { MediaSwitch } from "@/components/media-switch";
 import { PinnedBar, usePinnedBar } from "@/components/pinned-bar";
@@ -95,7 +94,6 @@ export function HomeScreen() {
           count={LANDING_COUNTS.top}
           variant="ranked"
         />
-        <CatalogNotice type={mediaType} />
       </ScrollView>
       <PinnedBar barTop={pinned.barTop} onLayout={pinned.onLayout}>
         <MediaSwitch />

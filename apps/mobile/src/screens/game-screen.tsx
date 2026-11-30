@@ -21,7 +21,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { CatalogNotice } from "@/components/catalog-notice";
 import { DetailHeader, DetailSection } from "@/components/detail-header";
 import { RatingStar } from "@/components/glass-pill";
 import { PlatformButton } from "@/components/native/platform-button";
@@ -136,7 +135,6 @@ export function GameScreen() {
           <View className="pt-6">
             <FactsPanel facts={gameFacts(detail)} />
           </View>
-          <CatalogNotice type="game" />
         </TitleScroll>
       )}
     </TitleRead>

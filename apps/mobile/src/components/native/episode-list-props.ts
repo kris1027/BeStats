@@ -43,7 +43,5 @@ export type EpisodeListProps = {
   rows: readonly EpisodeListRow[];
   /** Shown in place of the rows: the no episodes panel. */
   empty: ReactElement;
-  /** The catalog notice under the list. */
-  footer: ReactElement;
   onRefresh: () => Promise<void>;
 };
