@@ -18,12 +18,13 @@ import {
 } from "@bestats/core/auth/schemas";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
-import { AuthIntro } from "@/components/auth-intro";
 import { LoadingState } from "@/components/centered-state";
-import { FormAlert, FormField } from "@/components/form-field";
-import { PlatformButton } from "@/components/native/platform-button";
-import { Notice } from "@/components/notice";
+import {
+  formAlert,
+  refusalWords,
+  useAnnounceRefusal,
+} from "@/components/form-alert";
+import { NativeForm } from "@/components/native/native-form";
 import { newPasswordFailure } from "@/lib/auth-errors";
 import { getPublicEnv } from "@/lib/env";
 import { useSession } from "@/lib/session";
@@ -67,17 +68,24 @@ export default function AppResetPassword() {
       .then(({ error: authError }) => setLink(authError ? "invalid" : "ready"))
       .catch(() => setLink("invalid"));
   }, [code, delivery, router]);
+  useAnnounceRefusal(refusalWords(state));
 
   if (delivery === "off") {
     return (
-      <View className="flex-1 gap-5 px-4 pt-6">
-        <AuthIntro
-          copy={{
+      <NativeForm
+        model={{
+          intro: {
             title: AUTH_PANEL_COPY.resetPassword.title,
             description: RECOVERY_UNAVAILABLE_MESSAGE,
-          }}
-        />
-      </View>
+          },
+          notices: [],
+          alert: null,
+          locked: false,
+          fields: [],
+          submit: null,
+          links: [],
+        }}
+      />
     );
   }
 
@@ -85,17 +93,20 @@ export default function AppResetPassword() {
 
   if (link === "invalid") {
     return (
-      <View className="flex-1 gap-5 px-4 pt-6">
-        <Notice
-          tone="error"
-          message={AUTH_MESSAGES[AUTH_OUTCOME.invalidLink]}
-        />
-        <PlatformButton
-          variant="primary"
-          label="Request a new reset link"
-          onPress={() => router.replace("/forgot-password")}
-        />
-      </View>
+      <NativeForm
+        model={{
+          notices: [],
+          alert: AUTH_MESSAGES[AUTH_OUTCOME.invalidLink],
+          locked: false,
+          fields: [],
+          submit: {
+            label: "Request a new reset link",
+            busy: false,
+            onPress: () => router.replace("/forgot-password"),
+          },
+          links: [],
+        }}
+      />
     );
   }
 
@@ -131,35 +142,27 @@ export default function AppResetPassword() {
   }
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-      className="flex-1"
-    >
-      <ScrollView
-        contentContainerClassName="gap-5 px-4 py-6"
-        keyboardShouldPersistTaps="handled"
-      >
-        <AuthIntro copy={AUTH_PANEL_COPY.resetPassword} />
-        <FormField
-          label={CHANGE_PASSWORD_COPY.newLabel}
-          hint={PASSWORD_HINT_SENTENCE}
-          secure
-          value={password}
-          onChangeText={setPassword}
-          error={state.fieldErrors?.password}
-          autoComplete="new-password"
-          textContentType="newPassword"
-          returnKeyType="go"
-          onSubmitEditing={submit}
-        />
-        <FormAlert state={state} />
-        <PlatformButton
-          variant="primary"
-          label="Set new password"
-          busy={busy}
-          onPress={submit}
-        />
-      </ScrollView>
-    </KeyboardAvoidingView>
+    <NativeForm
+      model={{
+        intro: AUTH_PANEL_COPY.resetPassword,
+        notices: [],
+        alert: formAlert(state),
+        locked: busy,
+        fields: [
+          {
+            id: "password",
+            label: CHANGE_PASSWORD_COPY.newLabel,
+            kind: "new-password",
+            hint: PASSWORD_HINT_SENTENCE,
+            value: password,
+            onChange: setPassword,
+            error: state.fieldErrors?.password,
+            submits: true,
+          },
+        ],
+        submit: { label: "Set new password", busy, onPress: submit },
+        links: [],
+      }}
+    />
   );
 }

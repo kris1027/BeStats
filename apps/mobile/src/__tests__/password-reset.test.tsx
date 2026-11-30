@@ -193,7 +193,7 @@ describe("/reset-password/app", () => {
     expect(mockSignOut).toHaveBeenCalledTimes(1);
   });
 
-  it("opens with the web's heading and line, the eye and the field's own error", async () => {
+  it("opens with the web's heading and line, Show password and the field's own error", async () => {
     mockExchange.mockResolvedValue({ data: {}, error: null });
     await open("/reset-password/app?code=abc");
 
@@ -208,7 +208,7 @@ describe("/reset-password/app", () => {
     const user = userEvent.setup();
     await user.type(field, "short");
     expect(field.props.secureTextEntry).toBe(true);
-    await user.press(screen.getByRole("button", { name: "Show password" }));
+    await user.press(screen.getByRole("checkbox", { name: "Show password" }));
     expect(screen.getByLabelText("New password").props.secureTextEntry).toBe(
       false,
     );

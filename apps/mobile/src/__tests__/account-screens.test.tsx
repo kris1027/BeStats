@@ -11,6 +11,7 @@ import { screen, userEvent, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 import { BackHandler } from "react-native";
 import SignUp from "@/app/sign-up";
+import { SHEET_COPY } from "@/components/native/sheet-copy";
 import { Text } from "@/components/text";
 import { ApiError } from "@/lib/api";
 import { AccountScreen } from "@/screens/account-screen";
@@ -209,6 +210,41 @@ describe("Account tab", () => {
 });
 
 describe("Delete account", () => {
+  /** Taps Delete, then confirms in the system's dialog. */
+  async function confirmDelete() {
+    await userEvent.press(
+      screen.getByRole("button", { name: DELETE_ACCOUNT_COPY.button }),
+    );
+    // The dialog's own Delete is the second button with that name.
+    expect(
+      screen.getByText(SHEET_COPY.deleteAccountQuestion),
+    ).toBeOnTheScreen();
+    const [, inDialog] = screen.getAllByRole("button", {
+      name: DELETE_ACCOUNT_COPY.button,
+    });
+    if (!inDialog) throw new Error("the dialog did not open");
+    await userEvent.press(inDialog);
+  }
+
+  it("asks once more and writes nothing when the dialog is cancelled", async () => {
+    mockApi.on("POST", DELETE, () => null);
+    await openAccount("/account/delete");
+    await userEvent.type(
+      screen.getByLabelText(DELETE_ACCOUNT_COPY.confirmLabel),
+      "DELETE",
+    );
+    await userEvent.press(
+      screen.getByRole("button", { name: DELETE_ACCOUNT_COPY.button }),
+    );
+    // The warning shows twice now: on the screen and in the dialog.
+    expect(screen.getAllByText(DELETE_ACCOUNT_COPY.warning)).toHaveLength(2);
+    await userEvent.press(
+      screen.getByRole("button", { name: SHEET_COPY.cancel }),
+    );
+    expect(screen.queryByText(SHEET_COPY.deleteAccountQuestion)).toBeNull();
+    expect(mockApi.callsTo("POST", DELETE)).toHaveLength(0);
+  });
+
   it("stays disabled until the field holds exactly DELETE", async () => {
     await openAccount("/account/delete");
     const button = screen.getByRole("button", {
@@ -229,9 +265,7 @@ describe("Delete account", () => {
       screen.getByLabelText(DELETE_ACCOUNT_COPY.confirmLabel),
       "DELETE",
     );
-    await userEvent.press(
-      screen.getByRole("button", { name: DELETE_ACCOUNT_COPY.button }),
-    );
+    await confirmDelete();
     expect(
       await screen.findByText(DELETE_ACCOUNT_COPY.deleted),
     ).toBeOnTheScreen();
@@ -261,9 +295,7 @@ describe("Delete account", () => {
       "DELETE",
     );
     const before = listeners.length;
-    await userEvent.press(
-      screen.getByRole("button", { name: DELETE_ACCOUNT_COPY.button }),
-    );
+    await confirmDelete();
     // Android asks the newest listener first and stops at the first `true`,
     // so the screen's own handler, added once busy, must claim the press
     // before the navigator's.
@@ -285,9 +317,7 @@ describe("Delete account", () => {
       screen.getByLabelText(DELETE_ACCOUNT_COPY.confirmLabel),
       "DELETE",
     );
-    await userEvent.press(
-      screen.getByRole("button", { name: DELETE_ACCOUNT_COPY.button }),
-    );
+    await confirmDelete();
     expect(
       await screen.findByText(DELETE_ACCOUNT_COPY.failed),
     ).toBeOnTheScreen();

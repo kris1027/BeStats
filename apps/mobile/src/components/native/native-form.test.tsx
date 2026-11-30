@@ -1,0 +1,118 @@
+/**
+ * covers: prompts/mobile-native-controls-part-3.md, decisions 4 to 10 (the
+ * form's refusal first, each field's error and hint with it, Show password
+ * swapping the hidden field and keeping the text, Return submitting, and a
+ * destructive button asking once more).
+ */
+
+import { render, screen, userEvent } from "@testing-library/react-native";
+
+import { NativeForm } from "./native-form";
+import type { NativeFormModel } from "./native-form-model";
+import { SHEET_COPY } from "./sheet-copy";
+
+function model(overrides: Partial<NativeFormModel> = {}): NativeFormModel {
+  return {
+    intro: { title: "Welcome back", description: "Sign in to track." },
+    notices: [],
+    alert: null,
+    locked: false,
+    fields: [
+      {
+        id: "password",
+        label: "Password",
+        kind: "current-password",
+        value: "hunter22",
+        onChange: () => {},
+        hint: "At least 8 characters",
+        submits: true,
+      },
+    ],
+    submit: { label: "Sign in", busy: false, onPress: jest.fn() },
+    links: [],
+    ...overrides,
+  };
+}
+
+test("hides a password until Show password is on, keeping the text", async () => {
+  await render(<NativeForm model={model()} />);
+  expect(
+    screen.getByRole("header", { name: "Welcome back" }),
+  ).toBeOnTheScreen();
+  expect(screen.getByLabelText("Password").props.secureTextEntry).toBe(true);
+
+  await userEvent.press(
+    screen.getByRole("checkbox", { name: SHEET_COPY.showPassword }),
+  );
+  const shown = screen.getByLabelText("Password");
+  expect(shown.props.secureTextEntry).toBe(false);
+  expect(shown.props.value).toBe("hunter22");
+});
+
+test("draws no Show password without a password field", async () => {
+  await render(
+    <NativeForm
+      model={model({
+        fields: [
+          {
+            id: "email",
+            label: "Email",
+            kind: "email",
+            value: "",
+            onChange: () => {},
+          },
+        ],
+      })}
+    />,
+  );
+  expect(
+    screen.queryByRole("checkbox", { name: SHEET_COPY.showPassword }),
+  ).toBeNull();
+});
+
+test("shows the form's refusal and reads a field's error with the field", async () => {
+  const base = model();
+  const [field] = base.fields;
+  if (!field) throw new Error("no field");
+  await render(
+    <NativeForm
+      model={{
+        ...base,
+        alert: "Too many attempts.",
+        fields: [{ ...field, error: "Wrong password" }],
+      }}
+    />,
+  );
+  expect(screen.getByText("Too many attempts.")).toBeOnTheScreen();
+  expect(screen.getByText("Wrong password")).toBeOnTheScreen();
+  expect(screen.getByLabelText("Password").props.accessibilityHint).toBe(
+    "Wrong password. At least 8 characters.",
+  );
+});
+
+test("submits from the keyboard's Return and the button", async () => {
+  const onPress = jest.fn();
+  await render(
+    <NativeForm
+      model={model({ submit: { label: "Sign in", busy: false, onPress } })}
+    />,
+  );
+  await userEvent.type(screen.getByLabelText("Password"), "x", {
+    submitEditing: true,
+  });
+  await userEvent.press(screen.getByRole("button", { name: "Sign in" }));
+  expect(onPress).toHaveBeenCalledTimes(2);
+});
+
+test("locks the fields and the button while it saves", async () => {
+  await render(
+    <NativeForm
+      model={model({
+        locked: true,
+        submit: { label: "Sign in", busy: true, onPress: () => {} },
+      })}
+    />,
+  );
+  expect(screen.getByLabelText("Password")).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Sign in" })).toBeDisabled();
+});

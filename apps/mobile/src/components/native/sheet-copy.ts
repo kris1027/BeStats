@@ -16,4 +16,7 @@ export const SHEET_COPY = {
   clearFilters: "Clear filters",
   signOut: "Sign out",
   username: "Username",
+  showPassword: "Show password",
+  cancel: "Cancel",
+  deleteAccountQuestion: "Delete your account?",
 } as const;

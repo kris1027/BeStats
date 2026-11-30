@@ -22,10 +22,12 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
-import { AuthIntro } from "@/components/auth-intro";
-import { FormAlert, FormField } from "@/components/form-field";
-import { PlatformButton } from "@/components/native/platform-button";
+import {
+  formAlert,
+  refusalWords,
+  useAnnounceRefusal,
+} from "@/components/form-alert";
+import { NativeForm } from "@/components/native/native-form";
 import { profileKey, putUsername } from "@/lib/account";
 import { ApiError } from "@/lib/api";
 import { newPasswordFailure } from "@/lib/auth-errors";
@@ -61,6 +63,7 @@ export default function SignUp() {
   const [state, setState] = useState<AuthActionState>(IDLE_STATE);
   const [registered, setRegistered] = useState(false);
   const [busy, setBusy] = useState(false);
+  useAnnounceRefusal(refusalWords(state));
 
   async function submit() {
     setState(IDLE_STATE);
@@ -123,64 +126,53 @@ export default function SignUp() {
   }
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-      className="flex-1"
-    >
-      <ScrollView
-        contentContainerClassName="gap-5 px-4 py-6"
-        keyboardShouldPersistTaps="handled"
-      >
-        <AuthIntro copy={AUTH_PANEL_COPY.signUp} />
-        <FormField
-          label="Username"
-          hint={USERNAME_HINT}
-          value={username}
-          onChangeText={setUsername}
-          error={state.fieldErrors?.username}
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="username-new"
-          textContentType="nickname"
-          maxLength={USERNAME_MAX_LENGTH}
-        />
-        <FormField
-          label="Email"
-          value={email}
-          onChangeText={setEmail}
-          error={state.fieldErrors?.email}
-          autoCapitalize="none"
-          autoComplete="email"
-          keyboardType="email-address"
-          textContentType="username"
-        />
-        <FormField
-          label="Password"
-          hint={PASSWORD_HINT_SENTENCE}
-          secure
-          value={password}
-          onChangeText={setPassword}
-          error={state.fieldErrors?.password}
-          autoComplete="new-password"
-          textContentType="newPassword"
-          returnKeyType="go"
-          onSubmitEditing={submit}
-        />
-        <FormAlert state={state} />
-        {registered ? (
-          <PlatformButton
-            label={ACCOUNT_COPY.signInInstead}
-            onPress={() => router.replace("/sign-in")}
-          />
-        ) : null}
-        <PlatformButton
-          variant="primary"
-          label="Create account"
-          busy={busy}
-          onPress={submit}
-        />
-      </ScrollView>
-    </KeyboardAvoidingView>
+    <NativeForm
+      model={{
+        intro: AUTH_PANEL_COPY.signUp,
+        notices: [],
+        alert: formAlert(state),
+        locked: busy,
+        fields: [
+          {
+            id: "username",
+            label: "Username",
+            kind: "username",
+            hint: USERNAME_HINT,
+            value: username,
+            onChange: setUsername,
+            error: state.fieldErrors?.username,
+            maxLength: USERNAME_MAX_LENGTH,
+          },
+          {
+            id: "email",
+            label: "Email",
+            kind: "email",
+            value: email,
+            onChange: setEmail,
+            error: state.fieldErrors?.email,
+          },
+          {
+            id: "password",
+            label: "Password",
+            kind: "new-password",
+            hint: PASSWORD_HINT_SENTENCE,
+            value: password,
+            onChange: setPassword,
+            error: state.fieldErrors?.password,
+            submits: true,
+          },
+        ],
+        submit: { label: "Create account", busy, onPress: submit },
+        links: registered
+          ? [
+              {
+                label: ACCOUNT_COPY.signInInstead,
+                onPress: () => router.replace("/sign-in"),
+              },
+            ]
+          : [],
+      }}
+    />
   );
 }
 

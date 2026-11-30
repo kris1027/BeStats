@@ -98,6 +98,52 @@ jest.mock("@expo/ui/swift-ui", () => {
   const React = require("react");
   const { Pressable, Text, View } = require("react-native");
   const PickerContext = React.createContext(null);
+  const DialogContext = React.createContext(null);
+  function MockTextField({
+    ref,
+    text,
+    placeholder,
+    onTextChange,
+    onSubmit,
+    modifiers,
+    secure,
+  }: {
+    ref?: { current: unknown };
+    text?: {
+      get: () => string;
+      subscribe: (listener: (mockValue: string) => void) => () => void;
+    };
+    placeholder?: string;
+    onTextChange?: (text: string) => void;
+    onSubmit?: () => void;
+    modifiers?: MockModifier[];
+    secure?: boolean;
+  }) {
+    const { TextInput } = require("react-native");
+    const [value, setValue] = React.useState(() => text?.get() ?? "");
+    React.useEffect(() => text?.subscribe(setValue), [text]);
+    React.useImperativeHandle(ref, () => ({
+      setText: async (text: string) => setValue(text),
+      clear: async () => setValue(""),
+      focus: async () => {},
+      blur: async () => {},
+    }));
+    const disabled = Boolean(read(modifiers, "disabled"));
+    return React.createElement(TextInput, {
+      accessibilityLabel: read(modifiers, "accessibilityLabel"),
+      accessibilityHint: read(modifiers, "accessibilityHint"),
+      secureTextEntry: Boolean(secure),
+      placeholder,
+      value,
+      editable: !disabled,
+      onChangeText: (text: string) => {
+        setValue(text);
+        onTextChange?.(text);
+      },
+      onSubmitEditing: read(modifiers, "onSubmit") ?? onSubmit,
+    });
+  }
+
   type MockModifier = Record<string, unknown>;
   const read = (modifiers: MockModifier[] | undefined, key: string) =>
     modifiers?.find((modifier) => key in modifier)?.[key];
@@ -181,46 +227,56 @@ jest.mock("@expo/ui/swift-ui", () => {
       });
       return state;
     },
-    TextField: ({
-      ref,
-      text,
-      placeholder,
-      onTextChange,
-      onSubmit,
-      modifiers,
-    }: {
-      ref?: { current: unknown };
-      text?: {
-        get: () => string;
-        subscribe: (listener: (mockValue: string) => void) => () => void;
-      };
-      placeholder?: string;
-      onTextChange?: (text: string) => void;
-      onSubmit?: () => void;
-      modifiers?: MockModifier[];
-    }) => {
-      const { TextInput } = require("react-native");
-      const [value, setValue] = React.useState(() => text?.get() ?? "");
-      React.useEffect(() => text?.subscribe(setValue), [text]);
-      React.useImperativeHandle(ref, () => ({
-        setText: async (text: string) => setValue(text),
-        clear: async () => setValue(""),
-        focus: async () => {},
-        blur: async () => {},
-      }));
-      const disabled = Boolean(read(modifiers, "disabled"));
-      return React.createElement(TextInput, {
-        accessibilityLabel: read(modifiers, "accessibilityLabel"),
-        placeholder,
-        value,
-        editable: !disabled,
-        onChangeText: (text: string) => {
-          setValue(text);
-          onTextChange?.(text);
+    TextField: MockTextField,
+    // A password field: the same stand in, its text hidden.
+    SecureField: (props: Record<string, unknown>) =>
+      React.createElement(MockTextField, { ...props, secure: true }),
+    Label: ({ title }: { title?: string }) =>
+      React.createElement(Text, null, title),
+    // The system's confirmation dialog: its trigger always, its message and
+    // actions only while presented; a cancel button closes it.
+    ConfirmationDialog: Object.assign(
+      ({
+        title,
+        isPresented,
+        onIsPresentedChange,
+        children,
+      }: {
+        title: string;
+        isPresented?: boolean;
+        onIsPresentedChange?: (next: boolean) => void;
+        children?: unknown;
+      }) =>
+        React.createElement(
+          DialogContext.Provider,
+          { value: { isPresented, onIsPresentedChange, title } },
+          children,
+        ),
+      {
+        Trigger: ({ children }: { children?: unknown }) =>
+          React.createElement(React.Fragment, null, children),
+        Actions: ({ children }: { children?: unknown }) => {
+          const dialog = React.useContext(DialogContext);
+          return dialog?.isPresented
+            ? React.createElement(
+                View,
+                {
+                  accessibilityRole: "alert",
+                  accessibilityLabel: dialog.title,
+                },
+                React.createElement(Text, null, dialog.title),
+                children,
+              )
+            : null;
         },
-        onSubmitEditing: read(modifiers, "onSubmit") ?? onSubmit,
-      });
-    },
+        Message: ({ children }: { children?: unknown }) => {
+          const dialog = React.useContext(DialogContext);
+          return dialog?.isPresented
+            ? React.createElement(View, null, children)
+            : null;
+        },
+      },
+    ),
     BottomSheet: ({
       isPresented,
       children,
@@ -230,17 +286,20 @@ jest.mock("@expo/ui/swift-ui", () => {
     }) => (isPresented ? React.createElement(View, null, children) : null),
     Button: ({
       label,
+      role,
       onPress,
       modifiers,
       children,
     }: {
       label?: string;
+      role?: string;
       onPress?: () => void;
       modifiers?: MockModifier[];
       children?: unknown;
     }) => {
       const disabled = Boolean(read(modifiers, "disabled"));
       const traits = (read(modifiers, "traits") as string[] | undefined) ?? [];
+      const dialog = React.useContext(DialogContext);
       return React.createElement(
         Pressable,
         {
@@ -254,7 +313,10 @@ jest.mock("@expo/ui/swift-ui", () => {
             selected: traits.includes("isSelected"),
           },
           disabled,
-          onPress,
+          onPress:
+            role === "cancel" && dialog
+              ? () => dialog.onIsPresentedChange?.(false)
+              : onPress,
         },
         label ? React.createElement(Text, null, label) : children,
       );
@@ -346,6 +408,9 @@ jest.mock("@expo/ui/swift-ui/modifiers", () => ({
   textInputAutocapitalization: () => ({}),
   onSubmit: (handler: () => void) => ({ onSubmit: handler }),
   tint: (color: unknown) => ({ tint: color }),
+  keyboardType: () => ({}),
+  textContentType: () => ({}),
+  submitLabel: () => ({}),
 }));
 // Material's dropdown menu (the Android card menu) is a native view. The
 // stand in draws its items only while it is expanded, each a pressable
