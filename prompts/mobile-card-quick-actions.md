@@ -97,3 +97,10 @@ Recorded after the branch review (2026-11-22), so this plan matches what shipped
 - **Mark next failure copy.** `MARK_NEXT_MESSAGES.unavailable` shows only when the season read can't name the episode; a failed episode write shows `EPISODE_TRACKING_MESSAGES.write_failed`. `useTrackingWrite`'s `failure` may be a function of the error for this.
 - **Planned bookmark.** The planned look draws a green bookmark with a dark check from views (no icon dependency), not a ✓ like the Watched and Mark buttons.
 - Names: the hook is `useLibraryCardActions(type, path, page)` and the season read uses `ensureQueryData`.
+
+## Changed later (owner, 2026-11-30)
+
+Recorded in `apps/mobile/AGENTS.md` (Files, library cards); the web keeps the table above.
+
+- **Up next:** the app's card has no Mark next watched. Its pill names the next episode (`S02E01`), and the episode is marked from the season (commit 29295dd0).
+- **Coming soon:** movie and game cards have no Planned bookmark, and every remaining button sits bottom right, replacing decision 3's top right corner (commit 351fd550).

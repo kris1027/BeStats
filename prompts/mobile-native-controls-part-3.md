@@ -180,3 +180,13 @@ The owner decided this in a grilling session on 2026-11-30. It ships on the open
 - **Decision 6:** swapping `SecureField` for `TextField` dropped the field's focus. The replacing field now mounts with `autoFocus` when the one it replaces had focus (`onFocusChange`); Jest checks it, a device check is still owed.
 - **Decision 26:** the leading Rate swipe and Android's episode menu now have tests. The watch link was already covered: `title-extras.test.tsx` presses the `link` variant by its role and name.
 - **Expected files:** the build used `native-form.tsx` (one form for every auth and account screen) instead of `auth-form*` and `password-form*`, `episode-list.android.tsx` instead of `episode-menu.android.tsx` (the menu is `CardMenu`, reused), and `EpisodeListSkeleton` with `redacted(.placeholder)` instead of `redacted-rows.tsx`.
+
+## Owner changes outside this plan (2026-11-30)
+
+Asked for while checking the build on the simulator; none changes a rule. Each is recorded in `apps/mobile/AGENTS.md`.
+
+- Every date pill leads with the icon key's calendar (01871de8), and a show card's pill spans the poster, since show cards carry no button (af585557).
+- A personal score pill's Liquid Glass is tinted the darker score plate under its cyan rim (a30e63ec).
+- IGDB's logo on About is sized by its letters to match TMDB's (11407f6d).
+- An iOS form's heading is inset so the row's edge no longer cuts it (bdfbb916).
+- Up next and Coming soon card actions: see `prompts/mobile-card-quick-actions.md`, Changed later.

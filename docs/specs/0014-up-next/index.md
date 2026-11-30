@@ -178,7 +178,7 @@ None. No new environment variable or credential.
 
 ### Critical test scenarios
 
-- Happy path: a user Watching two shows, one mid season and one caught up with a dated next episode, plus two planned future movies and one released one; `/upcoming` shows the mid season show first after marking its episode, the caught up show's `S3E1 · Mar 4` pill, and only the two future movies, soonest first, verifies **AC-2**, **AC-3**, **AC-5**, **AC-8**, **AC-11**, **AC-12**
+- Happy path: a user Watching two shows, one mid season and one caught up with a dated next episode, plus two planned future movies and one released one; `/upcoming` shows the mid season show first after marking its episode, the caught up show's `S03E01 · 04.03.2027` pill, and only the two future movies, soonest first, verifies **AC-2**, **AC-3**, **AC-5**, **AC-8**, **AC-11**, **AC-12**
 - Rule (unit): `upNextState` with specials, an undated episode, a watched upcoming episode, all aired watched, and nothing aired gives `next`, `caught_up` with and without `upcoming`, and `not_aired`; `formatShortDate` prints `DD.MM.YYYY` with the year always shown (since 2026-11-30), verifies **AC-4**, **AC-5**
 - Exclusion (pgTAP and running app): shows in Want to Watch, On Hold, Dropped and Completed never appear in the view; `last_activity_at` ignores specials and unmarked rows and falls back to `status_changed_at`, verifies **AC-3**
 - Mark and Undo: mark, toast with Undo, Undo leaves the rating and the status untouched; mark a card already marked in a second tab, "already watched" with no Undo (pgTAP asserts `newly_marked` true, then false on a second call in a later transaction); focus lands on the moved card after the refresh, verifies **AC-8**, **AC-9**, **AC-10**, **AC-16**
