@@ -234,14 +234,9 @@ export function formatMonthYear(iso: string): string | null {
  * label keeps `formatAirDate`'s words.
  *
  * @param date TMDB's date, unchanged.
- * @param _today Kept for the callers that pass the request's UTC day; the
- *   year no longer depends on it.
  * @returns The formatted date, or null for a missing or malformed value.
  */
-export function formatShortDate(
-  date: string | null,
-  _today: string,
-): string | null {
+export function formatShortDate(date: string | null): string | null {
   const utc = parseTmdbDate(date);
   if (utc === null) return null;
   const pad = (value: number) => String(value).padStart(2, "0");
@@ -260,18 +255,14 @@ export type ReleaseDate = { shortDate: string; fullDate: string } | null;
  * (prompts/catalog-card-status.md), so the two pills never disagree.
  *
  * @param releaseDate A date `upcomingReleaseDate` returned, or null.
- * @param today `requestTodayUtc()`, passed on to `formatShortDate`.
  * @returns Both forms, or null for Date TBA.
  */
-export function formatReleaseDate(
-  releaseDate: string | null,
-  today: string,
-): ReleaseDate {
+export function formatReleaseDate(releaseDate: string | null): ReleaseDate {
   if (releaseDate === null) return null;
   const fullDate = formatAirDate(releaseDate) ?? releaseDate;
   return {
     fullDate,
-    shortDate: formatShortDate(releaseDate, today) ?? fullDate,
+    shortDate: formatShortDate(releaseDate) ?? fullDate,
   };
 }
 

@@ -8,14 +8,11 @@ import { formatReleaseDate } from "@bestats/core/format";
  * `CatalogListCards` does (spec 0028, AC-8); the text is core's
  * `formatReleaseDate`, so both apps print the same UTC day (AGENTS.md
  * section 9, air dates are UTC days).
- *
- * @param today The UTC day (`todayUtc`), passed on to the short date.
  */
 export function cardDateLabel(
   list: CatalogList,
   item: V1CatalogItem,
-  today: string,
 ): string | null {
   if (list.mediaType !== "game" || !list.datedCards) return null;
-  return formatReleaseDate(item.releaseDate, today)?.shortDate ?? "Date TBA";
+  return formatReleaseDate(item.releaseDate)?.shortDate ?? "Date TBA";
 }

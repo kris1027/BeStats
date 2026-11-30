@@ -71,8 +71,8 @@ function scoreWords(score: number | null): string[] {
 }
 
 /** The release pill, from core's `releasePillText`, as the library cards draw it. */
-function releasePill(releaseDate: string | null, today: string): CardPill {
-  return cardPill(releasePillText(formatReleaseDate(releaseDate, today)));
+function releasePill(releaseDate: string | null): CardPill {
+  return cardPill(releasePillText(formatReleaseDate(releaseDate)));
 }
 
 /**
@@ -141,10 +141,7 @@ export function movieCardMarks(
     watched,
     score,
     community: status?.page !== "upcoming",
-    pill:
-      status?.page === "upcoming"
-        ? releasePill(status.releaseDate, today)
-        : null,
+    pill: status?.page === "upcoming" ? releasePill(status.releaseDate) : null,
     words: [
       ...(state.planned ? [MOVIE_TRACKING_LABELS.planned] : []),
       ...(watched ? [MOVIE_TRACKING_LABELS.watched] : []),
@@ -245,7 +242,7 @@ export function gameCardMarks(
       watched: false,
       score: null,
       community: true,
-      pill: card?.unreleased ? releasePill(releaseDate, today) : null,
+      pill: card?.unreleased ? releasePill(releaseDate) : null,
       words: wanted ? [GAME_STATUS_LABELS.want_to_play] : [],
     };
   }

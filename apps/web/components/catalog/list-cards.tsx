@@ -143,8 +143,8 @@ function MovieListCard({
  *
  * @param gridGameIds Every id of the page the card sits in, so the slots
  * share one read.
- * @param releaseDay The request's UTC day, passed on to the short date; left
- * out on a list whose cards print no date.
+ * @param datedCards Whether the card prints its release date; left out on a
+ * list whose cards print none.
  */
 function GameListCard({
   game,
@@ -152,11 +152,11 @@ function GameListCard({
   returnPath,
   priority,
   sizes,
-  releaseDay,
+  datedCards = false,
 }: ListCardProps & {
   game: GameSummary;
   gridGameIds: readonly number[];
-  releaseDay?: string;
+  datedCards?: boolean;
 }) {
   return (
     <PosterCard
@@ -176,11 +176,9 @@ function GameListCard({
       }
       controls={
         <>
-          {releaseDay === undefined ? null : (
-            <ReleasePill
-              release={formatReleaseDate(game.releaseDate, releaseDay)}
-            />
-          )}
+          {datedCards ? (
+            <ReleasePill release={formatReleaseDate(game.releaseDate)} />
+          ) : null}
           <Suspense fallback={null}>
             <GameCardControls
               gameId={game.id}
@@ -188,7 +186,7 @@ function GameListCard({
               releaseDate={game.releaseDate}
               gridGameIds={gridGameIds}
               returnPath={returnPath}
-              releasePill={releaseDay === undefined}
+              releasePill={!datedCards}
             />
           </Suspense>
         </>

@@ -110,9 +110,7 @@ async function MovieCardControls({
   return (
     <>
       {releasePill && status?.page === "upcoming" && (
-        <ReleasePill
-          release={formatReleaseDate(status.releaseDate, requestTodayUtc())}
-        />
+        <ReleasePill release={formatReleaseDate(status.releaseDate)} />
       )}
       <CardBookmarkButton
         movieId={props.movieId}

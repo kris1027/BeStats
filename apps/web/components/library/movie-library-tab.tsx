@@ -29,12 +29,12 @@ import type { LibraryList, LibraryMovieItem } from "./types";
  * movie grid with its removal and Undo.
  */
 export async function movieLibraryTab(query: LibraryTabQuery<MovieTab>) {
-  const { tab: list, page, today } = query;
+  const { tab: list, page } = query;
   const tab = await getMovieLibraryTab(query, createClient);
   const settled = settleTab(tab, list, "movie", page);
   if (settled.kind !== "ok") return settled.panel;
 
-  const items = settled.cards.map((card) => movieItem(card, today));
+  const items = settled.cards.map((card) => movieItem(card));
   return (
     <MovieGridSection
       list={list}
@@ -47,7 +47,7 @@ export async function movieLibraryTab(query: LibraryTabQuery<MovieTab>) {
 }
 
 /** A movie card's plain data, with an Upcoming date formatted here. */
-function movieItem(card: MovieTabCard, today: string): LibraryMovieItem {
+function movieItem(card: MovieTabCard): LibraryMovieItem {
   const empty = { rating: null, watchedAt: null, release: null };
   if (card.page === "missing") {
     return {
@@ -66,7 +66,7 @@ function movieItem(card: MovieTabCard, today: string): LibraryMovieItem {
     tmdbRating: card.title.tmdbRating,
   };
   if (card.page === "watchlist") return base;
-  return { ...base, release: formatReleaseDate(card.releaseDate, today) };
+  return { ...base, release: formatReleaseDate(card.releaseDate) };
 }
 
 /**

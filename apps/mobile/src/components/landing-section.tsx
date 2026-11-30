@@ -1,6 +1,5 @@
 import type { V1CatalogItem } from "@bestats/core/api/v1/browse";
 import { type CatalogList, listPath } from "@bestats/core/catalog/lists";
-import { todayUtc } from "@bestats/core/tv/air-status";
 import { useQuery } from "@tanstack/react-query";
 import { type Href, Link } from "expo-router";
 import { FlatList, Pressable, useWindowDimensions, View } from "react-native";
@@ -131,7 +130,7 @@ export function LandingSection({ list, count, variant, label, blurb }: Props) {
               item={item}
               type={list.mediaType}
               width={variant === "large" ? LARGE_CARD : CARD}
-              dateLabel={cardDateLabel(list, item, todayUtc(new Date()))}
+              dateLabel={cardDateLabel(list, item)}
               known={known(item.id)}
             />
           )}

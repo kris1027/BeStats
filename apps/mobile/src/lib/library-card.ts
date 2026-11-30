@@ -149,12 +149,10 @@ export function cardPill(pill: CardPillText): CardPill {
  * Dates are UTC days (AGENTS.md section 9).
  *
  * @param page The page key core resolved for the shown route.
- * @param today The UTC day (`todayUtc`), passed on to the short date.
  */
 export function libraryCardView(
   entry: V1LibraryEntry,
   page: LibraryPageKey,
-  today: string,
 ): LibraryCardView {
   if (entry.card === null) return { kind: "failed", name: FAILED_CARD_NAME };
   if (entry.card.kind === "missing") {
@@ -179,9 +177,7 @@ export function libraryCardView(
             : null,
       pill:
         page === "upcoming"
-          ? cardPill(
-              releasePillText(formatReleaseDate(card.releaseDate, today)),
-            )
+          ? cardPill(releasePillText(formatReleaseDate(card.releaseDate)))
           : null,
       meta: null,
     };
@@ -200,9 +196,7 @@ export function libraryCardView(
           : rating,
       pill:
         page === "coming-soon"
-          ? cardPill(
-              releasePillText(formatReleaseDate(card.releaseDate, today)),
-            )
+          ? cardPill(releasePillText(formatReleaseDate(card.releaseDate)))
           : null,
       meta: gameDateLine(page, card),
     };
@@ -231,7 +225,7 @@ export function libraryCardView(
     };
   }
   if (place.page === "upcoming") {
-    const pill = upcomingEpisodePill(place.airDate, place.next, today);
+    const pill = upcomingEpisodePill(place.airDate, place.next);
     return {
       ...base,
       badge: null,

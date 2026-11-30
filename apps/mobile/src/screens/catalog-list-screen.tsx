@@ -1,7 +1,6 @@
 import type { V1List } from "@bestats/core/api/v1/browse";
 import type { CatalogList } from "@bestats/core/catalog/lists";
 import { CATALOG_SOURCES } from "@bestats/core/catalog/media-type";
-import { todayUtc } from "@bestats/core/tv/air-status";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
@@ -33,7 +32,6 @@ export function CatalogListScreen({ list }: { list: CatalogList }) {
     initialPageParam: 1,
     getNextPageParam: (last: V1List) => last.nextPage ?? undefined,
   });
-  const today = todayUtc(new Date());
   const source = CATALOG_SOURCES[list.mediaType];
 
   const title = <Stack.Screen options={{ title: list.heading }} />;
@@ -75,7 +73,7 @@ export function CatalogListScreen({ list }: { list: CatalogList }) {
         accessibilityLabel={list.heading}
         items={items}
         type={list.mediaType}
-        dateLabel={(item) => cardDateLabel(list, item, today)}
+        dateLabel={(item) => cardDateLabel(list, item)}
         onEndReached={() => {
           if (!ended && !nextFailed && !query.isFetchingNextPage) {
             query.fetchNextPage();

@@ -90,17 +90,14 @@ export function releasePillText(release: ReleaseDate): CardPillText {
  * The pill on an Upcoming show card (spec 0020, AC-11): the next episode and
  * its short date, "S02E01 · 20.10.2026", or Date TBA naming the episode when it is
  * known. Air dates are UTC days (AGENTS.md section 9).
- *
- * @param today The UTC day, passed on to `formatShortDate`.
  */
 export function upcomingEpisodePill(
   airDate: string | null,
   next: EpisodePlace | null,
-  today: string,
 ): EpisodePillText {
   if (airDate !== null && next !== null) {
     const fullDate = formatAirDate(airDate) ?? airDate;
-    const shortDate = formatShortDate(airDate, today) ?? fullDate;
+    const shortDate = formatShortDate(airDate) ?? fullDate;
     return {
       kind: "dated",
       text: UPCOMING_MESSAGES.datedPill(next.season, next.episode, shortDate),

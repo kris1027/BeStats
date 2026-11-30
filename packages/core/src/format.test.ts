@@ -209,44 +209,42 @@ describe("formatAirDate · covers spec 0009 AC-10", () => {
 });
 
 describe("formatShortDate · DD.MM.YYYY, always with the year", () => {
-  const today = "2026-09-28";
-
-  it("pads the day and month and prints the year inside today's year", () => {
-    expect(formatShortDate("2026-12-06", today)).toBe("06.12.2026");
-    expect(formatShortDate("2026-01-01", today)).toBe("01.01.2026");
+  it("pads the day and month and always prints the year", () => {
+    expect(formatShortDate("2026-12-06")).toBe("06.12.2026");
+    expect(formatShortDate("2026-01-01")).toBe("01.01.2026");
   });
 
-  it("prints the year outside it, either side", () => {
-    expect(formatShortDate("2027-02-03", today)).toBe("03.02.2027");
-    expect(formatShortDate("2025-12-31", today)).toBe("31.12.2025");
+  it("prints a past or future year the same way", () => {
+    expect(formatShortDate("2027-02-03")).toBe("03.02.2027");
+    expect(formatShortDate("2025-12-31")).toBe("31.12.2025");
   });
 
   it("prints the day TMDB wrote whatever the server's zone", () => {
-    expect(formatShortDate("2026-10-01", today)).toBe("01.10.2026");
-    expect(formatShortDate("2027-01-01", "2026-12-31")).toBe("01.01.2027");
+    expect(formatShortDate("2026-10-01")).toBe("01.10.2026");
+    expect(formatShortDate("2027-01-01")).toBe("01.01.2027");
   });
 
   it("is null for a missing or malformed date", () => {
-    expect(formatShortDate(null, today)).toBeNull();
-    expect(formatShortDate("2026-02-30", today)).toBeNull();
-    expect(formatShortDate("2026", today)).toBeNull();
+    expect(formatShortDate(null)).toBeNull();
+    expect(formatShortDate("2026-02-30")).toBeNull();
+    expect(formatShortDate("2026")).toBeNull();
   });
 });
 
 describe("formatReleaseDate · covers spec 0020 AC-13", () => {
   it("gives the full date and the digits short date", () => {
-    expect(formatReleaseDate("2027-02-03", "2026-09-28")).toEqual({
+    expect(formatReleaseDate("2027-02-03")).toEqual({
       fullDate: "Feb 3, 2027",
       shortDate: "03.02.2027",
     });
-    expect(formatReleaseDate("2026-12-25", "2026-09-28")).toEqual({
+    expect(formatReleaseDate("2026-12-25")).toEqual({
       fullDate: "Dec 25, 2026",
       shortDate: "25.12.2026",
     });
   });
 
   it("is null for Date TBA", () => {
-    expect(formatReleaseDate(null, "2026-09-28")).toBeNull();
+    expect(formatReleaseDate(null)).toBeNull();
   });
 });
 

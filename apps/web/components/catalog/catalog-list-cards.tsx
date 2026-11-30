@@ -16,8 +16,8 @@ import type { TaggedCatalogPage } from "@/lib/catalog-list-read";
  *
  * @param limit How many titles to render; all of them when left out.
  * @param eagerCount How many leading posters load eagerly (AC-7).
- * @param releaseDay The request's UTC day, set on a games list whose cards
- * print their release date (spec 0028, AC-8).
+ * @param datedCards Set on a games list whose cards print their release
+ * date (spec 0028, AC-8).
  */
 function CatalogListCards({
   result,
@@ -26,7 +26,7 @@ function CatalogListCards({
   limit,
   sizes,
   itemClassName,
-  releaseDay,
+  datedCards,
 }: {
   result: TaggedCatalogPage;
   returnPath: string;
@@ -34,7 +34,7 @@ function CatalogListCards({
   limit?: number;
   sizes?: string;
   itemClassName?: string;
-  releaseDay?: string;
+  datedCards?: boolean;
 }) {
   if (result.mediaType === "tv") {
     const shows = result.paged.results.slice(0, limit);
@@ -62,7 +62,7 @@ function CatalogListCards({
           returnPath={returnPath}
           priority={index < eagerCount}
           sizes={sizes}
-          releaseDay={releaseDay}
+          datedCards={datedCards}
         />
       </li>
     ));

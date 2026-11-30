@@ -48,8 +48,6 @@ jest.mock("@/lib/session", () => ({
   useSession: () => ({ session: mockSession, loading: false }),
 }));
 
-const TODAY = "2026-11-20";
-
 function libraryPath(type: string, path: string, page = 1) {
   return `/api/v1/me/library?${new URLSearchParams({
     type,
@@ -435,9 +433,7 @@ test("signed out, the tab offers Sign in and sends no private request", async ()
 
 describe("libraryCardView", () => {
   test("an Up next show's pill leads with the next episode mark", () => {
-    expect(
-      libraryCardView(UP_NEXT_SHOW as never, "watchlist", TODAY),
-    ).toMatchObject({
+    expect(libraryCardView(UP_NEXT_SHOW as never, "watchlist")).toMatchObject({
       pill: { text: "S02E03", nextEpisode: true },
       next: { season: 2, episode: 3 },
     });
@@ -457,7 +453,6 @@ describe("libraryCardView", () => {
         },
       } as never,
       "upcoming",
-      TODAY,
     );
     expect(view).toMatchObject({
       pill: {
@@ -489,7 +484,6 @@ describe("libraryCardView", () => {
         },
       } as never,
       "upcoming",
-      TODAY,
     );
     expect(view).toMatchObject({ pill: { text, isDate: true } });
     expect(view.kind === "title" && view.episodeLine).toBe(episodeLine);
@@ -505,7 +499,6 @@ describe("libraryCardView", () => {
         },
       } as never,
       "watched",
-      TODAY,
     );
     expect(view).toMatchObject({ badge: null, meta: "Finished" });
   });
@@ -527,7 +520,7 @@ describe("libraryCardView", () => {
   };
 
   test("a game shows the user's score before IGDB's, and Coming soon its date", () => {
-    expect(libraryCardView(GAME as never, "coming-soon", TODAY)).toMatchObject({
+    expect(libraryCardView(GAME as never, "coming-soon")).toMatchObject({
       badge: {
         tone: "community",
         text: "9.1",
@@ -537,7 +530,7 @@ describe("libraryCardView", () => {
       meta: null,
     });
     const scored = { ...GAME, user: { status: "finished", rating: 9 } };
-    expect(libraryCardView(scored as never, "watched", TODAY)).toMatchObject({
+    expect(libraryCardView(scored as never, "watched")).toMatchObject({
       badge: { tone: "personal", text: "9", label: "Your score 9" },
       pill: null,
     });
@@ -545,18 +538,18 @@ describe("libraryCardView", () => {
 
   test("Want to play shows IGDB's rating only, never a score", () => {
     const rated = { ...GAME, user: { status: "want_to_play", rating: 9 } };
-    expect(libraryCardView(rated as never, "watchlist", TODAY)).toMatchObject({
+    expect(libraryCardView(rated as never, "watchlist")).toMatchObject({
       badge: { tone: "community", text: "9.1" },
     });
   });
 
   test("Playing and Finished games show the web's month line", () => {
     const playing = { ...GAME, user: { status: "playing", rating: null } };
-    expect(libraryCardView(playing as never, "upcoming", TODAY)).toMatchObject({
+    expect(libraryCardView(playing as never, "upcoming")).toMatchObject({
       meta: "Started Feb 2026",
     });
     const finished = { ...GAME, user: { status: "finished", rating: null } };
-    expect(libraryCardView(finished as never, "watched", TODAY)).toMatchObject({
+    expect(libraryCardView(finished as never, "watched")).toMatchObject({
       meta: "Finished Oct 2026",
     });
   });
@@ -566,7 +559,6 @@ describe("libraryCardView", () => {
       libraryCardView(
         { ...WATCHED_MOVIE, card: { kind: "missing" } } as never,
         "watched",
-        TODAY,
       ),
     ).toEqual({ kind: "missing", name: "No longer on TMDB" });
   });

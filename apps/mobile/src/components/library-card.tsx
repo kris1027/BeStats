@@ -176,7 +176,7 @@ export function LibraryCard({
   width: number;
   quick?: CardActionSlot;
 }) {
-  const view = libraryCardView(entry, page, today);
+  const view = libraryCardView(entry, page);
   const isTitle = view.kind === "title";
   const fillsWidth = entry.type === "tv" && !quick;
   const episodeName = useNextEpisodeName(
