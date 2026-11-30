@@ -13,11 +13,11 @@ type SeasonLink = { seasonNumber: number; name: string };
  * replaces the screen rather than pushing, so Back still returns to the show
  * instead of walking through every season visited.
  *
- * On iOS they are the screen's bottom toolbar, on Liquid Glass from iOS 26,
- * one at each edge; a toolbar item shows a title or an image, never both, so
- * the chevron is part of the title and the spoken name says which way it
- * goes. Android keeps the buttons at the end of the list
- * (prompts/mobile-native-controls-part-3.md, decisions 21 and 22).
+ * On iOS they are chevrons in the native header, each named for the season
+ * it opens: a bottom toolbar sat under iOS 27's floating tab bar and could
+ * not be tapped, so the owner moved them up on 2026-11-30. Android keeps the
+ * buttons at the end of the list (prompts/mobile-native-controls-part-3.md,
+ * decisions 21 and 22).
  */
 export function SeasonNav({
   showId,
@@ -37,23 +37,20 @@ export function SeasonNav({
     });
   if (Platform.OS === "ios") {
     return (
-      <Stack.Toolbar placement="bottom">
+      <Stack.Toolbar placement="right">
         {previous ? (
           <Stack.Toolbar.Button
+            icon="chevron.left"
             accessibilityLabel={`Previous season, ${previous.name}`}
             onPress={() => go(previous.seasonNumber)}
-          >
-            <Stack.Toolbar.Label>{`‹ ${previous.name}`}</Stack.Toolbar.Label>
-          </Stack.Toolbar.Button>
+          />
         ) : null}
-        <Stack.Toolbar.Spacer />
         {next ? (
           <Stack.Toolbar.Button
+            icon="chevron.right"
             accessibilityLabel={`Next season, ${next.name}`}
             onPress={() => go(next.seasonNumber)}
-          >
-            <Stack.Toolbar.Label>{`${next.name} ›`}</Stack.Toolbar.Label>
-          </Stack.Toolbar.Button>
+          />
         ) : null}
       </Stack.Toolbar>
     );
