@@ -28,12 +28,22 @@ const TMDB_LOGO = require("../../assets/legal/tmdb-logo.svg");
 const IGDB_LOGO = require("../../assets/legal/igdb-logo.svg");
 
 /**
- * Logo heights: smaller than the BeStats title, as TMDB's terms ask, and
- * IGDB's never taller than TMDB's, as on the web footer. Widths follow each
- * file's viewBox (273.42 × 35.52 and 114 × 55).
+ * Logo heights: TMDB's smaller than the BeStats title, as TMDB's terms ask.
+ * IGDB's file draws its letters inside a frame, only 23.9 of its 55 units
+ * tall (y 12.3 to 36.2), so a box as tall as TMDB's left its letters under
+ * half TMDB's height; the box is scaled so the letters match TMDB's instead.
+ * Widths follow each file's viewBox (273.42 × 35.52 and 114 × 55).
  */
-const TMDB_LOGO_SIZE = { height: 14, width: (14 * 273.42) / 35.52 };
-const IGDB_LOGO_SIZE = { height: 14, width: (14 * 114) / 55 };
+const LOGO_LETTER_HEIGHT = 14;
+const TMDB_LOGO_SIZE = {
+  height: LOGO_LETTER_HEIGHT,
+  width: (LOGO_LETTER_HEIGHT * 273.42) / 35.52,
+};
+const IGDB_LOGO_HEIGHT = (LOGO_LETTER_HEIGHT * 55) / (36.2 - 12.3);
+const IGDB_LOGO_SIZE = {
+  height: IGDB_LOGO_HEIGHT,
+  width: (IGDB_LOGO_HEIGHT * 114) / 55,
+};
 
 /**
  * About (spec 0033, AC-14; prompts/mobile-offline-about.md, decisions 7 to
