@@ -154,8 +154,8 @@ function GameMenuLink({
  * retry there and their history is never hidden (AGENTS.md section 12).
  *
  * `quick` adds the page's quick action (prompts/mobile-card-quick-actions.md):
- * a button over the poster, top right for a corner one and bottom right
- * otherwise, laid beside the link rather than inside it.
+ * a button over the poster's bottom right corner, laid beside the link
+ * rather than inside it.
  *
  * A long press peeks at the title on iOS and offers the type's menu
  * (prompts/mobile-look-library.md, decisions 1 and 5): a card the catalog
@@ -203,10 +203,9 @@ export function LibraryCard({
               position: "absolute",
               bottom: CARD_INSET,
               left: CARD_INSET,
-              maxWidth:
-                quick && !quick.action.corner
-                  ? width - CARD_INSET * 3 - CARD_ACTION_SIZE
-                  : width - CARD_INSET * 2,
+              maxWidth: quick
+                ? width - CARD_INSET * 3 - CARD_ACTION_SIZE
+                : width - CARD_INSET * 2,
             }}
           >
             <GlassPill
@@ -281,9 +280,7 @@ export function LibraryCard({
         style={{
           position: "absolute",
           right: CARD_INSET,
-          top: quick.action.corner
-            ? CARD_INSET
-            : posterHeight - CARD_INSET - CARD_ACTION_SIZE,
+          top: posterHeight - CARD_INSET - CARD_ACTION_SIZE,
         }}
       >
         <PlateSolid>

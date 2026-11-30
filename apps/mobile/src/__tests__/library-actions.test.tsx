@@ -1,7 +1,6 @@
 import { V1_NETWORK_MESSAGE } from "@bestats/core/api/v1/errors";
 import type { V1LibraryEntry } from "@bestats/core/api/v1/library";
 import {
-  EPISODE_TRACKING_MESSAGES,
   GAME_UNDO_MESSAGES,
   LIBRARY_MESSAGES,
   MARK_NEXT_MESSAGES,
@@ -128,26 +127,6 @@ function game(status: string) {
   };
 }
 
-const SEASON_2 = {
-  show: { id: 1399, name: "Game of Thrones" },
-  seasonNumber: 2,
-  name: "Season 2",
-  overview: null,
-  airDate: "2012-04-01",
-  posterUrl: null,
-  episodes: [1, 2, 3].map((episodeNumber) => ({
-    id: 63000 + episodeNumber,
-    seasonNumber: 2,
-    episodeNumber,
-    name: `Episode ${episodeNumber}`,
-    overview: null,
-    airDate: "2012-04-01",
-    stillUrl: null,
-    runtimeMinutes: 55,
-    tmdbRating: null,
-  })),
-};
-
 let client: QueryClient;
 
 function wrapper({ children }: PropsWithChildren) {
@@ -187,15 +166,12 @@ describe("cardActionFor", () => {
   test("movies unplan on Watchlist, none on Coming soon, unmark on Watched", () => {
     expect(cardActionFor(entry(PLANNED_MOVIE), "watchlist")).toMatchObject({
       kind: "unplan_movie",
-      // Bottom right, the bookmark's place on every page.
-      corner: false,
       label: "Remove The Matrix from Watchlist",
     });
     // Coming soon's date pill says enough; the long press still removes.
     expect(cardActionFor(entry(PLANNED_MOVIE), "upcoming")).toBeNull();
     expect(cardActionFor(entry(WATCHED_MOVIE), "watched")).toMatchObject({
       kind: "unmark_movie",
-      corner: false,
       label: "Unmark The Matrix as watched",
     });
   });
@@ -205,7 +181,6 @@ describe("cardActionFor", () => {
       cardActionFor(entry(game("want_to_play")), "watchlist"),
     ).toMatchObject({
       look: "planned",
-      corner: false,
       label: "Remove The Witcher 3 from Want to play",
     });
     expect(
@@ -223,17 +198,11 @@ describe("cardActionFor", () => {
     ).toMatchObject({ label: "Remove missing game from your games" });
   });
 
-  test("Up next marks the next episode; Upcoming and Watched shows have none", () => {
-    expect(cardActionFor(entry(UP_NEXT_SHOW), "watchlist")).toMatchObject({
-      kind: "mark_next",
-      // The corner, so the pill keeps the poster's width (decision 6).
-      corner: true,
-      label: MARK_NEXT_MESSAGES.markLabel("Game of Thrones", 2, 3),
-      next: { season: 2, episode: 3 },
-    });
+  test("a show has no button but a missing show's Stop tracking", () => {
+    // Up next's pill names the episode; marking it happens on the show.
+    expect(cardActionFor(entry(UP_NEXT_SHOW), "watchlist")).toBeNull();
     expect(cardActionFor(entry(MISSING_SHOW), "watchlist")).toMatchObject({
       kind: "stop_tracking",
-      corner: false,
       label: MISSING_SHOW_COPY.stopLabel,
     });
     const upcoming = {
@@ -437,120 +406,14 @@ test("removing a game sends DELETE, and Undo restores the row it returned", asyn
   );
 });
 
-test("Mark next watched reads the season, marks that episode, and Undo takes it back", async () => {
-  const user = userEvent.setup();
-  mockApi.on("GET", "/api/v1/shows/1399/seasons/2", () => SEASON_2);
-  mockApi.on("PUT", "/api/v1/me/episodes/63003", () => ({
-    ok: true,
-    showTracked: false,
-    newlyMarked: true,
-    markedAt: "2026-11-22T10:00:00Z",
-  }));
-  mockApi.on("POST", "/api/v1/me/episodes/63003/restore", () => ({
-    ok: true,
-    showTracked: false,
-  }));
+test("an Up next card shows its episode pill and no Mark next watched", async () => {
   await openPage("tv", "/up-next", [UP_NEXT_SHOW]);
-
-  await user.press(
-    await screen.findByRole("button", {
+  expect(await screen.findByText("S2E3")).toBeOnTheScreen();
+  expect(
+    screen.queryByRole("button", {
       name: MARK_NEXT_MESSAGES.markLabel("Game of Thrones", 2, 3),
     }),
-  );
-  expect(
-    await screen.findByText(MARK_NEXT_MESSAGES.marked("Game of Thrones", 2, 3)),
-  ).toBeOnTheScreen();
-  expect(mockApi.callsTo("PUT", "/api/v1/me/episodes/63003")).toEqual([
-    expect.objectContaining({
-      body: { showId: 1399, season: 2, watched: true },
-    }),
-  ]);
-
-  await user.press(screen.getByRole("button", { name: "Undo" }));
-  await waitFor(() =>
-    expect(
-      mockApi.callsTo("POST", "/api/v1/me/episodes/63003/restore"),
-    ).toEqual([
-      expect.objectContaining({
-        body: {
-          cleared: {
-            kind: "episode",
-            showId: 1399,
-            episodeId: 63003,
-            markedAt: "2026-11-22T10:00:00Z",
-          },
-        },
-      }),
-    ]),
-  );
-});
-
-test("a failed season read marks nothing and says the episode is unavailable", async () => {
-  const user = userEvent.setup();
-  mockApi.on("GET", "/api/v1/shows/1399/seasons/2", () => {
-    throw new ApiError(502, "catalog_unavailable", "TMDB is down.");
-  });
-  await openPage("tv", "/up-next", [UP_NEXT_SHOW]);
-  await user.press(
-    await screen.findByRole("button", {
-      name: MARK_NEXT_MESSAGES.markLabel("Game of Thrones", 2, 3),
-    }),
-  );
-  expect(
-    await screen.findByText(MARK_NEXT_MESSAGES.unavailable),
-  ).toBeOnTheScreen();
-  expect(mockApi.calls.filter((call) => call.method === "PUT")).toHaveLength(0);
-});
-
-test("a failed episode write reads as an episode write, not an unavailable episode", async () => {
-  const user = userEvent.setup();
-  mockApi.on("GET", "/api/v1/shows/1399/seasons/2", () => SEASON_2);
-  mockApi.on("PUT", "/api/v1/me/episodes/63003", () => {
-    throw new Error("unparsable answer");
-  });
-  await openPage("tv", "/up-next", [UP_NEXT_SHOW]);
-  await user.press(
-    await screen.findByRole("button", {
-      name: MARK_NEXT_MESSAGES.markLabel("Game of Thrones", 2, 3),
-    }),
-  );
-  expect(
-    await screen.findByText(EPISODE_TRACKING_MESSAGES.write_failed),
-  ).toBeOnTheScreen();
-  expect(screen.queryByText(MARK_NEXT_MESSAGES.unavailable)).toBeNull();
-});
-
-test("a double tap on Mark next watched sends one write", async () => {
-  const user = userEvent.setup();
-  let release: (value: unknown) => void = () => {};
-  mockApi.on("GET", "/api/v1/shows/1399/seasons/2", () => SEASON_2);
-  mockApi.on(
-    "PUT",
-    "/api/v1/me/episodes/63003",
-    () =>
-      new Promise((resolve) => {
-        release = resolve;
-      }),
-  );
-  await openPage("tv", "/up-next", [UP_NEXT_SHOW]);
-  const button = await screen.findByRole("button", {
-    name: MARK_NEXT_MESSAGES.markLabel("Game of Thrones", 2, 3),
-  });
-  await user.press(button);
-  await waitFor(() => expect(button).toBeDisabled());
-  await user.press(button);
-  release({
-    ok: true,
-    showTracked: false,
-    newlyMarked: false,
-    markedAt: null,
-  });
-  expect(
-    await screen.findByText(
-      MARK_NEXT_MESSAGES.alreadyWatched("Game of Thrones", 2, 3),
-    ),
-  ).toBeOnTheScreen();
-  expect(mockApi.callsTo("PUT", "/api/v1/me/episodes/63003")).toHaveLength(1);
+  ).toBeNull();
 });
 
 test("a missing show's Stop tracking clears it, with Undo", async () => {

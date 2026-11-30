@@ -142,7 +142,7 @@ type WriteOptions<TState, TVars, TResult> = {
   /**
    * The fallback copy when the error carries no server message, or a function
    * that picks it from the error, for a write whose own client step can fail
-   * apart from the server (Mark next's season read).
+   * apart from the server.
    */
   failure: string | ((error: unknown) => string);
   /**
