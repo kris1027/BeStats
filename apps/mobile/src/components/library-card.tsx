@@ -178,6 +178,7 @@ export function LibraryCard({
 }) {
   const view = libraryCardView(entry, page, today);
   const isTitle = view.kind === "title";
+  const fillsWidth = entry.type === "tv" && !quick;
   const episodeName = useNextEpisodeName(
     entry.id,
     isTitle ? view.next : undefined,
@@ -203,14 +204,21 @@ export function LibraryCard({
               position: "absolute",
               bottom: CARD_INSET,
               left: CARD_INSET,
-              maxWidth: quick
-                ? width - CARD_INSET * 3 - CARD_ACTION_SIZE
-                : width - CARD_INSET * 2,
+              // A show's pill spans the poster: its cards carry no button
+              // (owner's choice, 2026-11-30).
+              ...(fillsWidth
+                ? { right: CARD_INSET }
+                : {
+                    maxWidth: quick
+                      ? width - CARD_INSET * 3 - CARD_ACTION_SIZE
+                      : width - CARD_INSET * 2,
+                  }),
             }}
           >
             <GlassPill
               icon={view.pill.nextEpisode ? <NextEpisodeIcon /> : null}
               fitDate={view.pill.isDate}
+              fill={fillsWidth}
             >
               {view.pill.text}
             </GlassPill>

@@ -408,7 +408,7 @@ test("removing a game sends DELETE, and Undo restores the row it returned", asyn
 
 test("an Up next card shows its episode pill and no Mark next watched", async () => {
   await openPage("tv", "/up-next", [UP_NEXT_SHOW]);
-  expect(await screen.findByText("S2E3")).toBeOnTheScreen();
+  expect(await screen.findByText("S02E03")).toBeOnTheScreen();
   expect(
     screen.queryByRole("button", {
       name: MARK_NEXT_MESSAGES.markLabel("Game of Thrones", 2, 3),

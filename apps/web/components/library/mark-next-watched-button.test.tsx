@@ -97,7 +97,7 @@ describe("a mark that moves the show off Watchlist (spec 0020, AC-9)", () => {
 
     expect(toast).toHaveBeenCalledOnce();
     const [message, options] = toast.mock.calls[0];
-    expect(message).toBe("Marked Show 2 S1E8 watched");
+    expect(message).toBe("Marked Show 2 S01E08 watched");
     expect(options.action.label).toBe("Undo");
   });
 
@@ -129,7 +129,7 @@ describe("a mark that moves the show off Watchlist (spec 0020, AC-9)", () => {
     setEpisodeWatched.mockResolvedValue(marked(false));
     await markAndRefresh(2, [1, 2], [1]);
     const [message, options] = toast.mock.calls[0];
-    expect(message).toBe("Show 2 S1E8 was already watched");
+    expect(message).toBe("Show 2 S01E08 was already watched");
     expect(options.action).toBeUndefined();
   });
 });
@@ -138,7 +138,7 @@ describe("a mark that keeps the show on Watchlist", () => {
   it("keeps the focus on its own card, which moves to the front (spec 0014, AC-16)", async () => {
     setEpisodeWatched.mockResolvedValue(marked());
     await markAndRefresh(2, [1, 2, 3], [2, 1, 3], 2);
-    expect(toast.mock.calls[0][0]).toBe("Marked Show 2 S1E8 watched");
+    expect(toast.mock.calls[0][0]).toBe("Marked Show 2 S01E08 watched");
     await waitFor(() =>
       expect(document.activeElement?.id).toBe(showCardLinkId(2)),
     );

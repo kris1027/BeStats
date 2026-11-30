@@ -88,7 +88,7 @@ export function releasePillText(release: ReleaseDate): CardPillText {
 
 /**
  * The pill on an Upcoming show card (spec 0020, AC-11): the next episode and
- * its short date, "S2E1 · Oct 20", or Date TBA naming the episode when it is
+ * its short date, "S02E01 · Oct 20", or Date TBA naming the episode when it is
  * known. Air dates are UTC days (AGENTS.md section 9).
  *
  * @param today The UTC day, for `formatShortDate`'s year rule.

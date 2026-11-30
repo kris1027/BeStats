@@ -169,7 +169,7 @@ test("opens on Shows, Up next, with core's pages and names", async () => {
       "Game of Thrones, Next episode, season 2 episode 3",
     ),
   ).toBeOnTheScreen();
-  expect(screen.getByText("S2E3")).toBeOnTheScreen();
+  expect(screen.getByText("S02E03")).toBeOnTheScreen();
   // The pills in core's order, then the three media tabs of the switch
   // pinned over the list (prompts/mobile-media-switch-glass.md).
   const names = libraryPages("tv").map((page) => libraryPageName(page, "tv"));
@@ -226,7 +226,7 @@ test("an Up next card shows no episode name after a failed season read", async (
     throw new ApiError(502, "catalog_unavailable", "TMDB didn't respond.");
   });
   await openLibrary();
-  expect(await screen.findByText("S2E3")).toBeOnTheScreen();
+  expect(await screen.findByText("S02E03")).toBeOnTheScreen();
   await waitFor(() =>
     expect(mockApi.callsTo("GET", "/api/v1/shows/1399/seasons/2")).toHaveLength(
       1,
@@ -335,7 +335,7 @@ test("scrolling to the end asks for the next page", async () => {
     answer("tv", "/up-next", [], { page: 2, total: 30 }),
   );
   await openLibrary();
-  await screen.findByText("S2E3");
+  await screen.findByText("S02E03");
   fireEvent(screen.getByLabelText("Up next"), "endReached");
   await waitFor(() =>
     expect(
@@ -393,11 +393,11 @@ test("a failed refresh replaces the cards with the failed panel", async () => {
     return answer("tv", "/up-next", [UP_NEXT_SHOW]);
   });
   await openLibrary();
-  await screen.findByText("S2E3");
+  await screen.findByText("S02E03");
   fail = true;
   await client.refetchQueries();
   expect(await screen.findByText(LIBRARY_LIST_FAILED_TITLE)).toBeOnTheScreen();
-  expect(screen.queryByText("S2E3")).toBeNull();
+  expect(screen.queryByText("S02E03")).toBeNull();
 });
 
 test("a failed refresh of an empty page is never the empty copy", async () => {
@@ -438,7 +438,7 @@ describe("libraryCardView", () => {
     expect(
       libraryCardView(UP_NEXT_SHOW as never, "watchlist", TODAY),
     ).toMatchObject({
-      pill: { text: "S2E3", nextEpisode: true },
+      pill: { text: "S02E03", nextEpisode: true },
       next: { season: 2, episode: 3 },
     });
   });
@@ -465,7 +465,7 @@ describe("libraryCardView", () => {
         label: "Season 3 episode 1 airs Dec 3, 2026",
         isDate: true,
       },
-      episodeLine: "S3E1",
+      episodeLine: "S03E01",
     });
   });
 
@@ -477,7 +477,7 @@ describe("libraryCardView", () => {
       "Feb 23, 2027",
       "S12E10",
     ],
-    ["no date", null, { season: 3, episode: 1 }, "Date TBA", "S3E1"],
+    ["no date", null, { season: 3, episode: 1 }, "Date TBA", "S03E01"],
     ["no date or episode", null, null, "Date TBA", undefined],
   ])("an Upcoming show with %s", (_, airDate, next, text, episodeLine) => {
     const view = libraryCardView(

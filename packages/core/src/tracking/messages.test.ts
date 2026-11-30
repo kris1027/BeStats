@@ -4,6 +4,7 @@ import {
   CATALOG_CARD_ACTION_LABELS,
   EPISODE_MARK_MESSAGES,
   EPISODE_TRACKING_MESSAGES,
+  episodeCode,
   GAME_DATE_LINES,
   GAME_STATUS_LABELS,
   GAME_TRACKING_MESSAGES,
@@ -139,7 +140,9 @@ describe("SHOW_PROGRESS_MESSAGES (spec 0013, AC-10, AC-11)", () => {
 
 describe("NEXT_EPISODE_MESSAGES and MARK_NEXT_MESSAGES (spec 0020, AC-9)", () => {
   it("shows the short code on the pill and spells it out for screen readers", () => {
-    expect(NEXT_EPISODE_MESSAGES.pill(2, 5)).toBe("S2E5");
+    expect(NEXT_EPISODE_MESSAGES.pill(2, 5)).toBe("S02E05");
+    expect(episodeCode(12, 10)).toBe("S12E10");
+    expect(episodeCode(1, 100)).toBe("S01E100");
     expect(NEXT_EPISODE_MESSAGES.accessible(2, 5)).toBe(
       "Next episode, season 2 episode 5",
     );
@@ -150,17 +153,17 @@ describe("NEXT_EPISODE_MESSAGES and MARK_NEXT_MESSAGES (spec 0020, AC-9)", () =>
       "Mark Severance season 1 episode 3 watched",
     );
     expect(MARK_NEXT_MESSAGES.marked("Severance", 1, 3)).toBe(
-      "Marked Severance S1E3 watched",
+      "Marked Severance S01E03 watched",
     );
     expect(MARK_NEXT_MESSAGES.alreadyWatched("Severance", 1, 3)).toBe(
-      "Severance S1E3 was already watched",
+      "Severance S01E03 was already watched",
     );
   });
 });
 
 describe("UPCOMING_MESSAGES (spec 0020, AC-11, AC-13)", () => {
   it("puts the short date on the pill and the full date in the spoken text", () => {
-    expect(UPCOMING_MESSAGES.datedPill(2, 1, "Oct 20")).toBe("S2E1 · Oct 20");
+    expect(UPCOMING_MESSAGES.datedPill(2, 1, "Oct 20")).toBe("S02E01 · Oct 20");
     expect(UPCOMING_MESSAGES.episodeAirs(2, 1, "October 20, 2026")).toBe(
       "Season 2 episode 1 airs October 20, 2026",
     );

@@ -50,7 +50,7 @@ const getNextEpisode = cache(
   },
 );
 
-/** The "S1E3" pill, which the server already knows from classification. */
+/** The "S01E03" pill, which the server already knows from classification. */
 function NextEpisodePill({ next }: { next: EpisodePlace }) {
   return (
     <GlassPill

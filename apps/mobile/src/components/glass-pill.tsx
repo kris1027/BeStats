@@ -31,6 +31,11 @@ type PillProps = {
    * long date at large text (prompts/mobile-date-pill-visible.md, decision 3).
    */
   fitDate?: boolean;
+  /**
+   * Stretch to the parent's width with the content centred: a show card's
+   * episode or date pill spans the poster (owner's choice, 2026-11-30).
+   */
+  fill?: boolean;
   children: ReactNode;
 };
 
@@ -45,6 +50,7 @@ export function GlassPill({
   tone = "neutral",
   accessibilityLabel,
   fitDate = false,
+  fill = false,
   children,
 }: PillProps) {
   return (
@@ -63,7 +69,7 @@ export function GlassPill({
       radius={PILL_RADIUS}
       accessible={accessibilityLabel !== undefined}
       accessibilityLabel={accessibilityLabel}
-      className={`h-7 max-w-full flex-row items-center gap-1.5 self-start ${fitDate ? "px-2" : "px-2.5"}`}
+      className={`h-7 max-w-full flex-row items-center gap-1.5 ${fill ? "self-stretch justify-center" : "self-start"} ${fitDate ? "px-2" : "px-2.5"}`}
     >
       {icon ? <View className="shrink-0">{icon}</View> : null}
       <Text

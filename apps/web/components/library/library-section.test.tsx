@@ -371,7 +371,7 @@ describe("show cards (AC-9 to AC-12)", () => {
       ]),
     );
     await renderSection("upcoming", { type: "tv" });
-    expect(screen.getByText("S2E1 · Oct 20")).toBeInTheDocument();
+    expect(screen.getByText("S02E01 · Oct 20")).toBeInTheDocument();
     expect(
       screen.getByText("Season 2 episode 1 airs Oct 20, 2026"),
     ).toBeInTheDocument();

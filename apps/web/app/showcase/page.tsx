@@ -383,7 +383,7 @@ export default function ShowcasePage() {
           <PersonalScoreBadge value={null} />
           <CalculatedRatingBadge value={7} label="Your season rating" />
           <CalculatedRatingBadge value={22 / 3} label="Your show rating" />
-          <GlassPill icon={<TvIcon aria-hidden="true" />}>S1E1</GlassPill>
+          <GlassPill icon={<TvIcon aria-hidden="true" />}>S01E01</GlassPill>
           <GlassPill icon={<PlannedIcon />}>Planned</GlassPill>
           <GlassPill icon={<PlanIcon />}>Plan</GlassPill>
           <GlassPill icon={<WatchedIcon filled />}>Watched</GlassPill>
@@ -393,7 +393,7 @@ export default function ShowcasePage() {
           <GlassPill icon={<CircleStopIcon aria-hidden="true" />}>
             Stop watching
           </GlassPill>
-          <GlassPill icon={<NextEpisodeIcon />}>S2E4</GlassPill>
+          <GlassPill icon={<NextEpisodeIcon />}>S02E04</GlassPill>
           <DatedPill
             slot="showcase-dated-pill"
             label="Releases December 25, 2026"
@@ -500,7 +500,7 @@ export default function ShowcasePage() {
                     icon={<TvIcon aria-hidden="true" />}
                     className={CARD_PILL}
                   >
-                    S2E3
+                    S02E03
                   </GlassPill>
                   <CornerBookmarkDemo />
                 </>
