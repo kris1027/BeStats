@@ -546,6 +546,28 @@ test("swiping an aired episode sends the button's request and toast", async () =
   expect(screen.getByRole("button", { name: "Undo" })).toBeOnTheScreen();
 });
 
+test("the leading swipe opens the score sheet and its score is the button's write", async () => {
+  mockApi.on("PUT", "/api/v1/me/episodes/12", () => ({
+    ok: true,
+    showTracked: false,
+    newlyMarked: true,
+    markedAt: TRACKED_AT,
+  }));
+  const user = userEvent.setup();
+  await openSeason();
+  await screen.findByRole("button", { name: "Mark Episode name 1 watched" });
+  const rates = screen.getAllByTestId("swipe-actions-leading");
+  await user.press(within(rates[1]).getByRole("button"));
+  await user.press(
+    await screen.findByRole("button", { name: "Score Episode name 2 8" }),
+  );
+  expect(mockApi.callsTo("PUT", "/api/v1/me/episodes/12")[0].body).toEqual({
+    showId: 1399,
+    season: 1,
+    rating: 8,
+  });
+});
+
 test("a long press offers Watched, Rate and Clear rating, each with its write", async () => {
   seasonRows = [{ episodeId: 11, watchedAt: TRACKED_AT, rating: 7 }];
   mockApi.on("PUT", "/api/v1/me/episodes/11", () => ({
