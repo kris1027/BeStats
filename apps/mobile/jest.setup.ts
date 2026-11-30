@@ -541,6 +541,7 @@ jest.mock("expo-router", () => {
   Toolbar.Label = ({ children }: { children?: string }) => children ?? null;
   Toolbar.Badge = () => null;
   Toolbar.Icon = () => null;
+  Toolbar.Spacer = () => null;
   const Stack = Object.assign(
     (props: object) => React.createElement(actual.Stack, props),
     actual.Stack,

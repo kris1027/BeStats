@@ -566,3 +566,24 @@ test("signed out, the season lists its episodes and sends no private request", a
     mockApi.calls.filter((call) => call.path.startsWith("/api/v1/me/")),
   ).toEqual([]);
 });
+
+test("the toolbar's Next season replaces the season", async () => {
+  mockApi.on("GET", "/api/v1/shows/1399/seasons/2", () => ({
+    ...SEASON,
+    seasonNumber: 2,
+    name: "Season 2",
+    episodes: [],
+  }));
+  mockApi.on("GET", "/api/v1/me/shows/1399/seasons/2", () => ({
+    episodes: [],
+  }));
+  const user = userEvent.setup();
+  await openSeason();
+  // Season 1's neighbours: Specials before it, Season 2 after.
+  await user.press(
+    await screen.findByRole("button", { name: "Next season, Season 2" }),
+  );
+  expect(
+    await screen.findByRole("button", { name: "Previous season, Season 1" }),
+  ).toBeOnTheScreen();
+});
