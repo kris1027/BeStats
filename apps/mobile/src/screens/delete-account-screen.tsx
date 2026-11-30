@@ -100,7 +100,6 @@ export function DeleteAccountScreen() {
               id: "confirm",
               label: DELETE_ACCOUNT_COPY.confirmLabel,
               kind: "confirm-word",
-              placeholder: DELETE_ACCOUNT_CONFIRM_WORD,
               value: typed,
               onChange: setTyped,
             },

@@ -26,6 +26,8 @@ import {
   foregroundStyle,
   frame,
   keyboardType,
+  listRowBackground,
+  listRowInsets,
   onSubmit,
   scrollContentBackground,
   submitLabel,
@@ -35,7 +37,7 @@ import {
 } from "@expo/ui/swift-ui/modifiers";
 import { type ReactNode, useEffect, useState } from "react";
 
-import { tokenColor } from "@/theme/token-vars";
+import { tokenColor, tokenColorAlpha } from "@/theme/token-vars";
 
 import {
   isPasswordField,
@@ -47,6 +49,11 @@ import { buttonLook } from "./system-glass";
 
 const SECONDARY = { type: "hierarchical", style: "secondary" } as const;
 const DESTRUCTIVE = tokenColor("color-destructive");
+/** No row card: the heading and the button sit on the page, as headers do. */
+const BARE_ROW = [
+  listRowBackground(tokenColorAlpha("color-background", 0)),
+  listRowInsets({ top: 0, leading: 0, bottom: 0, trailing: 0 }),
+];
 /** SwiftUI's button roles, which are not ARIA roles. */
 const BUTTON_ROLE = { destructive: "destructive", cancel: "cancel" } as const;
 
@@ -76,7 +83,7 @@ export function NativeForm({ model }: { model: NativeFormModel }) {
       >
         {model.intro ? (
           <Section>
-            <VStack alignment="leading" spacing={6}>
+            <VStack alignment="leading" spacing={6} modifiers={BARE_ROW}>
               {model.intro.title ? (
                 <Text
                   modifiers={[
@@ -144,6 +151,7 @@ export function NativeForm({ model }: { model: NativeFormModel }) {
               isPresented={asking}
               onIsPresentedChange={setAsking}
               titleVisibility="visible"
+              modifiers={BARE_ROW}
             >
               <ConfirmationDialog.Trigger>
                 <Button
