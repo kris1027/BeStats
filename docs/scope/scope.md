@@ -9,7 +9,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 
 _The stack, tooling and product rules (ratings, progress, statuses, security) live only in `AGENTS.md`; this file does not repeat them. Specs below only record the decisions `AGENTS.md` leaves open. The UI reference is the shipped interface plus `/showcase`._
 
-_2026-11-29: a third scope, [optimization.md](optimization.md), plans a measure first speed and cost pass over the mobile app, `/api/v1` and Supabase (features O1 onward)._
+_2026-11-30: the optimization scope (features O1 to O10) was removed. O1 shipped and its perf tooling stays (spec 0037, scripts/perf/); the rest was dropped._
 
 _2026-10-17: a second scope, [games.md](games.md), plans Games as a third media type (features G1 to G10, IGDB as its catalog). This file stays the movie and TV scope._
 
