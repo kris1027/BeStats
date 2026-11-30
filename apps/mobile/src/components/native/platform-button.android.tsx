@@ -6,10 +6,12 @@ import {
   RNHostView,
   Row,
   Text,
+  TextButton,
 } from "@expo/ui/jetpack-compose";
 import { semantics } from "@expo/ui/jetpack-compose/modifiers";
 import type { ReactNode } from "react";
 
+import { ExternalLinkIcon } from "@/components/icons";
 import { tokenColor } from "@/theme/token-vars";
 
 import { DecorativeIcon } from "./decorative-icon";
@@ -20,7 +22,9 @@ import type { PlatformButtonProps } from "./platform-button-props";
  * (prompts/mobile-native-segmented-switch.md, part 2, decision 12): a filled
  * button in the neutral `color-secondary` for the primary call to action and
  * a toggle that is on, the personal cyan for a score, an outlined button
- * otherwise, the destructive token's text for a destructive one. Material
+ * otherwise, the destructive token's text for a destructive one, and a text
+ * button in the link colour with the outward arrow for a page in the
+ * browser (prompts/mobile-native-controls-part-3.md, decision 20). Material
  * keeps the touch area at least 48dp.
  */
 export function PlatformButton({
@@ -48,7 +52,27 @@ export function PlatformButton({
   const modifiers = spoken ? [semantics({ contentDescription: spoken })] : [];
   return (
     <Host colorScheme="dark" matchContents>
-      {filled ? (
+      {variant === "link" ? (
+        <TextButton
+          enabled={enabled}
+          onClick={onPress}
+          colors={{ contentColor: tokenColor("color-text-link") }}
+          modifiers={modifiers}
+        >
+          <Row
+            verticalAlignment="center"
+            horizontalArrangement={{ spacedBy: 4 }}
+          >
+            <Text>{label}</Text>
+            <Icon>
+              <ExternalLinkIcon
+                size={14}
+                color={tokenColor("color-text-link")}
+              />
+            </Icon>
+          </Row>
+        </TextButton>
+      ) : filled ? (
         <Button
           enabled={enabled}
           onClick={onPress}

@@ -2,6 +2,7 @@ import {
   Button,
   Host,
   HStack,
+  Image,
   ProgressView,
   RNHostView,
   Text,
@@ -31,7 +32,9 @@ import { buttonLook } from "./system-glass";
  * The prominent fill takes the neutral `color-secondary`, never the system
  * blue or a solid white; a personal score's trigger stays glass with its
  * label in the personal cyan, as the cyan rim marked it before; a
- * destructive button the destructive role. `large` keeps it at least 44pt
+ * destructive button the destructive role; a link is borderless in the link
+ * colour with the outward arrow and the link trait
+ * (prompts/mobile-native-controls-part-3.md, decision 20). `large` keeps it at least 44pt
  * tall (AGENTS.md section 3), and the label stops growing at
  * `accessibility1`, as the pill cap did. An icon stays React Native (the
  * app's SVG marks) inside `RNHostView`, hidden from screen readers since the
@@ -53,24 +56,28 @@ export function PlatformButton({
   score,
 }: PlatformButtonProps) {
   const prominent = variant === "primary" || Boolean(pressed);
+  const link = variant === "link";
   const fill = score
     ? tokenColor("color-score-personal")
     : prominent
       ? tokenColor("color-secondary")
-      : null;
+      : link
+        ? tokenColor("color-text-link")
+        : null;
   return (
     <Host colorScheme="dark" matchContents>
       <Button
         role={variant === "destructive" ? "destructive" : undefined}
         onPress={onPress}
         modifiers={[
-          buttonStyle(buttonLook(prominent)),
+          buttonStyle(link ? "borderless" : buttonLook(prominent)),
           controlSize("large"),
           dynamicTypeSize({ max: "accessibility1" }),
           ...(fill ? [tint(fill)] : []),
           disabled(Boolean(off || busy)),
           accessibilityLabel(spoken ?? label),
           ...(pressed ? [accessibilityAddTraits(["isSelected"])] : []),
+          ...(link ? [accessibilityAddTraits(["isLink"])] : []),
         ]}
       >
         <HStack spacing={8}>
@@ -78,6 +85,7 @@ export function PlatformButton({
           {icon && !iconAfter ? <Icon>{icon}</Icon> : null}
           <Text modifiers={[font({ weight: "semibold" })]}>{label}</Text>
           {icon && iconAfter ? <Icon>{icon}</Icon> : null}
+          {link ? <Image systemName="arrow.up.right" size={13} /> : null}
         </HStack>
       </Button>
     </Host>

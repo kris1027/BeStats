@@ -14,9 +14,9 @@ import {
 import { JUSTWATCH_ATTRIBUTION } from "@bestats/core/legal/operator";
 import { Image } from "expo-image";
 import type { ReactNode } from "react";
-import { FlatList, Pressable, View } from "react-native";
+import { FlatList, View } from "react-native";
 import { GlassPill } from "@/components/glass-pill";
-import { ExternalLinkIcon, PlayIcon } from "@/components/icons";
+import { PlayIcon } from "@/components/icons";
 import { PlatformButton } from "@/components/native/platform-button";
 import { PosterCard } from "@/components/poster-card";
 import { PosterRowSkeleton, Skeleton } from "@/components/skeleton";
@@ -186,21 +186,14 @@ export function WhereToWatch({ read }: { read: ReadState<V1TitleExtras> }) {
         )}
         <View className="gap-1">
           {link ? (
-            <Pressable
-              accessibilityRole="link"
-              accessibilityLabel={`${ALL_WATCH_OPTIONS_LABEL}, opens in the browser`}
-              onPress={() => openLink(link)}
-              hitSlop={8}
-              className="min-h-11 flex-row items-center gap-1 self-start"
-            >
-              <Text className="text-sm text-text-link">
-                {ALL_WATCH_OPTIONS_LABEL}
-              </Text>
-              <ExternalLinkIcon
-                size={14}
-                color={tokenColor("color-text-link")}
+            <View className="self-start">
+              <PlatformButton
+                variant="link"
+                label={ALL_WATCH_OPTIONS_LABEL}
+                accessibilityLabel={`${ALL_WATCH_OPTIONS_LABEL}, opens in the browser`}
+                onPress={() => openLink(link)}
               />
-            </Pressable>
+            </View>
           ) : null}
           <Text className="text-sm text-muted-foreground">
             {JUSTWATCH_ATTRIBUTION}

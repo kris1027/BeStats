@@ -6,7 +6,11 @@ export type PlatformButtonProps = {
   onPress: () => void;
   /** The screen reader name when it differs from the visible label. */
   accessibilityLabel?: string;
-  variant?: "primary" | "glass" | "destructive";
+  /**
+   * `link` opens a page in the browser: borderless, in the link colour, with
+   * the outward arrow and the link trait.
+   */
+  variant?: "primary" | "glass" | "destructive" | "link";
   /** A toggle that is on: drawn as the committed control. */
   pressed?: boolean;
   disabled?: boolean;
