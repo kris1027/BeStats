@@ -9,16 +9,14 @@ import {
 import { PASSWORD_HINT_SENTENCE } from "@bestats/core/auth/schemas";
 import { Stack, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import {
-  BackHandler,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-} from "react-native";
+import { BackHandler } from "react-native";
 import { LoadingState, SignedOutState } from "@/components/centered-state";
-import { FormAlert, FormField } from "@/components/form-field";
-import { GlassButton } from "@/components/glass-button";
-import { Text } from "@/components/text";
+import {
+  formAlert,
+  refusalWords,
+  useAnnounceRefusal,
+} from "@/components/form-alert";
+import { NativeForm } from "@/components/native/native-form";
 import { useToast } from "@/components/toast";
 import { changePassword } from "@/lib/password";
 import { useSession } from "@/lib/session";
@@ -57,6 +55,7 @@ export function ChangePasswordScreen() {
     );
     return () => subscription.remove();
   }, [busy]);
+  useAnnounceRefusal(refusalWords(state));
 
   if (loading) return <LoadingState label="Loading" />;
   if (!session) {
@@ -92,64 +91,50 @@ export function ChangePasswordScreen() {
   }
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-      className="flex-1"
-    >
+    <>
       <Stack.Screen
         options={{ headerBackVisible: !busy, gestureEnabled: !busy }}
       />
-      <ScrollView
-        contentContainerClassName="gap-5 px-4 py-6"
-        contentInsetAdjustmentBehavior="automatic"
-        keyboardShouldPersistTaps="handled"
-      >
-        <Text className="text-sm text-muted-foreground">
-          {CHANGE_PASSWORD_COPY.description}
-        </Text>
-        <FormField
-          label={CHANGE_PASSWORD_COPY.currentLabel}
-          secure
-          value={currentPassword}
-          onChangeText={setCurrentPassword}
-          error={state.fieldErrors?.currentPassword}
-          editable={!busy}
-          placeholder={CHANGE_PASSWORD_COPY.currentPlaceholder}
-          autoComplete="current-password"
-          textContentType="password"
-        />
-        <FormField
-          label={CHANGE_PASSWORD_COPY.newLabel}
-          hint={PASSWORD_HINT_SENTENCE}
-          secure
-          value={password}
-          onChangeText={setPassword}
-          error={state.fieldErrors?.password}
-          editable={!busy}
-          autoComplete="new-password"
-          textContentType="newPassword"
-        />
-        <FormField
-          label={CHANGE_PASSWORD_COPY.confirmLabel}
-          secure
-          value={confirmPassword}
-          onChangeText={setConfirmPassword}
-          error={state.fieldErrors?.confirmPassword}
-          editable={!busy}
-          placeholder={CHANGE_PASSWORD_COPY.confirmPlaceholder}
-          autoComplete="new-password"
-          textContentType="newPassword"
-          returnKeyType="go"
-          onSubmitEditing={submit}
-        />
-        <FormAlert state={state} />
-        <GlassButton
-          variant="primary"
-          label={CHANGE_PASSWORD_COPY.button}
-          busy={busy}
-          onPress={submit}
-        />
-      </ScrollView>
-    </KeyboardAvoidingView>
+      <NativeForm
+        model={{
+          intro: { description: CHANGE_PASSWORD_COPY.description },
+          notices: [],
+          alert: formAlert(state),
+          locked: busy,
+          fields: [
+            {
+              id: "current",
+              label: CHANGE_PASSWORD_COPY.currentLabel,
+              kind: "current-password",
+              placeholder: CHANGE_PASSWORD_COPY.currentPlaceholder,
+              value: currentPassword,
+              onChange: setCurrentPassword,
+              error: state.fieldErrors?.currentPassword,
+            },
+            {
+              id: "new",
+              label: CHANGE_PASSWORD_COPY.newLabel,
+              kind: "new-password",
+              hint: PASSWORD_HINT_SENTENCE,
+              value: password,
+              onChange: setPassword,
+              error: state.fieldErrors?.password,
+            },
+            {
+              id: "confirm",
+              label: CHANGE_PASSWORD_COPY.confirmLabel,
+              kind: "new-password",
+              placeholder: CHANGE_PASSWORD_COPY.confirmPlaceholder,
+              value: confirmPassword,
+              onChange: setConfirmPassword,
+              error: state.fieldErrors?.confirmPassword,
+              submits: true,
+            },
+          ],
+          submit: { label: CHANGE_PASSWORD_COPY.button, busy, onPress: submit },
+          links: [],
+        }}
+      />
+    </>
   );
 }

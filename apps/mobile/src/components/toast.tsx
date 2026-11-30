@@ -21,7 +21,7 @@ import { XIcon } from "@/components/icons";
 import { Text } from "@/components/text";
 import { tokenColor } from "@/theme/token-vars";
 
-import { GlassPlate } from "./glass/plate";
+import { LiquidSurface } from "./native/liquid-surface";
 
 /** How long a toast with no action stays up. */
 const PLAIN_TOAST_MS = 4_000;
@@ -177,8 +177,12 @@ function ToastView({
   onClose: () => void;
 }) {
   return (
-    <GlassPlate
+    // Liquid Glass tinted the floating plate's dark, so its text keeps
+    // its contrast over artwork (prompts/mobile-native-segmented-switch.md,
+    // part 2, decision 13).
+    <LiquidSurface
       plate="float"
+      tint={tokenColor("color-glass-plate-sheet")}
       shadow
       radius={16}
       accessibilityRole={toast.tone === "error" ? "alert" : undefined}
@@ -224,7 +228,7 @@ function ToastView({
           <XIcon size={18} color={tokenColor("color-text-secondary")} />
         </View>
       </Pressable>
-    </GlassPlate>
+    </LiquidSurface>
   );
 }
 

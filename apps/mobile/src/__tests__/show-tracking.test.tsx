@@ -1,5 +1,6 @@
 import { formatAirDate } from "@bestats/core/format";
 import {
+  CLEAR_RATING_LABEL,
   EPISODE_MARK_MESSAGES,
   SEASON_MESSAGES,
   SEASON_PAGE_COPY,
@@ -420,11 +421,13 @@ test("a score on an unwatched episode marks it too", async () => {
     season: 1,
     rating: 8,
   });
-  // Now watched, its button says what a tap does next: unmark it.
-  const row = screen.getByRole("button", {
+  // Now watched, its swipe action says what it does next: unmark it.
+  const action = screen.getByRole("button", {
     name: "Mark Episode name 2 unwatched",
   });
-  expect(within(row).getByText(SEASON_PAGE_COPY.watched)).toBeOnTheScreen();
+  expect(
+    within(action).getByText(SEASON_PAGE_COPY.markUnwatched),
+  ).toBeOnTheScreen();
   expect(screen.getByText("1 of 2 watched")).toBeOnTheScreen();
 });
 
@@ -526,13 +529,12 @@ test("swiping an aired episode sends the button's request and toast", async () =
   const user = userEvent.setup();
   await openSeason();
   await screen.findByRole("button", { name: "Mark Episode name 1 watched" });
-  // Episodes 1, 2 and the undated 4 can be marked; the upcoming 3 cannot.
-  // The revealed action is hidden from screen readers, which use the button.
-  const actions = screen.getAllByTestId("swipe-action", {
-    includeHiddenElements: true,
-  });
-  expect(actions).toHaveLength(3);
-  await user.press(actions[0]);
+  // Episodes 1, 2 and the undated 4 can be marked; the upcoming 3 cannot,
+  // so only three rows have a trailing Watched swipe. Every row can be rated.
+  const marks = screen.getAllByTestId("swipe-actions-trailing");
+  expect(marks).toHaveLength(3);
+  expect(screen.getAllByTestId("swipe-actions-leading")).toHaveLength(4);
+  await user.press(within(marks[0]).getByRole("button"));
   expect(mockApi.callsTo("PUT", "/api/v1/me/episodes/11")[0].body).toEqual({
     showId: 1399,
     season: 1,
@@ -542,6 +544,67 @@ test("swiping an aired episode sends the button's request and toast", async () =
     await screen.findByText(EPISODE_MARK_MESSAGES.marked("Episode name 1")),
   ).toBeOnTheScreen();
   expect(screen.getByRole("button", { name: "Undo" })).toBeOnTheScreen();
+});
+
+test("the leading swipe opens the score sheet and its score is the button's write", async () => {
+  mockApi.on("PUT", "/api/v1/me/episodes/12", () => ({
+    ok: true,
+    showTracked: false,
+    newlyMarked: true,
+    markedAt: TRACKED_AT,
+  }));
+  const user = userEvent.setup();
+  await openSeason();
+  await screen.findByRole("button", { name: "Mark Episode name 1 watched" });
+  const rates = screen.getAllByTestId("swipe-actions-leading");
+  await user.press(within(rates[1]).getByRole("button"));
+  await user.press(
+    await screen.findByRole("button", { name: "Score Episode name 2 8" }),
+  );
+  expect(mockApi.callsTo("PUT", "/api/v1/me/episodes/12")[0].body).toEqual({
+    showId: 1399,
+    season: 1,
+    rating: 8,
+  });
+});
+
+test("a long press offers Watched, Rate and Clear rating, each with its write", async () => {
+  seasonRows = [{ episodeId: 11, watchedAt: TRACKED_AT, rating: 7 }];
+  mockApi.on("PUT", "/api/v1/me/episodes/11", () => ({
+    ok: true,
+    showTracked: false,
+    newlyMarked: false,
+    markedAt: null,
+  }));
+  const user = userEvent.setup();
+  await openSeason();
+  await screen.findByRole("button", { name: "Mark Episode name 1 unwatched" });
+  const [first] = screen.getAllByTestId("context-menu-trigger");
+  await user.longPress(first);
+  const menu = screen.getByRole("menu");
+  expect(
+    within(menu).getByRole("button", { name: SEASON_PAGE_COPY.markUnwatched }),
+  ).toBeOnTheScreen();
+  expect(within(menu).getByRole("button", { name: "Rate" })).toBeOnTheScreen();
+  await user.press(
+    within(menu).getByRole("button", { name: CLEAR_RATING_LABEL }),
+  );
+  expect(mockApi.callsTo("PUT", "/api/v1/me/episodes/11")[0].body).toEqual({
+    showId: 1399,
+    season: 1,
+    rating: null,
+  });
+});
+
+test("an upcoming episode's menu offers no Watched and no Clear rating", async () => {
+  await openSeason();
+  await screen.findByRole("button", { name: "Mark Episode name 1 watched" });
+  const triggers = screen.getAllByTestId("context-menu-trigger");
+  // Episode 3 airs in 2999.
+  await userEvent.longPress(triggers[2]);
+  const menu = screen.getByRole("menu");
+  expect(within(menu).getAllByRole("button")).toHaveLength(1);
+  expect(within(menu).getByRole("button", { name: "Rate" })).toBeOnTheScreen();
 });
 
 test("signed out, the show sends no private request", async () => {
@@ -557,12 +620,47 @@ test("signed out, the season lists its episodes and sends no private request", a
   mockSession = null;
   await openSeason();
   expect(await screen.findByText("Episode name 1")).toBeOnTheScreen();
-  expect(screen.getByText("S1 · E1")).toBeOnTheScreen();
+  expect(screen.getByText(/^E1 · /)).toBeOnTheScreen();
   expect(screen.getByText("Sign in to track")).toBeOnTheScreen();
-  expect(
-    screen.queryByTestId("swipe-action", { includeHiddenElements: true }),
-  ).toBeNull();
+  expect(screen.queryByTestId("swipe-actions-trailing")).toBeNull();
+  expect(screen.queryByTestId("context-menu-trigger")).toBeNull();
   expect(
     mockApi.calls.filter((call) => call.path.startsWith("/api/v1/me/")),
   ).toEqual([]);
+});
+
+test("the toolbar's Next season replaces the season", async () => {
+  mockApi.on("GET", "/api/v1/shows/1399/seasons/2", () => ({
+    ...SEASON,
+    seasonNumber: 2,
+    name: "Season 2",
+    episodes: [],
+  }));
+  mockApi.on("GET", "/api/v1/me/shows/1399/seasons/2", () => ({
+    episodes: [],
+  }));
+  const user = userEvent.setup();
+  await openSeason();
+  // Season 1's neighbours: Specials before it, Season 2 after.
+  await user.press(
+    await screen.findByRole("button", { name: "Next season, Season 2" }),
+  );
+  expect(
+    await screen.findByRole("button", { name: "Previous season, Season 1" }),
+  ).toBeOnTheScreen();
+});
+
+test("a season row reads as one sentence with your rating and opens the season", async () => {
+  showState = {
+    ...showState,
+    seasonRatings: [{ seasonNumber: 1, mean: 7.5, ratedEpisodes: 2 }],
+  };
+  const user = userEvent.setup();
+  await openShow();
+  const row = await screen.findByRole("button", {
+    name: /^Season 1, .*your season rating 7\.5$/,
+  });
+  expect(screen.getByRole("button", { name: /^Specials/ })).toBeOnTheScreen();
+  await user.press(row);
+  expect(screen).toHavePathname("/shows/1399/season/1");
 });

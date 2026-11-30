@@ -46,10 +46,6 @@ const LOOKS: Record<
     ),
     sheen: "glass",
   },
-  mark: {
-    icon: (size) => <WatchedIcon filled={false} size={size} />,
-    sheen: "glass",
-  },
 };
 
 /**

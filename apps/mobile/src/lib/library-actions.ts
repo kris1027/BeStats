@@ -6,12 +6,10 @@ import type {
 } from "@bestats/core/catalog/library-list";
 import type { LibraryType } from "@bestats/core/catalog/media-type";
 import {
-  EPISODE_TRACKING_MESSAGES,
   GAME_TRACKING_MESSAGES,
   GAME_UNDO_MESSAGES,
   LIBRARY_CARD_ACTION_LABELS,
   LIBRARY_MESSAGES,
-  MARK_NEXT_MESSAGES,
   MISSING_SHOW_COPY,
   SHOW_TRACKING_COPY,
   SHOW_TRACKING_MESSAGES,
@@ -19,27 +17,15 @@ import {
   UNDO_EXPIRED_MESSAGES,
 } from "@bestats/core/tracking/messages";
 import { isStartedGame } from "@bestats/core/tracking/types";
-import type { EpisodePlace } from "@bestats/core/tv/library-page";
-import {
-  type InfiniteData,
-  useMutationState,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { type InfiniteData, useMutationState } from "@tanstack/react-query";
 
 import { useToast } from "@/components/toast";
 
-import { ApiError } from "./api";
-import { catalogKeys, fetchSeason, findEpisode } from "./catalog";
 import { removeGame, restoreGame } from "./games";
 import { libraryKeys } from "./library";
 import { putMovieWatched, putMovieWatchlist, restoreMovie } from "./movies";
 import { PRIVATE_QUERY_ROOT } from "./query-client";
-import {
-  putEpisodeWatched,
-  restoreEpisode,
-  restoreShowTracking,
-  untrackShow,
-} from "./shows";
+import { restoreShowTracking, untrackShow } from "./shows";
 import { useTrackingWrite, useUndoToast } from "./tracking";
 
 /**
@@ -50,24 +36,19 @@ export type CardActionKind =
   | "unplan_movie"
   | "unmark_movie"
   | "remove_game"
-  | "mark_next"
   | "stop_tracking";
 
 /**
- * How the button looks: the green Planned bookmark, the Watched mark, the X,
- * or the next episode's check. `corner` buttons sit top right, as the web's
- * `CardRoundButton corner`; the rest sit bottom right.
+ * How the button looks: the green Planned bookmark, the Watched mark or the
+ * X. Every one sits bottom right (owner's choice, 2026-11-30).
  */
-export type CardActionLook = "planned" | "watched" | "remove" | "mark";
+export type CardActionLook = "planned" | "watched" | "remove";
 
 export type CardAction = {
   kind: CardActionKind;
   look: CardActionLook;
-  corner: boolean;
   /** The web button's accessible name, word for word. */
   label: string;
-  /** Up next only: the episode the button marks. */
-  next?: EpisodePlace;
 };
 
 /**
@@ -82,11 +63,16 @@ function cardName(entry: V1LibraryEntry, missing: string): string {
  * The quick action a library card carries on `page`, or null. Mirrors the
  * web's cards (components/library/library-card.tsx, game-library-card.tsx,
  * watchlist-show-controls.tsx and missing-show-card.tsx): movies unplan on
- * Watchlist and Coming soon and unmark on Watched; a game is removed with
- * the bookmark until it is started and with the X after; an Up next show
- * marks its next episode, and one TMDB no longer has offers Stop tracking;
- * Upcoming and Watched shows have no button (AGENTS.md section 7: their
+ * Watchlist and unmark on Watched; a game is removed with the bookmark until
+ * it is started and with the X after; a show TMDB no longer has offers Stop
+ * tracking; every other show card has no button (AGENTS.md section 7: its
  * history is edited on the show screen).
+ *
+ * Unlike the web (owner's choice, 2026-11-30): an Up next card has no Mark
+ * next watched, since its pill names the episode and the show screen marks
+ * it; a Coming soon card (a movie's `upcoming`, a game's `coming-soon`) has
+ * no bookmark, since its date pill says why it is there and its long press
+ * menu still removes it; and every button sits bottom right.
  */
 export function cardActionFor(
   entry: V1LibraryEntry,
@@ -95,27 +81,26 @@ export function cardActionFor(
   switch (entry.type) {
     case "movie": {
       const name = cardName(entry, LIBRARY_CARD_ACTION_LABELS.missingTitle);
+      if (page === "upcoming") return null;
       if (page === "watched") {
         return {
           kind: "unmark_movie",
           look: "watched",
-          corner: false,
           label: LIBRARY_CARD_ACTION_LABELS.unmarkMovie(name),
         };
       }
       return {
         kind: "unplan_movie",
         look: "planned",
-        corner: true,
         label: LIBRARY_CARD_ACTION_LABELS.removeFromPage(name, page, "movie"),
       };
     }
     case "game": {
       if (entry.card?.kind === "title" && !isStartedGame(entry.user)) {
+        if (page === "coming-soon") return null;
         return {
           kind: "remove_game",
           look: "planned",
-          corner: true,
           label: LIBRARY_CARD_ACTION_LABELS.removeFromPage(
             entry.card.name,
             page,
@@ -126,7 +111,6 @@ export function cardActionFor(
       return {
         kind: "remove_game",
         look: "remove",
-        corner: false,
         label: LIBRARY_CARD_ACTION_LABELS.removeGame(
           cardName(entry, LIBRARY_CARD_ACTION_LABELS.missingGame),
         ),
@@ -137,27 +121,7 @@ export function cardActionFor(
         return {
           kind: "stop_tracking",
           look: "planned",
-          corner: true,
           label: MISSING_SHOW_COPY.stopLabel,
-        };
-      }
-      if (
-        entry.card?.kind === "title" &&
-        entry.card.place.page === "watchlist"
-      ) {
-        const { season, episode } = entry.card.place.next;
-        // Top right, unlike the web's bottom row: on the app's three column
-        // grid a card is about 114pt wide, and beside the button the pill
-        // had 48pt, too narrow for the TV icon and "S1E2". Up next cards
-        // carry no badge or bookmark, so the corner is free and the pill
-        // gets the poster's width (prompts/mobile-look-verify-extras.md,
-        // decision 6, chosen 2026-11-25).
-        return {
-          kind: "mark_next",
-          look: "mark",
-          corner: true,
-          label: MARK_NEXT_MESSAGES.markLabel(entry.card.name, season, episode),
-          next: { season, episode },
         };
       }
       return null;
@@ -188,13 +152,6 @@ function withoutEntry(data: LibraryData, entry: V1LibraryEntry): LibraryData {
   };
 }
 
-/**
- * Thrown when the season read can't name the next episode. Its message is the
- * web's "Next episode unavailable": no number from a failed read is ever
- * marked (prompts/mobile-card-quick-actions.md, decision 2).
- */
-class NextEpisodeUnavailable extends Error {}
-
 /** One toast per card, so several removals in a row each keep their Undo. */
 function controlFor(type: LibraryType, page: LibraryPageKey, id: number) {
   return `library-${type}-${page}-${id}`;
@@ -206,7 +163,7 @@ const TITLE_STATE_KEYS = [
   [PRIVATE_QUERY_ROOT, "season"],
 ];
 
-/** Keeps the page as it is: an Undo and a mark wait for the server's order. */
+/** Keeps the page as it is: an Undo waits for the server's order. */
 function unchanged(data: LibraryData): LibraryData {
   return data;
 }
@@ -228,7 +185,6 @@ export function useLibraryCardActions(
   path: LibraryPath,
   page: LibraryPageKey,
 ) {
-  const queries = useQueryClient();
   const toast = useToast();
   const offerUndo = useUndoToast();
   const stateKey = libraryKeys.page(type, path);
@@ -276,17 +232,6 @@ export function useLibraryCardActions(
     alsoInvalidate: TITLE_STATE_KEYS,
     failure: SHOW_TRACKING_MESSAGES.write_failed,
     expired: SHOW_TRACKING_COPY.undoExpired,
-  });
-
-  const episodeUndo = useTrackingWrite({
-    stateKey,
-    control: (cleared: ClearedOf<"episode">) =>
-      `${controlFor(type, page, cleared.showId)}-undo`,
-    apply: unchanged,
-    write: restoreEpisode,
-    alsoInvalidate: TITLE_STATE_KEYS,
-    failure: EPISODE_TRACKING_MESSAGES.write_failed,
-    expired: MARK_NEXT_MESSAGES.undoChanged,
   });
 
   const removal = useTrackingWrite({
@@ -394,82 +339,9 @@ export function useLibraryCardActions(
     },
   });
 
-  const markNext = useTrackingWrite({
-    stateKey,
-    control,
-    apply: unchanged,
-    write: async ({ entry, action }: CardWrite) => {
-      const next = action.next;
-      if (next === undefined) throw new NextEpisodeUnavailable();
-      let episodeId: number | undefined;
-      try {
-        // The web's source of the id: the public, cached season read
-        // (watchlist-show-controls.tsx). A season already opened costs
-        // nothing.
-        const season = await queries.ensureQueryData({
-          queryKey: catalogKeys.season(entry.id, next.season),
-          queryFn: () => fetchSeason(entry.id, next.season),
-        });
-        episodeId = findEpisode(season, next)?.id;
-      } catch (error) {
-        // Offline keeps its own error, so the toast offers Retry.
-        if (error instanceof ApiError && error.code === "network") throw error;
-        throw new NextEpisodeUnavailable();
-      }
-      if (episodeId === undefined) throw new NextEpisodeUnavailable();
-      const result = await putEpisodeWatched(episodeId, {
-        showId: entry.id,
-        season: next.season,
-        watched: true,
-      });
-      return { ...result, episodeId };
-    },
-    alsoInvalidate: TITLE_STATE_KEYS,
-    // "Next episode unavailable" only when the season read can't name it;
-    // a failed episode write reads as any other episode write.
-    failure: (error) =>
-      error instanceof NextEpisodeUnavailable
-        ? MARK_NEXT_MESSAGES.unavailable
-        : EPISODE_TRACKING_MESSAGES.write_failed,
-    onSuccess: (result, vars) => {
-      const next = vars.action.next;
-      if (next === undefined || vars.entry.card?.kind !== "title") return;
-      const name = vars.entry.card.name;
-      const id = control(vars);
-      const markedAt = result.markedAt;
-      if (!result.newlyMarked || markedAt === null) {
-        toast.show({
-          id,
-          message: MARK_NEXT_MESSAGES.alreadyWatched(
-            name,
-            next.season,
-            next.episode,
-          ),
-        });
-        return;
-      }
-      offerUndo(
-        MARK_NEXT_MESSAGES.marked(name, next.season, next.episode),
-        id,
-        (done) =>
-          settle(
-            episodeUndo.mutateAsync({
-              kind: "episode",
-              showId: vars.entry.id,
-              episodeId: result.episodeId,
-              markedAt,
-            }),
-            done,
-          ),
-      );
-    },
-  });
-
   return {
-    run: (entry: V1LibraryEntry, action: CardAction) => {
-      if (action.kind === "mark_next") markNext.mutate({ entry, action });
-      else removal.mutate({ entry, action });
-    },
+    run: (entry: V1LibraryEntry, action: CardAction) =>
+      removal.mutate({ entry, action }),
     isPending: (entry: V1LibraryEntry) =>
       pending.some(
         (vars) =>

@@ -50,12 +50,12 @@ Today the status you pick (Want to Watch, Watching, On Hold, Dropped, Completed)
 - **AC-9**: A Watchlist show card shows:
   - the poster
   - the show name, linking to `/shows/{id}`
-  - the next episode, as "S1E3" plus the episode name when it loads (the name streams per card, as Up Next does today)
-  - a **Mark watched** button
+  - the next episode, as "S01E03" (padded since 2026-11-30, core's `episodeCode`) plus the episode name when it loads (the name streams per card, as Up Next does today)
+  - a **Mark watched** button (on the web; the app's Up next card has none, its pill naming the episode, owner's choice 2026-11-30)
 
   The button needs the episode's TMDB id, which comes from the per card `getSeason` read. It stays pending until that read lands. If the read fails, the card shows today's Up Next "unavailable" state, carried over unchanged. Mark watched keeps the Up Next behaviour of spec 0014: a pending state, a toast with Undo, the stale second tab message, and a refresh that moves the card if the show changes page. Cards are ordered by last activity, newest first: the later of the newest watched regular episode and `tracked_at`, with ties broken by `show_id` ascending.
 - **AC-10**: Removed 2026-10-10. There is no Paused & dropped section; Watchlist shows only the grid of AC-9.
-- **AC-11**: An Upcoming show card shows the poster, the name, and either "S2E1 · Oct 20" (formatted by `formatShortDate`, which adds the year outside the current UTC year) or "Date TBA". It has no Mark watched. Dated cards come first, soonest first, and Date TBA cards come last. Ties go by `tracked_at` newest first, then `show_id`.
+- **AC-11**: An Upcoming show card shows the poster, the name, and either "S02E01 · 20.10.2026" (formatted by `formatShortDate` as `DD.MM.YYYY`, the year always shown; changed 2026-11-30 by the owner from "S2E1 · Oct 20", which added the year only outside the current UTC year) or "Date TBA". It has no Mark watched. Dated cards come first, soonest first, and Date TBA cards come last. Ties go by `tracked_at` newest first, then `show_id`.
 - **AC-12**: A Watched show card is the spec 0019 card: the calculated show rating badge, no button, no TMDB rating. It adds a label: **Finished** when TMDB's status is `Ended` or `Canceled`, **Caught up** otherwise. Cards are ordered by last watched time, newest first: the newest watched episode in any season, specials included, falling back to `tracked_at`. Ties go by `show_id`.
 
 *Movies*

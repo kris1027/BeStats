@@ -19,7 +19,7 @@ Run against the local stack (`pnpm dev:docker`) with `npx expo start --dev-clien
 - [ ] Library tab: signed out offers Sign in; signed in shows "Your library pages are on their way" with no rows → AC-10 (rest in slice 5c)
 - [ ] Account tab: signed in shows "Signed in as …" and Sign out; after Sign out, Home still shows its lists → AC-13
 - [x] Signed in on the app and the web as the same user, delete the account on the web's `/account` and wait past `jwt_expiry` (600 seconds locally) → supabase-js's refresh is refused, and the app moves to Sign in with "Your session expired, sign in again."; a chosen Sign out shows no notice → AC-11, AGENTS.md section 11 (2026-11-23, `/check verify` run 3 in the iOS Simulator)
-- [ ] Open a show and a game from Home → read only pages with poster, rating labelled TMDB or IGDB, overview, and the catalog notice; a missing field is left out → AC-14
+- [ ] Open a show and a game from Home → read only pages with poster, rating labelled TMDB or IGDB, overview, and no catalog notice (it lives on About); a missing field is left out → AC-14
 - [x] VoiceOver on Home and Search → every card, tab, chip and button reads a label (2026-11-23, run by you on a real phone)
 
 ## Commands
@@ -30,7 +30,7 @@ Run against the local stack (`pnpm dev:docker`) with `npx expo start --dev-clien
 ## Acceptance-criteria coverage
 - AC-10: partly (shared list paths and the Library tab placeholder); the library pages come in slice 5c
 - AC-13: partly (no private reads signed out; public queries survive sign out); the persisted cache and its wipe come in slice 5d
-- AC-14: catalog notice and labelled community ratings on every catalog screen; the About screen comes in slice 5d
+- AC-14: labelled community ratings on every catalog screen; the catalog notice shows on About alone (changed 2026-11-30)
 - AC-12, AC-16: not in this slice (5d, 5e)
 
 ## Slice 5b: title pages and tracking (prompts/mobile-title-tracking.md)
@@ -74,7 +74,7 @@ Run against the local stack (`pnpm dev:docker`) with `npx expo start --dev-clien
 - [ ] Movies reads Watchlist, Coming soon, Watched; Games reads Coming soon, Want to play, Playing, Finished, the four pills scrolling sideways on a narrow phone → AC-10
 - [ ] On Movies, Watched, switch to Games → Finished is selected (the same page key); from Games, Playing, switch to Movies → Coming soon → AC-10
 - [x] Each page lists the same titles in the same order as the web page for the same user (`localhost:3000/up-next`, `/watched?type=movie`, `/playing`, …) → AC-10 (2026-11-23, `/check verify` run 2)
-- [ ] Up next cards show the next episode (`S1E3`); Upcoming cards the episode and its date, or Date TBA; Watched shows your show rating when a season is rated, and Finished or Caught up → AC-10, AC-14
+- [ ] Up next cards show the next episode (`S01E03`); Upcoming cards the episode and its date, or Date TBA; Watched shows your show rating when a season is rated, and Finished or Caught up → AC-10, AC-14
 - [ ] Movies Watchlist shows the amber TMDB rating; Watched shows your score as ★ 9 in the personal colour and no TMDB rating → AC-14
 - [ ] Games: Coming soon and Want to play show the IGDB rating only; Playing and Finished show your score when set, else the IGDB rating, and "Started Feb 2026" or "Finished Oct 2026" under the name, as the web; Coming soon shows the release date or Date TBA → AC-14
 - [x] VoiceOver on a game card reads "IGDB community rating …" → AC-14 (2026-11-23, run by you on a real phone)

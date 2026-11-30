@@ -224,31 +224,23 @@ export function formatMonthYear(iso: string): string | null {
   return Number.isNaN(date.getTime()) ? null : MONTH_YEAR_FORMAT.format(date);
 }
 
-const SHORT_DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-});
-
 /**
- * A TMDB date as the Upcoming page prints it on a pill: `Dec 25` inside
- * today's UTC year, `Feb 3, 2027` outside it (spec 0014, AC-5). The year is
- * compared as TMDB writes it, against the same UTC day `airStatus` uses, so a
- * pill and the rule that chose its episode never disagree about the year.
+ * A TMDB date as every card pill prints it: `06.12.2026`, day, month and
+ * year as digits, the year always shown (owner's choice, 2026-11-30;
+ * replacing spec 0014 AC-5's `Dec 25` and `Feb 3, 2027`). Built by hand
+ * rather than through `Intl`, whose output differs between Node versions,
+ * and read in UTC, the same day `airStatus` uses, so a pill and the rule
+ * that chose its episode never disagree (AGENTS.md section 9). The spoken
+ * label keeps `formatAirDate`'s words.
  *
  * @param date TMDB's date, unchanged.
- * @param today `requestTodayUtc()`, read once per request.
  * @returns The formatted date, or null for a missing or malformed value.
  */
-export function formatShortDate(
-  date: string | null,
-  today: string,
-): string | null {
+export function formatShortDate(date: string | null): string | null {
   const utc = parseTmdbDate(date);
   if (utc === null) return null;
-  return date?.slice(0, 4) === today.slice(0, 4)
-    ? SHORT_DATE_FORMAT.format(utc)
-    : AIR_DATE_FORMAT.format(utc);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${pad(utc.getUTCDate())}.${pad(utc.getUTCMonth() + 1)}.${utc.getUTCFullYear()}`;
 }
 
 /**
@@ -262,19 +254,17 @@ export type ReleaseDate = { shortDate: string; fullDate: string } | null;
  * library Upcoming card and the catalog cards both format through it
  * (prompts/catalog-card-status.md), so the two pills never disagree.
  *
+ * Governed by AGENTS.md section 9, air dates are UTC days.
+ *
  * @param releaseDate A date `upcomingReleaseDate` returned, or null.
- * @param today `requestTodayUtc()`, for `formatShortDate`'s year rule.
  * @returns Both forms, or null for Date TBA.
  */
-export function formatReleaseDate(
-  releaseDate: string | null,
-  today: string,
-): ReleaseDate {
+export function formatReleaseDate(releaseDate: string | null): ReleaseDate {
   if (releaseDate === null) return null;
   const fullDate = formatAirDate(releaseDate) ?? releaseDate;
   return {
     fullDate,
-    shortDate: formatShortDate(releaseDate, today) ?? fullDate,
+    shortDate: formatShortDate(releaseDate) ?? fullDate,
   };
 }
 

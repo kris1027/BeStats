@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 
-import { GlassButton } from "./glass-button";
+import { PlatformButton } from "./native/platform-button";
 import { Notice } from "./notice";
 import { Skeleton } from "./skeleton";
 
@@ -32,7 +32,7 @@ export function TrackingGate<T>({
   const router = useRouter();
   if (!signedIn) {
     return (
-      <GlassButton
+      <PlatformButton
         variant="primary"
         label="Sign in to track"
         onPress={() => router.push("/sign-in")}
@@ -56,7 +56,7 @@ export function TrackingGate<T>({
     return (
       <View className="gap-3">
         <Notice tone="error" message={TRACKING_READ_FAILED} />
-        <GlassButton label="Retry" onPress={() => state.refetch()} />
+        <PlatformButton label="Retry" onPress={() => state.refetch()} />
       </View>
     );
   }

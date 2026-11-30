@@ -251,7 +251,7 @@ function gameItem(
     hidden: game.hidden,
     unreleased:
       list === "coming-soon" && !isGameReleased(game.releaseDate, today)
-        ? { date: formatReleaseDate(game.releaseDate, today) }
+        ? { date: formatReleaseDate(game.releaseDate) }
         : null,
     dateLine: gameDateLine(list, row),
   };

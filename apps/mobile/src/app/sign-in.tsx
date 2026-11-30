@@ -14,11 +14,12 @@ import { signInSchema } from "@bestats/core/auth/schemas";
 import { SIGN_IN_ACTION_LABEL } from "@bestats/core/tracking/messages";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
-import { AuthIntro } from "@/components/auth-intro";
-import { FormAlert, FormField } from "@/components/form-field";
-import { GlassButton } from "@/components/glass-button";
-import { Notice } from "@/components/notice";
+import {
+  formAlert,
+  refusalWords,
+  useAnnounceRefusal,
+} from "@/components/form-alert";
+import { NativeForm } from "@/components/native/native-form";
 import { authErrorOutcome } from "@/lib/auth-errors";
 import { getPublicEnv } from "@/lib/env";
 import { useSession } from "@/lib/session";
@@ -46,6 +47,7 @@ export default function SignIn() {
   const [password, setPassword] = useState("");
   const [state, setState] = useState<AuthActionState>(IDLE_STATE);
   const [busy, setBusy] = useState(false);
+  useAnnounceRefusal(refusalWords(state));
 
   if (session) return <CloseSignIn />;
 
@@ -73,57 +75,50 @@ export default function SignIn() {
   }
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-      className="flex-1"
-    >
-      <ScrollView
-        contentContainerClassName="gap-5 px-4 py-6"
-        keyboardShouldPersistTaps="handled"
-      >
-        <AuthIntro copy={AUTH_PANEL_COPY.signIn} />
-        {notice ? <Notice message={notice} /> : null}
-        {linkNotice ? <Notice message={linkNotice} /> : null}
-        <FormField
-          label="Email"
-          value={email}
-          onChangeText={setEmail}
-          error={state.fieldErrors?.email}
-          autoCapitalize="none"
-          autoComplete="email"
-          keyboardType="email-address"
-          textContentType="username"
-        />
-        <FormField
-          label="Password"
-          secure
-          value={password}
-          onChangeText={setPassword}
-          error={state.fieldErrors?.password}
-          autoComplete="current-password"
-          textContentType="password"
-          returnKeyType="go"
-          onSubmitEditing={submit}
-        />
-        {emailDelivery === "on" ? (
-          <GlassButton
-            label="Forgot password?"
-            onPress={() => router.push("/forgot-password")}
-          />
-        ) : null}
-        <FormAlert state={state} />
-        <GlassButton
-          variant="primary"
-          label={SIGN_IN_ACTION_LABEL}
-          busy={busy}
-          onPress={submit}
-        />
-        <GlassButton
-          label={ACCOUNT_COPY.createAccount}
-          onPress={() => router.replace("/sign-up")}
-        />
-      </ScrollView>
-    </KeyboardAvoidingView>
+    <NativeForm
+      model={{
+        intro: AUTH_PANEL_COPY.signIn,
+        notices: [notice, linkNotice].filter((line): line is string =>
+          Boolean(line),
+        ),
+        alert: formAlert(state),
+        locked: busy,
+        fields: [
+          {
+            id: "email",
+            label: "Email",
+            kind: "email",
+            value: email,
+            onChange: setEmail,
+            error: state.fieldErrors?.email,
+          },
+          {
+            id: "password",
+            label: "Password",
+            kind: "current-password",
+            value: password,
+            onChange: setPassword,
+            error: state.fieldErrors?.password,
+            submits: true,
+          },
+        ],
+        submit: { label: SIGN_IN_ACTION_LABEL, busy, onPress: submit },
+        links: [
+          ...(emailDelivery === "on"
+            ? [
+                {
+                  label: "Forgot password?",
+                  onPress: () => router.push("/forgot-password"),
+                },
+              ]
+            : []),
+          {
+            label: ACCOUNT_COPY.createAccount,
+            onPress: () => router.replace("/sign-up"),
+          },
+        ],
+      }}
+    />
   );
 }
 

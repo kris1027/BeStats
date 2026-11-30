@@ -106,6 +106,41 @@ export function EpisodeRow({
   );
 }
 
+/** The native row's thumbnail width; the still keeps its 16:9. */
+const THUMB_WIDTH = 96;
+
+/**
+ * An episode's still as the native list's leading thumbnail
+ * (prompts/mobile-native-controls-part-3.md, decision 13), or the film tile
+ * when TMDB has none, so a row never shows an empty box (AGENTS.md section
+ * 3). Hosted in a plain view, which `RNHostView` needs to draw it.
+ */
+export function EpisodeThumb({ episode }: { episode: SeasonEpisodeDetail }) {
+  const radius = lengthToken("radius-md");
+  // Fixed points, not an aspect ratio: `RNHostView` measures the view
+  // before its children, and an aspect ratio alone gave it no height.
+  const size = { width: THUMB_WIDTH, height: THUMB_WIDTH / STILL_RATIO };
+  return (
+    <View collapsable={false} style={size}>
+      {episode.stillUrl ? (
+        <Image
+          source={{ uri: sizedImageUri(episode.stillUrl, THUMB_WIDTH) }}
+          accessibilityIgnoresInvertColors
+          contentFit="cover"
+          style={{ flex: 1, borderRadius: radius }}
+        />
+      ) : (
+        <View
+          className="flex-1 items-center justify-center border border-border bg-card"
+          style={{ borderRadius: radius }}
+        >
+          <FilmIcon size={20} color={tokenColor("color-muted-foreground")} />
+        </View>
+      )}
+    </View>
+  );
+}
+
 /**
  * The season screen while its read is in flight: the header and three rows
  * in the shape the page will take, so nothing jumps when it lands

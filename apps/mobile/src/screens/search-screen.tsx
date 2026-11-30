@@ -1,23 +1,26 @@
 import type { V1Search } from "@bestats/core/api/v1/browse";
 import { CATALOG_SOURCES } from "@bestats/core/catalog/media-type";
-import { FILTER_DEBOUNCE_MS } from "@bestats/core/search/constants";
+import {
+  FILTER_DEBOUNCE_MS,
+  MAX_QUERY_LENGTH,
+} from "@bestats/core/search/constants";
 import { mediaNoun } from "@bestats/core/search/count";
 import {
   emptySearchParams,
   type SearchParams,
 } from "@bestats/core/search/params";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { type ReactNode, useEffect, useState } from "react";
+import { Stack } from "expo-router";
+import { HeaderHeightContext } from "expo-router/react-navigation";
+import { type ReactNode, use, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { CatalogNotice } from "@/components/catalog-notice";
+import type { SearchBarCommands } from "react-native-screens";
 import { LoadingState, StatePanel } from "@/components/centered-state";
 import { FiltersSheet } from "@/components/filters-sheet";
-import { GlassButton } from "@/components/glass-button";
 import { MediaSwitch } from "@/components/media-switch";
+import { PlatformButton } from "@/components/native/platform-button";
 import { PinnedBar, usePinnedBar } from "@/components/pinned-bar";
 import { PosterGrid } from "@/components/poster-grid";
-import { SearchField } from "@/components/search-field";
 import { Text } from "@/components/text";
 import { ApiError } from "@/lib/api";
 import { catalogKeys, fetchSearch } from "@/lib/catalog";
@@ -33,10 +36,11 @@ function isPastEnd(error: unknown): boolean {
 /**
  * Search (prompts/mobile-app-shell-catalog.md, decision 7): the web's
  * `/search` with the same params, sent through core's `searchHref`, and the
- * same count copy and states (AGENTS.md section 10). The media switch and
- * the title field are pinned at the top, the switch first, so the field is
- * the app's own `SearchField`, not the header's search bar, which can only
- * sit above the screen (prompts/mobile-media-switch-glass.md). Titles load as you
+ * same count copy and states (AGENTS.md section 10). The title field is the
+ * platform's own search bar (`Stack.SearchBar`), which on iOS 26 and later
+ * joins the Search tab at the bottom, and Filters sits in the native header
+ * toolbar; the media switch stays pinned under the header
+ * (prompts/mobile-native-segmented-switch.md, part 2, decision 10). Titles load as you
  * scroll; a filtered title search loads its next TMDB range on Load more,
  * since each range may keep none. The query and filters live in this
  * screen, which the tab's stack keeps mounted, so they survive opening a
@@ -50,10 +54,9 @@ export function SearchScreen() {
   );
   const [filtersOpen, setFiltersOpen] = useState(false);
   const currentYear = new Date().getUTCFullYear();
-  // The switch floats under the status bar with the title field under it,
-  // Search's header hidden (prompts/mobile-media-switch-glass.md, Search
-  // follow up).
-  const pinned = usePinnedBar(useSafeAreaInsets().top);
+  // The switch floats under the native header (part 2, decision 10).
+  const pinned = usePinnedBar(use(HeaderHeightContext) ?? 0);
+  const searchBar = useRef<SearchBarCommands>(null);
 
   // A new catalog keeps the title and drops filters, whose genre ids belong
   // to the old catalog. Adjusted during render, not in an effect: an effect
@@ -73,7 +76,18 @@ export function SearchScreen() {
 
   const placeholder = `Search ${mediaNoun(params.type)} by title`;
 
+  /**
+   * The native bar has no length limit, so text past `MAX_QUERY_LENGTH` is
+   * cut in the bar and the query (AGENTS.md section 11, validate input).
+   */
+  function onSearchText(next: string) {
+    const capped = next.slice(0, MAX_QUERY_LENGTH);
+    if (capped !== next) searchBar.current?.setText(capped);
+    setText(capped);
+  }
+
   function clearAll() {
+    searchBar.current?.clearText();
     setText("");
     setParams(emptySearchParams(params.type));
   }
@@ -91,27 +105,20 @@ export function SearchScreen() {
     (params.year === null ? 0 : 1) +
     (params.rating === null ? 0 : 1);
 
-  const header = (
-    <View>
-      <View className="gap-3 px-4 pb-3">
-        <View className="flex-row items-center gap-3">
-          <GlassButton
-            label={filterCount > 0 ? `Filters (${filterCount})` : "Filters"}
-            onPress={() => setFiltersOpen(true)}
-          />
-          {filterCount > 0 || params.q !== null ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={clearAll}
-              className="min-h-11 justify-center px-2"
-            >
-              <Text className="text-text-link">Clear filters</Text>
-            </Pressable>
-          ) : null}
-        </View>
+  const filtersLabel = filterCount > 0 ? `Filters (${filterCount})` : "Filters";
+
+  const header =
+    filterCount > 0 || params.q !== null ? (
+      <View className="flex-row px-4 pb-3">
+        <Pressable
+          accessibilityRole="button"
+          onPress={clearAll}
+          className="min-h-11 justify-center px-2"
+        >
+          <Text className="text-text-link">Clear filters</Text>
+        </Pressable>
       </View>
-    </View>
-  );
+    ) : null;
 
   const sheet = (
     <FiltersSheet
@@ -181,11 +188,11 @@ export function SearchScreen() {
       <Text className="text-text-secondary">
         {source} didn't respond. Try again in a moment.
       </Text>
-      <GlassButton label="Try again" onPress={() => query.fetchNextPage()} />
+      <PlatformButton label="Try again" onPress={() => query.fetchNextPage()} />
     </View>
   ) : filteredSearch && !ended ? (
     <View className="items-center py-6">
-      <GlassButton label="Load more" onPress={() => query.fetchNextPage()} />
+      <PlatformButton label="Load more" onPress={() => query.fetchNextPage()} />
     </View>
   ) : null;
 
@@ -224,19 +231,32 @@ export function SearchScreen() {
               <StatePanel title={view.title} description={view.description} />
             ) : null}
             {view === null || view.kind === "no_matches" ? null : more}
-            <CatalogNotice type={params.type} />
           </View>
         }
       />
+      <Stack.SearchBar
+        ref={searchBar}
+        placeholder={placeholder}
+        hideWhenScrolling={false}
+        // Filters lives in the bar, so the bar stays while searching.
+        hideNavigationBar={false}
+        obscureBackground={false}
+        autoCapitalize="none"
+        onChangeText={(event) => onSearchText(event.nativeEvent.text)}
+        onCancelButtonPress={() => onSearchText("")}
+      />
+      <Stack.Toolbar placement="right">
+        {/* Words, not an icon, so the count shows; the toolbar's own badge
+            and spoken name did not follow a change on iOS 27. */}
+        <Stack.Toolbar.Button
+          accessibilityLabel={filtersLabel}
+          onPress={() => setFiltersOpen(true)}
+        >
+          <Stack.Toolbar.Label>{filtersLabel}</Stack.Toolbar.Label>
+        </Stack.Toolbar.Button>
+      </Stack.Toolbar>
       <PinnedBar barTop={pinned.barTop} onLayout={pinned.onLayout}>
-        <View className="gap-3">
-          <MediaSwitch />
-          <SearchField
-            value={text}
-            placeholder={placeholder}
-            onChangeText={setText}
-          />
-        </View>
+        <MediaSwitch />
       </PinnedBar>
       {sheet}
     </View>

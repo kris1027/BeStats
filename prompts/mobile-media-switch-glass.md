@@ -115,3 +115,7 @@ From the repo root: `pnpm typecheck`, `pnpm lint`, `pnpm test` (mobile: the new 
 8. Largest Dynamic Type: labels stay on one line inside the segments. VoiceOver: each segment reads as a tab with its selected state.
 9. Android emulator (`npx expo run:android`): Material icons, `GlassPlate` bar, same placement.
 10. A pushed title screen (open a movie from Home) shows no switch.
+
+## Superseded (2026-11-29)
+
+The hand built switch this plan describes (Liquid Glass bar, `MediaSymbol` icons, the springing `LiquidCapsule` and the drag) was replaced by the platform's own segmented control from `@expo/ui` (prompts/mobile-native-segmented-switch.md). Placement in `PinnedBar`, the fade and the Search field from this plan stay.

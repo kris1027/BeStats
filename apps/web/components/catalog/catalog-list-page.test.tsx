@@ -50,11 +50,11 @@ vi.mock("@/components/catalog/list-cards", () => ({
     gridGameIds: number[];
     priority: boolean;
     returnPath: string;
-    releaseDay?: string;
+    datedCards?: boolean;
   }) => (
     <span
       data-priority={String(props.priority)}
-      data-release-day={props.releaseDay ?? "none"}
+      data-dated-cards={String(props.datedCards ?? false)}
       data-return={props.returnPath}
       data-ids={props.gridGameIds.join(",")}
     >
@@ -437,19 +437,19 @@ describe("a games list page", () => {
     );
   });
 
-  it("dates Coming soon's cards with the request's day, and no other list's", async () => {
+  it("dates Coming soon's cards, and no other list's", async () => {
     read.mockResolvedValue(gamePage(2, 2));
     await renderGrid(COMING_SOON);
     expect(screen.getByText("Game 1")).toHaveAttribute(
-      "data-release-day",
-      "2026-10-18",
+      "data-dated-cards",
+      "true",
     );
     document.body.innerHTML = "";
 
     await renderGrid(catalogList("game", "top-rated"));
     expect(screen.getByText("Game 1")).toHaveAttribute(
-      "data-release-day",
-      "none",
+      "data-dated-cards",
+      "false",
     );
   });
 

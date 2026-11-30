@@ -14,11 +14,12 @@ import {
 import { emailOnlySchema } from "@bestats/core/auth/schemas";
 import { appResetRedirectUrl } from "@bestats/core/links/app-links";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
-import { AuthIntro } from "@/components/auth-intro";
-import { FormAlert, FormField } from "@/components/form-field";
-import { GlassButton } from "@/components/glass-button";
-import { Notice } from "@/components/notice";
+import {
+  formAlert,
+  refusalWords,
+  useAnnounceRefusal,
+} from "@/components/form-alert";
+import { NativeForm } from "@/components/native/native-form";
 import { authErrorOutcome } from "@/lib/auth-errors";
 import { getPublicEnv } from "@/lib/env";
 import { getSupabase } from "@/lib/supabase";
@@ -42,17 +43,24 @@ export default function ForgotPassword() {
   const [state, setState] = useState<AuthActionState>(IDLE_STATE);
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
+  useAnnounceRefusal(refusalWords(state));
 
   if (env.EXPO_PUBLIC_AUTH_EMAIL_DELIVERY === "off") {
     return (
-      <View className="flex-1 gap-5 px-4 pt-6">
-        <AuthIntro
-          copy={{
+      <NativeForm
+        model={{
+          intro: {
             title: AUTH_PANEL_COPY.forgotPassword.title,
             description: RECOVERY_UNAVAILABLE_MESSAGE,
-          }}
-        />
-      </View>
+          },
+          notices: [],
+          alert: null,
+          locked: false,
+          fields: [],
+          submit: null,
+          links: [],
+        }}
+      />
     );
   }
 
@@ -88,41 +96,30 @@ export default function ForgotPassword() {
   }
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-      className="flex-1"
-    >
-      <ScrollView
-        contentContainerClassName="gap-5 px-4 py-6"
-        keyboardShouldPersistTaps="handled"
-      >
-        <AuthIntro
-          copy={{
-            title: AUTH_PANEL_COPY.forgotPassword.title,
-            description: `${AUTH_PANEL_COPY.forgotPassword.description} ${RESET_LINK_PHONE_NOTE}`,
-          }}
-        />
-        <FormField
-          label="Email"
-          value={email}
-          onChangeText={setEmail}
-          error={state.fieldErrors?.email}
-          autoCapitalize="none"
-          autoComplete="email"
-          keyboardType="email-address"
-          textContentType="username"
-          returnKeyType="send"
-          onSubmitEditing={submit}
-        />
-        <FormAlert state={state} />
-        {sent ? <Notice message={RESET_REQUESTED_MESSAGE} /> : null}
-        <GlassButton
-          variant="primary"
-          label="Send the reset link"
-          busy={busy}
-          onPress={submit}
-        />
-      </ScrollView>
-    </KeyboardAvoidingView>
+    <NativeForm
+      model={{
+        intro: {
+          title: AUTH_PANEL_COPY.forgotPassword.title,
+          description: `${AUTH_PANEL_COPY.forgotPassword.description} ${RESET_LINK_PHONE_NOTE}`,
+        },
+        notices: [],
+        alert: formAlert(state),
+        locked: busy,
+        fields: [
+          {
+            id: "email",
+            label: "Email",
+            kind: "email",
+            value: email,
+            onChange: setEmail,
+            error: state.fieldErrors?.email,
+            submits: true,
+          },
+        ],
+        done: sent ? RESET_REQUESTED_MESSAGE : null,
+        submit: { label: "Send the reset link", busy, onPress: submit },
+        links: [],
+      }}
+    />
   );
 }

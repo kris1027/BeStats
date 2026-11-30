@@ -249,9 +249,36 @@ export const SHOW_PROGRESS_MESSAGES = {
   barLabel: "Aired episodes watched",
 } as const;
 
+/**
+ * An episode's code as TV listings print it, both numbers padded to two
+ * digits ("S01E06"), so the code reads the same in every pill and toast on
+ * both apps (owner's choice, 2026-11-30). A number past 99 prints whole.
+ *
+ * Governed by packages/core/AGENTS.md.
+ */
+export function episodeCode(season: number, episode: number): string {
+  return `${seasonCode(season)}E${padCode(episode)}`;
+}
+
+/**
+ * A season's code in the same style as `episodeCode` ("S01"), or "SP" for
+ * the specials (TMDB season 0), for a season plate with no poster, so a
+ * season and its episodes never print in two styles (owner's choice,
+ * 2026-11-30).
+ *
+ * Governed by packages/core/AGENTS.md.
+ */
+export function seasonCode(season: number): string {
+  return season === 0 ? "SP" : `S${padCode(season)}`;
+}
+
+function padCode(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
 /** The Next episode pill on a Watchlist show card (spec 0020, AC-9). */
 export const NEXT_EPISODE_MESSAGES = {
-  pill: (season: number, episode: number) => `S${season}E${episode}`,
+  pill: (season: number, episode: number) => episodeCode(season, episode),
   accessible: (season: number, episode: number) =>
     `Next episode, season ${season} episode ${episode}`,
 } as const;
@@ -265,16 +292,16 @@ export const MARK_NEXT_MESSAGES = {
   markLabel: (show: string, season: number, episode: number) =>
     `Mark ${show} season ${season} episode ${episode} watched`,
   marked: (show: string, season: number, episode: number) =>
-    `Marked ${show} S${season}E${episode} watched`,
+    `Marked ${show} ${episodeCode(season, episode)} watched`,
   alreadyWatched: (show: string, season: number, episode: number) =>
-    `${show} S${season}E${episode} was already watched`,
+    `${show} ${episodeCode(season, episode)} was already watched`,
   undoChanged: "Couldn't undo. This episode changed in another tab.",
 } as const;
 
 /** An Upcoming card's date pill (spec 0020, AC-11, AC-13). */
 export const UPCOMING_MESSAGES = {
   datedPill: (season: number, episode: number, date: string) =>
-    `S${season}E${episode} · ${date}`,
+    `${episodeCode(season, episode)} · ${date}`,
   episodeAirs: (season: number, episode: number, fullDate: string) =>
     `Season ${season} episode ${episode} airs ${fullDate}`,
   dateTba: "Date TBA",
@@ -504,8 +531,6 @@ export const CATALOG_CARD_ACTION_LABELS = {
     wantToPlay: GAME_STATUS_LABELS.want_to_play,
     removeGame: "Remove from your games",
   },
-  /** The app's Android menu has no native dismiss, so it names its own. */
-  cancel: "Cancel",
 } as const;
 
 /** The signed out library: no private request, only the way in. */

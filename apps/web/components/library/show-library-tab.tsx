@@ -22,7 +22,7 @@ import { WatchlistShowCard } from "./watchlist-show-card";
  * calculated rating and its label.
  */
 export async function showLibraryTab(query: LibraryTabQuery<LibraryList>) {
-  const { tab: list, userId, page, today } = query;
+  const { tab: list, userId, page } = query;
   const tab = await getShowLibraryTab(query, createClient);
   const settled = settleTab(tab, list, "tv", page);
   if (settled.kind !== "ok") return settled.panel;
@@ -63,7 +63,6 @@ export async function showLibraryTab(query: LibraryTabQuery<LibraryList>) {
               <ShowTabCardView
                 card={card}
                 itemId={itemId}
-                today={today}
                 rating={ratings.get(card.showId) ?? null}
                 priority={index < POSTER_GRID_EAGER.catalog}
               />
@@ -86,13 +85,11 @@ export async function showLibraryTab(query: LibraryTabQuery<LibraryList>) {
 function ShowTabCardView({
   card,
   itemId,
-  today,
   rating,
   priority,
 }: {
   card: ShowTabCard;
   itemId: string;
-  today: string;
   rating: number | null;
   priority: boolean;
 }) {
@@ -113,7 +110,6 @@ function ShowTabCardView({
           title={card.title}
           airDate={card.airDate}
           next={card.next}
-          today={today}
           priority={priority}
         />
       );

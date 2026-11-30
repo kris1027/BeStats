@@ -6,7 +6,7 @@ import type { Href } from "expo-router";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 
-import { NextEpisodeIcon } from "@/components/icons";
+import { CalendarIcon, NextEpisodeIcon } from "@/components/icons";
 import { Text } from "@/components/text";
 import { catalogKeys, fetchSeason, findEpisode } from "@/lib/catalog";
 import type { CardAction } from "@/lib/library-actions";
@@ -154,8 +154,8 @@ function GameMenuLink({
  * retry there and their history is never hidden (AGENTS.md section 12).
  *
  * `quick` adds the page's quick action (prompts/mobile-card-quick-actions.md):
- * a button over the poster, top right for a corner one and bottom right
- * otherwise, laid beside the link rather than inside it.
+ * a button over the poster's bottom right corner, laid beside the link
+ * rather than inside it.
  *
  * A long press peeks at the title on iOS and offers the type's menu
  * (prompts/mobile-look-library.md, decisions 1 and 5): a card the catalog
@@ -176,8 +176,9 @@ export function LibraryCard({
   width: number;
   quick?: CardActionSlot;
 }) {
-  const view = libraryCardView(entry, page, today);
+  const view = libraryCardView(entry, page);
   const isTitle = view.kind === "title";
+  const fillsWidth = entry.type === "tv" && !quick;
   const episodeName = useNextEpisodeName(
     entry.id,
     isTitle ? view.next : undefined,
@@ -203,15 +204,29 @@ export function LibraryCard({
               position: "absolute",
               bottom: CARD_INSET,
               left: CARD_INSET,
-              maxWidth:
-                quick && !quick.action.corner
-                  ? width - CARD_INSET * 3 - CARD_ACTION_SIZE
-                  : width - CARD_INSET * 2,
+              // A show's pill spans the poster: its cards carry no button
+              // (owner's choice, 2026-11-30).
+              ...(fillsWidth
+                ? { right: CARD_INSET }
+                : {
+                    maxWidth: quick
+                      ? width - CARD_INSET * 3 - CARD_ACTION_SIZE
+                      : width - CARD_INSET * 2,
+                  }),
             }}
           >
             <GlassPill
-              icon={view.pill.nextEpisode ? <NextEpisodeIcon /> : null}
+              // The icon key's marks: the TV for the next episode, the
+              // calendar for a date, as the web's pills lead with them.
+              icon={
+                view.pill.nextEpisode ? (
+                  <NextEpisodeIcon />
+                ) : view.pill.isDate ? (
+                  <CalendarIcon />
+                ) : null
+              }
               fitDate={view.pill.isDate}
+              fill={fillsWidth}
             >
               {view.pill.text}
             </GlassPill>
@@ -281,9 +296,7 @@ export function LibraryCard({
         style={{
           position: "absolute",
           right: CARD_INSET,
-          top: quick.action.corner
-            ? CARD_INSET
-            : posterHeight - CARD_INSET - CARD_ACTION_SIZE,
+          top: posterHeight - CARD_INSET - CARD_ACTION_SIZE,
         }}
       >
         <PlateSolid>

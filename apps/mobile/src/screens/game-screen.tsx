@@ -21,11 +21,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { CatalogNotice } from "@/components/catalog-notice";
 import { DetailHeader, DetailSection } from "@/components/detail-header";
-import { GlassButton } from "@/components/glass-button";
 import { RatingStar } from "@/components/glass-pill";
-import { ScoreSheet } from "@/components/score-sheet";
+import { PlatformButton } from "@/components/native/platform-button";
+import { ScoreSheet } from "@/components/native/score-sheet";
 import { ScreenshotRow } from "@/components/screenshot-row";
 import { Text } from "@/components/text";
 import {
@@ -113,7 +112,11 @@ export function GameScreen() {
             <DetailSection heading="Story" text={detail.storyline} />
           </View>
           <View className="pt-6">
-            <ScreenshotRow name={detail.name} urls={detail.screenshotUrls} />
+            <ScreenshotRow
+              gameId={id}
+              name={detail.name}
+              urls={detail.screenshotUrls}
+            />
           </View>
           {detail.similarGameIds.length > 0 &&
           similar.data?.results.length !== 0 ? (
@@ -132,7 +135,6 @@ export function GameScreen() {
           <View className="pt-6">
             <FactsPanel facts={gameFacts(detail)} />
           </View>
-          <CatalogNotice type="game" />
         </TitleScroll>
       )}
     </TitleRead>
@@ -182,7 +184,7 @@ function GameTracking({
         className="flex-row flex-wrap gap-2"
       >
         {GAME_STATUSES.map((status) => (
-          <GlassButton
+          <PlatformButton
             key={status}
             label={GAME_STATUS_LABELS[status]}
             accessibilityLabel={`${GAME_STATUS_LABELS[status]}: ${game.name}`}
@@ -192,7 +194,7 @@ function GameTracking({
           />
         ))}
         {canScore ? (
-          <GlassButton
+          <PlatformButton
             label={state.rating === null ? "Rate" : scoreText}
             score
             icon={<RatingStar tone="personal" />}

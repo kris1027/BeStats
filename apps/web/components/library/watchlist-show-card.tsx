@@ -13,7 +13,7 @@ import {
 /**
  * One show on Watchlist (spec 0020, AC-9), the spec 0014 Up Next card on
  * `PosterCard`: the poster, the name linking to the show, the next episode
- * as "S1E3" with its name once it loads, and Mark watched. No rating badge.
+ * as "S01E03" with its name once it loads, and Mark watched. No rating badge.
  *
  * The poster, the name and the pill render at once: classification already
  * named the episode. The button and the episode name wait on the season

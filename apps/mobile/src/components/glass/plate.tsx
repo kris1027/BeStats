@@ -30,11 +30,6 @@ export const PLATE_ROLES = {
     frost: "frost-panel",
     blur: "blur-panel",
   },
-  sheet: {
-    color: "color-glass-plate-sheet",
-    frost: "frost-sheet",
-    blur: "blur-overlay",
-  },
   float: {
     color: "color-glass-plate-sheet",
     frost: "frost-float",
@@ -97,7 +92,7 @@ const SHEENS = {
 } as const;
 
 type Props = ViewProps & {
-  /** Which plate: controls and badges, panels, sheets, floating, score. */
+  /** Which plate: controls and badges, panels, floating, score. */
   plate?: PlateRole;
   /**
    * The sheen over the plate: the glass gradient, the brighter selected one,

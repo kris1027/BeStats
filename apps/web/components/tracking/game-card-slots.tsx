@@ -118,9 +118,7 @@ async function GameCardControls({
   return (
     <>
       {releasePill && card?.unreleased && (
-        <ReleasePill
-          release={formatReleaseDate(props.releaseDate, requestTodayUtc())}
-        />
+        <ReleasePill release={formatReleaseDate(props.releaseDate)} />
       )}
       <GameCardBookmarkButton
         gameId={props.gameId}

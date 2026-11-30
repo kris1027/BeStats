@@ -1,6 +1,5 @@
 import type { V1CatalogItem } from "@bestats/core/api/v1/browse";
 import { type CatalogList, listPath } from "@bestats/core/catalog/lists";
-import { todayUtc } from "@bestats/core/tv/air-status";
 import { useQuery } from "@tanstack/react-query";
 import { type Href, Link } from "expo-router";
 import { FlatList, Pressable, useWindowDimensions, View } from "react-native";
@@ -11,7 +10,7 @@ import { communityRatingText } from "@/lib/community-rating";
 import { isAccessibilityTextSize } from "@/theme/font-scale";
 
 import { cardDateLabel } from "./dated-card";
-import { GlassButton } from "./glass-button";
+import { PlatformButton } from "./native/platform-button";
 import { cardHref, PosterCard } from "./poster-card";
 import { PosterRowSkeleton } from "./skeleton";
 
@@ -111,7 +110,7 @@ export function LandingSection({ list, count, variant, label, blurb }: Props) {
           <Text className="text-text-secondary">
             Couldn't load {list.rowTitle}
           </Text>
-          <GlassButton label="Try again" onPress={() => query.refetch()} />
+          <PlatformButton label="Try again" onPress={() => query.refetch()} />
         </View>
       ) : items.length === 0 ? (
         <Text className="px-4 text-sm text-muted-foreground">
@@ -131,7 +130,7 @@ export function LandingSection({ list, count, variant, label, blurb }: Props) {
               item={item}
               type={list.mediaType}
               width={variant === "large" ? LARGE_CARD : CARD}
-              dateLabel={cardDateLabel(list, item, todayUtc(new Date()))}
+              dateLabel={cardDateLabel(list, item)}
               known={known(item.id)}
             />
           )}

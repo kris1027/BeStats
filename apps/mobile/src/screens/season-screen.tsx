@@ -8,6 +8,7 @@ import { adjacentSeasons, orderSeasons } from "@bestats/core/catalog/seasons";
 import {
   formatAirDate,
   formatPersonalScore,
+  formatRuntime,
   seasonMetaParts,
 } from "@bestats/core/format";
 import {
@@ -16,6 +17,7 @@ import {
   episodeRowView,
 } from "@bestats/core/tracking/episode-intent";
 import {
+  CLEAR_RATING_LABEL,
   EPISODE_MARK_MESSAGES,
   EPISODE_TRACKING_MESSAGES,
   SEASON_MESSAGES,
@@ -31,30 +33,43 @@ import {
   listedSeasonRating,
   seasonWatchSummary,
 } from "@bestats/core/tv/season-watch";
-import { useQuery } from "@tanstack/react-query";
+import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { ScrollView, View } from "react-native";
-import { CatalogNotice } from "@/components/catalog-notice";
+import { Pressable, ScrollView, View } from "react-native";
 import { StatePanel } from "@/components/centered-state";
 import {
   EpisodeRow,
+  EpisodeThumb,
   type SeasonEpisodeDetail,
   SeasonSkeleton,
 } from "@/components/episode-row";
 import { Rim } from "@/components/glass/rim";
-import { GlassButton } from "@/components/glass-button";
 import { RatingStar } from "@/components/glass-pill";
 import { WatchedIcon } from "@/components/icons";
+import { CardMenu } from "@/components/native/card-menu";
+import type { CardMenuAction } from "@/components/native/card-menu-props";
+import {
+  EpisodeList,
+  EpisodeListSkeleton,
+  NATIVE_EPISODE_LIST,
+} from "@/components/native/episode-list";
+import type {
+  EpisodeActions,
+  EpisodeListRow,
+} from "@/components/native/episode-list-props";
+import { NATIVE_COPY } from "@/components/native/native-copy";
+import { PlatformButton } from "@/components/native/platform-button";
+import { ScoreSheet } from "@/components/native/score-sheet";
 import { RatingLine, ratedCount } from "@/components/rating-line";
-import { ScoreSheet } from "@/components/score-sheet";
 import { SeasonNav } from "@/components/season-nav";
 import { SwipeRow } from "@/components/swipe-row";
 import { Kicker, Text } from "@/components/text";
 import { useToast } from "@/components/toast";
 import { TrackingGate } from "@/components/tracking-gate";
 import { catalogKeys, fetchSeason, fetchShow } from "@/lib/catalog";
+import { formatCommunityRating } from "@/lib/community-rating";
 import { SEASON_HEADER_POSTER_WIDTH, sizedImageUri } from "@/lib/images";
 import { useSession } from "@/lib/session";
 import {
@@ -78,8 +93,14 @@ import { TitleReadError } from "./title-states";
 /**
  * A season's page, the web's `/shows/{id}/season/{number}`
  * (prompts/mobile-title-tracking.md, decision 7): the header with Mark season
- * watched and the user's season rating, then every episode with its own
- * Watched toggle and score, and Previous and Next season.
+ * watched and the user's season rating, then every episode with its Watched
+ * mark and score, and Previous and Next season.
+ *
+ * On iOS the page is one native list (prompts/mobile-native-controls-part-3.md,
+ * decisions 13 to 15), each episode a system row with swipe actions and a
+ * long press menu; Android keeps the React Native list with its swipe and
+ * adds Material's menu on a long press (decision 16). Both draw the same
+ * bound writes from `useSeasonTracking`.
  *
  * Every rule is core's or the server's: the aired set and the summary come
  * from `seasonWatchSummary` and `airedEpisodesForMarking` with today as a UTC
@@ -117,83 +138,297 @@ export function SeasonScreen() {
   if (!valid) {
     return <StatePanel tone="error" title={V1_ERROR_MESSAGES.not_found} />;
   }
-  if (season.isPending) return <SeasonSkeleton label="Loading the season" />;
+  if (season.isPending) {
+    return NATIVE_EPISODE_LIST ? (
+      <EpisodeListSkeleton label="Loading the season" />
+    ) : (
+      <SeasonSkeleton label="Loading the season" />
+    );
+  }
   if (season.isError) {
     return (
       <TitleReadError error={season.error} retry={() => season.refetch()} />
     );
   }
 
-  const detail = season.data;
-  const today = todayUtc(new Date());
-  const meta = seasonMetaParts(detail.airDate, detail.episodes.length);
   const neighbours = show.data
     ? adjacentSeasons(orderSeasons(show.data.seasons), seasonNumber)
     : { previous: null, next: null };
+  const refresh = async () => {
+    await Promise.all([
+      season.refetch(),
+      show.refetch(),
+      ...(session !== null ? [state.refetch()] : []),
+    ]);
+  };
 
   return (
-    <ScrollView
-      className="flex-1"
-      contentContainerClassName="gap-5 px-4 pb-24 pt-4"
-    >
-      <Stack.Screen options={{ title: detail.name }} />
+    <SeasonBody
+      season={season.data}
+      state={state}
+      signedIn={session !== null}
+      neighbours={neighbours}
+      onRefresh={refresh}
+    />
+  );
+}
+
+function SeasonBody({
+  season,
+  state,
+  signedIn,
+  neighbours,
+  onRefresh,
+}: {
+  season: V1Season;
+  state: UseQueryResult<SeasonState>;
+  signedIn: boolean;
+  neighbours: {
+    previous: { seasonNumber: number; name: string } | null;
+    next: { seasonNumber: number; name: string } | null;
+  };
+  onRefresh: () => Promise<void>;
+}) {
+  const today = todayUtc(new Date());
+  const tracking = useSeasonTracking(season, state.data ?? null, today);
+  const loaded = signedIn && state.isSuccess;
+  const meta = seasonMetaParts(season.airDate, season.episodes.length);
+
+  const header = (
+    <View collapsable={false} className="gap-5 px-4 py-4">
       <SeasonHeader
-        showName={detail.show.name}
-        name={detail.name}
-        posterUrl={detail.posterUrl}
+        showName={season.show.name}
+        name={season.name}
+        posterUrl={season.posterUrl}
         meta={meta}
       />
-      {detail.overview ? (
+      {season.overview ? (
         <Text className="text-base leading-6 text-text-secondary">
-          {detail.overview}
+          {season.overview}
         </Text>
       ) : null}
-
-      {detail.episodes.length === 0 ? (
-        <StatePanel
-          title={SEASON_PAGE_COPY.noEpisodes}
-          description={SEASON_PAGE_COPY.noEpisodesDescription}
-        />
-      ) : (
-        <TrackingGate signedIn={session !== null} state={state}>
-          {(data) => (
-            <SeasonTracking season={detail} state={data} today={today} />
-          )}
+      {season.episodes.length > 0 ? (
+        <TrackingGate signedIn={signedIn} state={state}>
+          {() => tracking.controls}
         </TrackingGate>
-      )}
-
-      {session === null || !state.isSuccess
-        ? detail.episodes.map((episode) => (
-            <EpisodeRow key={episode.id} episode={episode} />
-          ))
-        : null}
-
-      <SeasonNav
-        showId={showId}
-        previous={neighbours.previous}
-        next={neighbours.next}
+      ) : null}
+    </View>
+  );
+  const empty = (
+    <View collapsable={false}>
+      <StatePanel
+        title={SEASON_PAGE_COPY.noEpisodes}
+        description={SEASON_PAGE_COPY.noEpisodesDescription}
       />
-      <CatalogNotice type="tv" />
+    </View>
+  );
+  const nav = (
+    <SeasonNav
+      showId={season.show.id}
+      previous={neighbours.previous}
+      next={neighbours.next}
+    />
+  );
+
+  if (NATIVE_EPISODE_LIST) {
+    return (
+      <>
+        <Stack.Screen options={{ title: season.name }} />
+        {nav}
+        <EpisodeList
+          header={header}
+          rows={season.episodes.map((episode) =>
+            listRow(
+              episode,
+              today,
+              loaded ? tracking.actionsFor(episode) : null,
+            ),
+          )}
+          empty={empty}
+          onRefresh={onRefresh}
+        />
+        {tracking.sheet}
+      </>
+    );
+  }
+
+  return (
+    <ScrollView className="flex-1" contentContainerClassName="gap-5 pb-24">
+      <Stack.Screen options={{ title: season.name }} />
+      {header}
+      <View className="gap-5 px-4">
+        {season.episodes.length === 0 ? empty : null}
+        {season.episodes.map((episode) => {
+          const actions = loaded ? tracking.actionsFor(episode) : null;
+          return actions ? (
+            <TrackedEpisode
+              key={episode.id}
+              episode={episode}
+              actions={actions}
+              upcomingNote={upcomingNoteFor(episode, today)}
+            />
+          ) : (
+            <EpisodeRow key={episode.id} episode={episode} />
+          );
+        })}
+        {nav}
+      </View>
+      {tracking.sheet}
     </ScrollView>
   );
 }
 
+/** One episode as the native list's row: words, thumbnail and actions. */
+function listRow(
+  episode: SeasonEpisodeDetail,
+  today: string,
+  actions: EpisodeActions | null,
+): EpisodeListRow {
+  const airDate = formatAirDate(episode.airDate);
+  return {
+    id: episode.id,
+    title: SEASON_PAGE_COPY.episodeName(episode.name, episode.episodeNumber),
+    meta: [
+      `E${episode.episodeNumber}`,
+      airDate ?? SEASON_PAGE_COPY.airDateMissing,
+      episode.runtimeMinutes !== null
+        ? formatRuntime(episode.runtimeMinutes)
+        : null,
+      episode.tmdbRating !== null
+        ? `TMDB ${formatCommunityRating(episode.tmdbRating)}`
+        : null,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    overview: episode.overview,
+    upcomingNote: upcomingNoteFor(episode, today),
+    thumb: <EpisodeThumb episode={episode} />,
+    actions,
+  };
+}
+
+/** A future episode's note, or null once it has aired (or has no date). */
+function upcomingNoteFor(
+  episode: SeasonEpisodeDetail,
+  today: string,
+): string | null {
+  return airStatus(episode.airDate, today) === "upcoming"
+    ? upcomingNote(episode)
+    : null;
+}
+
 /**
- * The season's tracking: the season button and rating, then the episode rows
- * with their controls. One score sheet serves every row, so only one is ever
+ * An episode on Android: the React Native row with its Watched and score
+ * buttons, the full swipe for Watched, and Material's menu on a long press
+ * with the same three actions as iOS (prompts/mobile-native-controls-part-3.md,
+ * decision 16).
+ */
+function TrackedEpisode({
+  episode,
+  actions,
+  upcomingNote: note,
+}: {
+  episode: SeasonEpisodeDetail;
+  actions: EpisodeActions;
+  upcomingNote: string | null;
+}) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menu: CardMenuAction[] = [
+    ...(actions.canMark
+      ? [
+          {
+            id: "watched",
+            title: actions.watched
+              ? SEASON_PAGE_COPY.markUnwatched
+              : SEASON_PAGE_COPY.markWatched,
+            onPress: actions.onToggleWatched,
+          },
+        ]
+      : []),
+    { id: "rate", title: NATIVE_COPY.rate, onPress: actions.onRate },
+    ...(actions.rated
+      ? [
+          {
+            id: "clear",
+            title: CLEAR_RATING_LABEL,
+            destructive: true,
+            onPress: actions.onClearRating,
+          },
+        ]
+      : []),
+  ];
+  return (
+    <SwipeRow
+      enabled={actions.canMark && note === null}
+      label={
+        actions.watched
+          ? SEASON_PAGE_COPY.markUnwatched
+          : SEASON_PAGE_COPY.markWatched
+      }
+      icon={<WatchedIcon filled={!actions.watched} size={20} />}
+      onAction={actions.onToggleWatched}
+    >
+      <Pressable
+        onLongPress={() => setMenuOpen(true)}
+        accessibilityActions={menu.map((action) => ({
+          name: action.id,
+          label: action.title,
+        }))}
+        onAccessibilityAction={(event) =>
+          menu
+            .find((action) => action.id === event.nativeEvent.actionName)
+            ?.onPress()
+        }
+      >
+        <EpisodeRow episode={episode}>
+          {note ? (
+            <Text className="text-sm text-text-secondary">{note}</Text>
+          ) : (
+            <View className="flex-row flex-wrap gap-2">
+              <PlatformButton
+                label={
+                  actions.watched
+                    ? SEASON_PAGE_COPY.watched
+                    : SEASON_PAGE_COPY.markWatched
+                }
+                accessibilityLabel={actions.toggleLabel}
+                pressed={actions.watched}
+                disabled={!actions.canMark}
+                onPress={actions.onToggleWatched}
+              />
+              <PlatformButton
+                label={actions.score}
+                score
+                icon={<RatingStar tone="personal" />}
+                accessibilityLabel={actions.scoreLabel}
+                onPress={actions.onRate}
+              />
+            </View>
+          )}
+        </EpisodeRow>
+        <CardMenu
+          actions={menu}
+          expanded={menuOpen}
+          onDismiss={() => setMenuOpen(false)}
+        />
+      </Pressable>
+    </SwipeRow>
+  );
+}
+
+/**
+ * The season's tracking, shared by both lists: the season button and rating,
+ * each episode's bound actions, and the one score sheet, so only one is ever
  * open. A season write and a new single mark offer Undo; unmarking an
  * episode or changing a score does not, as nothing is lost (AGENTS.md
- * section 7: unmarking keeps the score).
+ * section 7: unmarking keeps the score). Runs whatever the session, so the
+ * hooks never change order; with no state it draws no controls.
  */
-function SeasonTracking({
-  season,
-  state,
-  today,
-}: {
-  season: V1Season;
-  state: SeasonState;
-  today: string;
-}) {
+function useSeasonTracking(
+  season: V1Season,
+  state: SeasonState | null,
+  today: string,
+) {
   const showId = season.show.id;
   const seasonNumber = season.seasonNumber;
   const key = trackingKeys.season(showId, seasonNumber);
@@ -318,12 +553,10 @@ function SeasonTracking({
     failure: EPISODE_TRACKING_MESSAGES.write_failed,
   });
 
-  const summary = seasonWatchSummary(season.episodes, state.states, today);
-  const rating = listedSeasonRating(season.episodes, state.states);
-  const seasonWatched = summary.state === "season_watched";
-  const scoringState = scoring
-    ? (state.states[scoring.id] ?? EMPTY_EPISODE_TRACKING)
-    : null;
+  const scoringState =
+    scoring && state
+      ? (state.states[scoring.id] ?? EMPTY_EPISODE_TRACKING)
+      : null;
   const scoringUpcoming =
     scoring !== null && airStatus(scoring.airDate, today) === "upcoming";
   const scoreEpisode = (value: number | null) => {
@@ -333,147 +566,118 @@ function SeasonTracking({
     setScoring(null);
   };
 
-  return (
-    <View className="gap-5">
-      <View className="gap-3">
-        <View className="flex-row flex-wrap items-center gap-3">
-          {summary.state === "none_aired" ? (
-            <GlassButton
-              label={SEASON_PAGE_COPY.nothingAired}
-              accessibilityLabel={`Mark ${season.name} watched: ${SEASON_PAGE_COPY.nothingAired.toLowerCase()}`}
-              disabled
-              onPress={() => {}}
-            />
-          ) : (
-            <GlassButton
-              label={
-                seasonWatched
-                  ? SEASON_PAGE_COPY.seasonWatched
-                  : SEASON_PAGE_COPY.markSeason
-              }
-              accessibilityLabel={`Mark ${season.name} watched`}
-              pressed={seasonWatched}
-              onPress={() =>
-                seasonWrite.mutate(
-                  seasonWatched
-                    ? {
-                        kind: "season_unmark",
-                        episodeIds: season.episodes.map(
-                          (episode) => episode.id,
-                        ),
-                      }
-                    : {
-                        kind: "season_mark",
-                        episodeIds: airedEpisodesForMarking(
-                          season.episodes,
-                          today,
-                        ).ids,
-                      },
-                )
-              }
-            />
-          )}
-          {summary.state !== "none_aired" ? (
-            <Text className="text-sm text-text-secondary">
-              {SEASON_PAGE_COPY.watchedCount(
-                summary.watchedAired,
-                summary.aired,
-              )}
-            </Text>
-          ) : null}
-        </View>
-        <RatingLine
-          label={SEASON_PAGE_COPY.ratingLabel}
-          value={rating?.mean ?? null}
-          basis={
-            rating
-              ? `from ${ratedCount(rating.ratedEpisodes, "episode")}`
-              : null
-          }
-        />
-      </View>
+  const actionsFor = (episode: SeasonEpisodeDetail): EpisodeActions | null => {
+    if (!state) return null;
+    const stored = state.states[episode.id];
+    const shown = stored ?? EMPTY_EPISODE_TRACKING;
+    const view = episodeRowView(
+      airStatus(episode.airDate, today) === "upcoming",
+      stored,
+    );
+    const label = SEASON_PAGE_COPY.episodeName(
+      episode.name,
+      episode.episodeNumber,
+    );
+    const score = formatPersonalScore(shown.rating);
+    return {
+      watched: shown.watched,
+      canMark: view.kind !== "upcoming" && view.canMark,
+      score,
+      rated: shown.rating !== null,
+      toggleLabel: SEASON_PAGE_COPY.toggleWatchedLabel(label, shown.watched),
+      scoreLabel: `Your score for ${label}: ${score}`,
+      onToggleWatched: () =>
+        markEpisode.mutate({
+          kind: "watched",
+          episodeId: episode.id,
+          value: !shown.watched,
+        }),
+      onRate: () => setScoring(episode),
+      onClearRating: () =>
+        rateEpisode.mutate({
+          kind: "rating",
+          episodeId: episode.id,
+          value: null,
+        }),
+    };
+  };
 
-      {season.episodes.map((episode) => {
-        const stored = state.states[episode.id];
-        const shown = stored ?? EMPTY_EPISODE_TRACKING;
-        const view = episodeRowView(
-          airStatus(episode.airDate, today) === "upcoming",
-          stored,
-        );
-        const label = SEASON_PAGE_COPY.episodeName(
-          episode.name,
-          episode.episodeNumber,
-        );
-        const toggleWatched = () =>
-          markEpisode.mutate({
-            kind: "watched",
-            episodeId: episode.id,
-            value: !shown.watched,
-          });
-        return (
-          <SwipeRow
-            key={episode.id}
-            enabled={view.kind !== "upcoming" && view.canMark}
+  const sheet = (
+    <ScoreSheet
+      visible={scoring !== null}
+      title={
+        scoring
+          ? SEASON_PAGE_COPY.episodeName(scoring.name, scoring.episodeNumber)
+          : ""
+      }
+      rating={scoringState?.rating ?? null}
+      unavailableNote={
+        scoringUpcoming && scoring ? upcomingNote(scoring) : null
+      }
+      onClose={() => setScoring(null)}
+      onPick={scoreEpisode}
+      onClear={() => scoreEpisode(null)}
+    />
+  );
+
+  if (!state) return { controls: null, actionsFor, sheet };
+
+  const summary = seasonWatchSummary(season.episodes, state.states, today);
+  const rating = listedSeasonRating(season.episodes, state.states);
+  const seasonWatched = summary.state === "season_watched";
+  const controls = (
+    <View className="gap-3">
+      <View className="flex-row flex-wrap items-center gap-3">
+        {summary.state === "none_aired" ? (
+          <PlatformButton
+            label={SEASON_PAGE_COPY.nothingAired}
+            accessibilityLabel={`Mark ${season.name} watched: ${SEASON_PAGE_COPY.nothingAired.toLowerCase()}`}
+            disabled
+            onPress={() => {}}
+          />
+        ) : (
+          <PlatformButton
             label={
-              shown.watched
-                ? SEASON_PAGE_COPY.markUnwatched
-                : SEASON_PAGE_COPY.markWatched
+              seasonWatched
+                ? SEASON_PAGE_COPY.seasonWatched
+                : SEASON_PAGE_COPY.markSeason
             }
-            icon={<WatchedIcon filled={!shown.watched} size={20} />}
-            onAction={toggleWatched}
-          >
-            <EpisodeRow episode={episode}>
-              {view.kind === "upcoming" ? (
-                <Text className="text-sm text-text-secondary">
-                  {upcomingNote(episode)}
-                </Text>
-              ) : (
-                <View className="flex-row flex-wrap gap-2">
-                  <GlassButton
-                    label={
-                      shown.watched
-                        ? SEASON_PAGE_COPY.watched
-                        : SEASON_PAGE_COPY.markWatched
+            accessibilityLabel={`Mark ${season.name} watched`}
+            pressed={seasonWatched}
+            onPress={() =>
+              seasonWrite.mutate(
+                seasonWatched
+                  ? {
+                      kind: "season_unmark",
+                      episodeIds: season.episodes.map((episode) => episode.id),
                     }
-                    accessibilityLabel={SEASON_PAGE_COPY.toggleWatchedLabel(
-                      label,
-                      shown.watched,
-                    )}
-                    pressed={shown.watched}
-                    disabled={!view.canMark}
-                    onPress={toggleWatched}
-                  />
-                  <GlassButton
-                    label={formatPersonalScore(shown.rating)}
-                    score
-                    icon={<RatingStar tone="personal" />}
-                    accessibilityLabel={`Your score for ${label}: ${formatPersonalScore(shown.rating)}`}
-                    onPress={() => setScoring(episode)}
-                  />
-                </View>
-              )}
-            </EpisodeRow>
-          </SwipeRow>
-        );
-      })}
-
-      <ScoreSheet
-        visible={scoring !== null}
-        title={
-          scoring
-            ? SEASON_PAGE_COPY.episodeName(scoring.name, scoring.episodeNumber)
-            : ""
+                  : {
+                      kind: "season_mark",
+                      episodeIds: airedEpisodesForMarking(
+                        season.episodes,
+                        today,
+                      ).ids,
+                    },
+              )
+            }
+          />
+        )}
+        {summary.state !== "none_aired" ? (
+          <Text className="text-sm text-text-secondary">
+            {SEASON_PAGE_COPY.watchedCount(summary.watchedAired, summary.aired)}
+          </Text>
+        ) : null}
+      </View>
+      <RatingLine
+        label={SEASON_PAGE_COPY.ratingLabel}
+        value={rating?.mean ?? null}
+        basis={
+          rating ? `from ${ratedCount(rating.ratedEpisodes, "episode")}` : null
         }
-        rating={scoringState?.rating ?? null}
-        unavailableNote={
-          scoringUpcoming && scoring ? upcomingNote(scoring) : null
-        }
-        onClose={() => setScoring(null)}
-        onPick={scoreEpisode}
-        onClear={() => scoreEpisode(null)}
       />
     </View>
   );
+  return { controls, actionsFor, sheet };
 }
 
 type WatchedIntent = Extract<EpisodeIntent, { kind: "watched" }>;

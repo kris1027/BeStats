@@ -12,9 +12,10 @@ import {
   screen,
   userEvent,
   waitFor,
+  within,
 } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
-import { Alert, Platform } from "react-native";
+import { Platform } from "react-native";
 
 import { PosterGrid } from "@/components/poster-grid";
 import { ApiError } from "@/lib/api";
@@ -32,6 +33,10 @@ import {
  * of cards) and R7 (signed out, the plain card with no actions)
  */
 const mockApi = createApiMock();
+// Jest resolves the iOS files; the Android tests need the Android menu.
+jest.mock("@/components/native/card-menu", () =>
+  jest.requireActual("@/components/native/card-menu.android"),
+);
 jest.mock("@/lib/api", () => ({
   ...jest.requireActual("@/lib/api"),
   apiRequest: (...args: [string, unknown, Record<string, unknown>]) =>
@@ -318,9 +323,8 @@ test("Want to play and Remove on a game card; Remove offers Undo", async () => {
   expect(await card(/^The Witcher 3, .*Want to play$/)).toBeTruthy();
 });
 
-test("on Android a long press asks with an alert of the enabled actions", async () => {
+test("on Android a long press opens Material's menu with the enabled actions", async () => {
   jest.replaceProperty(Platform, "OS", "android");
-  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
   mockApi.on("GET", MOVIES_PATH, () => ({
     "movie:603": { planned: false, watchedAt: null, rating: null },
     "movie:604": { planned: false, watchedAt: null, rating: null },
@@ -330,12 +334,18 @@ test("on Android a long press asks with an alert of the enabled actions", async 
     MOVIES[1] as V1CatalogItem,
   ]);
 
-  fireEvent(await readyCard(/^The Matrix, 1999, TMDB 8\.2$/), "longPress");
-  expect(alert).toHaveBeenCalledWith("The Matrix", undefined, [
-    expect.objectContaining({ text: "Plan", style: "default" }),
-    { text: "Cancel", style: "cancel" },
-  ]);
-  alert.mockRestore();
+  expect(screen.queryAllByRole("menuitem")).toEqual([]);
+  await fireEvent(
+    await readyCard(/^The Matrix, 1999, TMDB 8\.2$/),
+    "longPress",
+  );
+  const items = screen.getAllByRole("menuitem");
+  const enabled = items.filter(
+    (item) => !item.props.accessibilityState.disabled,
+  );
+  expect(
+    enabled.map((item) => within(item).getByText(/./).props.children),
+  ).toEqual(["Plan"]);
   jest.restoreAllMocks();
 });
 

@@ -1,3 +1,10 @@
+// The tests run as a current iPhone, where the state panels are the system's
+// `ContentUnavailableView` (iOS 17 and later); React Native's Jest preset
+// leaves the version unset.
+Object.defineProperty(require("react-native").Platform, "Version", {
+  configurable: true,
+  get: () => "27.2",
+});
 // Native modules have no implementation under Jest; these are the libraries'
 // own in memory stand ins.
 jest.mock("@react-native-async-storage/async-storage", () =>
@@ -18,12 +25,8 @@ jest.mock("react-native-reanimated", () =>
 // (src/components/swipe-row.tsx).
 jest.mock("react-native-gesture-handler", () => {
   const { View } = require("react-native");
-  // The media switch's drag is a pan the tests never perform; its taps are
-  // the segments' own presses (src/components/media-switch.tsx).
   return {
     GestureHandlerRootView: View,
-    GestureDetector: ({ children }: { children: unknown }) => children,
-    usePanGesture: () => ({}),
   };
 });
 jest.mock("react-native-gesture-handler/ReanimatedSwipeable", () => {
@@ -72,10 +75,9 @@ jest.mock("expo-router/build/link/preview/native", () => {
     NativeLinkPreviewContent: () => null,
   };
 });
-// Liquid Glass and system symbols are native views. Glass reports itself
-// unavailable, so plates take the `GlassPlate` path unless a test says
-// otherwise (`media-switch.test.tsx`), and a symbol is a plain view named
-// by its SF Symbol (prompts/mobile-media-switch-glass.md).
+// Liquid Glass is a native view. It reports itself unavailable, so plates
+// take the `GlassPlate` path unless a test says otherwise
+// (prompts/mobile-media-switch-glass.md).
 jest.mock("expo-glass-effect", () => {
   const { View } = require("react-native");
   return {
@@ -85,11 +87,539 @@ jest.mock("expo-glass-effect", () => {
     isGlassEffectAPIAvailable: jest.fn(() => false),
   };
 });
-jest.mock("expo-symbols", () => {
+// SwiftUI views are native. The stand ins draw them as plain views: the
+// segmented picker's tagged `Text`s as pressable tabs with their selected
+// state, a `Button` as a pressable named by its `accessibilityLabel`
+// modifier or label, disabled and selected from its modifiers, and a
+// `BottomSheet`'s content only while it is presented, so a test drives each
+// as a user would (the system's own announcements are checked with
+// VoiceOver in the simulator; prompts/mobile-native-segmented-switch.md).
+jest.mock("@expo/ui/swift-ui", () => {
   const React = require("react");
-  const { View } = require("react-native");
+  const { Pressable, Text, View } = require("react-native");
+  const PickerContext = React.createContext(null);
+  const DialogContext = React.createContext(null);
+  const MenuContext = React.createContext(null);
+  function MockTextField({
+    ref,
+    text,
+    placeholder,
+    onTextChange,
+    onSubmit,
+    modifiers,
+    secure,
+    autoFocus,
+    onFocusChange,
+  }: {
+    ref?: { current: unknown };
+    text?: {
+      get: () => string;
+      subscribe: (listener: (mockValue: string) => void) => () => void;
+    };
+    placeholder?: string;
+    onTextChange?: (text: string) => void;
+    onSubmit?: () => void;
+    modifiers?: MockModifier[];
+    secure?: boolean;
+    autoFocus?: boolean;
+    onFocusChange?: (focused: boolean) => void;
+  }) {
+    const { TextInput } = require("react-native");
+    const [value, setValue] = React.useState(() => text?.get() ?? "");
+    React.useEffect(() => text?.subscribe(setValue), [text]);
+    React.useImperativeHandle(ref, () => ({
+      setText: async (text: string) => setValue(text),
+      clear: async () => setValue(""),
+      focus: async () => {},
+      blur: async () => {},
+    }));
+    const disabled = Boolean(read(modifiers, "disabled"));
+    return React.createElement(TextInput, {
+      accessibilityLabel: read(modifiers, "accessibilityLabel"),
+      accessibilityHint: read(modifiers, "accessibilityHint"),
+      secureTextEntry: Boolean(secure),
+      autoFocus: Boolean(autoFocus),
+      onFocus: () => onFocusChange?.(true),
+      onBlur: () => onFocusChange?.(false),
+      placeholder,
+      value,
+      editable: !disabled,
+      onChangeText: (text: string) => {
+        setValue(text);
+        onTextChange?.(text);
+      },
+      onSubmitEditing: read(modifiers, "onSubmit") ?? onSubmit,
+    });
+  }
+
+  type MockModifier = Record<string, unknown>;
+  const read = (modifiers: MockModifier[] | undefined, key: string) =>
+    modifiers?.find((modifier) => key in modifier)?.[key];
+  const Box = ({ children }: { children?: unknown }) =>
+    React.createElement(View, null, children);
+  const Grid = Box as typeof Box & { Row: typeof Box };
+  Grid.Row = Box;
   return {
-    SymbolView: ({ name, ...rest }: { name: { ios: string } }) =>
-      React.createElement(View, { ...rest, testID: `symbol-${name.ios}` }),
+    Host: Box,
+    VStack: Box,
+    HStack: Box,
+    Grid,
+    Spacer: () => null,
+    Divider: () => null,
+    Image: () => null,
+    RNHostView: ({ children }: { children?: unknown }) =>
+      React.createElement(React.Fragment, null, children),
+    Form: Box,
+    Section: ({
+      title,
+      footer,
+      children,
+    }: {
+      title?: string;
+      footer?: unknown;
+      children?: unknown;
+    }) =>
+      React.createElement(
+        View,
+        null,
+        title
+          ? React.createElement(Text, { accessibilityRole: "header" }, title)
+          : null,
+        children,
+        footer ?? null,
+      ),
+    ProgressView: ({ modifiers }: { modifiers?: MockModifier[] }) => {
+      const { ActivityIndicator } = require("react-native");
+      return React.createElement(ActivityIndicator, {
+        accessibilityLabel: read(modifiers, "accessibilityLabel"),
+      });
+    },
+    Toggle: ({
+      label,
+      isOn,
+      onIsOnChange,
+      modifiers,
+    }: {
+      label?: string;
+      isOn?: boolean;
+      onIsOnChange?: (next: boolean) => void;
+      modifiers?: MockModifier[];
+    }) => {
+      const disabled = Boolean(read(modifiers, "disabled"));
+      return React.createElement(
+        Pressable,
+        {
+          accessibilityRole: "checkbox",
+          accessibilityLabel: label,
+          accessibilityState: { checked: Boolean(isOn), disabled },
+          disabled,
+          onPress: () => onIsOnChange?.(!isOn),
+        },
+        React.createElement(Text, null, label),
+      );
+    },
+    useNativeState: (initial: unknown) => {
+      const [state] = React.useState(() => {
+        const listeners = new Set<(mockValue: unknown) => void>();
+        let current = initial;
+        return {
+          get: () => current,
+          set: (next: unknown) => {
+            current = next;
+            for (const listener of listeners) listener(next);
+          },
+          subscribe: (listener: (mockValue: unknown) => void) => {
+            listeners.add(listener);
+            return () => listeners.delete(listener);
+          },
+        };
+      });
+      return state;
+    },
+    TextField: MockTextField,
+    List: Box,
+    // Swipe actions draw beside their row as plain buttons, marked by edge,
+    // so a test presses one as a swipe would.
+    SwipeActions: Object.assign(
+      ({ children }: { children?: unknown }) =>
+        React.createElement(View, null, children),
+      {
+        Actions: ({
+          edge = "trailing",
+          children,
+        }: {
+          edge?: string;
+          children?: unknown;
+        }) =>
+          React.createElement(
+            View,
+            { testID: `swipe-actions-${edge}` },
+            children,
+          ),
+      },
+    ),
+    // A long press on the trigger opens the menu's items, as on a phone.
+    ContextMenu: Object.assign(
+      ({ children }: { children?: unknown }) => {
+        const [open, setOpen] = React.useState(false);
+        return React.createElement(
+          MenuContext.Provider,
+          { value: { open, setOpen } },
+          children,
+        );
+      },
+      {
+        Trigger: ({ children }: { children?: unknown }) => {
+          const menu = React.useContext(MenuContext);
+          return React.createElement(
+            Pressable,
+            {
+              testID: "context-menu-trigger",
+              onLongPress: () => menu?.setOpen(true),
+            },
+            children,
+          );
+        },
+        Items: ({ children }: { children?: unknown }) => {
+          const menu = React.useContext(MenuContext);
+          return menu?.open
+            ? React.createElement(
+                View,
+                { accessible: true, accessibilityRole: "menu" },
+                children,
+              )
+            : null;
+        },
+      },
+    ),
+    // A password field: the same stand in, its text hidden.
+    SecureField: (props: Record<string, unknown>) =>
+      React.createElement(MockTextField, { ...props, secure: true }),
+    Label: ({ title }: { title?: string }) =>
+      React.createElement(Text, null, title),
+    // The system's confirmation dialog: its trigger always, its message and
+    // actions only while presented; a cancel button closes it.
+    ConfirmationDialog: Object.assign(
+      ({
+        title,
+        isPresented,
+        onIsPresentedChange,
+        children,
+      }: {
+        title: string;
+        isPresented?: boolean;
+        onIsPresentedChange?: (next: boolean) => void;
+        children?: unknown;
+      }) =>
+        React.createElement(
+          DialogContext.Provider,
+          { value: { isPresented, onIsPresentedChange, title } },
+          children,
+        ),
+      {
+        Trigger: ({ children }: { children?: unknown }) =>
+          React.createElement(React.Fragment, null, children),
+        Actions: ({ children }: { children?: unknown }) => {
+          const dialog = React.useContext(DialogContext);
+          return dialog?.isPresented
+            ? React.createElement(
+                View,
+                {
+                  accessibilityRole: "alert",
+                  accessibilityLabel: dialog.title,
+                },
+                React.createElement(Text, null, dialog.title),
+                children,
+              )
+            : null;
+        },
+        Message: ({ children }: { children?: unknown }) => {
+          const dialog = React.useContext(DialogContext);
+          return dialog?.isPresented
+            ? React.createElement(View, null, children)
+            : null;
+        },
+      },
+    ),
+    BottomSheet: ({
+      isPresented,
+      children,
+    }: {
+      isPresented: boolean;
+      children?: unknown;
+    }) => (isPresented ? React.createElement(View, null, children) : null),
+    Button: ({
+      label,
+      role,
+      onPress,
+      modifiers,
+      children,
+    }: {
+      label?: string;
+      role?: string;
+      onPress?: () => void;
+      modifiers?: MockModifier[];
+      children?: unknown;
+    }) => {
+      const disabled = Boolean(read(modifiers, "disabled"));
+      const traits = (read(modifiers, "traits") as string[] | undefined) ?? [];
+      const dialog = React.useContext(DialogContext);
+      return React.createElement(
+        Pressable,
+        {
+          accessibilityRole: traits.includes("isLink") ? "link" : "button",
+          accessibilityLabel: read(modifiers, "accessibilityLabel") ?? label,
+          accessibilityHint: read(modifiers, "accessibilityHint"),
+          // Read by tests that check a button's colour (the personal cyan).
+          tint: read(modifiers, "tint"),
+          accessibilityState: {
+            disabled,
+            selected: traits.includes("isSelected"),
+          },
+          disabled,
+          onPress:
+            role === "cancel" && dialog
+              ? () => dialog.onIsPresentedChange?.(false)
+              : onPress,
+        },
+        label ? React.createElement(Text, null, label) : children,
+      );
+    },
+    // The system's empty and error view: its words as text and its actions
+    // beside them (prompts/mobile-native-state-panel.md, decision 7).
+    ContentUnavailableView: ({
+      title,
+      description,
+      actions,
+    }: {
+      title?: string;
+      description?: string;
+      actions?: unknown;
+    }) =>
+      React.createElement(
+        View,
+        null,
+        title ? React.createElement(Text, null, title) : null,
+        description ? React.createElement(Text, null, description) : null,
+        actions ?? null,
+      ),
+    Picker: ({
+      label,
+      selection,
+      onSelectionChange,
+      children,
+    }: {
+      label?: string;
+      selection?: unknown;
+      onSelectionChange?: (next: unknown) => void;
+      children: unknown;
+    }) =>
+      React.createElement(
+        PickerContext.Provider,
+        { value: { selection, onSelectionChange } },
+        React.createElement(
+          View,
+          { accessibilityRole: "tablist", accessibilityLabel: label },
+          children,
+        ),
+      ),
+    Text: ({
+      modifiers,
+      children,
+    }: {
+      modifiers?: { tag?: unknown }[];
+      children: unknown;
+    }) => {
+      const picker = React.useContext(PickerContext);
+      const tagged = modifiers?.find((modifier) => "tag" in modifier);
+      const traits = read(modifiers as MockModifier[], "traits") as
+        | string[]
+        | undefined;
+      const label = React.createElement(
+        Text,
+        traits?.includes("isHeader") ? { accessibilityRole: "header" } : null,
+        children,
+      );
+      if (!picker || !tagged) return label;
+      return React.createElement(
+        Pressable,
+        {
+          accessibilityRole: "tab",
+          accessibilityState: { selected: picker.selection === tagged.tag },
+          onPress: () => picker.onSelectionChange?.(tagged.tag),
+        },
+        label,
+      );
+    },
   };
+});
+jest.mock("@expo/ui/swift-ui/modifiers", () => ({
+  tag: (value: unknown) => ({ tag: value }),
+  accessibilityLabel: (value: string) => ({ accessibilityLabel: value }),
+  accessibilityAddTraits: (traits: string[]) => ({ traits }),
+  disabled: (value = true) => ({ disabled: value }),
+  pickerStyle: () => ({}),
+  controlSize: () => ({}),
+  dynamicTypeSize: () => ({}),
+  buttonStyle: () => ({}),
+  font: () => ({}),
+  foregroundStyle: () => ({}),
+  frame: () => ({}),
+  padding: () => ({}),
+  scrollContentBackground: () => ({}),
+  accessibilityHint: (hint: string) => ({ accessibilityHint: hint }),
+  autocorrectionDisabled: () => ({}),
+  textInputAutocapitalization: () => ({}),
+  onSubmit: (handler: () => void) => ({ onSubmit: handler }),
+  tint: (color: unknown) => ({ tint: color }),
+  keyboardType: () => ({}),
+  background: () => ({}),
+  listRowBackground: () => ({}),
+  listRowInsets: () => ({}),
+  listStyle: () => ({}),
+  lineLimit: () => ({}),
+  redacted: () => ({}),
+  refreshable: () => ({}),
+  accessibilityElement: () => ({}),
+  accessibilityHidden: () => ({}),
+  shapes: { roundedRectangle: () => ({}) },
+  textContentType: () => ({}),
+  submitLabel: () => ({}),
+}));
+// Material's dropdown menu (the Android card menu) is a native view. The
+// stand in draws its items only while it is expanded, each a pressable
+// `menuitem` with its disabled state, so a test opens and picks from it as a
+// user would (prompts/mobile-native-segmented-switch.md, part 2, decision 7).
+jest.mock("@expo/ui/jetpack-compose", () => {
+  const React = require("react");
+  const { Pressable, Text, View } = require("react-native");
+  const Slot = ({ children }: { children?: unknown }) =>
+    React.createElement(React.Fragment, null, children);
+  const DropdownMenu = ({
+    expanded,
+    children,
+  }: {
+    expanded?: boolean;
+    children?: unknown;
+  }) => {
+    const items = React.Children.toArray(children).filter(
+      (child: { type?: unknown }) => child.type === Items,
+    );
+    return expanded
+      ? React.createElement(View, { accessibilityRole: "menu" }, items)
+      : null;
+  };
+  const Items = Slot;
+  DropdownMenu.Trigger = Slot;
+  DropdownMenu.Items = Items;
+  const DropdownMenuItem = ({
+    enabled = true,
+    onClick,
+    children,
+  }: {
+    enabled?: boolean;
+    onClick?: () => void;
+    children?: unknown;
+  }) =>
+    React.createElement(
+      Pressable,
+      {
+        accessibilityRole: "menuitem",
+        accessibilityState: { disabled: !enabled },
+        disabled: !enabled,
+        onPress: onClick,
+      },
+      children,
+    );
+  DropdownMenuItem.Text = Slot;
+  return {
+    DropdownMenu,
+    DropdownMenuItem,
+    Host: ({ children }: { children?: unknown }) =>
+      React.createElement(View, null, children),
+    Spacer: () => null,
+    Text: ({ children }: { children?: unknown }) =>
+      React.createElement(Text, null, children),
+  };
+});
+jest.mock("@expo/ui/jetpack-compose/modifiers", () => ({
+  size: () => ({}),
+  fillMaxWidth: () => ({}),
+}));
+// The native header's search bar and toolbar draw in the navigation bar,
+// which a screen rendered alone in a test has none of. The stand ins draw
+// them inline: the search bar as a field named by its placeholder with a
+// Clear search button and the `setText` / `clearText` commands, the toolbar
+// buttons as pressables named by their label
+// (prompts/mobile-native-segmented-switch.md, part 2, decision 10).
+jest.mock("expo-router", () => {
+  const React = require("react");
+  const { Pressable, Text, TextInput, View } = require("react-native");
+  const actual = jest.requireActual("expo-router");
+  type MockSearchBarProps = {
+    ref?: { current: unknown };
+    placeholder?: string;
+    onChangeText?: (event: { nativeEvent: { text: string } }) => void;
+  };
+  function SearchBar({ ref, placeholder, onChangeText }: MockSearchBarProps) {
+    const [value, setValue] = React.useState("");
+    const change = (text: string) => {
+      setValue(text);
+      onChangeText?.({ nativeEvent: { text } });
+    };
+    React.useImperativeHandle(ref, () => ({
+      setText: (text: string) => setValue(text),
+      clearText: () => setValue(""),
+      focus: () => {},
+      blur: () => {},
+      toggleCancelButton: () => {},
+      cancelSearch: () => {},
+    }));
+    return React.createElement(
+      View,
+      null,
+      React.createElement(TextInput, {
+        accessibilityLabel: placeholder,
+        placeholder,
+        value,
+        onChangeText: change,
+      }),
+      value === ""
+        ? null
+        : React.createElement(
+            Pressable,
+            {
+              accessibilityRole: "button",
+              accessibilityLabel: "Clear search",
+              onPress: () => change(""),
+            },
+            React.createElement(Text, null, "Clear search"),
+          ),
+    );
+  }
+  function Toolbar({ children }: { children?: unknown }) {
+    return React.createElement(View, null, children);
+  }
+  Toolbar.Button = ({
+    accessibilityLabel,
+    onPress,
+  }: {
+    accessibilityLabel?: string;
+    onPress?: () => void;
+  }) =>
+    React.createElement(
+      Pressable,
+      { accessibilityRole: "button", accessibilityLabel, onPress },
+      React.createElement(Text, null, accessibilityLabel),
+    );
+  Toolbar.Label = ({ children }: { children?: string }) => children ?? null;
+  Toolbar.Badge = () => null;
+  Toolbar.Icon = () => null;
+  Toolbar.Spacer = () => null;
+  const Stack = Object.assign(
+    (props: object) => React.createElement(actual.Stack, props),
+    actual.Stack,
+    { SearchBar, Toolbar },
+  );
+  return { ...actual, Stack };
 });

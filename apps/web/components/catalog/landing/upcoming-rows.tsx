@@ -2,7 +2,6 @@ import { LANDING_COUNTS } from "@bestats/core/catalog/landing";
 import type { CatalogList } from "@bestats/core/catalog/lists";
 import { formatShortDate } from "@bestats/core/format";
 import { Suspense } from "react";
-import { requestTodayUtc } from "@/lib/tracking/episode-state";
 import { LandingBadge, LandingControls } from "./landing-badge";
 import {
   itemIds,
@@ -69,7 +68,6 @@ async function UpcomingItems({ list }: { list: CatalogList }) {
     pageTwo === null ? [] : newLandingItems(pageTwo, section.ids, perPage);
   const ids = [...section.ids, ...itemIds(extra)];
   const filled = [...toRows(section.items, size), ...toRows(extra, size)];
-  const today = requestTodayUtc();
 
   return (
     <div className="flex flex-col gap-4 md:gap-5">
@@ -82,11 +80,7 @@ async function UpcomingItems({ list }: { list: CatalogList }) {
           >
             {row.map((item) => (
               <li key={item.id} className="shrink-0 snap-start">
-                <WideCard
-                  item={item}
-                  ids={ids}
-                  label={dateLabel(item, today)}
-                />
+                <WideCard item={item} ids={ids} label={dateLabel(item)} />
               </li>
             ))}
           </ul>
@@ -104,15 +98,15 @@ function toRows(items: readonly LandingItem[], size: number): LandingItem[][] {
 }
 
 /**
- * The card's date: a movie's or game's release day in UTC, with the year only
- * outside this one, or a show's first air year, since a TV list result
+ * The card's date: a movie's or game's release day in UTC as DD.MM.YYYY,
+ * or a show's first air year, since a TV list result
  * carries no next air date (decision 12; spec 0028, AC-8).
  */
-function dateLabel(item: LandingItem, today: string): string | null {
+function dateLabel(item: LandingItem): string | null {
   if (item.mediaType === "tv") {
     return item.year === null ? null : String(item.year);
   }
-  return formatShortDate(item.releaseDate, today);
+  return formatShortDate(item.releaseDate);
 }
 
 /**

@@ -64,7 +64,7 @@ describe("WatchlistShowControls (AC-9)", () => {
       }),
     );
     expect(getSeason).toHaveBeenCalledWith(456, 2);
-    expect(screen.getByText("S2E3")).toBeInTheDocument();
+    expect(screen.getByText("S02E03")).toBeInTheDocument();
     expect(
       screen.getByText("Next episode, season 2 episode 3"),
     ).toBeInTheDocument();
@@ -88,7 +88,7 @@ describe("WatchlistShowControls (AC-9)", () => {
       "/up-next?type=tv",
     );
     expect(screen.queryByTestId("mark-next")).not.toBeInTheDocument();
-    expect(screen.queryByText("S2E3")).not.toBeInTheDocument();
+    expect(screen.queryByText("S02E03")).not.toBeInTheDocument();
   });
 
   it("offers nothing to mark when the season does not list the episode", async () => {
@@ -145,7 +145,7 @@ describe("NextEpisodeName (AC-9)", () => {
 describe("WatchlistShowControlsPending (AC-9)", () => {
   it("shows the pill already known from classification, and no button yet", () => {
     render(<WatchlistShowControlsPending next={NEXT} />);
-    expect(screen.getByText("S2E3")).toBeInTheDocument();
+    expect(screen.getByText("S02E03")).toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 });

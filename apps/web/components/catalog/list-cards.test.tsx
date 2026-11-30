@@ -332,9 +332,7 @@ describe("GameListCard (spec 0028, AC-8; spec 0030)", () => {
   });
 
   it("prints the release day, with the year only outside this one, and the slot skips its pill (AC-7)", () => {
-    const { unmount } = render(
-      <GameListCard {...props} releaseDay="2026-10-25" />,
-    );
+    const { unmount } = render(<GameListCard {...props} datedCards />);
     expect(
       document.querySelector('[data-slot="release-date"]'),
     ).toHaveTextContent("Nov 6");
@@ -348,7 +346,7 @@ describe("GameListCard (spec 0028, AC-8; spec 0030)", () => {
       <GameListCard
         {...props}
         game={{ ...GAME, releaseDate: "2027-01-08" }}
-        releaseDay="2026-10-25"
+        datedCards
       />,
     );
     expect(

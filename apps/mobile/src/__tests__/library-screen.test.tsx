@@ -48,8 +48,6 @@ jest.mock("@/lib/session", () => ({
   useSession: () => ({ session: mockSession, loading: false }),
 }));
 
-const TODAY = "2026-11-20";
-
 function libraryPath(type: string, path: string, page = 1) {
   return `/api/v1/me/library?${new URLSearchParams({
     type,
@@ -169,7 +167,7 @@ test("opens on Shows, Up next, with core's pages and names", async () => {
       "Game of Thrones, Next episode, season 2 episode 3",
     ),
   ).toBeOnTheScreen();
-  expect(screen.getByText("S2E3")).toBeOnTheScreen();
+  expect(screen.getByText("S02E03")).toBeOnTheScreen();
   // The pills in core's order, then the three media tabs of the switch
   // pinned over the list (prompts/mobile-media-switch-glass.md).
   const names = libraryPages("tv").map((page) => libraryPageName(page, "tv"));
@@ -226,7 +224,7 @@ test("an Up next card shows no episode name after a failed season read", async (
     throw new ApiError(502, "catalog_unavailable", "TMDB didn't respond.");
   });
   await openLibrary();
-  expect(await screen.findByText("S2E3")).toBeOnTheScreen();
+  expect(await screen.findByText("S02E03")).toBeOnTheScreen();
   await waitFor(() =>
     expect(mockApi.callsTo("GET", "/api/v1/shows/1399/seasons/2")).toHaveLength(
       1,
@@ -335,7 +333,7 @@ test("scrolling to the end asks for the next page", async () => {
     answer("tv", "/up-next", [], { page: 2, total: 30 }),
   );
   await openLibrary();
-  await screen.findByText("S2E3");
+  await screen.findByText("S02E03");
   fireEvent(screen.getByLabelText("Up next"), "endReached");
   await waitFor(() =>
     expect(
@@ -393,11 +391,11 @@ test("a failed refresh replaces the cards with the failed panel", async () => {
     return answer("tv", "/up-next", [UP_NEXT_SHOW]);
   });
   await openLibrary();
-  await screen.findByText("S2E3");
+  await screen.findByText("S02E03");
   fail = true;
   await client.refetchQueries();
   expect(await screen.findByText(LIBRARY_LIST_FAILED_TITLE)).toBeOnTheScreen();
-  expect(screen.queryByText("S2E3")).toBeNull();
+  expect(screen.queryByText("S02E03")).toBeNull();
 });
 
 test("a failed refresh of an empty page is never the empty copy", async () => {
@@ -435,10 +433,8 @@ test("signed out, the tab offers Sign in and sends no private request", async ()
 
 describe("libraryCardView", () => {
   test("an Up next show's pill leads with the next episode mark", () => {
-    expect(
-      libraryCardView(UP_NEXT_SHOW as never, "watchlist", TODAY),
-    ).toMatchObject({
-      pill: { text: "S2E3", nextEpisode: true },
+    expect(libraryCardView(UP_NEXT_SHOW as never, "watchlist")).toMatchObject({
+      pill: { text: "S02E03", nextEpisode: true },
       next: { season: 2, episode: 3 },
     });
   });
@@ -457,15 +453,14 @@ describe("libraryCardView", () => {
         },
       } as never,
       "upcoming",
-      TODAY,
     );
     expect(view).toMatchObject({
       pill: {
-        text: "Dec 3",
+        text: "03.12.2026",
         label: "Season 3 episode 1 airs Dec 3, 2026",
         isDate: true,
       },
-      episodeLine: "S3E1",
+      episodeLine: "S03E01",
     });
   });
 
@@ -474,10 +469,10 @@ describe("libraryCardView", () => {
       "another year",
       "2027-02-23",
       { season: 12, episode: 10 },
-      "Feb 23, 2027",
+      "23.02.2027",
       "S12E10",
     ],
-    ["no date", null, { season: 3, episode: 1 }, "Date TBA", "S3E1"],
+    ["no date", null, { season: 3, episode: 1 }, "Date TBA", "S03E01"],
     ["no date or episode", null, null, "Date TBA", undefined],
   ])("an Upcoming show with %s", (_, airDate, next, text, episodeLine) => {
     const view = libraryCardView(
@@ -489,7 +484,6 @@ describe("libraryCardView", () => {
         },
       } as never,
       "upcoming",
-      TODAY,
     );
     expect(view).toMatchObject({ pill: { text, isDate: true } });
     expect(view.kind === "title" && view.episodeLine).toBe(episodeLine);
@@ -505,7 +499,6 @@ describe("libraryCardView", () => {
         },
       } as never,
       "watched",
-      TODAY,
     );
     expect(view).toMatchObject({ badge: null, meta: "Finished" });
   });
@@ -527,7 +520,7 @@ describe("libraryCardView", () => {
   };
 
   test("a game shows the user's score before IGDB's, and Coming soon its date", () => {
-    expect(libraryCardView(GAME as never, "coming-soon", TODAY)).toMatchObject({
+    expect(libraryCardView(GAME as never, "coming-soon")).toMatchObject({
       badge: {
         tone: "community",
         text: "9.1",
@@ -537,7 +530,7 @@ describe("libraryCardView", () => {
       meta: null,
     });
     const scored = { ...GAME, user: { status: "finished", rating: 9 } };
-    expect(libraryCardView(scored as never, "watched", TODAY)).toMatchObject({
+    expect(libraryCardView(scored as never, "watched")).toMatchObject({
       badge: { tone: "personal", text: "9", label: "Your score 9" },
       pill: null,
     });
@@ -545,18 +538,18 @@ describe("libraryCardView", () => {
 
   test("Want to play shows IGDB's rating only, never a score", () => {
     const rated = { ...GAME, user: { status: "want_to_play", rating: 9 } };
-    expect(libraryCardView(rated as never, "watchlist", TODAY)).toMatchObject({
+    expect(libraryCardView(rated as never, "watchlist")).toMatchObject({
       badge: { tone: "community", text: "9.1" },
     });
   });
 
   test("Playing and Finished games show the web's month line", () => {
     const playing = { ...GAME, user: { status: "playing", rating: null } };
-    expect(libraryCardView(playing as never, "upcoming", TODAY)).toMatchObject({
+    expect(libraryCardView(playing as never, "upcoming")).toMatchObject({
       meta: "Started Feb 2026",
     });
     const finished = { ...GAME, user: { status: "finished", rating: null } };
-    expect(libraryCardView(finished as never, "watched", TODAY)).toMatchObject({
+    expect(libraryCardView(finished as never, "watched")).toMatchObject({
       meta: "Finished Oct 2026",
     });
   });
@@ -566,7 +559,6 @@ describe("libraryCardView", () => {
       libraryCardView(
         { ...WATCHED_MOVIE, card: { kind: "missing" } } as never,
         "watched",
-        TODAY,
       ),
     ).toEqual({ kind: "missing", name: "No longer on TMDB" });
   });

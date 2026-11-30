@@ -60,10 +60,5 @@ export function withTiming<T>(
   return toValue;
 }
 
-/** A spring lands at once here, as `withTiming` does. */
-export function withSpring<T>(toValue: T): T {
-  return toValue;
-}
-
 const Animated = { View, Text, ScrollView };
 export default Animated;

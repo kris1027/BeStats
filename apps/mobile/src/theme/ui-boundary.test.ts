@@ -35,14 +35,15 @@ test("only components/glass imports expo-blur", () => {
 });
 
 /**
- * covers: prompts/mobile-media-switch-glass.md, decision 8. Liquid Glass
- * enters only through `glass/liquid-bar.tsx`, which keeps the `GlassPlate`
- * fallback for Android, older iOS and Reduce Transparency.
+ * covers: prompts/mobile-media-switch-glass.md, decision 8, and
+ * prompts/mobile-native-segmented-switch.md, part 2, decision 5. Liquid
+ * Glass enters only through `components/native/`, which keeps the
+ * `GlassPlate` fallback for Android, older iOS and Reduce Transparency.
  */
-test("only components/glass imports expo-glass-effect", () => {
+test("only components/native imports expo-glass-effect", () => {
   const offenders = FILES.filter(
     ({ path, text }) =>
-      !path.startsWith("components/glass/") &&
+      !path.startsWith("components/native/") &&
       /from "expo-glass-effect"/.test(text),
   ).map(({ path }) => path);
   expect(offenders).toEqual([]);
@@ -85,11 +86,16 @@ test("only components/icons imports lucide-react-native", () => {
   expect(offenders).toEqual([]);
 });
 
-/** covers: prompts/mobile-media-switch-glass.md, decision 4. */
-test("only components/icons imports expo-symbols", () => {
+/**
+ * covers: prompts/mobile-native-segmented-switch.md, part 2, decision 5.
+ * The system controls from `@expo/ui` enter only through
+ * `components/native/`, so screens never import SwiftUI or Compose views
+ * and every native control is one reviewed wrapper.
+ */
+test("only components/native imports @expo/ui", () => {
   const offenders = FILES.filter(
     ({ path, text }) =>
-      !path.startsWith("components/icons/") && /from "expo-symbols"/.test(text),
+      !path.startsWith("components/native/") && /from "@expo\/ui/.test(text),
   ).map(({ path }) => path);
   expect(offenders).toEqual([]);
 });

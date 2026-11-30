@@ -10,7 +10,8 @@ import { formatCommunityRating } from "@/lib/community-rating";
 import { PILL_FONT_SCALE_CAP, PILL_RADIUS } from "@/theme/pill";
 import { tokenColor } from "@/theme/token-vars";
 
-import { GlassPlate, SURFACES } from "./glass/plate";
+import { SURFACES } from "./glass/plate";
+import { LiquidSurface } from "./native/liquid-surface";
 import { Text } from "./text";
 
 type PillProps = {
@@ -30,6 +31,11 @@ type PillProps = {
    * long date at large text (prompts/mobile-date-pill-visible.md, decision 3).
    */
   fitDate?: boolean;
+  /**
+   * Stretch to the parent's width with the content centred: a show card's
+   * episode or date pill spans the poster (owner's choice, 2026-11-30).
+   */
+  fill?: boolean;
   children: ReactNode;
 };
 
@@ -44,16 +50,26 @@ export function GlassPill({
   tone = "neutral",
   accessibilityLabel,
   fitDate = false,
+  fill = false,
   children,
 }: PillProps) {
   return (
-    <GlassPlate
+    // Liquid Glass where the phone has it, tinted its plate's dark so the
+    // white text and the star keep their contrast over bright artwork. A
+    // personal score takes its own darker plate and the cyan rim, so it
+    // never reads as a community rating (AGENTS.md section 9). A cyan tint
+    // hid the cyan star and washed out the number, so the owner moved the
+    // cyan back to the rim on 2026-11-30.
+    <LiquidSurface
       {...SURFACES[tone]}
+      tint={tokenColor(
+        tone === "score" ? "color-glass-plate-score" : "color-glass-plate",
+      )}
       shadow
       radius={PILL_RADIUS}
       accessible={accessibilityLabel !== undefined}
       accessibilityLabel={accessibilityLabel}
-      className={`h-7 max-w-full flex-row items-center gap-1.5 self-start ${fitDate ? "px-2" : "px-2.5"}`}
+      className={`h-7 max-w-full flex-row items-center gap-1.5 ${fill ? "self-stretch justify-center" : "self-start"} ${fitDate ? "px-2" : "px-2.5"}`}
     >
       {icon ? <View className="shrink-0">{icon}</View> : null}
       <Text
@@ -64,7 +80,7 @@ export function GlassPill({
       >
         {children}
       </Text>
-    </GlassPlate>
+    </LiquidSurface>
   );
 }
 

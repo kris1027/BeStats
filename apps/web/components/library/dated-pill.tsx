@@ -5,9 +5,6 @@ import { cn } from "cn";
 import { CARD_PILL, GlassPill } from "@/components/glass-pill";
 import { CalendarIcon } from "@/components/tracking/tracking-icons";
 
-/** A short date that carries its year, such as `Feb 3, 2027`. */
-const ENDS_IN_YEAR = /\d{4}$/;
-
 /**
  * The calendar pill on the Upcoming page (spec 0014, AC-5, AC-12; spec 0020,
  * AC-11, AC-13): the
@@ -21,10 +18,12 @@ const ENDS_IN_YEAR = /\d{4}$/;
  *
  * @param label The pill's accessible text, with the full date.
  * @param text What the pill prints.
- * @param longText For text too long to fit a phone card with its glyph: the
- * show card's `S12E10 · Feb 23, 2027` is wider than a 375px two column card,
- * so below `sm` a dated text with a year drops the glyph rather than spill
- * past the poster (owner, 2026-11-05).
+ * @param longText For text too long to fit a phone card with its glyph:
+ * below `sm` the pill drops the glyph rather than spill past the poster
+ * (owner, 2026-11-05). Measured on the show card's old `S12E10 · Feb 23,
+ * 2027` against a 375px two column card; the `S12E10 · 23.02.2027` that
+ * replaced it is two characters shorter and still drops the glyph, the
+ * safe side until it is measured again.
  */
 function DatedPill({
   slot,
@@ -43,9 +42,7 @@ function DatedPill({
       icon={<CalendarIcon />}
       className={cn(
         CARD_PILL,
-        longText &&
-          ENDS_IN_YEAR.test(text) &&
-          "max-sm:px-2 max-sm:[&>span:first-child]:hidden",
+        longText && "max-sm:px-2 max-sm:[&>span:first-child]:hidden",
       )}
     >
       <span className="sr-only">{label}</span>

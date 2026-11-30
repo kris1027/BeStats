@@ -13,7 +13,6 @@ import { idsKey } from "@bestats/core/tracking/ids-key";
 import { WATCHED_SHOW_LABELS } from "@bestats/core/tracking/messages";
 import { UpcomingShowPill } from "@/components/library/show-cards";
 import { CalculatedRatingBadge } from "@/components/rating-badges";
-import { requestTodayUtc } from "@/lib/tracking/episode-state";
 import { getShowGridStatus } from "@/lib/tracking/show-grid-status";
 
 import { CardRatingBadge } from "./card-rating-badge";
@@ -101,11 +100,7 @@ async function ShowCardControls({
   return (
     <>
       {status?.page === "upcoming" && (
-        <UpcomingShowPill
-          airDate={status.airDate}
-          next={status.next}
-          today={requestTodayUtc()}
-        />
+        <UpcomingShowPill airDate={status.airDate} next={status.next} />
       )}
       <ShowCardBookmarkButton
         showId={showId}

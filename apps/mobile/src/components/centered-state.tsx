@@ -13,7 +13,12 @@ import { Text } from "@/components/text";
 import { lengthToken, tokenColor } from "@/theme/token-vars";
 
 import { GlassPlate } from "./glass/plate";
-import { GlassButton } from "./glass-button";
+import { PlatformButton } from "./native/platform-button";
+import {
+  NativeStatePanel,
+  nativeStatePanelAvailable,
+} from "./native/state-panel";
+import type { StatePanelTone } from "./native/state-panel-props";
 import {
   AccountSkeleton,
   PageSkeleton,
@@ -62,7 +67,7 @@ type StateProps = {
   description?: string;
   /** The button under the text: Retry, Sign in, Clear filters. */
   action?: { label: string; onPress: () => void };
-  tone?: "empty" | "error" | "signed-out";
+  tone?: StatePanelTone;
 };
 
 /** Each tone's icon, as the web's `StatePanel`. */
@@ -79,12 +84,14 @@ export const GO_BACK_LABEL = "Go back";
 export const GO_HOME_LABEL = "Go to Home";
 
 /**
- * The web's `StatePanel` natively: a glass panel with the tone's icon in a
- * muted circle, a title, one line, and one way out. An error is announced as
- * an alert, so a failed read is never silent (AGENTS.md section 11), and it
- * is never a dead end (components/AGENTS.md, a dead end is a bug): with no
- * action of its own it offers Go back, or Go to Home when it was opened with
- * nothing under it, such as from a deep link.
+ * The web's `StatePanel` as the platform's own view
+ * (prompts/mobile-native-state-panel.md): Apple's `ContentUnavailableView`
+ * on iOS 17 and later, a Material card on Android, and the app's glass panel
+ * on iOS 16, which has no such view. This component keeps the rules. An
+ * error is announced as an alert, so a failed read is never silent
+ * (AGENTS.md section 11), and it is never a dead end (components/AGENTS.md,
+ * a dead end is a bug): with no action of its own it offers Go back, or Go
+ * to Home when it was opened with nothing under it, such as from a deep link.
  */
 export function StatePanel({
   title,
@@ -102,6 +109,23 @@ export function StatePanel({
         ? { label: GO_BACK_LABEL, onPress: () => router.back() }
         : { label: GO_HOME_LABEL, onPress: () => router.replace("/") }
       : undefined);
+
+  if (nativeStatePanelAvailable()) {
+    return (
+      <View
+        accessibilityRole={tone === "error" ? "alert" : undefined}
+        testID="state-panel"
+        className="px-4 py-6"
+      >
+        <NativeStatePanel
+          tone={tone}
+          title={title}
+          description={description}
+          action={way}
+        />
+      </View>
+    );
+  }
 
   return (
     <View className="px-4 py-6">
@@ -127,7 +151,7 @@ export function StatePanel({
         </View>
         {way ? (
           <View className="pt-1">
-            <GlassButton label={way.label} onPress={way.onPress} />
+            <PlatformButton label={way.label} onPress={way.onPress} />
           </View>
         ) : null}
       </GlassPlate>

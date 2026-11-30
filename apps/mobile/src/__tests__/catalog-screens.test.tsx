@@ -16,7 +16,7 @@ import { SearchScreen } from "@/screens/search-screen";
  * covers: prompts/mobile-app-shell-catalog.md decisions 4, 6 and 7: Home's
  * sections come from core's slots and one failed list stays in its section;
  * a list ends quietly at a 404; Search sends core's params and the media
- * switch moves Home and Search together; AC-14's catalog notice shows;
+ * switch moves Home and Search together; the catalog notice stays on About;
  * prompts/mobile-look-card-actions.md R1 and R6: signed in, Home's rows show
  * each card's own state from one `/me/titles` read per row
  */
@@ -129,7 +129,8 @@ test("Home shows every landing section of Shows, with the TMDB notice", async ()
     ).toBeOnTheScreen();
   }
   expect(screen.getByText("On TV today")).toBeOnTheScreen();
-  expect(screen.getByText(TMDB_APP_ATTRIBUTION)).toBeOnTheScreen();
+  // The catalog notice lives on About alone.
+  expect(screen.queryByText(TMDB_APP_ATTRIBUTION)).toBeNull();
   expect(mockFetchList).toHaveBeenCalledWith("tv", "airing-today", 1);
 });
 
@@ -271,6 +272,36 @@ test("Search offers Try again when the catalog fails", async () => {
   await waitFor(() =>
     expect(screen.getByText("Popular shows on TMDB")).toBeOnTheScreen(),
   );
+});
+
+// prompts/mobile-native-controls-review-fixes.md, decisions 7 and 8
+test("the filters sheet reopens on Filters with an empty platform filter", async () => {
+  const user = userEvent.setup();
+  await renderRouter(
+    { search: SearchScreen },
+    { initialUrl: "/search", wrapper },
+  );
+  await user.press(await screen.findByRole("tab", { name: "Games" }));
+  await user.press(await screen.findByRole("button", { name: "Filters" }));
+  await user.press(await screen.findByRole("button", { name: "Any platform" }));
+  await user.type(await screen.findByLabelText("Filter platforms"), "play");
+  expect(
+    screen.queryByRole("checkbox", { name: "Nintendo Switch" }),
+  ).toBeNull();
+  await user.press(screen.getByRole("button", { name: "Done" }));
+
+  await user.press(screen.getByRole("button", { name: "Filters" }));
+  await user.press(await screen.findByRole("button", { name: "Any platform" }));
+  expect(
+    await screen.findByRole("checkbox", { name: "Nintendo Switch" }),
+  ).toBeOnTheScreen();
+
+  await user.type(screen.getByLabelText("Filter platforms"), "play");
+  await user.press(screen.getByRole("button", { name: "Back to filters" }));
+  await user.press(screen.getByRole("button", { name: "Any platform" }));
+  expect(
+    await screen.findByRole("checkbox", { name: "Nintendo Switch" }),
+  ).toBeOnTheScreen();
 });
 
 // prompts/mobile-look-search.md, AC-3 and AC-5

@@ -1,10 +1,11 @@
-import { CATALOG_CARD_ACTION_LABELS } from "@bestats/core/tracking/messages";
 import { type Href, Link } from "expo-router";
-import type { ReactNode } from "react";
-import { Alert, Platform, Pressable } from "react-native";
+import { type ReactNode, useState } from "react";
+import { Platform, Pressable } from "react-native";
 
 import type { CardMenuItem } from "@/lib/catalog-card-actions";
 import { HEADER_BACKGROUND } from "@/theme/stack-options";
+
+import { CardMenu } from "./native/card-menu";
 
 /** One menu entry, ready to run: a card's menu item with its write bound. */
 export type MenuEntry = Omit<CardMenuItem<unknown>, "write"> & {
@@ -27,31 +28,12 @@ export function wire<TWrite>(
 }
 
 /**
- * Android has no native link menu, so a long press there asks with an
- * alert holding the same enabled actions and Cancel
- * (prompts/mobile-look-card-actions.md, decision 7). A card menu has at most
- * two actions, within the three buttons Android's alert shows.
- */
-function openAlertMenu(title: string, menu: MenuEntry[]) {
-  Alert.alert(title, undefined, [
-    ...menu
-      .filter((entry) => !entry.disabled)
-      .map((entry) => ({
-        text: entry.title,
-        style: entry.destructive
-          ? ("destructive" as const)
-          : ("default" as const),
-        onPress: entry.onPress,
-      })),
-    { text: CATALOG_CARD_ACTION_LABELS.cancel, style: "cancel" as const },
-  ]);
-}
-
-/**
  * The link every poster card is (prompts/mobile-look-library.md, decision
  * 4): a tap opens the title, a long press peeks at it on iOS and, with a
- * `menu`, offers the card's actions as the native menu, an alert on Android
- * and screen reader actions on both. The catalog and library cards share it
+ * `menu`, offers the card's actions as the native menu: Expo Router's link
+ * menu on iOS, Material's dropdown menu on Android
+ * (prompts/mobile-native-segmented-switch.md, part 2, decision 7), and
+ * screen reader actions on both. The catalog and library cards share it
  * so their menus never drift apart (apps/mobile/AGENTS.md, Catalog card
  * actions). `children` is the card as drawn, one accessible element named by
  * `label`, reachable by keyboard and screen reader (AGENTS.md section 3).
@@ -65,7 +47,7 @@ export function CardLink({
   children,
 }: {
   href: Href;
-  /** The title's name, the menu's and the alert's heading. */
+  /** The title's name, the iOS menu's heading. */
   title: string;
   label: string;
   width: number;
@@ -73,6 +55,11 @@ export function CardLink({
   children: ReactNode;
 }) {
   const enabled = menu?.filter((entry) => !entry.disabled) ?? [];
+  const [menuOpen, setMenuOpen] = useState(false);
+  // Checked here, not by `CardMenu`'s file suffix: on iOS the long press
+  // belongs to `Link.Menu`, so the trigger must not claim it, and the tests
+  // swap `Platform.OS` to reach the Android path under one module map.
+  const androidMenu = Platform.OS === "android" && enabled.length > 0;
 
   const trigger = (
     <Pressable
@@ -85,15 +72,18 @@ export function CardLink({
       onAccessibilityAction={({ nativeEvent }) =>
         enabled.find((entry) => entry.id === nativeEvent.actionName)?.onPress()
       }
-      onLongPress={
-        Platform.OS === "android" && enabled.length > 0
-          ? () => openAlertMenu(title, enabled)
-          : undefined
-      }
+      onLongPress={androidMenu ? () => setMenuOpen(true) : undefined}
       style={({ pressed }) => ({ width, opacity: pressed ? 0.85 : 1 })}
       className="gap-2.5"
     >
       {children}
+      {androidMenu && menu ? (
+        <CardMenu
+          actions={menu}
+          expanded={menuOpen}
+          onDismiss={() => setMenuOpen(false)}
+        />
+      ) : null}
     </Pressable>
   );
 

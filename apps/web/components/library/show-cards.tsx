@@ -13,25 +13,20 @@ import { showCardLink } from "./ids";
 
 /**
  * One show on Upcoming (spec 0020, AC-11): the poster, the name, and either
- * the next episode with its short date, "S2E1 · Oct 20", or "Date TBA". It
- * has no button: there is nothing to mark until the episode airs. The dates
- * are formatted here, beside the `today` that decided them.
- *
- * @param today `requestTodayUtc()`, for `formatShortDate`'s year rule.
+ * the next episode with its short date, "S02E01 · 20.10.2026", or "Date TBA". It
+ * has no button: there is nothing to mark until the episode airs.
  */
 function UpcomingShowCard({
   showId,
   title,
   airDate,
   next,
-  today,
   priority,
 }: {
   showId: number;
   title: LibraryTitle;
   airDate: string | null;
   next: EpisodePlace | null;
-  today: string;
   priority: boolean;
 }) {
   return (
@@ -39,9 +34,7 @@ function UpcomingShowCard({
       title={title.name}
       posterUrl={title.posterUrl}
       {...showCardLink(showId)}
-      controls={
-        <UpcomingShowPill airDate={airDate} next={next} today={today} />
-      }
+      controls={<UpcomingShowPill airDate={airDate} next={next} />}
       priority={priority}
     />
   );
@@ -55,13 +48,11 @@ function UpcomingShowCard({
 function UpcomingShowPill({
   airDate,
   next,
-  today,
 }: {
   airDate: string | null;
   next: EpisodePlace | null;
-  today: string;
 }) {
-  const pill = upcomingEpisodePill(airDate, next, today);
+  const pill = upcomingEpisodePill(airDate, next);
   if (pill.kind === "tba") return <DateTbaPill label={pill.label} />;
   return (
     <DatedPill

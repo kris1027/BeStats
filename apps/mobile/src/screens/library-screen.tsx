@@ -26,7 +26,6 @@ import { type ReactNode, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
-  Pressable,
   RefreshControl,
   ScrollView,
   useWindowDimensions,
@@ -34,11 +33,11 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LoadingState, StatePanel } from "@/components/centered-state";
-import { GlassPlate } from "@/components/glass/plate";
-import { GlassButton } from "@/components/glass-button";
 import { GRID, gridCardWidth } from "@/components/grid-layout";
 import { LibraryCard } from "@/components/library-card";
 import { MediaSwitchView } from "@/components/media-switch";
+import { PlatformButton } from "@/components/native/platform-button";
+import { Segments } from "@/components/native/segments";
 import { PinnedBar, usePinnedBar } from "@/components/pinned-bar";
 import { PosterCardSkeleton } from "@/components/skeleton";
 import { Text } from "@/components/text";
@@ -46,7 +45,6 @@ import { useLibraryPage } from "@/lib/library";
 import { cardActionFor, useLibraryCardActions } from "@/lib/library-actions";
 import { useMediaType } from "@/lib/media-type";
 import { useSession } from "@/lib/session";
-import { PILL_FONT_SCALE_CAP, PILL_RADIUS } from "@/theme/pill";
 import { tokenColor } from "@/theme/token-vars";
 
 const { columns: COLUMNS, gutter: GUTTER, gap: GAP } = GRID;
@@ -126,8 +124,14 @@ function ScrollState({
   );
 }
 
-/** The row of page pills: core's pages for the type, by core's names. */
-function PagePills({
+/**
+ * The type's pages as the platform's segmented control, core's pages by
+ * core's names (prompts/mobile-native-segmented-switch.md, part 2, decision
+ * 6), at the default `regular` size (about 31pt) so it reads as a quiet
+ * level below the `extraLarge` media switch: the owner's written exception
+ * to the 44pt rule (AGENTS.md section 3) for this one control, 2026-11-29.
+ */
+function PageSegments({
   type,
   page,
   onSelect,
@@ -136,41 +140,19 @@ function PagePills({
   page: LibraryPageKey;
   onSelect: (next: LibraryPageKey) => void;
 }) {
+  const options = libraryPages(type).map((key) => ({
+    value: key,
+    label: libraryPageName(key, type),
+  }));
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      accessibilityRole="tablist"
-      contentContainerStyle={{ gap: 8, paddingHorizontal: GUTTER }}
-    >
-      {libraryPages(type).map((key) => {
-        const selected = key === page;
-        return (
-          <Pressable
-            key={key}
-            accessibilityRole="tab"
-            accessibilityState={{ selected }}
-            onPress={() => onSelect(key)}
-          >
-            {/* The web's selected glass, never a solid white fill
-                (prompts/mobile-web-parity-foundation.md, decision 12). */}
-            <GlassPlate
-              sheen={selected ? "selected" : "glass"}
-              radius={PILL_RADIUS}
-              className="min-h-11 justify-center px-4"
-            >
-              <Text
-                numberOfLines={1}
-                maxFontSizeMultiplier={PILL_FONT_SCALE_CAP}
-                className="text-sm font-semibold text-foreground"
-              >
-                {libraryPageName(key, type)}
-              </Text>
-            </GlassPlate>
-          </Pressable>
-        );
-      })}
-    </ScrollView>
+    <View style={{ paddingHorizontal: GUTTER }}>
+      <Segments
+        label="Library page"
+        options={options}
+        value={page}
+        onChange={onSelect}
+      />
+    </View>
   );
 }
 
@@ -264,7 +246,7 @@ export function LibraryScreen() {
 
   const header = (
     <View className="gap-3 pb-2">
-      <PagePills
+      <PageSegments
         type={type}
         page={page}
         onSelect={(key) => router.setParams({ path: libraryPath(key, type) })}
@@ -282,7 +264,7 @@ export function LibraryScreen() {
           <Text className="text-sm text-text-secondary">
             {LIBRARY_NOTES.failed(first.failedCount, type)}
           </Text>
-          <GlassButton label="Retry" onPress={() => query.refetch()} />
+          <PlatformButton label="Retry" onPress={() => query.refetch()} />
         </View>
       ) : null}
     </View>
@@ -337,7 +319,7 @@ export function LibraryScreen() {
           ) : nextFailed ? (
             <View accessibilityRole="alert" className="items-center gap-3 py-6">
               <Text className="text-text-secondary">{LIBRARY_LIST_FAILED}</Text>
-              <GlassButton
+              <PlatformButton
                 label="Retry"
                 onPress={() => query.fetchNextPage()}
               />
