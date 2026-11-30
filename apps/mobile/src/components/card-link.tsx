@@ -56,6 +56,9 @@ export function CardLink({
 }) {
   const enabled = menu?.filter((entry) => !entry.disabled) ?? [];
   const [menuOpen, setMenuOpen] = useState(false);
+  // Checked here, not by `CardMenu`'s file suffix: on iOS the long press
+  // belongs to `Link.Menu`, so the trigger must not claim it, and the tests
+  // swap `Platform.OS` to reach the Android path under one module map.
   const androidMenu = Platform.OS === "android" && enabled.length > 0;
 
   const trigger = (

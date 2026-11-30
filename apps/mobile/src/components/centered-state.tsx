@@ -2,7 +2,7 @@ import { ACCOUNT_COPY } from "@bestats/core/auth/messages";
 import { SIGN_IN_ACTION_LABEL } from "@bestats/core/tracking/messages";
 import { useCanGoBack, useRouter } from "expo-router";
 import type { ReactNode } from "react";
-import { Platform, View } from "react-native";
+import { View } from "react-native";
 import {
   InboxIcon,
   TriangleAlertIcon,
@@ -14,9 +14,11 @@ import { lengthToken, tokenColor } from "@/theme/token-vars";
 
 import { GlassPlate } from "./glass/plate";
 import { PlatformButton } from "./native/platform-button";
-import { NativeStatePanel } from "./native/state-panel";
+import {
+  NativeStatePanel,
+  nativeStatePanelAvailable,
+} from "./native/state-panel";
 import type { StatePanelTone } from "./native/state-panel-props";
-import { contentUnavailableAvailable } from "./native/system-glass";
 import {
   AccountSkeleton,
   PageSkeleton,
@@ -108,7 +110,7 @@ export function StatePanel({
         : { label: GO_HOME_LABEL, onPress: () => router.replace("/") }
       : undefined);
 
-  if (Platform.OS === "android" || contentUnavailableAvailable()) {
+  if (nativeStatePanelAvailable()) {
     return (
       <View
         accessibilityRole={tone === "error" ? "alert" : undefined}

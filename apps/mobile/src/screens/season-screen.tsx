@@ -37,7 +37,7 @@ import { type UseQueryResult, useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Platform, Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { StatePanel } from "@/components/centered-state";
 import {
   EpisodeRow,
@@ -53,6 +53,7 @@ import type { CardMenuAction } from "@/components/native/card-menu-props";
 import {
   EpisodeList,
   EpisodeListSkeleton,
+  NATIVE_EPISODE_LIST,
 } from "@/components/native/episode-list";
 import type {
   EpisodeActions,
@@ -138,7 +139,7 @@ export function SeasonScreen() {
     return <StatePanel tone="error" title={V1_ERROR_MESSAGES.not_found} />;
   }
   if (season.isPending) {
-    return NATIVE_LIST ? (
+    return NATIVE_EPISODE_LIST ? (
       <EpisodeListSkeleton label="Loading the season" />
     ) : (
       <SeasonSkeleton label="Loading the season" />
@@ -171,9 +172,6 @@ export function SeasonScreen() {
     />
   );
 }
-
-/** iOS draws the season as SwiftUI's list; Android keeps React Native's. */
-const NATIVE_LIST = Platform.OS === "ios";
 
 function SeasonBody({
   season,
@@ -232,7 +230,7 @@ function SeasonBody({
     />
   );
 
-  if (NATIVE_LIST) {
+  if (NATIVE_EPISODE_LIST) {
     return (
       <>
         <Stack.Screen options={{ title: season.name }} />

@@ -25,6 +25,11 @@ const ICONS = {
   "signed-out": UserRoundIcon,
 } as const;
 
+/** Material's card draws on every supported Android version. */
+export function nativeStatePanelAvailable(): boolean {
+  return true;
+}
+
 /**
  * An empty, error or signed out state on Android as a Material card
  * (prompts/mobile-native-state-panel.md, decision 4): the tone's icon, the

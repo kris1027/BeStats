@@ -9,7 +9,7 @@ import {
 import { tokenColor } from "@/theme/token-vars";
 
 import type { StatePanelTone, StatePanelViewProps } from "./state-panel-props";
-import { buttonLook } from "./system-glass";
+import { buttonLook, contentUnavailableAvailable } from "./system-glass";
 
 /** Each tone's SF Symbol, the twin of the web's Lucide icon. */
 const SYMBOLS = {
@@ -17,6 +17,16 @@ const SYMBOLS = {
   error: "exclamationmark.triangle",
   "signed-out": "person.crop.circle",
 } as const satisfies Record<StatePanelTone, string>;
+
+/**
+ * Whether `NativeStatePanel` can draw here: `ContentUnavailableView` needs
+ * iOS 17, and the app supports 16.4, where `StatePanel` keeps its glass
+ * panel (prompts/mobile-native-state-panel.md). The Android twin always
+ * can, so the platform choice lives in the file suffix alone.
+ */
+export function nativeStatePanelAvailable(): boolean {
+  return contentUnavailableAvailable();
+}
 
 /**
  * An empty, error or signed out state as Apple's own `ContentUnavailableView`
