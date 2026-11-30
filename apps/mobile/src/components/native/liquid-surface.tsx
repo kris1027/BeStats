@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 
 import { GlassPlate } from "@/components/glass/plate";
 import { useReduceTransparency } from "@/lib/reduce-transparency";
+import { tokenColor } from "@/theme/token-vars";
 
 import { systemGlass } from "./system-glass";
 
@@ -19,7 +20,7 @@ export function useLiquidGlass(): boolean {
 }
 
 type Props = ComponentProps<typeof GlassPlate> & {
-  /** A tint for the glass, the personal cyan on a personal score. */
+  /** A tint for the glass: the dark of the plate it stands in for. */
   tint?: string;
 };
 
@@ -57,10 +58,20 @@ export function LiquidSurface({
     shadow: _shadow,
     ...view
   } = plate;
+  // The personal score keeps its cyan rim on the glass too, the one
+  // coloured rim, so it is never mistaken for a community rating
+  // (AGENTS.md section 9).
+  const ring =
+    _rim === "score"
+      ? {
+          borderWidth: StyleSheet.hairlineWidth * 2,
+          borderColor: tokenColor("color-score-personal"),
+        }
+      : null;
   return (
     <View
       {...view}
-      style={[{ borderRadius: radius, overflow: "hidden" }, style]}
+      style={[{ borderRadius: radius, overflow: "hidden" }, ring, style]}
     >
       <GlassView
         pointerEvents="none"

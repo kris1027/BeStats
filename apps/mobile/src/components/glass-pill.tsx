@@ -48,15 +48,16 @@ export function GlassPill({
   children,
 }: PillProps) {
   return (
-    // Liquid Glass where the phone has it, tinted the plate's dark so its
-    // white text keeps its contrast over bright artwork; a personal score's
-    // glass takes the personal cyan, as its rim did, so it never reads as a
-    // community rating (AGENTS.md section 9;
-    // prompts/mobile-native-segmented-switch.md, part 2, decision 13).
+    // Liquid Glass where the phone has it, tinted its plate's dark so the
+    // white text and the star keep their contrast over bright artwork. A
+    // personal score takes its own darker plate and the cyan rim, so it
+    // never reads as a community rating (AGENTS.md section 9). A cyan tint
+    // hid the cyan star and washed out the number, so the owner moved the
+    // cyan back to the rim on 2026-11-30.
     <LiquidSurface
       {...SURFACES[tone]}
       tint={tokenColor(
-        tone === "score" ? "color-score-personal" : "color-glass-plate",
+        tone === "score" ? "color-glass-plate-score" : "color-glass-plate",
       )}
       shadow
       radius={PILL_RADIUS}
