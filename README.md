@@ -12,6 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/kris1027/BeStats/actions/workflows/checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/kris1027/BeStats/checks.yml?branch=main&style=flat-square&label=checks&labelColor=000000" alt="Checks"></a>
+  <a href="https://github.com/kris1027/BeStats/releases/latest"><img src="https://img.shields.io/github/v/release/kris1027/BeStats?style=flat-square&label=release&labelColor=000000&color=333333" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/Next.js-16-333333?style=flat-square&logo=nextdotjs&logoColor=white&labelColor=000000" alt="Next.js 16">
   <img src="https://img.shields.io/badge/Expo-SDK%2058-333333?style=flat-square&logo=expo&logoColor=white&labelColor=000000" alt="Expo SDK 58">
   <img src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20Auth-333333?style=flat-square&logo=supabase&logoColor=white&labelColor=000000" alt="Supabase">
