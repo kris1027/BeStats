@@ -15,6 +15,8 @@ import type { SegmentsProps } from "./segment-options";
  * Liquid Glass. Dynamic Type stops at `accessibility1` so every label still
  * fits one line. The width is the parent's: a segmented picker collapses
  * under a horizontal `matchContents`.
+ *
+ * Governed by apps/mobile/AGENTS.md, Styling.
  */
 export function Segments<T extends string>({
   label,

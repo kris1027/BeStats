@@ -23,6 +23,8 @@ const SYMBOLS = {
  * iOS 17, and the app supports 16.4, where `StatePanel` keeps its glass
  * panel (prompts/mobile-native-state-panel.md). The Android twin always
  * can, so the platform choice lives in the file suffix alone.
+ *
+ * Governed by apps/mobile/AGENTS.md, Styling.
  */
 export function nativeStatePanelAvailable(): boolean {
   return contentUnavailableAvailable();

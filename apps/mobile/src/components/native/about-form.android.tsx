@@ -21,6 +21,8 @@ const CARD = { containerColor: tokenColor("color-card") };
  * About on Android as Material cards in a lazy column
  * (prompts/mobile-native-segmented-switch.md, part 2, decision 11), the
  * logos and icon key React Native views inside `RNHostView`, as on iOS.
+ *
+ * Governed by apps/mobile/AGENTS.md, Styling.
  */
 export function AboutForm(props: AboutFormProps) {
   return (

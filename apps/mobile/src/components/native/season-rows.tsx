@@ -36,6 +36,8 @@ const SECONDARY = { type: "hierarchical", style: "secondary" } as const;
  * in the personal cyan, and the system chevron. The show screen stays a
  * React Native scroll view, so the group is sized to its rows rather than
  * scrolling on its own. Each row is one button, read as one sentence.
+ *
+ * Governed by apps/mobile/AGENTS.md, Files.
  */
 export function SeasonRows({ rows }: { rows: readonly SeasonRowItem[] }) {
   return (

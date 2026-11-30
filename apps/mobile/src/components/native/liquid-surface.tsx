@@ -13,6 +13,8 @@ import { systemGlass } from "./system-glass";
  * later with the API present), and never under Reduce Transparency, which
  * `isLiquidGlassAvailable` does not check (prompts/mobile-media-switch-glass.md,
  * decision 7). Read once per render; the setting itself is followed live.
+ *
+ * Governed by apps/mobile/AGENTS.md, Styling.
  */
 export function useLiquidGlass(): boolean {
   const reduced = useReduceTransparency();
@@ -35,6 +37,8 @@ type Props = ComponentProps<typeof GlassPlate> & {
  * importers of `expo-glass-effect` (`ui-boundary.test.ts`); keep
  * its parents at full opacity, since glass under a translucent parent
  * stops drawing.
+ *
+ * Governed by apps/mobile/AGENTS.md, Styling.
  */
 export function LiquidSurface({
   tint,

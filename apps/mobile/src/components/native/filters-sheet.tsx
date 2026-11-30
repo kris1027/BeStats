@@ -47,6 +47,8 @@ const SECONDARY = { type: "hierarchical", style: "secondary" } as const;
  * are toggles, Year and Rating are menu pickers, Platforms is a drill in
  * row to a second view with a search field and toggles. Every rule comes
  * from the `FiltersModel` `components/filters-sheet.tsx` builds.
+ *
+ * Governed by apps/mobile/AGENTS.md, Styling.
  */
 export function NativeFiltersSheet({ model }: { model: FiltersModel }) {
   const platformsView = model.view === "platforms";

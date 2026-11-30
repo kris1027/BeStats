@@ -14,6 +14,8 @@ import type { GroupedRow } from "./grouped-rows-props";
  * items on one card with a trailing chevron or outward arrow
  * (prompts/mobile-native-segmented-switch.md, part 2, decision 11). Account
  * and About share it.
+ *
+ * Governed by apps/mobile/AGENTS.md, Styling.
  */
 export function Rows({ rows }: { rows: readonly GroupedRow[] }) {
   return (

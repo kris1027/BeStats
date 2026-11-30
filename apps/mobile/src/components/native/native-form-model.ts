@@ -66,7 +66,10 @@ export type NativeFormModel = {
   links: NativeFormLink[];
 };
 
-/** Whether a field hides its text until Show password is on. */
+/**
+ * Whether a field hides its text until Show password is on.
+ * Governed by apps/mobile/AGENTS.md, Files.
+ */
 export function isPasswordField(field: NativeFormField): boolean {
   return field.kind === "current-password" || field.kind === "new-password";
 }

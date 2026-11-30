@@ -42,6 +42,8 @@ const CHIP_COLORS = {
  * of checkboxes with a search field, in the app's neutral tokens. Compose
  * mounts the sheet while it is in the tree, so it renders only while
  * visible. Every rule comes from the `FiltersModel`.
+ *
+ * Governed by apps/mobile/AGENTS.md, Styling.
  */
 export function NativeFiltersSheet({ model }: { model: FiltersModel }) {
   const platformsView = model.view === "platforms";

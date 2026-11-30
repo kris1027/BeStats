@@ -34,6 +34,8 @@ const ROWS = [SCORES.slice(0, 5), SCORES.slice(5)];
  * words and grid as iOS, the current score a filled button in the personal
  * cyan, the others outlined, in the app's tokens. Compose mounts the sheet
  * while it is in the tree, so it renders only while visible.
+ *
+ * Governed by apps/mobile/AGENTS.md, Files.
  */
 export function ScoreSheet({
   visible,

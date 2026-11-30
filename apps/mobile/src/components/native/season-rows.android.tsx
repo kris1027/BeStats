@@ -23,6 +23,8 @@ import type { SeasonRowItem } from "./season-rows-props";
  * (prompts/mobile-native-controls-part-3.md, decision 18): the poster as
  * the leading content, the name with its meta line, and your season rating
  * in the personal cyan as the trailing content.
+ *
+ * Governed by apps/mobile/AGENTS.md, Files.
  */
 export function SeasonRows({ rows }: { rows: readonly SeasonRowItem[] }) {
   return (

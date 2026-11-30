@@ -20,7 +20,10 @@ export type ScoreSheetProps = {
   unavailableNote?: string | null;
 };
 
-/** Each score button's screen reader name, so it never reads as TMDB's. */
+/**
+ * Each score button's screen reader name, so it never reads as TMDB's.
+ * Governed by AGENTS.md section 9.
+ */
 export function scoreLabel(title: string, value: number): string {
   return `Score ${title} ${value}`;
 }

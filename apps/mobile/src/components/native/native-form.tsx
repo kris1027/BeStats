@@ -72,6 +72,8 @@ const BUTTON_ROLE = { destructive: "destructive", cancel: "cancel" } as const;
  * then the prominent button and the plain links. The page background shows
  * through, as on Account. A destructive button asks once more in the
  * system's confirmation dialog before it writes.
+ *
+ * Governed by apps/mobile/AGENTS.md, Files.
  */
 export function NativeForm({ model }: { model: NativeFormModel }) {
   const [revealed, setRevealed] = useState(false);

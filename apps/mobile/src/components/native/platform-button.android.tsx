@@ -26,6 +26,8 @@ import type { PlatformButtonProps } from "./platform-button-props";
  * button in the link colour with the outward arrow for a page in the
  * browser (prompts/mobile-native-controls-part-3.md, decision 20). Material
  * keeps the touch area at least 48dp.
+ *
+ * Governed by apps/mobile/AGENTS.md, Styling.
  */
 export function PlatformButton({
   label,

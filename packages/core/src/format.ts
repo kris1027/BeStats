@@ -254,6 +254,8 @@ export type ReleaseDate = { shortDate: string; fullDate: string } | null;
  * library Upcoming card and the catalog cards both format through it
  * (prompts/catalog-card-status.md), so the two pills never disagree.
  *
+ * Governed by AGENTS.md section 9, air dates are UTC days.
+ *
  * @param releaseDate A date `upcomingReleaseDate` returned, or null.
  * @returns Both forms, or null for Date TBA.
  */

@@ -18,6 +18,8 @@ import type { CardMenuProps } from "./card-menu-props";
  * It lists the same actions as the iOS menu, a disabled one greyed out and
  * a destructive one in the destructive token; picking one closes the menu
  * first, so a write's toast never sits under it.
+ *
+ * Governed by apps/mobile/AGENTS.md, Files.
  */
 export function CardMenu({ actions, expanded, onDismiss }: CardMenuProps) {
   return (

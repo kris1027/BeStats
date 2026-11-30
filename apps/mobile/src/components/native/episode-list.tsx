@@ -69,6 +69,8 @@ export const NATIVE_EPISODE_LIST = true;
  * leading swipe opens Rate, and a long press offers Watched or Unwatch,
  * Rate and Clear rating; each calls the same bound write as before, so its
  * toast and Undo are unchanged. Pull to refresh is the list's own.
+ *
+ * Governed by apps/mobile/AGENTS.md, Files.
  */
 export function EpisodeList({
   header,

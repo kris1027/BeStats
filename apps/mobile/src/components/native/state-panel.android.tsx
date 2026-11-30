@@ -25,7 +25,10 @@ const ICONS = {
   "signed-out": UserRoundIcon,
 } as const;
 
-/** Material's card draws on every supported Android version. */
+/**
+ * Material's card draws on every supported Android version.
+ * Governed by apps/mobile/AGENTS.md, Styling.
+ */
 export function nativeStatePanelAvailable(): boolean {
   return true;
 }
@@ -35,6 +38,8 @@ export function nativeStatePanelAvailable(): boolean {
  * (prompts/mobile-native-state-panel.md, decision 4): the tone's icon, the
  * title, one line and a filled button in the app's neutral tokens. Material
  * keeps the button's touch area at least 48dp.
+ *
+ * Governed by apps/mobile/AGENTS.md, Styling.
  */
 export function NativeStatePanel({
   tone,

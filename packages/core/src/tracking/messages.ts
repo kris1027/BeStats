@@ -253,6 +253,8 @@ export const SHOW_PROGRESS_MESSAGES = {
  * An episode's code as TV listings print it, both numbers padded to two
  * digits ("S01E06"), so the code reads the same in every pill and toast on
  * both apps (owner's choice, 2026-11-30). A number past 99 prints whole.
+ *
+ * Governed by packages/core/AGENTS.md.
  */
 export function episodeCode(season: number, episode: number): string {
   return `${seasonCode(season)}E${padCode(episode)}`;
@@ -263,6 +265,8 @@ export function episodeCode(season: number, episode: number): string {
  * the specials (TMDB season 0), for a season plate with no poster, so a
  * season and its episodes never print in two styles (owner's choice,
  * 2026-11-30).
+ *
+ * Governed by packages/core/AGENTS.md.
  */
 export function seasonCode(season: number): string {
   return season === 0 ? "SP" : `S${padCode(season)}`;

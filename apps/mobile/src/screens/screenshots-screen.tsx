@@ -35,6 +35,8 @@ export function screenshotIndex(param: unknown, count: number): number {
  * Done in the header and "n of m" as its title, following the page. The
  * URLs are the game read's, already cached by the game screen, so opening
  * it costs no request; a cold link reads the game like the game screen.
+ *
+ * Governed by apps/mobile/AGENTS.md, Files.
  */
 export function ScreenshotsScreen() {
   const params = useLocalSearchParams<{ id: string; index?: string }>();

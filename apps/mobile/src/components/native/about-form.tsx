@@ -33,6 +33,8 @@ const SECONDARY = { type: "hierarchical", style: "secondary" } as const;
  * legal pages as rows, and the credit line under them. The logos and the
  * icon key stay React Native views (the byte for byte logo files and the
  * app's SVG marks) inside `RNHostView`.
+ *
+ * Governed by apps/mobile/AGENTS.md, Styling.
  */
 export function AboutForm(props: AboutFormProps) {
   return (

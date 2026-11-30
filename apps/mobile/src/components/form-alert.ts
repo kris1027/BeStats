@@ -29,7 +29,10 @@ export function useAnnounceRefusal(message: string | null): void {
   }, [message]);
 }
 
-/** The words to announce for a refused auth state: the alert or a field's. */
+/**
+ * The words to announce for a refused auth state: the alert or a field's.
+ * Governed by AGENTS.md section 11, a failed write shows visibly.
+ */
 export function refusalWords(state: AuthActionState): string | null {
   if (state.status !== "error") return null;
   return (

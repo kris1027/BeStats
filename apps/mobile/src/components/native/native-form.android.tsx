@@ -33,6 +33,8 @@ const DESTRUCTIVE = tokenColor("color-destructive");
  * and words as iOS, outlined text fields with their error or hint as
  * supporting text, Show password as a switch, and Material's alert dialog
  * before a destructive write.
+ *
+ * Governed by apps/mobile/AGENTS.md, Files.
  */
 export function NativeForm({ model }: { model: NativeFormModel }) {
   const [revealed, setRevealed] = useState(false);

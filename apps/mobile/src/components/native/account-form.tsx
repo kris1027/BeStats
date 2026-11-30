@@ -41,6 +41,8 @@ const SECONDARY = { type: "hierarchical", style: "secondary" } as const;
  * decision 11): who you are with Sign out, the username field with its
  * hint, error and Save, and the rows to Change password, Delete account and
  * About. Signed out, Sign in, Create an account and About.
+ *
+ * Governed by apps/mobile/AGENTS.md, Styling.
  */
 export function AccountForm({ model }: { model: AccountFormModel }) {
   return (

@@ -22,6 +22,8 @@ import type { GroupedRow } from "./grouped-rows-props";
  * with the system's chevron, or an outward arrow for a page in the browser
  * (prompts/mobile-native-segmented-switch.md, part 2, decision 11). Account
  * and About share it, as they shared `ChevronRow`.
+ *
+ * Governed by apps/mobile/AGENTS.md, Styling.
  */
 export function Rows({ rows }: { rows: readonly GroupedRow[] }) {
   return (
