@@ -29,6 +29,7 @@ import {
   listRowBackground,
   listRowInsets,
   onSubmit,
+  padding,
   scrollContentBackground,
   submitLabel,
   textContentType,
@@ -54,6 +55,13 @@ const BARE_ROW = [
   listRowBackground(tokenColorAlpha("color-background", 0)),
   listRowInsets({ top: 0, leading: 0, bottom: 0, trailing: 0 }),
 ];
+/**
+ * The heading and line sit on the page like the bare button, but text kept
+ * at the row's edge is cut by the section's rounded clip (the heading's
+ * first letter, a wrapped line's first word), so it keeps the standard row
+ * inset and lines up with the fields' titles and text.
+ */
+const INTRO_ROW = [padding({ horizontal: 20 }), ...BARE_ROW];
 /** SwiftUI's button roles, which are not ARIA roles. */
 const BUTTON_ROLE = { destructive: "destructive", cancel: "cancel" } as const;
 
@@ -83,7 +91,7 @@ export function NativeForm({ model }: { model: NativeFormModel }) {
       >
         {model.intro ? (
           <Section>
-            <VStack alignment="leading" spacing={6} modifiers={BARE_ROW}>
+            <VStack alignment="leading" spacing={6} modifiers={INTRO_ROW}>
               {model.intro.title ? (
                 <Text
                   modifiers={[
