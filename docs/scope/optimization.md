@@ -2,6 +2,8 @@
 
 A speed and cost pass over what users actually run: the mobile app, the `/api/v1` routes that serve it, and the Supabase queries behind them. Nothing new for the user to do; the same app, faster and cheaper to run.
 
+**Next up (2026-11-30):** BeStats becomes one Expo project. `/api/v1` moves from the Next.js website into Expo Router API routes on EAS Hosting (O7), the only web pages left are the information pages, served by the same Expo project (O8), and `apps/web` with Next.js, Netlify, Vercel and every web only skill and package is removed (O9). O7 to O9 come before O2 to O6.
+
 **Build approach:** Measure first. O1 records a baseline and you approve a target for each metric; every later feature names the metric it moves and ships with its before and after number.
 **Workflow:** Beta (after develop, run `/check verify` then `/test`), the same default as [scope.md](scope.md). Features that touch auth, the caching of private data, or RLS and indexes carry a `· GA` tag, which adds a fresh model review and `/document`. `/architect` is the recommended first stop for a feature with a real decision, but skippable when you already know the build.
 
@@ -22,16 +24,62 @@ _This is the third scope for BeStats, after [scope.md](scope.md) (features 1 to 
 - **Regression guards:** where a guard is cheap and deterministic (upstream call counts per request, payload size, bundle size) it lands in CI with its fix. Timings are too noisy for CI and live only in this file.
 - **Done when:** every approved target is met or explicitly dropped by you, and every guard is in CI.
 
+## Amendment: one Expo project (2026-11-30)
+
+Settled in a grilling session on 2026-11-30. Where it differs from the decisions above, this wins.
+
+- **Why:** the product is the mobile app. The website (403 in production since 2026-11-21) only carries `/api/v1`, and a whole Next.js app, two hosts and their configs, tests and skills is a lot to run for that. One Expo project, one framework and one deploy tool (EAS already builds and updates the app) is cheaper to run and simpler to change.
+- **Shape:** the app keeps a thin backend, never calling TMDB, IGDB or Supabase writes in a way that ships a secret or trusts the client for a product rule. The TMDB token and IGDB credentials stay server only (`AGENTS.md` section 11), the shared catalog cache stays (IGDB allows 4 requests a second for the whole app), and the date rules (movie release day, aired episodes only, the game release gate) stay checked on the server. Talking to Supabase straight from the phone and Supabase Edge Functions were considered and not taken.
+- **Backend:** `/api/v1` becomes Expo Router API routes (`+api.ts`) inside `apps/mobile`, deployed with `eas deploy` to EAS Hosting. The routes keep their paths, request and response shapes and status codes, so the app's `/api/v1` client changes only its base URL. Catalog caching moves from Next's `use cache` to `Cache-Control` and `CDN-Cache-Control` on EAS Hosting; private answers stay `private, no-store` (section 11). Catalog metadata is still never stored in Postgres.
+- **Website:** only information is left on the web: a one screen home page at `/`, `/privacy`, `/terms`, the `/reset-password/app` fallback and the `.well-known` app link files, all served by the same Expo project. Every other page, the auth pages and Server Actions, `/showcase`, the sitemap and the 403 proxy go. No Vite: the Expo web export renders the info pages, so there is no second web framework.
+- **Removed:** `apps/web`, Next.js and its packages, `netlify.toml`, `vercel.json`, the Netlify and Vercel projects, the `next-*` skills in `.agents/skills/` and `skills-lock.json`, and the web only tests, scripts and nested `AGENTS.md` files. `packages/core` stays. History stays: `prompts/`, `docs/specs/`, `docs/reviews/`, `docs/screenshots/` and `docs/perf/` are records, not living docs.
+- **Supabase stays:** Postgres, RLS and Auth were checked against Convex, Firebase and an assembled stack and kept; O1 found the slowness in the host's region and the TMDB fan out, not in Supabase, and after O7 the API is the only thing that talks to the database.
+- **Hosts:** EAS Hosting is the one host, replacing "Both hosts" above. Netlify keeps serving `/api/v1` until no supported app build still calls it.
+- **Measuring:** the O1 baseline stays the reference. After O7 the baseline is run again on EAS Hosting; the O3 and O4 targets then apply to the new host, and where the numbers say a target no longer fits, it comes back to you.
+- **Legal:** EAS Hosting (Expo, on Cloudflare) becomes a processor and Netlify and Vercel stop being ones, so `PROCESSORS`, `/privacy`, `/terms`, `LEGAL_LAST_UPDATED` and `docs/store-privacy-labels.md` change in the PR that switches the app over.
+
 ## At a glance
+
+Order: O7, O8, O9, then O2, O3, O4, O6. O5 is superseded by O7.
 
 | # | Feature | Phase | Status |
 |---|---------|-------|--------|
+| O7 | `/api/v1` on Expo API routes | One Expo project | planned |
+| O8 | Information pages on Expo web | One Expo project | planned |
+| O9 | Retire the website | One Expo project | planned |
 | O1 | Performance baseline and targets | Foundation | done |
 | O2 | Perf scripts keep the baseline files | Foundation | planned |
 | O3 | Fewer database round trips per `me` answer | Server | planned |
 | O4 | `me.titles` TMDB fan out | Server | planned |
-| O5 | Functions near the database | Hosting | planned |
+| O5 | Functions near the database | Hosting | superseded by O7 |
 | O6 | Icon bundle trim | Mobile | planned |
+
+## One Expo project
+
+### O7. `/api/v1` on Expo API routes · needs a decision · GA
+Move every `/api/v1` route, with the `lib/tmdb/`, `lib/igdb/`, `lib/tracking/` and `lib/auth/` server code behind it, out of the Next.js app into Expo Router API routes in `apps/mobile`, deployed to EAS Hosting. It touches auth, the caching of private data and the secrets, hence GA.
+**Needs a decision:** where the server code lives in `apps/mobile` and how the bundler keeps it out of the app binary; how each `use cache` read maps to CDN caching on EAS Hosting, including feature 30 in [scope.md](scope.md) (the version check on CDN cached answers); how the request counter and `Server-Timing` from O1 work there; the env var setup for the TMDB and IGDB secrets; how the cutover works while installed builds still call Netlify (`EXPO_PUBLIC_API_BASE_URL` is baked into each build, so the switch needs a new build or an EAS Update, and `MIN_APP_VERSION` decides when Netlify can stop).
+**Done when:** every route in the O1 route map answers on EAS Hosting with the same body, status and `Cache-Control` as on Netlify; private answers never reach a shared cache; the security boundary, cross user and route tests pass against the new code; the upstream call ceilings hold in the fixture harness; the app runs on the new API in a release build; the baseline is run again on EAS Hosting and written to `docs/perf/`.
+- [ ] Design it (spec): `/architect api v1 on expo api routes`
+- [ ] Build it: `/develop api v1 on expo api routes`
+- [ ] Verify it: `/check verify api v1 on expo api routes`
+- [ ] Review it: `/check review api v1 on expo api routes`
+
+### O8. Information pages on Expo web · needs a decision
+The web keeps only what the stores and the app's links need, rendered by the Expo web export from the same project.
+**Settled (2026-11-30):** `/` is a one screen home page (what BeStats is, the App Store and Google Play links, a contact email, links to privacy and terms), which also serves as the stores' support URL. The domain is the free `expo.app` subdomain; it goes into `associatedDomains`, the Android intent filters and Supabase's `site_url` and redirect list (`supabase config push`), and since a later domain change needs a new native build, moving to an own domain is its own decision.
+**Needs a decision:** how the web export renders only these pages and never the app's screens.
+**Done when:** `/` shows the home page with the store links and contact; `/privacy` and `/terms` render the same facts from `packages/core/src/legal/`; `/reset-password/app` and the `.well-known` files are served from the app link domain and a reset link and a title link open the app on iOS and Android; the TMDB and IGDB logos are served unchanged (hash checked); no other path renders a page.
+- [ ] Design it (spec): `/architect information pages on expo web`
+- [ ] Build it: `/develop information pages on expo web`
+- [ ] Verify it: `/check verify information pages on expo web`
+
+### O9. Retire the website · GA
+Remove the Next.js app once O7 and O8 serve everything it did.
+**Done when:** `apps/web`, Next.js and every package only it used are gone from the workspace; `netlify.toml`, `vercel.json` and the Netlify and Vercel projects are removed (Netlify only after no supported build calls it); the `next-*` skills are removed from `.agents/skills/` and `skills-lock.json`; CI, `package.json` scripts, `scripts/` (perf, `api-local.sh`, `dev-docker.sh`) and the boundary tests point at `apps/mobile`; root and nested `AGENTS.md`, `docs/deploy.md`, `docs/scope/acceptance.md` and `scope.md` describe one Expo project; `PROCESSORS`, `/privacy`, `/terms`, `LEGAL_LAST_UPDATED` and the store answers name EAS Hosting and drop Netlify and Vercel; `pnpm typecheck`, `pnpm lint`, `pnpm test` and `pnpm test:db` pass.
+- [ ] Build it: `/develop retire the website`
+- [ ] Verify it: `/check verify retire the website`
+- [ ] Review it: `/check review retire the website`
 
 ## Foundations
 
@@ -80,10 +128,10 @@ On a cold cache the Home answer reads 24 TMDB titles per request, and each show 
 
 ## Hosting
 
-### O5. Functions near the database · needs a decision · GA
+### O5. Functions near the database · superseded by O7
+_Superseded on 2026-11-30: O7 moves the API off Netlify, so the Ohio hop goes with it. O7's new baseline shows whether the `me` routes still need a region fix on EAS Hosting._
 Netlify's Free plan runs the functions in Ohio while Supabase sits in Frankfurt, so every `db` and `auth` call crosses the Atlantic. This is the biggest single lever on every `me` route and the episode mark, but it is a hosting choice, and `/privacy` states where the functions run.
 **Done when:** the functions run in or next to the database's region (or you decide to stay in Ohio and drop this); every `me` target and the episode mark ≤ 400 ms are met on live Netlify; `/privacy`, `PROCESSORS` and `docs/deploy.md` state the new region in the same PR.
-- [ ] Design it (spec): `/architect functions near the database`
 
 ## Mobile
 
