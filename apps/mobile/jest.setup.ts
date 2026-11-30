@@ -99,6 +99,7 @@ jest.mock("@expo/ui/swift-ui", () => {
   const { Pressable, Text, View } = require("react-native");
   const PickerContext = React.createContext(null);
   const DialogContext = React.createContext(null);
+  const MenuContext = React.createContext(null);
   function MockTextField({
     ref,
     text,
@@ -229,6 +230,61 @@ jest.mock("@expo/ui/swift-ui", () => {
       return state;
     },
     TextField: MockTextField,
+    List: Box,
+    // Swipe actions draw beside their row as plain buttons, marked by edge,
+    // so a test presses one as a swipe would.
+    SwipeActions: Object.assign(
+      ({ children }: { children?: unknown }) =>
+        React.createElement(View, null, children),
+      {
+        Actions: ({
+          edge = "trailing",
+          children,
+        }: {
+          edge?: string;
+          children?: unknown;
+        }) =>
+          React.createElement(
+            View,
+            { testID: `swipe-actions-${edge}` },
+            children,
+          ),
+      },
+    ),
+    // A long press on the trigger opens the menu's items, as on a phone.
+    ContextMenu: Object.assign(
+      ({ children }: { children?: unknown }) => {
+        const [open, setOpen] = React.useState(false);
+        return React.createElement(
+          MenuContext.Provider,
+          { value: { open, setOpen } },
+          children,
+        );
+      },
+      {
+        Trigger: ({ children }: { children?: unknown }) => {
+          const menu = React.useContext(MenuContext);
+          return React.createElement(
+            Pressable,
+            {
+              testID: "context-menu-trigger",
+              onLongPress: () => menu?.setOpen(true),
+            },
+            children,
+          );
+        },
+        Items: ({ children }: { children?: unknown }) => {
+          const menu = React.useContext(MenuContext);
+          return menu?.open
+            ? React.createElement(
+                View,
+                { accessible: true, accessibilityRole: "menu" },
+                children,
+              )
+            : null;
+        },
+      },
+    ),
     // A password field: the same stand in, its text hidden.
     SecureField: (props: Record<string, unknown>) =>
       React.createElement(MockTextField, { ...props, secure: true }),
@@ -413,6 +469,12 @@ jest.mock("@expo/ui/swift-ui/modifiers", () => ({
   background: () => ({}),
   listRowBackground: () => ({}),
   listRowInsets: () => ({}),
+  listStyle: () => ({}),
+  lineLimit: () => ({}),
+  redacted: () => ({}),
+  refreshable: () => ({}),
+  accessibilityElement: () => ({}),
+  accessibilityHidden: () => ({}),
   shapes: { roundedRectangle: () => ({}) },
   textContentType: () => ({}),
   submitLabel: () => ({}),

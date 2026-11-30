@@ -18,5 +18,6 @@ export const SHEET_COPY = {
   username: "Username",
   showPassword: "Show password",
   cancel: "Cancel",
+  rate: "Rate",
   deleteAccountQuestion: "Delete your account?",
 } as const;
