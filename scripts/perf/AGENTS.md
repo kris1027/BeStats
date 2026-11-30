@@ -1,6 +1,6 @@
 # scripts/perf
 
-The performance tools from spec 0037 ([docs/specs/0037-performance-baseline-targets](../../docs/specs/0037-performance-baseline-targets/index.md)), scope feature O1 ([docs/scope/optimization.md](../../docs/scope/optimization.md)). Results live in `docs/perf/`: one `baseline-<date>.md` report per run, with its raw JSON in `docs/perf/raw/<date>-*.json`.
+The performance tools from spec 0037 ([docs/specs/0037-performance-baseline-targets](../../docs/specs/0037-performance-baseline-targets/index.md)). Results live in `docs/perf/`: one `baseline-<date>.md` report per run, with its raw JSON in `docs/perf/raw/<date>-*.json`.
 
 ## Commands (repo root)
 
@@ -23,6 +23,6 @@ The performance tools from spec 0037 ([docs/specs/0037-performance-baseline-targ
 - A timing number in a report comes only from live Netlify. Local runs check a fix and are never saved.
 - Credentials live only in `scripts/perf/.env.perf.local` (gitignored; placeholders in `.env.perf.example`). The scripts sign in as the dedicated measure account with the publishable key, never a service role key, keep the token in memory, and redact it from any error. No token, email or user ID goes into the raw JSON or a report.
 - The scripts only read, apart from the seed and the episode mark and unmark pairs, which end every run (a failure or Ctrl+C included) with the account's marks as they were.
-- Known gap: a check run on the day of a committed baseline saves over its raw file; restore it with `git checkout`. O2 in the optimization scope fixes this.
+- Known gap: a check run on the day of a committed baseline saves over its raw file; restore it with `git checkout`.
 
 _Drafted by /sync from the introducing change, worth a quick human pass._
