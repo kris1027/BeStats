@@ -113,7 +113,11 @@ export function GameScreen() {
             <DetailSection heading="Story" text={detail.storyline} />
           </View>
           <View className="pt-6">
-            <ScreenshotRow name={detail.name} urls={detail.screenshotUrls} />
+            <ScreenshotRow
+              gameId={id}
+              name={detail.name}
+              urls={detail.screenshotUrls}
+            />
           </View>
           {detail.similarGameIds.length > 0 &&
           similar.data?.results.length !== 0 ? (

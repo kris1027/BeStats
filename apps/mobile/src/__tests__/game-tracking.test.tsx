@@ -5,6 +5,10 @@ import { renderRouter } from "expo-router/testing-library";
 
 import { GameScreen } from "@/screens/game-screen";
 import {
+  ScreenshotsScreen,
+  screenshotIndex,
+} from "@/screens/screenshots-screen";
+import {
   createApiMock,
   testQueryClient,
   titleWrapper,
@@ -201,4 +205,44 @@ test("signed out, it offers Sign in and sends no private request", async () => {
   expect(
     mockApi.calls.filter((call) => call.path.startsWith("/api/v1/me/")),
   ).toEqual([]);
+});
+
+test("a screenshot opens the full screen pager at its own page, with Done", async () => {
+  mockApi.on("GET", GAME_PATH, () => ({
+    ...GAME,
+    screenshotUrls: [
+      "https://images.igdb.com/a.jpg",
+      "https://images.igdb.com/b.jpg",
+      "https://images.igdb.com/c.jpg",
+    ],
+  }));
+  const user = userEvent.setup();
+  await renderRouter(
+    {
+      "games/[id]": GameScreen,
+      "games/[id]/screenshots": ScreenshotsScreen,
+    },
+    { initialUrl: "/games/1942", wrapper: titleWrapper(client) },
+  );
+  await user.press(
+    await screen.findByRole("imagebutton", {
+      name: "The Witcher 3 screenshot 2 of 3",
+    }),
+  );
+  expect(screen).toHavePathname("/games/1942/screenshots");
+  expect(screen).toHaveSearchParams({ id: "1942", index: "1" });
+  // The game read is already cached, so the pager draws at once, with no
+  // loading state in between.
+  expect(screen.getByRole("button", { name: "Done" })).toBeOnTheScreen();
+  expect(
+    screen.getByLabelText("The Witcher 3 screenshot 3 of 3"),
+  ).toBeOnTheScreen();
+});
+
+test("a screenshot link opens the first page for an index outside the list", () => {
+  expect(screenshotIndex("2", 3)).toBe(2);
+  expect(screenshotIndex("3", 3)).toBe(0);
+  expect(screenshotIndex("-1", 3)).toBe(0);
+  expect(screenshotIndex("1.5", 3)).toBe(0);
+  expect(screenshotIndex(undefined, 3)).toBe(0);
 });

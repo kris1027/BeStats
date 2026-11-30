@@ -82,6 +82,10 @@ export default function TabStack() {
             options={{ title: "" }}
           />
           <Stack.Screen name="games/[id]" options={{ title: "" }} />
+          <Stack.Screen
+            name="games/[id]/screenshots"
+            options={{ presentation: "fullScreenModal", title: "" }}
+          />
         </Stack>
       </ThemeProvider>
     </View>
