@@ -4,7 +4,12 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
 /** The bundle ID a free Apple ID signs for the owner's own phone. */
 const PERSONAL_BUNDLE_ID = "com.kris1027.bestats.personal";
 
-/** The length of a short commit SHA, as `git rev-parse --short` prints it. */
+/**
+ * The length of a short commit SHA. Both sources slice to it, never
+ * `git rev-parse --short`, which prints more characters when the prefix is
+ * ambiguous: `extra.buildId` is part of the fingerprint, so a local value
+ * longer than EAS's failed the build (prompts/mobile-build-id-seven-chars.md).
+ */
 const SHORT_SHA_LENGTH = 7;
 
 /**
@@ -24,12 +29,12 @@ export function buildId(
   const easCommit = env.EAS_BUILD_GIT_COMMIT_HASH?.trim();
   if (easCommit) return easCommit.slice(0, SHORT_SHA_LENGTH);
   try {
-    const sha = execFileSync("git", ["rev-parse", "--short", "HEAD"], {
+    const sha = execFileSync("git", ["rev-parse", "HEAD"], {
       cwd: __dirname,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
     }).trim();
-    return sha === "" ? undefined : sha;
+    return sha === "" ? undefined : sha.slice(0, SHORT_SHA_LENGTH);
   } catch {
     return undefined;
   }

@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import {
   APP_BUNDLE_ID,
   APP_LINK_HOST,
@@ -106,11 +107,21 @@ describe("app.config.ts variants", () => {
   it("carries the build's commit SHA in both variants", () => {
     // prompts/mobile-cache-buster-build-id.md: the query cache buster reads it
     delete process.env.EAS_BUILD_GIT_COMMIT_HASH;
-    expect(configForVariant().extra?.buildId).toMatch(/^[0-9a-f]{4,40}$/);
+    expect(configForVariant().extra?.buildId).toMatch(/^[0-9a-f]{7}$/);
     expect(configForVariant("personal").extra?.buildId).toBe(
       configForVariant().extra?.buildId,
     );
     expect(configForVariant().extra?.eas).toEqual(appJson.expo.extra.eas);
+  });
+
+  it("matches what EAS computes for the same commit", () => {
+    // prompts/mobile-build-id-seven-chars.md: `git rev-parse --short` can
+    // print more than 7 characters, and the fingerprint includes buildId
+    delete process.env.EAS_BUILD_GIT_COMMIT_HASH;
+    const head = execFileSync("git", ["rev-parse", "HEAD"], {
+      encoding: "utf8",
+    }).trim();
+    expect(configForVariant().extra?.buildId).toBe(head.slice(0, 7));
   });
 
   it("takes the commit EAS built, so a cloud build needs no git", () => {
