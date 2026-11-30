@@ -12,6 +12,7 @@ import {
   NEXT_EPISODE_MESSAGES,
   SHOW_PROGRESS_MESSAGES,
   SHOW_TRACKING_COPY,
+  seasonCode,
 } from "@bestats/core/tracking/messages";
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
@@ -332,7 +333,7 @@ function Seasons({
 }
 
 /**
- * A season's poster thumbnail, or its "S1" or "SP" plate when TMDB has no
+ * A season's poster thumbnail, or its "S01" or "SP" plate when TMDB has no
  * poster, so a row never shows an empty box (AGENTS.md section 3).
  */
 function SeasonPoster({ season }: { season: V1Show["seasons"][number] }) {
@@ -354,7 +355,7 @@ function SeasonPoster({ season }: { season: V1Show["seasons"][number] }) {
       style={size}
     >
       <Text className="text-xs text-muted-foreground">
-        {season.seasonNumber === 0 ? "SP" : `S${season.seasonNumber}`}
+        {seasonCode(season.seasonNumber)}
       </Text>
     </View>
   );

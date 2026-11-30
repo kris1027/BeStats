@@ -255,8 +255,21 @@ export const SHOW_PROGRESS_MESSAGES = {
  * both apps (owner's choice, 2026-11-30). A number past 99 prints whole.
  */
 export function episodeCode(season: number, episode: number): string {
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return `S${pad(season)}E${pad(episode)}`;
+  return `${seasonCode(season)}E${padCode(episode)}`;
+}
+
+/**
+ * A season's code in the same style as `episodeCode` ("S01"), or "SP" for
+ * the specials (TMDB season 0), for a season plate with no poster, so a
+ * season and its episodes never print in two styles (owner's choice,
+ * 2026-11-30).
+ */
+export function seasonCode(season: number): string {
+  return season === 0 ? "SP" : `S${padCode(season)}`;
+}
+
+function padCode(value: number): string {
+  return String(value).padStart(2, "0");
 }
 
 /** The Next episode pill on a Watchlist show card (spec 0020, AC-9). */

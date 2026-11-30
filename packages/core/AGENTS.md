@@ -15,7 +15,7 @@
 
 `src/catalog/icon-key.ts` holds the card marks' key: `ICON_KEY_ENTRIES` (each mark's id and label, in the web's order) and `ICON_KEY_LABEL`. The web footer and the app's About read the words from here; each app maps the ids to its own icons, so a new mark adds its entry here and an icon in both apps.
 
-An episode code is always `episodeCode` (`src/tracking/messages.ts`, `S01E06`, padded to two digits) and a card pill's date always `formatShortDate` (`src/format.ts`, `DD.MM.YYYY` with the year), so both apps print them the same; never write `S${s}E${e}` by hand. `formatShortDate` builds its string by hand rather than through `Intl`, whose output differs between CI's Node 22 and local Node 24 (owner's choice, 2026-11-30).
+An episode code is always `episodeCode` (`src/tracking/messages.ts`, `S01E06`, padded to two digits; a season alone is `seasonCode`, `S01` or `SP`) and a card pill's date always `formatShortDate` (`src/format.ts`, `DD.MM.YYYY` with the year), so both apps print them the same; never write `S${s}E${e}` or `S${s}` by hand. `formatShortDate` builds its string by hand rather than through `Intl`, whose output differs between CI's Node 22 and local Node 24 (owner's choice, 2026-11-30).
 
 ## API contracts
 

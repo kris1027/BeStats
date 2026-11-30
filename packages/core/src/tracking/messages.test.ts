@@ -23,6 +23,7 @@ import {
   SHOW_PROGRESS_MESSAGES,
   SHOW_TRACKING_COPY,
   SHOW_TRACKING_MESSAGES,
+  seasonCode,
   TRACKING_MESSAGES,
   UPCOMING_MESSAGES,
   WATCHED_SHOW_LABELS,
@@ -143,6 +144,9 @@ describe("NEXT_EPISODE_MESSAGES and MARK_NEXT_MESSAGES (spec 0020, AC-9)", () =>
     expect(NEXT_EPISODE_MESSAGES.pill(2, 5)).toBe("S02E05");
     expect(episodeCode(12, 10)).toBe("S12E10");
     expect(episodeCode(1, 100)).toBe("S01E100");
+    expect(seasonCode(3)).toBe("S03");
+    expect(seasonCode(12)).toBe("S12");
+    expect(seasonCode(0)).toBe("SP");
     expect(NEXT_EPISODE_MESSAGES.accessible(2, 5)).toBe(
       "Next episode, season 2 episode 5",
     );
