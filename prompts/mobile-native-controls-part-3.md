@@ -162,3 +162,14 @@ The owner decided this in a grilling session on 2026-11-30. It ships on the open
 9. On a movie, tap "All watch options": the browser opens.
 10. Repeat steps 1 and 5 at the largest accessibility text size, and check focus order with VoiceOver's rotor in Accessibility Inspector.
 11. Android: blocked (no SDK on this machine); Jest only.
+
+## Build notes (2026-11-30, iPhone 18 Pro simulator, iOS 27.2)
+
+- **Decision 21 changed by the owner:** the bottom `Stack.Toolbar` sat under iOS 27's floating tab bar (the accessibility tree marked its button covered), so Previous and Next season are header chevrons on iOS (`chevron.left` / `chevron.right`, named "Previous season, Season 1").
+- **Decision 5:** the auth heading and line are SwiftUI text on a bare row (no row card) rather than the old `AuthIntro` in `RNHostView`. It has the same words and header trait, and the text styles follow Dynamic Type. `auth-intro.tsx` is gone.
+- **Decision 13:** each native episode row shows its number, air date, runtime and TMDB rating on one meta line, and two lines of overview. The tap does nothing; swipe and the long press menu carry the actions, and VoiceOver reaches them through its actions rotor.
+- A SwiftUI field reads its placeholder as its name, so Delete account's field has no "DELETE" placeholder.
+- `RNHostView` drew nothing for a bare `expo-image`, or for a view sized by aspect ratio alone. Posters and thumbnails sit in a plain view with a fixed width and height.
+- On iOS 27 the confirmation dialog is a popover anchored to the Delete button; tapping outside cancels it.
+- Checked by hand: sign in (empty submit errors, Show password keeps the text), Delete account (dialog opens, dismissing writes nothing), season rows open the season, header chevrons replace the season, full swipe marks an episode with Undo, long press menu and Rate open the score sheet, screenshots open at the tapped page and the title follows the swipe.
+- Not covered: Android (no SDK; a Jest test of Android's episode menu would need the platform switched before the screen module loads, so only the iOS list is tested), VoiceOver itself, and the loading skeleton on screen (it shows only for a moment).
