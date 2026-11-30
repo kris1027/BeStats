@@ -436,7 +436,7 @@ describe("the cards (AC-8 to AC-11)", () => {
     await renderSection("coming-soon", { type: "game" });
 
     expect(received(2).unreleased).toEqual({
-      date: { shortDate: "Feb 3, 2027", fullDate: "Feb 3, 2027" },
+      date: { shortDate: "03.02.2027", fullDate: "Feb 3, 2027" },
     });
     expect(received(3).unreleased).toEqual({ date: null });
     expect(received(2).dateLine).toBeNull();

@@ -87,7 +87,7 @@ describe("show card slots", () => {
       rating: null,
     });
     await renderCard();
-    expect(screen.getByText("S02E01 · Oct 20")).toBeInTheDocument();
+    expect(screen.getByText("S02E01 · 20.10.2026")).toBeInTheDocument();
     expect(screen.queryByText("TMDB rating")).not.toBeInTheDocument();
     expect(trackedBookmark()).toBeInTheDocument();
   });

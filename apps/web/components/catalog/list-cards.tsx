@@ -143,7 +143,7 @@ function MovieListCard({
  *
  * @param gridGameIds Every id of the page the card sits in, so the slots
  * share one read.
- * @param releaseDay The request's UTC day, for the date's year rule; left
+ * @param releaseDay The request's UTC day, passed on to the short date; left
  * out on a list whose cards print no date.
  */
 function GameListCard({

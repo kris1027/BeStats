@@ -163,7 +163,9 @@ describe("NEXT_EPISODE_MESSAGES and MARK_NEXT_MESSAGES (spec 0020, AC-9)", () =>
 
 describe("UPCOMING_MESSAGES (spec 0020, AC-11, AC-13)", () => {
   it("puts the short date on the pill and the full date in the spoken text", () => {
-    expect(UPCOMING_MESSAGES.datedPill(2, 1, "Oct 20")).toBe("S02E01 · Oct 20");
+    expect(UPCOMING_MESSAGES.datedPill(2, 1, "20.10.2026")).toBe(
+      "S02E01 · 20.10.2026",
+    );
     expect(UPCOMING_MESSAGES.episodeAirs(2, 1, "October 20, 2026")).toBe(
       "Season 2 episode 1 airs October 20, 2026",
     );

@@ -13,11 +13,11 @@ import { showCardLink } from "./ids";
 
 /**
  * One show on Upcoming (spec 0020, AC-11): the poster, the name, and either
- * the next episode with its short date, "S02E01 · Oct 20", or "Date TBA". It
+ * the next episode with its short date, "S02E01 · 20.10.2026", or "Date TBA". It
  * has no button: there is nothing to mark until the episode airs. The dates
  * are formatted here, beside the `today` that decided them.
  *
- * @param today `requestTodayUtc()`, for `formatShortDate`'s year rule.
+ * @param today `requestTodayUtc()`, passed on to `formatShortDate`.
  */
 function UpcomingShowCard({
   showId,

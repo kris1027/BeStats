@@ -59,18 +59,18 @@ describe("releasePillText", () => {
 describe("upcomingEpisodePill", () => {
   const today = "2026-11-21";
 
-  it("names the episode with its short date inside today's year", () => {
+  it("names the episode with its short date", () => {
     expect(
       upcomingEpisodePill("2026-12-20", { season: 2, episode: 1 }, today),
     ).toEqual({
       kind: "dated",
-      text: "S02E01 · Dec 20",
+      text: "S02E01 · 20.12.2026",
       label: "Season 2 episode 1 airs Dec 20, 2026",
-      date: "Dec 20",
+      date: "20.12.2026",
     });
   });
 
-  it("keeps the year on a date in another year", () => {
+  it("prints a date in another year the same way", () => {
     const pill = upcomingEpisodePill(
       "2027-02-03",
       { season: 3, episode: 4 },
@@ -78,8 +78,8 @@ describe("upcomingEpisodePill", () => {
     );
     expect(pill).toMatchObject({
       kind: "dated",
-      text: "S03E04 · Feb 3, 2027",
-      date: "Feb 3, 2027",
+      text: "S03E04 · 03.02.2027",
+      date: "03.02.2027",
     });
   });
 

@@ -371,7 +371,7 @@ describe("show cards (AC-9 to AC-12)", () => {
       ]),
     );
     await renderSection("upcoming", { type: "tv" });
-    expect(screen.getByText("S02E01 · Oct 20")).toBeInTheDocument();
+    expect(screen.getByText("S02E01 · 20.10.2026")).toBeInTheDocument();
     expect(
       screen.getByText("Season 2 episode 1 airs Oct 20, 2026"),
     ).toBeInTheDocument();
@@ -445,7 +445,7 @@ describe("movie cards (AC-13)", () => {
     await renderSection("upcoming", { type: "movie" });
     expect(received(1)).toMatchObject({
       title: "Dune",
-      release: { shortDate: "Feb 3, 2027", fullDate: "Feb 3, 2027" },
+      release: { shortDate: "03.02.2027", fullDate: "Feb 3, 2027" },
     });
     expect(received(2).release).toBeNull();
     expect(

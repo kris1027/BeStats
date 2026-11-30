@@ -149,7 +149,7 @@ export function cardPill(pill: CardPillText): CardPill {
  * Dates are UTC days (AGENTS.md section 9).
  *
  * @param page The page key core resolved for the shown route.
- * @param today The UTC day (`todayUtc`), for the short date's year rule.
+ * @param today The UTC day (`todayUtc`), passed on to the short date.
  */
 export function libraryCardView(
   entry: V1LibraryEntry,

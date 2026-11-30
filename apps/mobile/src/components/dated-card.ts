@@ -9,7 +9,7 @@ import { formatReleaseDate } from "@bestats/core/format";
  * `formatReleaseDate`, so both apps print the same UTC day (AGENTS.md
  * section 9, air dates are UTC days).
  *
- * @param today The UTC day (`todayUtc`), for the short date's year rule.
+ * @param today The UTC day (`todayUtc`), passed on to the short date.
  */
 export function cardDateLabel(
   list: CatalogList,

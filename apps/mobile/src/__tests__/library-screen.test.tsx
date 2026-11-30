@@ -461,7 +461,7 @@ describe("libraryCardView", () => {
     );
     expect(view).toMatchObject({
       pill: {
-        text: "Dec 3",
+        text: "03.12.2026",
         label: "Season 3 episode 1 airs Dec 3, 2026",
         isDate: true,
       },
@@ -474,7 +474,7 @@ describe("libraryCardView", () => {
       "another year",
       "2027-02-23",
       { season: 12, episode: 10 },
-      "Feb 23, 2027",
+      "23.02.2027",
       "S12E10",
     ],
     ["no date", null, { season: 3, episode: 1 }, "Date TBA", "S03E01"],

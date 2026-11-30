@@ -22,7 +22,7 @@ const ENDS_IN_YEAR = /\d{4}$/;
  * @param label The pill's accessible text, with the full date.
  * @param text What the pill prints.
  * @param longText For text too long to fit a phone card with its glyph: the
- * show card's `S12E10 · Feb 23, 2027` is wider than a 375px two column card,
+ * show card's `S12E10 · 23.02.2027` is wider than a 375px two column card,
  * so below `sm` a dated text with a year drops the glyph rather than spill
  * past the poster (owner, 2026-11-05).
  */

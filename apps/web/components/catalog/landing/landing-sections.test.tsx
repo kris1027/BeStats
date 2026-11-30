@@ -369,7 +369,7 @@ describe("Upcoming rows (AC-4)", () => {
     expect(container.querySelectorAll("[data-marquee]")).toHaveLength(1);
   });
 
-  it("labels a movie with its UTC release day, the year only outside this one", async () => {
+  it("labels a movie with its UTC release day as DD.MM.YYYY", async () => {
     read.mockResolvedValue(
       moviePage([
         ...movies(1),
@@ -379,8 +379,8 @@ describe("Upcoming rows (AC-4)", () => {
 
     render(await UpcomingItems({ list: MOVIES.upcoming }));
 
-    expect(screen.getByText("Nov 6")).toBeInTheDocument();
-    expect(screen.getByText("Jan 8, 2027")).toBeInTheDocument();
+    expect(screen.getByText("06.11.2026")).toBeInTheDocument();
+    expect(screen.getByText("08.01.2027")).toBeInTheDocument();
   });
 
   it("leaves the controls' release pill out, since the card prints the date", async () => {
@@ -553,8 +553,8 @@ describe("the games landing sections", () => {
         container.querySelector("img")?.getAttribute("src") ?? "",
       ),
     ).toContain("t_1080p/ar1.jpg");
-    expect(screen.getByText("Nov 6")).toBeInTheDocument();
-    expect(screen.getByText("Jan 8, 2027")).toBeInTheDocument();
+    expect(screen.getByText("06.11.2026")).toBeInTheDocument();
+    expect(screen.getByText("08.01.2027")).toBeInTheDocument();
   });
 
   it("gives every game poster its controls with the section's ids, and its year", async () => {

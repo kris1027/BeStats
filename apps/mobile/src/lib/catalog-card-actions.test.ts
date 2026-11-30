@@ -108,7 +108,7 @@ describe("movie card menu", () => {
       TODAY,
     );
     expect(upcoming).toMatchObject({ bookmark: true, community: false });
-    expect(upcoming.pill?.text).toBe("Mar 1, 2027");
+    expect(upcoming.pill?.text).toBe("01.03.2027");
     expect(
       movieCardMarks({ ...EMPTY_MOVIE, planned: true }, null, TODAY).pill?.text,
     ).toBe("Date TBA");
@@ -219,7 +219,7 @@ describe("game card menu", () => {
     expect(
       gameCardMarks({ status: "want_to_play", rating: null }, UNRELEASED, TODAY)
         .pill?.text,
-    ).toBe("Mar 1, 2027");
+    ).toBe("01.03.2027");
     expect(
       gameCardMarks({ status: null, rating: null }, UNRELEASED, TODAY).pill,
     ).toBe(null);
