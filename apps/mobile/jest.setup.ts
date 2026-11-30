@@ -108,6 +108,8 @@ jest.mock("@expo/ui/swift-ui", () => {
     onSubmit,
     modifiers,
     secure,
+    autoFocus,
+    onFocusChange,
   }: {
     ref?: { current: unknown };
     text?: {
@@ -119,6 +121,8 @@ jest.mock("@expo/ui/swift-ui", () => {
     onSubmit?: () => void;
     modifiers?: MockModifier[];
     secure?: boolean;
+    autoFocus?: boolean;
+    onFocusChange?: (focused: boolean) => void;
   }) {
     const { TextInput } = require("react-native");
     const [value, setValue] = React.useState(() => text?.get() ?? "");
@@ -134,6 +138,9 @@ jest.mock("@expo/ui/swift-ui", () => {
       accessibilityLabel: read(modifiers, "accessibilityLabel"),
       accessibilityHint: read(modifiers, "accessibilityHint"),
       secureTextEntry: Boolean(secure),
+      autoFocus: Boolean(autoFocus),
+      onFocus: () => onFocusChange?.(true),
+      onBlur: () => onFocusChange?.(false),
       placeholder,
       value,
       editable: !disabled,

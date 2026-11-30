@@ -5,7 +5,12 @@
  * destructive button asking once more).
  */
 
-import { render, screen, userEvent } from "@testing-library/react-native";
+import {
+  fireEvent,
+  render,
+  screen,
+  userEvent,
+} from "@testing-library/react-native";
 import { NATIVE_COPY } from "./native-copy";
 import { NativeForm } from "./native-form";
 import type { NativeFormModel } from "./native-form-model";
@@ -46,6 +51,20 @@ test("hides a password until Show password is on, keeping the text", async () =>
   const shown = screen.getByLabelText("Password");
   expect(shown.props.secureTextEntry).toBe(false);
   expect(shown.props.value).toBe("hunter22");
+});
+
+test("Show password keeps the focus on the field it swaps", async () => {
+  await render(<NativeForm model={model()} />);
+  const hidden = screen.getByLabelText("Password");
+  expect(hidden.props.autoFocus).toBe(false);
+  await fireEvent(hidden, "focus");
+
+  await userEvent.press(
+    screen.getByRole("checkbox", { name: NATIVE_COPY.showPassword }),
+  );
+  const shown = screen.getByLabelText("Password");
+  expect(shown.props.secureTextEntry).toBe(false);
+  expect(shown.props.autoFocus).toBe(true);
 });
 
 test("draws no Show password without a password field", async () => {

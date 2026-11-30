@@ -246,6 +246,10 @@ function FieldSection({
   useEffect(() => {
     if (text.get() !== field.value) text.set(field.value);
   }, [text, field.value]);
+  // Show password swaps the SwiftUI view, which drops its focus, so the
+  // field that replaces a focused one focuses itself as it mounts
+  // (prompts/mobile-native-controls-part-3.md, decision 6).
+  const [focused, setFocused] = useState(false);
 
   const secret = isPasswordField(field);
   const spoken = [field.error, field.hint]
@@ -269,6 +273,8 @@ function FieldSection({
     placeholder: field.placeholder ?? field.label,
     maxLength: field.maxLength,
     onTextChange: field.onChange,
+    onFocusChange: setFocused,
+    autoFocus: focused,
     modifiers,
   };
 
