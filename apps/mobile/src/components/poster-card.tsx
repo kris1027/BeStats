@@ -10,7 +10,7 @@ import { Image } from "expo-image";
 import type { Href } from "expo-router";
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { FilmIcon } from "@/components/icons";
+import { CalendarIcon, FilmIcon } from "@/components/icons";
 
 import { Text } from "@/components/text";
 import { useCardState } from "@/lib/card-states";
@@ -273,7 +273,12 @@ function PosterCardView({
                 : CARD_INSET,
             }}
           >
-            <GlassPill fitDate={pill.isDate}>{pill.text}</GlassPill>
+            <GlassPill
+              fitDate={pill.isDate}
+              icon={pill.isDate ? <CalendarIcon /> : null}
+            >
+              {pill.text}
+            </GlassPill>
           </View>
         ) : null}
         {marks?.watched ? (

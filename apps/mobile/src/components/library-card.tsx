@@ -6,7 +6,7 @@ import type { Href } from "expo-router";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 
-import { NextEpisodeIcon } from "@/components/icons";
+import { CalendarIcon, NextEpisodeIcon } from "@/components/icons";
 import { Text } from "@/components/text";
 import { catalogKeys, fetchSeason, findEpisode } from "@/lib/catalog";
 import type { CardAction } from "@/lib/library-actions";
@@ -216,7 +216,15 @@ export function LibraryCard({
             }}
           >
             <GlassPill
-              icon={view.pill.nextEpisode ? <NextEpisodeIcon /> : null}
+              // The icon key's marks: the TV for the next episode, the
+              // calendar for a date, as the web's pills lead with them.
+              icon={
+                view.pill.nextEpisode ? (
+                  <NextEpisodeIcon />
+                ) : view.pill.isDate ? (
+                  <CalendarIcon />
+                ) : null
+              }
               fitDate={view.pill.isDate}
               fill={fillsWidth}
             >
