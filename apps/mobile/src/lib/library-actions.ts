@@ -55,8 +55,8 @@ export type CardActionKind =
 
 /**
  * How the button looks: the green Planned bookmark, the Watched mark, the X,
- * or the next episode's check. `corner` buttons sit top right, as the web's
- * `CardRoundButton corner`; the rest sit bottom right.
+ * or the next episode's check. `corner` buttons sit top right; the rest,
+ * the bookmark included, sit bottom right (owner's choice, 2026-11-30).
  */
 export type CardActionLook = "planned" | "watched" | "remove" | "mark";
 
@@ -82,11 +82,17 @@ function cardName(entry: V1LibraryEntry, missing: string): string {
  * The quick action a library card carries on `page`, or null. Mirrors the
  * web's cards (components/library/library-card.tsx, game-library-card.tsx,
  * watchlist-show-controls.tsx and missing-show-card.tsx): movies unplan on
- * Watchlist and Coming soon and unmark on Watched; a game is removed with
- * the bookmark until it is started and with the X after; an Up next show
- * marks its next episode, and one TMDB no longer has offers Stop tracking;
- * Upcoming and Watched shows have no button (AGENTS.md section 7: their
- * history is edited on the show screen).
+ * Watchlist and unmark on Watched; a game is removed with the bookmark until
+ * it is started and with the X after; an Up next show marks its next
+ * episode, and one TMDB no longer has offers Stop tracking; Upcoming and
+ * Watched shows have no button (AGENTS.md section 7: their history is edited
+ * on the show screen).
+ *
+ * Unlike the web, a Coming soon card (a movie's `upcoming`, a game's
+ * `coming-soon`) carries no bookmark: its date pill already says why it is
+ * there, and its long press menu still removes it. Every bookmark sits
+ * bottom right, the corner left to the badge's row (owner's choice,
+ * 2026-11-30).
  */
 export function cardActionFor(
   entry: V1LibraryEntry,
@@ -95,6 +101,7 @@ export function cardActionFor(
   switch (entry.type) {
     case "movie": {
       const name = cardName(entry, LIBRARY_CARD_ACTION_LABELS.missingTitle);
+      if (page === "upcoming") return null;
       if (page === "watched") {
         return {
           kind: "unmark_movie",
@@ -106,16 +113,17 @@ export function cardActionFor(
       return {
         kind: "unplan_movie",
         look: "planned",
-        corner: true,
+        corner: false,
         label: LIBRARY_CARD_ACTION_LABELS.removeFromPage(name, page, "movie"),
       };
     }
     case "game": {
       if (entry.card?.kind === "title" && !isStartedGame(entry.user)) {
+        if (page === "coming-soon") return null;
         return {
           kind: "remove_game",
           look: "planned",
-          corner: true,
+          corner: false,
           label: LIBRARY_CARD_ACTION_LABELS.removeFromPage(
             entry.card.name,
             page,
@@ -137,7 +145,7 @@ export function cardActionFor(
         return {
           kind: "stop_tracking",
           look: "planned",
-          corner: true,
+          corner: false,
           label: MISSING_SHOW_COPY.stopLabel,
         };
       }

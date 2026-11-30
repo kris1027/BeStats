@@ -184,15 +184,15 @@ beforeEach(() => {
 describe("cardActionFor", () => {
   const entry = (value: unknown) => value as V1LibraryEntry;
 
-  test("movies unplan on Watchlist and Coming soon and unmark on Watched", () => {
+  test("movies unplan on Watchlist, none on Coming soon, unmark on Watched", () => {
     expect(cardActionFor(entry(PLANNED_MOVIE), "watchlist")).toMatchObject({
       kind: "unplan_movie",
-      corner: true,
+      // Bottom right, the bookmark's place on every page.
+      corner: false,
       label: "Remove The Matrix from Watchlist",
     });
-    expect(cardActionFor(entry(PLANNED_MOVIE), "upcoming")).toMatchObject({
-      label: "Remove The Matrix from Coming soon",
-    });
+    // Coming soon's date pill says enough; the long press still removes.
+    expect(cardActionFor(entry(PLANNED_MOVIE), "upcoming")).toBeNull();
     expect(cardActionFor(entry(WATCHED_MOVIE), "watched")).toMatchObject({
       kind: "unmark_movie",
       corner: false,
@@ -205,11 +205,12 @@ describe("cardActionFor", () => {
       cardActionFor(entry(game("want_to_play")), "watchlist"),
     ).toMatchObject({
       look: "planned",
+      corner: false,
       label: "Remove The Witcher 3 from Want to play",
     });
     expect(
       cardActionFor(entry(game("want_to_play")), "coming-soon"),
-    ).toMatchObject({ label: "Remove The Witcher 3 from Coming soon" });
+    ).toBeNull();
     expect(cardActionFor(entry(game("playing")), "upcoming")).toMatchObject({
       look: "remove",
       label: "Remove The Witcher 3 from your games",
@@ -232,6 +233,7 @@ describe("cardActionFor", () => {
     });
     expect(cardActionFor(entry(MISSING_SHOW), "watchlist")).toMatchObject({
       kind: "stop_tracking",
+      corner: false,
       label: MISSING_SHOW_COPY.stopLabel,
     });
     const upcoming = {
