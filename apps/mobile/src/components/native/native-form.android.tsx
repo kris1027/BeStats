@@ -17,13 +17,12 @@ import { fillMaxWidth, padding } from "@expo/ui/jetpack-compose/modifiers";
 import { useEffect, useState } from "react";
 
 import { tokenColor } from "@/theme/token-vars";
-
+import { NATIVE_COPY } from "./native-copy";
 import {
   isPasswordField,
   type NativeFormField,
   type NativeFormModel,
 } from "./native-form-model";
-import { SHEET_COPY } from "./sheet-copy";
 
 const CARD = { containerColor: tokenColor("color-card") };
 const DESTRUCTIVE = tokenColor("color-destructive");
@@ -105,7 +104,7 @@ export function NativeForm({ model }: { model: NativeFormModel }) {
                   verticalAlignment="center"
                   modifiers={[fillMaxWidth()]}
                 >
-                  <Text>{SHEET_COPY.showPassword}</Text>
+                  <Text>{NATIVE_COPY.showPassword}</Text>
                   <Switch value={revealed} onCheckedChange={setRevealed} />
                 </Row>
               ) : null}
@@ -163,7 +162,7 @@ export function NativeForm({ model }: { model: NativeFormModel }) {
           </AlertDialog.ConfirmButton>
           <AlertDialog.DismissButton>
             <TextButton onClick={() => setAsking(false)}>
-              <Text>{SHEET_COPY.cancel}</Text>
+              <Text>{NATIVE_COPY.cancel}</Text>
             </TextButton>
           </AlertDialog.DismissButton>
         </AlertDialog>

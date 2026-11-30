@@ -24,14 +24,13 @@ import {
 } from "@expo/ui/swift-ui/modifiers";
 
 import { tokenColor } from "@/theme/token-vars";
-
+import { NATIVE_COPY } from "./native-copy";
 import {
   clearRatingLabel,
   SCORES,
   type ScoreSheetProps,
   scoreLabel,
 } from "./score-sheet-props";
-import { SHEET_COPY } from "./sheet-copy";
 import { buttonLook } from "./system-glass";
 
 const ROWS = [SCORES.slice(0, 5), SCORES.slice(5)];
@@ -80,11 +79,11 @@ export function ScoreSheet({
                 accessibilityAddTraits(["isHeader"]),
               ]}
             >
-              {SHEET_COPY.yourScore}
+              {NATIVE_COPY.yourScore}
             </Text>
             <Spacer />
             <Button
-              label={SHEET_COPY.done}
+              label={NATIVE_COPY.done}
               onPress={onClose}
               modifiers={[buttonStyle(buttonLook(false)), controlSize("large")]}
             />

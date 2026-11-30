@@ -11,7 +11,7 @@ import { screen, userEvent, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 import { BackHandler } from "react-native";
 import SignUp from "@/app/sign-up";
-import { SHEET_COPY } from "@/components/native/sheet-copy";
+import { NATIVE_COPY } from "@/components/native/native-copy";
 import { Text } from "@/components/text";
 import { ApiError } from "@/lib/api";
 import { AccountScreen } from "@/screens/account-screen";
@@ -217,7 +217,7 @@ describe("Delete account", () => {
     );
     // The dialog's own Delete is the second button with that name.
     expect(
-      screen.getByText(SHEET_COPY.deleteAccountQuestion),
+      screen.getByText(NATIVE_COPY.deleteAccountQuestion),
     ).toBeOnTheScreen();
     const [, inDialog] = screen.getAllByRole("button", {
       name: DELETE_ACCOUNT_COPY.button,
@@ -239,9 +239,9 @@ describe("Delete account", () => {
     // The warning shows twice now: on the screen and in the dialog.
     expect(screen.getAllByText(DELETE_ACCOUNT_COPY.warning)).toHaveLength(2);
     await userEvent.press(
-      screen.getByRole("button", { name: SHEET_COPY.cancel }),
+      screen.getByRole("button", { name: NATIVE_COPY.cancel }),
     );
-    expect(screen.queryByText(SHEET_COPY.deleteAccountQuestion)).toBeNull();
+    expect(screen.queryByText(NATIVE_COPY.deleteAccountQuestion)).toBeNull();
     expect(mockApi.callsTo("POST", DELETE)).toHaveLength(0);
   });
 

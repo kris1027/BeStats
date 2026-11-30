@@ -39,7 +39,7 @@ import type {
   EpisodeListProps,
   EpisodeListRow,
 } from "./episode-list-props";
-import { SHEET_COPY } from "./sheet-copy";
+import { NATIVE_COPY } from "./native-copy";
 
 const SECONDARY = { type: "hierarchical", style: "secondary" } as const;
 const PERSONAL = tokenColor("color-score-personal");
@@ -142,7 +142,7 @@ function Row({ row }: { row: EpisodeListRow }) {
       ) : null}
       <SwipeActions.Actions edge="leading" allowsFullSwipe={false}>
         <Button
-          label={SHEET_COPY.rate}
+          label={NATIVE_COPY.rate}
           systemImage="star"
           onPress={actions.onRate}
           modifiers={[tint(PERSONAL), accessibilityLabel(actions.scoreLabel)]}
@@ -163,7 +163,7 @@ function MenuItems({ actions }: { actions: EpisodeActions }) {
         />
       ) : null}
       <Button
-        label={SHEET_COPY.rate}
+        label={NATIVE_COPY.rate}
         systemImage="star"
         onPress={actions.onRate}
       />

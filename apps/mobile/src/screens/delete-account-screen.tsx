@@ -8,8 +8,8 @@ import { useEffect, useState } from "react";
 import { BackHandler } from "react-native";
 import { LoadingState, SignedOutState } from "@/components/centered-state";
 import { useAnnounceRefusal } from "@/components/form-alert";
+import { NATIVE_COPY } from "@/components/native/native-copy";
 import { NativeForm } from "@/components/native/native-form";
-import { SHEET_COPY } from "@/components/native/sheet-copy";
 import { useToast } from "@/components/toast";
 import { deleteOwnAccount } from "@/lib/account";
 import { ApiError } from "@/lib/api";
@@ -111,7 +111,7 @@ export function DeleteAccountScreen() {
             destructive: true,
             onPress: confirm,
             confirm: {
-              title: SHEET_COPY.deleteAccountQuestion,
+              title: NATIVE_COPY.deleteAccountQuestion,
               message: DELETE_ACCOUNT_COPY.warning,
               action: DELETE_ACCOUNT_COPY.button,
             },

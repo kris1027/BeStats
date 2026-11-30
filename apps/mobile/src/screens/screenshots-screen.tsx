@@ -11,7 +11,7 @@ import {
   View,
 } from "react-native";
 
-import { SHEET_COPY } from "@/components/native/sheet-copy";
+import { NATIVE_COPY } from "@/components/native/native-copy";
 import { catalogKeys, fetchGame } from "@/lib/catalog";
 import { sizedImageUri } from "@/lib/images";
 
@@ -86,10 +86,10 @@ function Pager({
       <Stack.Screen options={{ title }} />
       <Stack.Toolbar placement="right">
         <Stack.Toolbar.Button
-          accessibilityLabel={SHEET_COPY.done}
+          accessibilityLabel={NATIVE_COPY.done}
           onPress={() => router.back()}
         >
-          <Stack.Toolbar.Label>{SHEET_COPY.done}</Stack.Toolbar.Label>
+          <Stack.Toolbar.Label>{NATIVE_COPY.done}</Stack.Toolbar.Label>
         </Stack.Toolbar.Button>
       </Stack.Toolbar>
       <FlatList

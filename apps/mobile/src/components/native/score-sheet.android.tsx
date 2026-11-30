@@ -18,14 +18,13 @@ import {
 } from "@expo/ui/jetpack-compose/modifiers";
 
 import { tokenColor } from "@/theme/token-vars";
-
+import { NATIVE_COPY } from "./native-copy";
 import {
   clearRatingLabel,
   SCORES,
   type ScoreSheetProps,
   scoreLabel,
 } from "./score-sheet-props";
-import { SHEET_COPY } from "./sheet-copy";
 
 const ROWS = [SCORES.slice(0, 5), SCORES.slice(5)];
 
@@ -65,11 +64,11 @@ export function ScoreSheet({
         >
           <Row verticalAlignment="center" modifiers={[fillMaxWidth()]}>
             <Text style={{ typography: "titleLarge", fontWeight: "bold" }}>
-              {SHEET_COPY.yourScore}
+              {NATIVE_COPY.yourScore}
             </Text>
             <Spacer modifiers={[weight(1)]} />
             <TextButton onClick={onClose}>
-              <Text>{SHEET_COPY.done}</Text>
+              <Text>{NATIVE_COPY.done}</Text>
             </TextButton>
           </Row>
           {unavailableNote ? (

@@ -19,7 +19,7 @@ import { tokenColor } from "@/theme/token-vars";
 
 import type { AccountFormModel, UsernameSection } from "./account-form-model";
 import { Rows } from "./grouped-rows";
-import { SHEET_COPY } from "./sheet-copy";
+import { NATIVE_COPY } from "./native-copy";
 
 const CARD = { containerColor: tokenColor("color-card") };
 
@@ -93,7 +93,7 @@ function Who({
           <Text color={tokenColor("color-text-secondary")}>{model.email}</Text>
         ) : null}
         <OutlinedButton onClick={model.onSignOut} modifiers={[fillMaxWidth()]}>
-          <Text>{SHEET_COPY.signOut}</Text>
+          <Text>{NATIVE_COPY.signOut}</Text>
         </OutlinedButton>
       </Column>
     </Card>
@@ -115,7 +115,7 @@ function UsernameCard({ section }: { section: UsernameSection }) {
         modifiers={[padding(20, 20, 20, 20)]}
       >
         <Text style={{ typography: "titleLarge", fontWeight: "bold" }}>
-          {SHEET_COPY.username}
+          {NATIVE_COPY.username}
         </Text>
         <Text color={tokenColor("color-text-secondary")}>
           {section.description}
@@ -131,7 +131,7 @@ function UsernameCard({ section }: { section: UsernameSection }) {
           modifiers={[fillMaxWidth()]}
         >
           <OutlinedTextField.Label>
-            <Text>{SHEET_COPY.username}</Text>
+            <Text>{NATIVE_COPY.username}</Text>
           </OutlinedTextField.Label>
           <OutlinedTextField.SupportingText>
             <Text>{section.error ?? section.hint}</Text>

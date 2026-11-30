@@ -6,10 +6,9 @@
  */
 
 import { render, screen, userEvent } from "@testing-library/react-native";
-
+import { NATIVE_COPY } from "./native-copy";
 import { NativeForm } from "./native-form";
 import type { NativeFormModel } from "./native-form-model";
-import { SHEET_COPY } from "./sheet-copy";
 
 function model(overrides: Partial<NativeFormModel> = {}): NativeFormModel {
   return {
@@ -42,7 +41,7 @@ test("hides a password until Show password is on, keeping the text", async () =>
   expect(screen.getByLabelText("Password").props.secureTextEntry).toBe(true);
 
   await userEvent.press(
-    screen.getByRole("checkbox", { name: SHEET_COPY.showPassword }),
+    screen.getByRole("checkbox", { name: NATIVE_COPY.showPassword }),
   );
   const shown = screen.getByLabelText("Password");
   expect(shown.props.secureTextEntry).toBe(false);
@@ -66,7 +65,7 @@ test("draws no Show password without a password field", async () => {
     />,
   );
   expect(
-    screen.queryByRole("checkbox", { name: SHEET_COPY.showPassword }),
+    screen.queryByRole("checkbox", { name: NATIVE_COPY.showPassword }),
   ).toBeNull();
 });
 

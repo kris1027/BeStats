@@ -27,7 +27,7 @@ import { tokenColor } from "@/theme/token-vars";
 
 import type { FilterOption, FiltersModel } from "./filters-model";
 import { platformRows } from "./filters-platform-rows";
-import { SHEET_COPY } from "./sheet-copy";
+import { NATIVE_COPY } from "./native-copy";
 
 const CHIP_COLORS = {
   labelColor: tokenColor("color-foreground"),
@@ -65,18 +65,18 @@ export function NativeFiltersSheet({ model }: { model: FiltersModel }) {
               <IconButton
                 onClick={model.onBack}
                 modifiers={[
-                  semantics({ contentDescription: SHEET_COPY.backToFilters }),
+                  semantics({ contentDescription: NATIVE_COPY.backToFilters }),
                 ]}
               >
                 <Text>‹</Text>
               </IconButton>
             ) : null}
             <Text style={{ typography: "titleLarge", fontWeight: "bold" }}>
-              {platformsView ? SHEET_COPY.platforms : SHEET_COPY.filters}
+              {platformsView ? NATIVE_COPY.platforms : NATIVE_COPY.filters}
             </Text>
             <Spacer modifiers={[weight(1)]} />
             <TextButton onClick={model.onClose}>
-              <Text>{SHEET_COPY.done}</Text>
+              <Text>{NATIVE_COPY.done}</Text>
             </TextButton>
           </Row>
           {platformsView && model.platforms ? (
@@ -136,7 +136,7 @@ function FiltersList({ model }: { model: FiltersModel }) {
   const { genres, platforms } = model;
   return (
     <LazyColumn>
-      <Heading>{SHEET_COPY.genres}</Heading>
+      <Heading>{NATIVE_COPY.genres}</Heading>
       {genres.state === "loading" ? (
         <LoadingIndicator />
       ) : genres.state === "failed" ? (
@@ -160,7 +160,7 @@ function FiltersList({ model }: { model: FiltersModel }) {
           ))}
         </FlowRow>
       )}
-      {platforms ? <Heading>{SHEET_COPY.platforms}</Heading> : null}
+      {platforms ? <Heading>{NATIVE_COPY.platforms}</Heading> : null}
       {platforms ? (
         platforms.failedMessage ? (
           <Text color={tokenColor("color-muted-foreground")}>
@@ -172,9 +172,9 @@ function FiltersList({ model }: { model: FiltersModel }) {
           </TextButton>
         )
       ) : null}
-      <Heading>{SHEET_COPY.year}</Heading>
+      <Heading>{NATIVE_COPY.year}</Heading>
       <Chips options={model.years} value={model.year} onPick={model.onYear} />
-      <Heading>{SHEET_COPY.rating}</Heading>
+      <Heading>{NATIVE_COPY.rating}</Heading>
       <Chips
         options={model.ratings}
         value={model.rating}
@@ -194,7 +194,7 @@ function FiltersList({ model }: { model: FiltersModel }) {
         }}
         modifiers={[fillMaxWidth(), padding(0, 16, 0, 0)]}
       >
-        <Text>{SHEET_COPY.clearFilters}</Text>
+        <Text>{NATIVE_COPY.clearFilters}</Text>
       </Button>
     </LazyColumn>
   );

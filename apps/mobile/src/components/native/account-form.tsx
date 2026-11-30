@@ -31,7 +31,7 @@ import { tokenColor } from "@/theme/token-vars";
 
 import type { AccountFormModel, UsernameSection } from "./account-form-model";
 import { Rows } from "./grouped-rows";
-import { SHEET_COPY } from "./sheet-copy";
+import { NATIVE_COPY } from "./native-copy";
 
 const SECONDARY = { type: "hierarchical", style: "secondary" } as const;
 
@@ -103,7 +103,7 @@ function Who({
           <Text modifiers={[foregroundStyle(SECONDARY)]}>{model.email}</Text>
         ) : null}
       </VStack>
-      <Button label={SHEET_COPY.signOut} onPress={model.onSignOut} />
+      <Button label={NATIVE_COPY.signOut} onPress={model.onSignOut} />
     </Section>
   );
 }
@@ -118,7 +118,7 @@ function UsernameForm({ section }: { section: UsernameSection }) {
   }, [text, section.initial]);
   return (
     <Section
-      title={SHEET_COPY.username}
+      title={NATIVE_COPY.username}
       footer={
         <VStack alignment="leading" spacing={4}>
           {section.error ? (
@@ -138,11 +138,11 @@ function UsernameForm({ section }: { section: UsernameSection }) {
       {section.notice ? <Text>{section.notice}</Text> : null}
       <TextField
         text={text}
-        placeholder={SHEET_COPY.username}
+        placeholder={NATIVE_COPY.username}
         maxLength={section.maxLength}
         onTextChange={section.onChange}
         modifiers={[
-          accessibilityLabel(SHEET_COPY.username),
+          accessibilityLabel(NATIVE_COPY.username),
           accessibilityHint(section.hint),
           disabled(section.locked),
           textInputAutocapitalization("never"),

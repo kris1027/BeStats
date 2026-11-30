@@ -24,7 +24,7 @@ export type UsernameSection = {
  * part 2, decision 11), built in `screens/account-screen.tsx`, which keeps
  * every rule: the session, the profile read, the username save. It carries
  * state and actions only; the forms import their words from core and
- * `sheet-copy.ts`.
+ * `native-copy.ts`.
  */
 export type AccountFormModel =
   | {

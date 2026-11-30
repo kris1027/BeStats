@@ -4,7 +4,7 @@
  * decision 9). Screen state and the rules stay in each view's model; copy
  * shared with the web comes from `@bestats/core` instead.
  */
-export const SHEET_COPY = {
+export const NATIVE_COPY = {
   yourScore: "Your score",
   done: "Done",
   filters: "Filters",

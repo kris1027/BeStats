@@ -59,9 +59,9 @@ import type {
   EpisodeActions,
   EpisodeListRow,
 } from "@/components/native/episode-list-props";
+import { NATIVE_COPY } from "@/components/native/native-copy";
 import { PlatformButton } from "@/components/native/platform-button";
 import { ScoreSheet } from "@/components/native/score-sheet";
-import { SHEET_COPY } from "@/components/native/sheet-copy";
 import { RatingLine, ratedCount } from "@/components/rating-line";
 import { SeasonNav } from "@/components/season-nav";
 import { SwipeRow } from "@/components/swipe-row";
@@ -345,7 +345,7 @@ function TrackedEpisode({
           },
         ]
       : []),
-    { id: "rate", title: SHEET_COPY.rate, onPress: actions.onRate },
+    { id: "rate", title: NATIVE_COPY.rate, onPress: actions.onRate },
     ...(actions.rated
       ? [
           {

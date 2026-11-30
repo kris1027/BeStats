@@ -39,13 +39,12 @@ import {
 import { type ReactNode, useEffect, useState } from "react";
 
 import { tokenColor, tokenColorAlpha } from "@/theme/token-vars";
-
+import { NATIVE_COPY } from "./native-copy";
 import {
   isPasswordField,
   type NativeFormField,
   type NativeFormModel,
 } from "./native-form-model";
-import { SHEET_COPY } from "./sheet-copy";
 import { buttonLook } from "./system-glass";
 
 const SECONDARY = { type: "hierarchical", style: "secondary" } as const;
@@ -139,7 +138,7 @@ export function NativeForm({ model }: { model: NativeFormModel }) {
             footerToggle={
               hasPassword && field === last ? (
                 <Toggle
-                  label={SHEET_COPY.showPassword}
+                  label={NATIVE_COPY.showPassword}
                   isOn={revealed}
                   onIsOnChange={setRevealed}
                 />
@@ -198,7 +197,7 @@ export function NativeForm({ model }: { model: NativeFormModel }) {
                     submit.onPress();
                   }}
                 />
-                <Button role={BUTTON_ROLE.cancel} label={SHEET_COPY.cancel} />
+                <Button role={BUTTON_ROLE.cancel} label={NATIVE_COPY.cancel} />
               </ConfirmationDialog.Actions>
               {submit.confirm ? (
                 <ConfirmationDialog.Message>
