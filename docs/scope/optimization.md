@@ -35,26 +35,26 @@ Settled in a grilling session on 2026-11-30. Where it differs from the decisions
 - **Removed:** `apps/web`, Next.js and its packages, `netlify.toml`, `vercel.json`, the Netlify and Vercel projects, the `next-*` skills in `.agents/skills/` and `skills-lock.json`, and the web only tests, scripts and nested `AGENTS.md` files. `packages/core` stays. History stays: `prompts/`, `docs/specs/`, `docs/reviews/`, `docs/screenshots/` and `docs/perf/` are records, not living docs.
 - **Supabase stays:** Postgres, RLS and Auth were checked against Convex, Firebase and an assembled stack and kept; O1 found the slowness in the host's region and the TMDB fan out, not in Supabase, and after O7 the API is the only thing that talks to the database.
 - **Hosts:** EAS Hosting is the one host, replacing "Both hosts" above. Netlify keeps serving `/api/v1` until no supported app build still calls it.
-- **Measuring:** the O1 baseline stays the reference. After O7 the baseline is run again on EAS Hosting; the O3 and O4 targets then apply to the new host, and where the numbers say a target no longer fits, it comes back to you.
+- **Measuring:** O1's numbers and targets are Netlify era and stay only as history. O7 checks only that no route got slower than the Netlify baseline before the app switches. O10 is the second baseline, on EAS Hosting and on the phones, and the targets you approve there replace O1's; O3, O4 and O6 aim at O10's targets.
 - **Secrets and env:** EAS environment variables (`eas env`) per environment (development, preview, production) replace the hand kept `.env.production.local`. The TMDB and IGDB credentials have `secret` visibility and reach only the API routes, at `eas deploy --environment <env>`; they never enter the app bundle. `EXPO_PUBLIC_*` values are plain or sensitive, never secret.
 - **Shipping:** EAS Workflows deploy a preview of the API and info pages on every pull request, deploy production on merge, and publish JS only changes as EAS Updates. EAS Hosting deployments are immutable, so a rollback reassigns the `production` alias (`eas deploy:alias --prod --id=<id>`). GitHub Actions `checks.yml` keeps typecheck, lint and tests.
 - **Cutover:** with the `fingerprint` runtime version, the new `EXPO_PUBLIC_API_BASE_URL` is a JS only change, so the app switches through a staged EAS Update (10%, 50%, 100%, checking crash rates at each step) and rolls back by republishing the previous update. Builds too old to take it keep calling Netlify until `MIN_APP_VERSION` passes them.
 - **Crash and error watch:** EAS Update Insights (launches and crash rates per update) watches every rollout. Expo is already a processor with this move, so no other vendor is added and Sentry is not taken.
 - **Edge:** EAS Hosting runs the API on Cloudflare's edge, in the Workers runtime near the user, with its CDN cache split across locations, while the database stays in Frankfurt. So every `lib/` dependency must run on Workers, and round trips to the database and cold catalog calls matter more than on Netlify; O3 moves up for this reason.
 - **One contract:** each `/api/v1` answer is a Zod schema in `packages/core`; the route checks what it sends against it and the app's client takes its types from the same schema, so app and API never drift.
-- **On device numbers:** best practice for mobile performance puts scroll frame rate and startup time first, and O1 measured neither (nor the Android bundle). O10 adds them, and the list and image candidates wait on its evidence.
+- **On device numbers:** best practice for mobile performance puts scroll frame rate and startup time first, and O1 measured neither (nor the Android bundle). O10 adds them to the second baseline, and the list and image candidates wait on its evidence.
 - **Legal:** EAS Hosting (Expo, on Cloudflare) becomes a processor, for the API and for EAS Update Insights, and Netlify and Vercel stop being ones, so `PROCESSORS`, `/privacy`, `/terms`, `LEGAL_LAST_UPDATED` and `docs/store-privacy-labels.md` change in the PR that switches the app over.
 
 ## At a glance
 
-Order: O7, O8, O9, O10, then O3, O2, O4, O6. O5 is superseded by O7.
+Order: O7, O8, O9, O2, O10, then O3, O4, O6. O5 is superseded by O7.
 
 | # | Feature | Phase | Status |
 |---|---------|-------|--------|
 | O7 | `/api/v1` on Expo API routes | One Expo project | planned |
 | O8 | Information pages on Expo web | One Expo project | planned |
 | O9 | Retire the website | One Expo project | planned |
-| O10 | On device baseline | On device | planned |
+| O10 | Second baseline: EAS Hosting and on device | Foundation | planned |
 | O1 | Performance baseline and targets | Foundation | done |
 | O2 | Perf scripts keep the baseline files | Foundation | planned |
 | O3 | Fewer database round trips per `me` answer | Server | planned |
@@ -68,7 +68,7 @@ Order: O7, O8, O9, O10, then O3, O2, O4, O6. O5 is superseded by O7.
 Move every `/api/v1` route, with the `lib/tmdb/`, `lib/igdb/`, `lib/tracking/` and `lib/auth/` server code behind it, out of the Next.js app into Expo Router API routes in `apps/mobile`, deployed to EAS Hosting. It touches auth, the caching of private data and the secrets, hence GA.
 **Needs a decision:** where the server code lives in `apps/mobile` and how the bundler keeps it out of the app binary; how each `use cache` read maps to CDN caching on EAS Hosting, including feature 30 in [scope.md](scope.md) (the version check on CDN cached answers); how the request counter and `Server-Timing` from O1 work there; which `lib/` code and packages need changes to run on the Workers runtime (`node:` APIs, `server-only`); how far the `/api/v1` answers already have Zod schemas in `packages/core` shared with the app's client, and filling the gaps.
 **Settled (2026-11-30):** secrets and env in EAS environment variables; PR previews, production on merge and alias rollback through EAS Workflows; the app switches through a staged EAS Update watched with EAS Update Insights; Netlify stays until `MIN_APP_VERSION` passes the last build without the update (see the amendment).
-**Done when:** every route in the O1 route map answers on EAS Hosting with the same body, status and `Cache-Control` as on Netlify; private answers never reach a shared cache; the security boundary, cross user and route tests pass against the new code; the upstream call ceilings hold in the fixture harness and in a cold run on EAS Hosting; every answer passes its shared Zod schema; no TMDB or IGDB secret is in the app bundle or in any `EXPO_PUBLIC_*` value; a pull request gets a preview deployment, a merge deploys production, and a rollback by alias is tried once; the app runs on the new API in a release build, reached through a staged EAS Update with crash rates watched in EAS Update Insights; the baseline is run again on EAS Hosting, including one run from outside the EU, and written to `docs/perf/`.
+**Done when:** every route in the O1 route map answers on EAS Hosting with the same body, status and `Cache-Control` as on Netlify; private answers never reach a shared cache; the security boundary, cross user and route tests pass against the new code; the upstream call ceilings hold in the fixture harness and in a cold run on EAS Hosting; every answer passes its shared Zod schema; no TMDB or IGDB secret is in the app bundle or in any `EXPO_PUBLIC_*` value; a pull request gets a preview deployment, a merge deploys production, and a rollback by alias is tried once; the app runs on the new API in a release build, reached through a staged EAS Update with crash rates watched in EAS Update Insights; before the app switches, warm p95 of every route on EAS Hosting is no worse than the Netlify baseline (the full second baseline is O10).
 - [ ] Design it (spec): `/architect api v1 on expo api routes`
 - [ ] Build it: `/develop api v1 on expo api routes`
 - [ ] Verify it: `/check verify api v1 on expo api routes`
@@ -90,14 +90,14 @@ Remove the Next.js app once O7 and O8 serve everything it did.
 - [ ] Verify it: `/check verify retire the website`
 - [ ] Review it: `/check review retire the website`
 
-## On device
+## Second baseline
 
-### O10. On device baseline
-Measure what users feel on the phone, the part O1 left out: startup, scrolling and the Android bundle. It gives the list and image candidates the evidence they need before anyone changes code.
-**Done when:** a release build records cold start to the first usable Home screen on an iPhone and a mid range Android phone; scroll frame rate is recorded on the library pages, the poster grid and a season list (`agent-device react-devtools profile`, or React Native DevTools); `pnpm perf:bundle` records the Android Hermes bundle beside iOS; the numbers are written to `docs/perf/` with the slowest findings ranked; you approve a target per metric and the targets are written into this file.
-- [ ] Design it (spec): `/architect on device baseline`
-- [ ] Build it: `/develop on device baseline`
-- [ ] Verify it: `/check verify on device baseline`
+### O10. Second baseline: EAS Hosting and on device
+O1's numbers were measured on Netlify, which O7 retires, and never covered the phone itself. One new baseline on the new host and on real phones replaces them, so O3, O4, O6 and the candidates have current numbers and targets.
+**Done when:** `pnpm perf:api` runs against EAS Hosting and records p50, p95 and response size for every route in the route map, warm and cold, including one run from outside the EU; the fixture harness and a cold run on EAS Hosting record the TMDB and IGDB calls per request; a release build records cold start to the first usable Home screen on an iPhone and a mid range Android phone; scroll frame rate is recorded on the library pages, the poster grid and a season list (`agent-device react-devtools profile`, or React Native DevTools); `pnpm perf:bundle` records the Hermes bundle for iOS and Android; the numbers are written to `docs/perf/` with the slowest findings ranked; you approve a target per metric, the targets are written into this file and replace O1's.
+- [ ] Design it (spec): `/architect second baseline`
+- [ ] Build it: `/develop second baseline`
+- [ ] Verify it: `/check verify second baseline`
 - [ ] Turn the findings into numbered features: `/scope`
 
 ## Foundations
@@ -115,7 +115,7 @@ Measure the app as users get it, so every later fix has a number to beat and a t
 - [x] Test it: `/test performance baseline and targets`
 - [x] Turn the findings into numbered features: `/scope` (2026-11-29: O2 to O6, and feature 30 in [scope.md](scope.md))
 
-**Approved targets (2026-11-29).** Measured the same way as the [baseline](../perf/baseline-2026-11-29.md): warm p95 from `pnpm perf:api` on live Netlify, call counts from the fixture harness, bundle bytes from `pnpm perf:bundle`.
+**Approved targets (2026-11-29), Netlify era.** Replaced by O10's targets once approved; kept as history. Measured the same way as the [baseline](../perf/baseline-2026-11-29.md): warm p95 from `pnpm perf:api` on live Netlify, call counts from the fixture harness, bundle bytes from `pnpm perf:bundle`.
 
 | Metric | Baseline | Target |
 |---|--:|--:|
@@ -137,18 +137,18 @@ A check run of `perf:api` or `perf:bundle` on the day of a baseline saves its ou
 
 ### O3. Fewer database round trips per `me` answer · needs a decision · GA
 Each `db` call costs about 100 to 150 ms today, and `me.library.tv.up-next` and `.watched` make 4 of them. Fewer round trips per answer helps on any host. The library ceilings only guard an empty fixture library, so the guard needs a seeded one.
-**Done when:** `me.library.*` warm p95 ≤ 600 ms and `me.shows.*.season` ≤ 400 ms on live Netlify; answers, statuses and `Cache-Control` are unchanged; RLS still limits every read to the owner; the harness guards the `db` count on a seeded library.
+**Done when:** `me.library.*` and `me.shows.*.season` warm p95 meet O10's targets on EAS Hosting (Netlify era: ≤ 600 ms and ≤ 400 ms); answers, statuses and `Cache-Control` are unchanged; RLS still limits every read to the owner; the harness guards the `db` count on a seeded library.
 - [ ] Design it (spec): `/architect fewer database round trips per me answer`
 
 ### O4. `me.titles` TMDB fan out · needs a decision
 On a cold cache the Home answer reads 24 TMDB titles per request, and each show answer reads 6. Fewer upstream reads per request cuts TMDB load and the Home wait.
-**Done when:** `me.titles.home` makes ≤ 6 TMDB calls cold in the harness (ceiling lowered to match); `me.titles.*` warm p95 ≤ 500 ms on live Netlify; catalog metadata is still never stored in Postgres; the answer body is unchanged.
+**Done when:** `me.titles.home` makes ≤ 6 TMDB calls cold in the harness (ceiling lowered to match); `me.titles.*` warm p95 meets O10's target on EAS Hosting (Netlify era: ≤ 500 ms); catalog metadata is still never stored in Postgres; the answer body is unchanged.
 - [ ] Design it (spec): `/architect me.titles TMDB fan out`
 
 ## Hosting
 
 ### O5. Functions near the database · superseded by O7
-_Superseded on 2026-11-30: O7 moves the API off Netlify, so the Ohio hop goes with it. O7's new baseline shows whether the `me` routes still need a region fix on EAS Hosting._
+_Superseded on 2026-11-30: O7 moves the API off Netlify, so the Ohio hop goes with it. O10's second baseline shows whether the `me` routes still need a region fix on EAS Hosting._
 Netlify's Free plan runs the functions in Ohio while Supabase sits in Frankfurt, so every `db` and `auth` call crosses the Atlantic. This is the biggest single lever on every `me` route and the episode mark, but it is a hosting choice, and `/privacy` states where the functions run.
 **Done when:** the functions run in or next to the database's region (or you decide to stay in Ohio and drop this); every `me` target and the episode mark ≤ 400 ms are met on live Netlify; `/privacy`, `PROCESSORS` and `docs/deploy.md` state the new region in the same PR.
 
@@ -156,7 +156,7 @@ Netlify's Free plan runs the functions in Ohio while Supabase sits in Frankfurt,
 
 ### O6. Icon bundle trim · needs a decision
 `lucide-react-native` ships its whole icon set, 28% of the bundle, while the app uses a few dozen icons.
-**Done when:** the iOS Hermes bundle is ≤ 7.5 MB from `pnpm perf:bundle`; every icon still renders the same; a cheap guard keeps the bundle under its new size.
+**Done when:** the iOS and Android Hermes bundles meet O10's targets from `pnpm perf:bundle` (Netlify era: iOS ≤ 7.5 MB); every icon still renders the same; a cheap guard keeps the bundle under its new size.
 - [ ] Design it (spec): `/architect icon bundle trim`
 
 ## O2 onward: candidates
