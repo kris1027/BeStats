@@ -312,7 +312,11 @@ function Seasons({
               ]
                 .filter(Boolean)
                 .join(", "),
-              poster: <SeasonPoster season={season} />,
+              poster: (
+                <View collapsable={false}>
+                  <SeasonPoster season={season} />
+                </View>
+              ),
               onPress: () =>
                 router.push({
                   pathname: "/shows/[id]/season/[number]",
