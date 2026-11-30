@@ -172,4 +172,11 @@ The owner decided this in a grilling session on 2026-11-30. It ships on the open
 - `RNHostView` drew nothing for a bare `expo-image`, or for a view sized by aspect ratio alone. Posters and thumbnails sit in a plain view with a fixed width and height.
 - On iOS 27 the confirmation dialog is a popover anchored to the Delete button; tapping outside cancels it.
 - Checked by hand: sign in (empty submit errors, Show password keeps the text), Delete account (dialog opens, dismissing writes nothing), season rows open the season, header chevrons replace the season, full swipe marks an episode with Undo, long press menu and Rate open the score sheet, screenshots open at the tapped page and the title follows the swipe.
-- Not covered: Android (no SDK; a Jest test of Android's episode menu would need the platform switched before the screen module loads, so only the iOS list is tested), VoiceOver itself, and the loading skeleton on screen (it shows only for a moment).
+- **Decision 8 changed in the build:** SwiftUI has no alert role, so the form-level error is a SwiftUI `Label` in the top section and `useAnnounceRefusal` (`components/form-alert.ts`) speaks it with `announceForAccessibility`, which is what the role did on iOS. Android's Material form keeps the role on its wrapper.
+- Not covered: Android on a device (no SDK; Jest covers its episode menu in `season-android.test.tsx`, which maps the episode list and card menu to their `.android` files), VoiceOver itself, and the loading skeleton on screen (it shows only for a moment).
+
+## Review fixes (2026-11-30)
+
+- **Decision 6:** swapping `SecureField` for `TextField` dropped the field's focus. The replacing field now mounts with `autoFocus` when the one it replaces had focus (`onFocusChange`); Jest checks it, a device check is still owed.
+- **Decision 26:** the leading Rate swipe and Android's episode menu now have tests. The watch link was already covered: `title-extras.test.tsx` presses the `link` variant by its role and name.
+- **Expected files:** the build used `native-form.tsx` (one form for every auth and account screen) instead of `auth-form*` and `password-form*`, `episode-list.android.tsx` instead of `episode-menu.android.tsx` (the menu is `CardMenu`, reused), and `EpisodeListSkeleton` with `redacted(.placeholder)` instead of `redacted-rows.tsx`.
