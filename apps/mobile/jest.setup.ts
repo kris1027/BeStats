@@ -157,6 +157,7 @@ jest.mock("@expo/ui/swift-ui", () => {
     HStack: Box,
     Grid,
     Spacer: () => null,
+    Divider: () => null,
     Image: () => null,
     RNHostView: ({ children }: { children?: unknown }) =>
       React.createElement(React.Fragment, null, children),
@@ -409,6 +410,8 @@ jest.mock("@expo/ui/swift-ui/modifiers", () => ({
   onSubmit: (handler: () => void) => ({ onSubmit: handler }),
   tint: (color: unknown) => ({ tint: color }),
   keyboardType: () => ({}),
+  background: () => ({}),
+  shapes: { roundedRectangle: () => ({}) },
   textContentType: () => ({}),
   submitLabel: () => ({}),
 }));

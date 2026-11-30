@@ -15,13 +15,13 @@ import {
 } from "@bestats/core/tracking/messages";
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
-import { Link, useLocalSearchParams } from "expo-router";
-import { Pressable, View } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { View } from "react-native";
 import { CastRow } from "@/components/cast-row";
 import { CatalogNotice } from "@/components/catalog-notice";
 import { DetailHeader } from "@/components/detail-header";
-import { RatingStar } from "@/components/glass-pill";
 import { PlatformButton } from "@/components/native/platform-button";
+import { SeasonRows } from "@/components/native/season-rows";
 import { RatingLine, ratedCount } from "@/components/rating-line";
 import { Text } from "@/components/text";
 import {
@@ -263,6 +263,7 @@ function Seasons({
   show: V1Show;
   state: V1ShowTitleState | null;
 }) {
+  const router = useRouter();
   const seasons = orderSeasons(show.seasons);
   const regularRated =
     state?.seasonRatings.filter((season) => season.seasonNumber > 0).length ??
@@ -291,89 +292,68 @@ function Seasons({
           TMDB lists no seasons for this show yet.
         </Text>
       ) : (
-        seasons.map((season) => {
-          const rating = state?.seasonRatings.find(
-            (row) => row.seasonNumber === season.seasonNumber,
-          );
-          const meta = seasonMetaParts(season.airDate, season.episodeCount);
-          return (
-            <Link
-              key={season.seasonNumber}
-              href={{
-                pathname: "/shows/[id]/season/[number]",
-                params: {
-                  id: String(show.id),
-                  number: String(season.seasonNumber),
-                },
-              }}
-              asChild
-            >
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={[
-                  season.name,
-                  meta.join(", "),
-                  rating
-                    ? `your season rating ${formatCalculatedRating(rating.mean)}`
-                    : null,
-                ]
-                  .filter(Boolean)
-                  .join(", ")}
-                className="min-h-11 flex-row items-center gap-3 rounded-2xl border border-border bg-glass-plate p-2"
-              >
-                {season.posterUrl ? (
-                  <Image
-                    source={{
-                      uri: sizedImageUri(
-                        season.posterUrl,
-                        SEASON_ROW_POSTER_WIDTH,
-                      ),
-                    }}
-                    contentFit="cover"
-                    style={{
-                      width: SEASON_ROW_POSTER_WIDTH,
-                      aspectRatio: 2 / 3,
-                      borderRadius: 8,
-                    }}
-                  />
-                ) : (
-                  <View
-                    className="items-center justify-center rounded-lg border border-border bg-card"
-                    style={{
-                      width: SEASON_ROW_POSTER_WIDTH,
-                      aspectRatio: 2 / 3,
-                    }}
-                  >
-                    <Text className="text-xs text-muted-foreground">
-                      {season.seasonNumber === 0
-                        ? "SP"
-                        : `S${season.seasonNumber}`}
-                    </Text>
-                  </View>
-                )}
-                <View className="flex-1 gap-1">
-                  <Text className="text-base font-semibold text-foreground">
-                    {season.name}
-                  </Text>
-                  {meta.length > 0 ? (
-                    <Text className="text-sm text-text-secondary">
-                      {meta.join(" · ")}
-                    </Text>
-                  ) : null}
-                </View>
-                {rating ? (
-                  <View className="flex-row items-center gap-1 pr-2">
-                    <RatingStar tone="personal" />
-                    <Text className="text-sm font-semibold text-score-personal">
-                      {formatCalculatedRating(rating.mean)}
-                    </Text>
-                  </View>
-                ) : null}
-              </Pressable>
-            </Link>
-          );
-        })
+        <SeasonRows
+          rows={seasons.map((season) => {
+            const rating = state?.seasonRatings.find(
+              (row) => row.seasonNumber === season.seasonNumber,
+            );
+            const meta = seasonMetaParts(season.airDate, season.episodeCount);
+            return {
+              key: season.seasonNumber,
+              name: season.name,
+              meta: meta.length > 0 ? meta.join(" · ") : null,
+              rating: rating ? formatCalculatedRating(rating.mean) : null,
+              spokenLabel: [
+                season.name,
+                meta.join(", "),
+                rating
+                  ? `your season rating ${formatCalculatedRating(rating.mean)}`
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(", "),
+              poster: <SeasonPoster season={season} />,
+              onPress: () =>
+                router.push({
+                  pathname: "/shows/[id]/season/[number]",
+                  params: {
+                    id: String(show.id),
+                    number: String(season.seasonNumber),
+                  },
+                }),
+            };
+          })}
+        />
       )}
+    </View>
+  );
+}
+
+/**
+ * A season's poster thumbnail, or its "S1" or "SP" plate when TMDB has no
+ * poster, so a row never shows an empty box (AGENTS.md section 3).
+ */
+function SeasonPoster({ season }: { season: V1Show["seasons"][number] }) {
+  const size = { width: SEASON_ROW_POSTER_WIDTH, aspectRatio: 2 / 3 };
+  if (season.posterUrl) {
+    return (
+      <Image
+        source={{
+          uri: sizedImageUri(season.posterUrl, SEASON_ROW_POSTER_WIDTH),
+        }}
+        contentFit="cover"
+        style={{ ...size, borderRadius: 8 }}
+      />
+    );
+  }
+  return (
+    <View
+      className="items-center justify-center rounded-lg border border-border bg-card"
+      style={size}
+    >
+      <Text className="text-xs text-muted-foreground">
+        {season.seasonNumber === 0 ? "SP" : `S${season.seasonNumber}`}
+      </Text>
     </View>
   );
 }

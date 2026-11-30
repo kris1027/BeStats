@@ -587,3 +587,18 @@ test("the toolbar's Next season replaces the season", async () => {
     await screen.findByRole("button", { name: "Previous season, Season 1" }),
   ).toBeOnTheScreen();
 });
+
+test("a season row reads as one sentence with your rating and opens the season", async () => {
+  showState = {
+    ...showState,
+    seasonRatings: [{ seasonNumber: 1, mean: 7.5, ratedEpisodes: 2 }],
+  };
+  const user = userEvent.setup();
+  await openShow();
+  const row = await screen.findByRole("button", {
+    name: /^Season 1, .*your season rating 7\.5$/,
+  });
+  expect(screen.getByRole("button", { name: /^Specials/ })).toBeOnTheScreen();
+  await user.press(row);
+  expect(screen).toHavePathname("/shows/1399/season/1");
+});
