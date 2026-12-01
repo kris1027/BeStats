@@ -1,9 +1,8 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SUPABASE_REGION } from "@bestats/core/legal/operator";
 import { describe, expect, it } from "vitest";
-import { WEBSITE_OFF_ALLOWED_PAGES } from "./proxy";
 
 /**
  * The deployment is configured from the repo: `supabase config push` sends
@@ -258,10 +257,6 @@ describe(".env.example", () => {
     .filter((line) => /^[A-Z_]+=/.test(line))
     .map((line) => line.split("=")[0]);
 
-  it("documents the email delivery flag, off by default", () => {
-    expect(example).toMatch(/^NEXT_PUBLIC_AUTH_EMAIL_DELIVERY=off$/m);
-  });
-
   it("lists every variable Vercel's Production environment holds", () => {
     expect(assigned).toEqual(
       expect.arrayContaining([
@@ -269,7 +264,6 @@ describe(".env.example", () => {
         "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
         "TMDB_READ_ACCESS_TOKEN",
         "NEXT_PUBLIC_SITE_URL",
-        "NEXT_PUBLIC_AUTH_EMAIL_DELIVERY",
       ]),
     );
   });
@@ -337,67 +331,15 @@ function readNetlify(): { tables: TomlTables; redirects: NetlifyRule[] } {
   return { tables, redirects };
 }
 
-/** Whether a Netlify `from` pattern (exact, or a trailing `/*` splat) matches. */
-function netlifyRuleMatches(from: string, path: string): boolean {
-  return from.endsWith("/*")
-    ? path.startsWith(from.slice(0, -1))
-    : from === path;
-}
-
 /**
- * Every top-level URL the app answers, read from `app/`: each route folder
- * (route groups opened one level, as `(auth)` is), plus the metadata files
- * that answer at the root.
- */
-function topLevelRoutes(): string[] {
-  const APP = join(ROOT, "app");
-  const ROOT_FILES: Record<string, string> = {
-    "robots.ts": "/robots.txt",
-    "sitemap.ts": "/sitemap.xml",
-    "opengraph-image.tsx": "/opengraph-image",
-    "favicon.ico": "/favicon.ico",
-  };
-  const folders = (dir: string) =>
-    readdirSync(dir, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory() && !entry.name.startsWith("_"))
-      .map((entry) => entry.name);
-
-  const routes = readdirSync(APP)
-    .filter((name) => name in ROOT_FILES)
-    .map((name) => ROOT_FILES[name]);
-  for (const name of folders(APP)) {
-    if (name.startsWith("(")) {
-      routes.push(...folders(join(APP, name)).map((child) => `/${child}`));
-    } else {
-      routes.push(`/${name}`);
-    }
-  }
-  return routes.sort();
-}
-
-/**
- * covers: prompts/netlify-mirror.md, decisions 11 and 12
+ * covers: prompts/netlify-mirror.md, decision 12; spec 0038, AC-8
  *
- * Netlify, the backup host, must serve what Vercel serves: the website off and
- * the API on (docs/deploy.md, sections 5 and 13). Its rules deny each page
- * route by name, so a new route stays reachable on Netlify until it is listed
- * here, and these tests make that a failing test rather than a quiet gap.
+ * Netlify serves the API, the three pages and their files. The one rule it
+ * keeps is the API rate limit; the website off deny rules and their static
+ * 403 page are gone with the old pages.
  */
 describe("netlify.toml", () => {
   const { tables, redirects } = readNetlify();
-  const denied = redirects.filter((rule) => rule.get("status") === 403);
-  const deniedFrom = denied.map((rule) => rule.get("from") as string);
-  const isDenied = (path: string) =>
-    deniedFrom.some((from) => netlifyRuleMatches(from, path));
-
-  /** What Vercel's "Website off, API on" rule lets through. */
-  const ALLOWED_ROUTES = [
-    "/api",
-    "/privacy",
-    "/terms",
-    "/robots.txt",
-    "/favicon.ico",
-  ];
 
   it("builds the web package on Node 22, like CI and Vercel", () => {
     expect(tables.get("build")?.get("command")).toBe(
@@ -406,11 +348,9 @@ describe("netlify.toml", () => {
     expect(tables.get("build.environment")?.get("NODE_VERSION")).toBe("22");
   });
 
-  it("rate limits the whole API with one rule, 300 per minute per IP", () => {
-    const limited = redirects.filter((rule) => rule.rateLimit);
-
-    expect(limited).toHaveLength(1);
-    const [rule] = limited;
+  it("rate limits the whole API with its only rule, 300 per minute per IP", () => {
+    expect(redirects).toHaveLength(1);
+    const [rule] = redirects;
     expect(rule.get("from")).toBe("/api/*");
     expect(rule.get("to")).toBe("/api/:splat");
     expect(rule.get("status")).toBe(200);
@@ -420,76 +360,7 @@ describe("netlify.toml", () => {
     expect(rule.rateLimit?.get("aggregate_by")).toEqual(["ip", "domain"]);
   });
 
-  it("forces every deny rule to the static 403 page, so no function runs", () => {
-    expect(denied.length).toBeGreaterThan(0);
-    for (const rule of denied) {
-      expect(rule.get("to"), String(rule.get("from"))).toBe("/403.html");
-      expect(rule.get("force"), String(rule.get("from"))).toBe(true);
-    }
-    expect(readdirSync(join(ROOT, "public"))).toContain("403.html");
-  });
-
-  /**
-   * covers: prompts/netlify-private-pages-403.md, decision 3
-   *
-   * With `WEBSITE_OFF=on` the proxy answers 403 before these rules run, so it
-   * must leave open the same pages they do. `/api` and the files never reach
-   * the proxy, which skips them.
-   */
-  it("leaves open the same pages as the proxy's website off rule", () => {
-    const pages = ALLOWED_ROUTES.filter(
-      (route) => route !== "/api" && !route.includes("."),
-    );
-    expect([...WEBSITE_OFF_ALLOWED_PAGES].sort()).toEqual(pages.sort());
-  });
-
-  it("holds only the rate limit rule and deny rules", () => {
-    expect(redirects).toHaveLength(denied.length + 1);
-  });
-
-  it("denies the root and every top-level route outside the allow list", () => {
-    const routes = topLevelRoutes();
-    const uncovered = routes.filter(
-      (route) =>
-        !ALLOWED_ROUTES.includes(route) &&
-        !(
-          isDenied(route) &&
-          (route.includes(".") ||
-            route === "/opengraph-image" ||
-            isDenied(`${route}/x`))
-        ),
-    );
-
-    expect(isDenied("/")).toBe(true);
-    expect(uncovered).toEqual([]);
-  });
-
-  it.each([
-    "/api/v1/config",
-    "/api/v1/movies/550/extras",
-    "/api/search",
-    "/privacy",
-    "/terms",
-    "/robots.txt",
-    "/favicon.ico",
-    "/tmdb-logo.svg",
-    "/igdb-logo.svg",
-    "/_next/static/chunks/main.js",
-    "/403.html",
-  ])("lets %s through", (path) => {
-    expect(isDenied(path)).toBe(false);
-  });
-
-  it.each([
-    "/movies",
-    "/movies/550",
-    "/shows/1399/seasons/1",
-    "/watchlist",
-    "/sign-in",
-    "/auth/callback",
-    "/sitemap.xml",
-    "/showcase",
-  ])("denies %s", (path) => {
-    expect(isDenied(path)).toBe(true);
+  it("keeps no static 403 page", () => {
+    expect(existsSync(join(ROOT, "public", "403.html"))).toBe(false);
   });
 });

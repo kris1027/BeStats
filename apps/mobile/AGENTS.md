@@ -27,7 +27,7 @@ pnpm brand-icons            # rewrite the icon and splash PNGs from core's brand
 pnpm grain                  # rewrite the page background's grain tile (seeded, so the same bytes)
 ```
 
-From the repo root, `pnpm perf:bundle` exports the iOS bundle and records its Hermes size (`expo-atlas` is a dev dependency for it; [scripts/perf/AGENTS.md](../../scripts/perf/AGENTS.md)).
+`expo-atlas` is a dev dependency for inspecting the bundle; the `pnpm perf:bundle` script went with `scripts/perf/` in spec 0038.
 
 From the repo root, `pnpm typecheck`, `pnpm test` and `pnpm lint` cover this app too. Run them before declaring any task done.
 

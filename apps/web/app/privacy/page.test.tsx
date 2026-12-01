@@ -114,7 +114,7 @@ describe("/privacy", () => {
     const { container } = render(<PrivacyPage />);
     const text = container.textContent ?? "";
 
-    expect(text).toContain("Your browser loads the images from");
+    expect(text).toContain("The app loads the images from");
     expect(text).not.toContain("our host delivers the images");
     expect(
       PROCESSORS.find((processor) => processor.name === "Vercel")?.purpose,
@@ -147,6 +147,17 @@ describe("/privacy", () => {
       }
     }
     expect(container.textContent).not.toMatch(/download my data/i);
+  });
+
+  /** covers: spec 0038, AC-10 */
+  it("describes an app with an information website, no web sign in or cookies", () => {
+    const { container } = render(<PrivacyPage />);
+    const text = (container.textContent ?? "").replace(/\s+/g, " ");
+
+    expect(text).toContain("you can’t sign in here, and it sets no cookies");
+    expect(text).not.toMatch(
+      /session cookies|HttpOnly|on the website or in the app/i,
+    );
   });
 
   it("describes self serve deletion and the app (spec 0033, AC-12, AC-15)", () => {
@@ -191,7 +202,7 @@ describe("/privacy", () => {
     );
   });
 
-  it("builds its metadata through catalogMetadata (AC-12)", () => {
+  it("builds its metadata through pageMetadata (AC-12)", () => {
     expect(metadata.title).toBe("Privacy Policy");
     expect(metadata.description).toBe(
       "How BeStats collects, uses and protects your data, and the rights you have over it.",

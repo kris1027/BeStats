@@ -71,36 +71,6 @@
       "skillPath": "skills/nativewind-preview-to-rc/SKILL.md",
       "computedHash": "ac277517415a88df3dd4ccb333fbc51b8789dc3393d3b7db7df33552e0b868de"
     },
-    "next-cache-components-adoption": {
-      "source": "vercel/next.js",
-      "sourceType": "github",
-      "skillPath": "skills/next-cache-components-adoption/SKILL.md",
-      "computedHash": "d4e61ba4c1a2c2ae750fc2b2db43104b159dd071a959135f156c92d6d5c67b44"
-    },
-    "next-cache-components-optimizer": {
-      "source": "vercel/next.js",
-      "sourceType": "github",
-      "skillPath": "skills/next-cache-components-optimizer/SKILL.md",
-      "computedHash": "05c0f6a2cf533ac4fb91212f6c94076e84ada0afa058ceac8ca57d1b6419cb8e"
-    },
-    "next-dev-loop": {
-      "source": "vercel/next.js",
-      "sourceType": "github",
-      "skillPath": "skills/next-dev-loop/SKILL.md",
-      "computedHash": "6f191b46a074a9942ecf603c7b37781d8e9a25fd91b50600bd39ec576cd9f6d0"
-    },
-    "next-partial-prefetching-adoption": {
-      "source": "vercel/next.js",
-      "sourceType": "github",
-      "skillPath": "skills/next-partial-prefetching-adoption/SKILL.md",
-      "computedHash": "abcfcdb5ca9bc29c87775b64792f0dbc70c3849bb6b098230723c3a926f2312f"
-    },
-    "next-partial-prefetching-optimizer": {
-      "source": "vercel/next.js",
-      "sourceType": "github",
-      "skillPath": "skills/next-partial-prefetching-optimizer/SKILL.md",
-      "computedHash": "2886f87fb409c76c9ba6a644863062d801f8f6c7d6c20949ccd6348e87648bab"
-    },
     "react-native-best-practices": {
       "source": "callstackincubator/agent-skills",
       "commit": "59e9d17446a248b21d86f078fcd0bd2d36db1ca4",

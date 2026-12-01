@@ -61,8 +61,7 @@ const createClient = vi.fn(async () => ({
   from: (...args: unknown[]) =>
     (builder().from as (...a: unknown[]) => unknown)(...args),
 }));
-vi.mock("@/lib/supabase/server", () => ({ createClient }));
-/** The client function the loaders take, as the web passes `createClient`. */
+/** The client function the loaders take, as a `/api/v1` route passes its bearer client. */
 const getClient = createClient as never;
 
 class FakeTmdbError extends Error {}

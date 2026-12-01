@@ -2,7 +2,7 @@
 
 The answers to give App Store Connect (App Privacy) and the Google Play Console (Data safety) for the BeStats app, written so they match `/privacy` (spec [0033](specs/0033-mobile-app-expo/index.md), AC-15). You type them in once each developer account exists ([deploy.md](deploy.md), section 12). Each answer names the `/privacy` text or the code it rests on, so when either changes you can see which answer moves with it.
 
-Recorded on 2026-11-25 against `LEGAL_LAST_UPDATED` 2026-11-25. If you change `PROCESSORS` or `/privacy`, read this file again in the same PR.
+Recorded on 2026-12-01 against `LEGAL_LAST_UPDATED` 2026-12-01. If you change `PROCESSORS` or `/privacy`, read this file again in the same PR.
 
 ## What the app actually collects
 
@@ -48,5 +48,5 @@ Not collected: no analytics, no crash reporting, no advertising ID, no precise l
 
 - A new processor, analytics, crash reporting or push notifications (spec 0033, Follow up) changes both labels: update `PROCESSORS`, `/privacy`, `LEGAL_LAST_UPDATED` and this file in one PR, then the two consoles.
 - Google or Apple sign in adds the provider's account ID to the data types.
-- YouTube is in `PROCESSORS` for the website's trailers only. The app has no trailer player, so it adds no answer here; a trailer in the app would.
+- YouTube is in `PROCESSORS` for trailers, which the app opens on YouTube only after you press Trailer. The app has no trailer player of its own, so it adds no answer here; a player inside the app would.
 - `apps/web/lib/legal/boundary.test.ts` fails when a processor is missing from this file or the date in its second paragraph is not `LEGAL_LAST_UPDATED`, so a legal change makes you reread it.

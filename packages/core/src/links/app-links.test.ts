@@ -2,14 +2,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { renderAppLinkFiles, WELL_KNOWN_DIR } from "../../scripts/app-links";
 import {
   AASA_FILE,
-  ASSET_LINKS_FILE,
-  renderAppLinkFiles,
-  WELL_KNOWN_DIR,
-} from "../../scripts/app-links";
-import {
+  APP_LINK_FILE_PATHS,
   APP_RESET_PATH,
+  ASSET_LINKS_FILE,
   appleAppSiteAssociation,
   appResetRedirectUrl,
   assetLinks,
@@ -142,4 +140,22 @@ describe("committed .well-known files", () => {
       expect(assets).toBe(expected[ASSET_LINKS_FILE]);
     },
   );
+});
+
+/** covers: spec 0038, AC-1 */
+describe("APP_LINK_FILE_PATHS", () => {
+  it("names exactly the files the script writes, under /.well-known", () => {
+    const written = Object.keys(
+      renderAppLinkFiles("ABCDE12345", [FINGERPRINT]),
+    );
+    expect([...APP_LINK_FILE_PATHS].sort()).toEqual(
+      written.map((name) => `/.well-known/${name}`).sort(),
+    );
+  });
+
+  it("matches the folder the script writes to, which the web serves", () => {
+    expect(WELL_KNOWN_DIR.replaceAll("\\", "/")).toMatch(
+      /\/apps\/web\/public\/\.well-known$/,
+    );
+  });
 });

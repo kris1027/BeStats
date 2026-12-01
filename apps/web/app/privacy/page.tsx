@@ -21,23 +21,24 @@ import {
   LegalSection,
   OperatorLink,
 } from "@/components/legal/legal-document";
-import { catalogMetadata } from "@/lib/seo/metadata";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = catalogMetadata({
+export const metadata: Metadata = pageMetadata({
   title: "Privacy Policy",
   description:
     "How BeStats collects, uses and protects your data, and the rights you have over it.",
   path: "/privacy",
-  image: null,
-  ogType: "website",
 });
 
 /**
  * `/privacy` (spec 0017, AC-6 to AC-8, AC-10 to AC-12).
  *
  * Fully static: it reads no request state and never the clock, so it is
- * prerendered whole. Every operator fact comes from `lib/legal/operator.ts`.
- * The text states only what the app does today, from the spec's Privacy
+ * prerendered whole. Every operator fact comes from
+ * `packages/core/src/legal/operator.ts` (AGENTS.md, Commands and repo facts).
+ * BeStats is an app with an information website (spec 0038, AC-10): the
+ * text describes no web sign in or web cookies. It states only what the app
+ * does today, from the spec's Privacy
  * Policy facts table; a change that adds a processor or a new kind of personal
  * data updates this page and `PROCESSORS` in the same PR.
  */
@@ -69,9 +70,10 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong className="text-foreground">Technical data:</strong> your IP
-            address, your browser&rsquo;s user agent and the request logs our
-            hosting and sign in providers keep. The sign in events BeStats logs
-            itself carry no email address, password or token.
+            address, your device and app version (or, on this website, your
+            browser&rsquo;s user agent) and the request logs our hosting and
+            sign in providers keep. The sign in events BeStats logs itself carry
+            no email address, password or token.
           </li>
         </LegalList>
         <p>
@@ -79,9 +81,9 @@ export default function PrivacyPage() {
           beyond what an IP address implies.
         </p>
         <p>
-          On a title page, the approximate country our hosting provider derives
-          from your connection picks the region for where to watch and the age
-          rating. It is not stored.
+          On a title page in the app, the approximate country our hosting
+          provider derives from your connection picks the region for where to
+          watch and the age rating. It is not stored.
         </p>
       </LegalSection>
 
@@ -107,10 +109,10 @@ export default function PrivacyPage() {
 
       <LegalSection title="Cookies">
         <p>
-          BeStats sets only strictly necessary cookies: the Supabase session
-          cookies that keep you signed in. They are set when you sign in, are{" "}
-          <code className="text-foreground">HttpOnly</code> so page scripts
-          cannot read them, and are removed when you sign out.
+          BeStats is an app for iPhone and Android. This website only describes
+          it and holds this policy and the Terms of Service: you can&rsquo;t
+          sign in here, and it sets no cookies. The app keeps your sign in on
+          your phone, encrypted, not in a cookie.
         </p>
         <p>
           There are no analytics, advertising or third party tracking cookies,
@@ -118,9 +120,9 @@ export default function PrivacyPage() {
           not loaded from another site.
         </p>
         <p>
-          A trailer plays in YouTube&rsquo;s privacy enhanced player, which
-          loads only after you press Trailer. From then on YouTube&rsquo;s own
-          privacy policy applies to that player.
+          Pressing Trailer on a title in the app opens the trailer on YouTube,
+          only after you press it. From then on YouTube&rsquo;s own privacy
+          policy applies.
         </p>
       </LegalSection>
 
@@ -138,26 +140,26 @@ export default function PrivacyPage() {
           Catalog details come from{" "}
           <ExternalLink href={TMDB_HOME_URL}>TMDB</ExternalLink>. Our server
           makes the catalog requests, so TMDB never receives your account or
-          tracking data. Your browser loads the images from TMDB&rsquo;s image
-          service, which sees your IP address and browser details, and
+          tracking data. The app loads the images from TMDB&rsquo;s image
+          service, which sees your IP address and device details, and
           TMDB&rsquo;s own privacy policy applies to them.
         </p>
         <p>
           Game details come from{" "}
           <ExternalLink href={IGDB_HOME_URL}>IGDB</ExternalLink> in the same
           way: our server makes the requests and sends no account or tracking
-          data. Your browser loads game covers from IGDB&rsquo;s image service,
-          which sees your IP address and browser details, and IGDB&rsquo;s own
-          privacy policy applies to them.
+          data. The app loads game covers from IGDB&rsquo;s image service, which
+          sees your IP address and device details, and IGDB&rsquo;s own privacy
+          policy applies to them.
         </p>
         <p>
-          The BeStats app for iPhone and Android talks to the same server and
-          the same account store as the website. It keeps your sign in on your
-          phone, encrypted, and loads images straight from TMDB&rsquo;s and
-          IGDB&rsquo;s image services, which see your IP address and device
-          details. When it starts, it asks Expo&rsquo;s update service whether a
-          newer version of the app is ready, sending a random install ID the app
-          makes on first launch. That ID is not linked to your account.
+          The BeStats app for iPhone and Android talks to our server and our
+          account store. It keeps your sign in on your phone, encrypted, and
+          loads images straight from TMDB&rsquo;s and IGDB&rsquo;s image
+          services, which see your IP address and device details. When it
+          starts, it asks Expo&rsquo;s update service whether a newer version of
+          the app is ready, sending a random install ID the app makes on first
+          launch. That ID is not linked to your account.
         </p>
       </LegalSection>
 
@@ -180,11 +182,11 @@ export default function PrivacyPage() {
       <LegalSection title="How long we keep it">
         <p>
           Your account and tracking data stay until you delete your account. You
-          can do that yourself under Account, on the website or in the app: it
-          removes your account and every mark, rating, tracked show, game and
-          your username at once, and cannot be undone. You can also ask us by
-          email, and we then delete them within {DELETION_DAYS} days. Logs kept
-          by our providers follow those providers&rsquo; own retention periods.
+          can do that yourself under Account in the app: it removes your account
+          and every mark, rating, tracked show, game and your username at once,
+          and cannot be undone. You can also ask us by email, and we then delete
+          them within {DELETION_DAYS} days. Logs kept by our providers follow
+          those providers&rsquo; own retention periods.
         </p>
       </LegalSection>
 
@@ -204,7 +206,7 @@ export default function PrivacyPage() {
         <p>
           Email <ContactEmail /> to use any of these rights. We answer within{" "}
           {RIGHTS_RESPONSE}. You can also delete your account yourself under
-          Account, on the website or in the app.
+          Account in the app.
         </p>
       </LegalSection>
 
@@ -229,10 +231,9 @@ export default function PrivacyPage() {
       <LegalSection title="Security">
         <p>
           Row Level Security in the database limits each account to its own
-          data, session cookies are{" "}
-          <code className="text-foreground">HttpOnly</code>, and Supabase stores
-          passwords only as hashes. No system is perfectly secure, but we work
-          to keep yours safe.
+          data, the app keeps your sign in encrypted on your phone, and Supabase
+          stores passwords only as hashes. No system is perfectly secure, but we
+          work to keep yours safe.
         </p>
       </LegalSection>
 

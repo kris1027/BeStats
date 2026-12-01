@@ -35,6 +35,23 @@ export function isAppLinkPath(path: string): boolean {
   );
 }
 
+/** Apple's link verification file; it has no extension. */
+export const AASA_FILE = "apple-app-site-association";
+/** Android's link verification file. */
+export const ASSET_LINKS_FILE = "assetlinks.json";
+
+/**
+ * The two link verification files' URL paths. `pnpm app-links` writes the
+ * files under `public/.well-known/` and the web's `next.config.ts` serves
+ * these paths as JSON, so both read this one list and can never point at
+ * different names (spec 0038, AC-1; packages/core/AGENTS.md, a rule lives in
+ * one package).
+ */
+export const APP_LINK_FILE_PATHS = [
+  `/.well-known/${AASA_FILE}`,
+  `/.well-known/${ASSET_LINKS_FILE}`,
+] as const;
+
 const APPLE_TEAM_ID = /^[A-Z0-9]{10}$/;
 const SHA256_FINGERPRINT = /^[0-9A-F]{2}(:[0-9A-F]{2}){31}$/;
 

@@ -3,7 +3,12 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
-import { appleAppSiteAssociation, assetLinks } from "../src/links/app-links.ts";
+import {
+  AASA_FILE,
+  ASSET_LINKS_FILE,
+  appleAppSiteAssociation,
+  assetLinks,
+} from "../src/links/app-links.ts";
 
 /**
  * `pnpm app-links --apple-team-id <id> --android-sha256 <fp>`: writes the two
@@ -17,10 +22,6 @@ import { appleAppSiteAssociation, assetLinks } from "../src/links/app-links.ts";
 export const WELL_KNOWN_DIR = fileURLToPath(
   new URL("../../../apps/web/public/.well-known", import.meta.url),
 );
-
-/** The Apple file has no extension; `next.config.ts` serves it as JSON. */
-export const AASA_FILE = "apple-app-site-association";
-export const ASSET_LINKS_FILE = "assetlinks.json";
 
 /**
  * Both files' text, exactly as committed. The drift test compares the

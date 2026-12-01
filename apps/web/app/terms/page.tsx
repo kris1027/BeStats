@@ -16,15 +16,13 @@ import {
   LegalSection,
   OperatorLink,
 } from "@/components/legal/legal-document";
-import { catalogMetadata } from "@/lib/seo/metadata";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = catalogMetadata({
+export const metadata: Metadata = pageMetadata({
   title: "Terms of Service",
   description:
     "The rules for using BeStats, a free app and website for tracking movies, TV shows and games.",
   path: "/terms",
-  image: null,
-  ogType: "website",
 });
 
 /**
@@ -41,10 +39,10 @@ export default function TermsPage() {
     <LegalDocument title="Terms of Service">
       <LegalSection title="About BeStats">
         <p>
-          BeStats is a free app for iPhone and Android, with a website, for
-          tracking the movies, TV shows and games you watch and play, run by{" "}
-          <OperatorLink /> as a non commercial personal project. It is not a
-          streaming service and hosts no video.
+          BeStats is a free app for iPhone and Android, with an information
+          website, for tracking the movies, TV shows and games you watch and
+          play, run by <OperatorLink /> as a non commercial personal project. It
+          is not a streaming service and hosts no video.
         </p>
         <p>
           By creating an account you accept these terms. The agreement starts
@@ -70,13 +68,13 @@ export default function TermsPage() {
 
       <LegalSection title="Technical requirements">
         <p>
-          You need a current web browser with JavaScript and cookies enabled, an
-          internet connection, and an email address for an account.
+          The BeStats app for iPhone and Android needs a supported phone, an
+          internet connection, and an email address for an account. It may
+          download updates to itself automatically.
         </p>
         <p>
-          The BeStats app for iPhone and Android uses the same account and the
-          same terms as the website, and needs an internet connection too. It
-          may download updates to itself automatically.
+          The website only describes the app and holds these terms and the
+          Privacy Policy. You can&rsquo;t sign in or manage an account there.
         </p>
       </LegalSection>
 
@@ -116,17 +114,18 @@ export default function TermsPage() {
       <LegalSection title="Availability and changes to the service">
         <p>
           BeStats is provided free and as is. Features may change or stop, and
-          we give notice on the site where reasonably possible.
+          we give notice in the app or on this website where reasonably
+          possible.
         </p>
       </LegalSection>
 
       <LegalSection title="Ending your account">
         <p>
           You can stop using BeStats at any time and delete your account
-          yourself under Account, on the website or in the app. Deletion is
-          immediate and cannot be undone. You can also ask for it by emailing{" "}
-          <ContactEmail />, and we handle that within {DELETION_DAYS} days. We
-          may suspend an account that breaks these terms.
+          yourself under Account in the app. Deletion is immediate and cannot be
+          undone. You can also ask for it by emailing <ContactEmail />, and we
+          handle that within {DELETION_DAYS} days. We may suspend an account
+          that breaks these terms.
         </p>
       </LegalSection>
 

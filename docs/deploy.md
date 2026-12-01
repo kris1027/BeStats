@@ -72,15 +72,14 @@ Set them in the Vercel project, under Settings, Environment Variables. `apps/web
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the project's publishable key | not set |
 | `TMDB_READ_ACCESS_TOKEN` | your TMDB read token (sensitive) | the same token |
 | `NEXT_PUBLIC_SITE_URL` | `https://bestats-app.vercel.app`, no trailing slash | not set |
-| `NEXT_PUBLIC_AUTH_EMAIL_DELIVERY` | `off` | `off` |
 | `IGDB_CLIENT_ID` | your Twitch app's client id (sensitive) | the same id |
 | `IGDB_CLIENT_SECRET` | your Twitch app's client secret (sensitive) | the same secret |
 
-Never add a Supabase service role key, a secret key or a database password to any environment, and never give the TMDB token or either IGDB variable a `NEXT_PUBLIC_` prefix (`security-boundary.test.ts` fails if one does). Without the IGDB pair a deployment still builds, but every games read answers "Couldn't reach IGDB" and the sitemap lists no games (spec 0032, AC-7).
+Never add a Supabase service role key, a secret key or a database password to any environment, and never give the TMDB token or either IGDB variable a `NEXT_PUBLIC_` prefix (`security-boundary.test.ts` fails if one does). Without the IGDB pair a deployment still builds, but every games read answers "Couldn't reach IGDB" (spec 0032, AC-7). Remove any leftover `NEXT_PUBLIC_AUTH_EMAIL_DELIVERY` or `WEBSITE_OFF`: nothing reads them since spec 0038.
 
-`NEXT_PUBLIC_` values are inlined at build time, so changing one (the email flag, for example) takes a redeploy, not just an edit. Games have no flag since spec 0032: the GAMES tab shows everywhere, so remove any leftover `NEXT_PUBLIC_GAMES_LIBRARY` from Preview. You can check the list with `vercel env ls`.
+`NEXT_PUBLIC_` values are inlined at build time, so changing one takes a redeploy, not just an edit. Games have no flag since spec 0032: the GAMES tab shows everywhere, so remove any leftover `NEXT_PUBLIC_GAMES_LIBRARY` from Preview. You can check the list with `vercel env ls`.
 
-**Previews** have no Supabase variables on purpose. They show the catalog, a signed out navbar, `Sign in isn't available on this deployment.` on `/sign-in` and `/sign-up`, and a `robots.txt` that disallows everything. Vercel's deployment protection stays on, so only you (signed in to Vercel) or someone holding the protection bypass token can open one. `vercel curl <path> --deployment <url>` opens a preview with the bypass for a quick check. No preview origin ever goes into the Supabase redirect list.
+**Previews** have no Supabase variables on purpose. They show the three pages (`/`, `/privacy`, `/terms`), and a `robots.txt` that disallows everything with an empty sitemap. Vercel's deployment protection stays on, so only you (signed in to Vercel) or someone holding the protection bypass token can open one. `vercel curl <path> --deployment <url>` opens a preview with the bypass for a quick check. No preview origin ever goes into the Supabase redirect list.
 
 Checked on 2026-10-04: the variables match this table, and a preview of `feat/deploy-previews` passed every one of those checks behind the login wall.
 
@@ -88,26 +87,7 @@ Checked on 2026-10-04: the variables match this table, and a preview of `feat/de
 
 **Branch protection on `main`** (GitHub, Settings, Branches): require the `checks` and `database` status checks, include administrators, require a pull request with 0 approving reviews, no force pushes, no deletion. Check it with `gh api repos/kris1027/BeStats/branches/main/protection`. Checked on 2026-10-04: all of that is on.
 
-**Vercel Firewall rate limit on `/api/search`** (spec 0018 AC-20). Exact settings:
-- Rule type: rate limit
-- Condition: request path equals `/api/search`
-- Limit: 60 requests per 60 seconds, fixed window
-- Key: IP address
-- Action: respond `429`
-
-The rule is named `Rate limit api search`. The Hobby plan offers it. You can recreate it from the CLI (it stages a draft, then `publish` makes it live):
-
-```sh
-vercel firewall rules add "Rate limit api search" \
-  --condition '{"type":"path","op":"eq","value":"/api/search"}' \
-  --action rate_limit --rate-limit-algo fixed_window --rate-limit-keys ip \
-  --rate-limit-requests 60 --rate-limit-window 60 --rate-limit-action rate_limit --yes
-vercel firewall publish --yes
-```
-
-Check it with `vercel firewall overview` (one active custom rule).
-
-Checked on 2026-10-04: a burst of 70 requests from one address got 60 answers of `200`, then `429` (`x-vercel-mitigated: deny`), while `/shows` kept answering `200`. With the limit reached, the navbar quick search showed its "Couldn't reach TMDB" error with Try again. A normal typing session sends one request per pause (the field debounces), so it stays far below the limit.
+**Vercel Firewall rate limit** (spec 0018 AC-20). The one custom rule is named `Rate limit api search`: a rate limit of 60 requests per 60 seconds, fixed window, keyed by IP address, answering `429`, on the condition request path equals `/api/search`. That route went with the old pages in spec 0038 and answers `404`, so until you widen the rule (below) it limits nothing. The Hobby plan offers one such rule. Check it with `vercel firewall overview` (one active custom rule).
 
 **Vercel Firewall AI Bots ruleset: Deny**. Set on 2026-10-28, when crawlers pushed Fluid Active CPU past the Hobby limit of 4 hours. It blocks AI crawlers such as ClaudeBot; search engines such as Googlebot are not affected and are steered by `robots.txt` instead. Set it from the CLI:
 
@@ -116,39 +96,28 @@ vercel firewall rules update ai-bots --action deny --yes
 vercel firewall publish --yes
 ```
 
-Check it with `vercel firewall status` (`AI Bots  Deny`). Checked on 2026-10-28: a ClaudeBot user agent on `/games/2554` gets `403`, and a plain request gets `200`.
+Check it with `vercel firewall status` (`AI Bots  Deny`). Checked on 2026-10-28: a ClaudeBot user agent got `403` on a page, and a plain request `200`. That page is gone since spec 0038, so recheck on `/`.
 
 Hobby refuses a second rate limit rule ("Rate limiting is not available for this plan") and any `header:` rate limit key, so crawlers cannot be rate limited while `Rate limit api search` exists.
 
 **Widen that rule to the mobile API** (spec 0035, Rate limits; decided on 2026-11-19). Not applied yet: you take this step at deploy time, before the first store build ships. Spec 0035 asks for three rules (search 60, lists and genres 120, the rest of `/api/v1` 300 per minute per IP), but Hobby allows the one rule above, so it becomes one rule with one shared limit per IP:
-- Condition: request path equals `/api/search`, **or** request path starts with `/api/v1/`
-- Limit: proposed 300 requests per 60 seconds, fixed window, keyed by IP address (the spec's general `/api/v1` limit; mobile carriers put many users behind one IP, and the app's library and title screens call several routes per screen). This also loosens `/api/search` from 60. The number owes your approval before you apply it.
+- Condition: request path starts with `/api/v1/` (the old `/api/search` condition matches nothing since spec 0038)
+- Limit: proposed 300 requests per 60 seconds, fixed window, keyed by IP address (the spec's general `/api/v1` limit; mobile carriers put many users behind one IP, and the app's library and title screens call several routes per screen). The number owes your approval before you apply it.
 - Action: respond `429`; the app reads it as `rate_limited`.
 - Rename the rule `Rate limit api` so its name matches its reach.
 
 Set it in the Vercel dashboard (Firewall, the existing rule, Edit), then check it with `vercel firewall overview` (still one active custom rule) and a burst against `/api/v1/config` from one address. Record the checked date here. Spec 0035's Rate limits section records this single rule as the Hobby form of its three rule table.
 
-**Website off, API on**. Decided on 2026-11-21: the owner uses only the mobile app, so the website is switched off to keep the Hobby limits, and `/api/v1` keeps serving the app. The rule denies (`403`, no function runs) every path except these: anything under `/api/` and `/_next/`, plus `/privacy`, `/terms`, `/robots.txt`, `/favicon.ico`, `/tmdb-logo.svg` and `/igdb-logo.svg`. `robots.txt` disallows everything on every deployment (`app/robots.ts`), so crawlers read that and stop.
+**Website off, API on** (2026-11-21 until spec 0038). The old website pages are gone since spec 0038: the server has only `/`, `/privacy`, `/terms`, `/api/v1` and its files, and every other path answers `404` with no function work beyond the 404 page. The repo no longer needs the rule. On Vercel it still sits in the dashboard and would answer `403` on `/`, so if Vercel serves again before M4 shuts it down, remove it first:
 
 ```sh
-vercel firewall rules add "Website off, API on" \
-  --condition '{"type":"path","op":"pre","value":"/api/","neg":true}' \
-  --condition '{"type":"path","op":"pre","value":"/_next/","neg":true}' \
-  --condition '{"type":"path","op":"eq","value":"/privacy","neg":true}' \
-  --condition '{"type":"path","op":"eq","value":"/terms","neg":true}' \
-  --condition '{"type":"path","op":"eq","value":"/robots.txt","neg":true}' \
-  --condition '{"type":"path","op":"eq","value":"/favicon.ico","neg":true}' \
-  --condition '{"type":"path","op":"eq","value":"/tmdb-logo.svg","neg":true}' \
-  --condition '{"type":"path","op":"eq","value":"/igdb-logo.svg","neg":true}' \
-  --action deny --yes
+vercel firewall rules disable "Website off, API on" --yes
 vercel firewall publish --yes
 ```
 
-**When the app link files ship (release step 6).** Universal Links and App Links only verify if Apple's and Google's fetchers can read the two files, and a reset link must reach `/reset-password/app` when the app is missing. Run `pnpm app-links --apple-team-id <TEAMID> --android-sha256 <FINGERPRINT>`, commit `apps/web/public/.well-known/`, then add two conditions to the rule above, `--condition '{"type":"path","op":"pre","value":"/.well-known/","neg":true}'` and `--condition '{"type":"path","op":"eq","value":"/reset-password/app","neg":true}'`, and publish. Check that `curl -sI https://bestats-app.vercel.app/.well-known/apple-app-site-association` answers `200` with `Content-Type: application/json` and no `Set-Cookie`.
+**When the app link files ship (release step 6).** Universal Links and App Links only verify if Apple's and Google's fetchers can read the two files. Run `pnpm app-links --apple-team-id <TEAMID> --android-sha256 <FINGERPRINT>` and commit `apps/web/public/.well-known/`. Check that `curl -sI https://bestats-app.netlify.app/.well-known/apple-app-site-association` answers `200` with `Content-Type: application/json` and no `Set-Cookie`. A reset link opened in a browser without the app now lands on the 404 page (spec 0038, Consequences).
 
-Keep `/privacy` and `/terms` in that allow list: the app's About links to both on the API's origin, and the store listings will link to them too.
-
-Check it: `/movies` answers `403`, while `/privacy` and `/api/v1/lists/tv/trending` (with `X-BeStats-App-Version`) answer `200`. To reopen the website, run `vercel firewall rules disable "Website off, API on" --yes` and `vercel firewall publish --yes`, then restore the production branch of `app/robots.ts` from git history.
+The app's About links to `/privacy` and `/terms` on the API's origin, and the store listings will link to them too.
 
 ## 6. Which IP address Supabase counts (AC-18)
 
@@ -156,7 +125,7 @@ Sign ins run in a Server Action on Vercel, so Supabase may count the visitor's a
 
 **Which knob limits a password sign in.** Not `sign_in_sign_ups`. A password sign in is `POST auth/v1/token?grant_type=password`, and Supabase Auth limits every `/token` grant (password and session refresh alike) with the limiter built from `token_refresh` (150 per five minutes in `config.toml`). `sign_in_sign_ups` limits sign ups, password recovery, OTP and `PUT /user`. Source: `supabase/auth`, `internal/api/token.go` (`limiter := a.limiterOpts.Token`) and `internal/api/apilimiter/apilimiter.go`; the CLI maps `token_refresh` to `GOTRUE_RATE_LIMIT_TOKEN_REFRESH` and `sign_in_sign_ups` to `GOTRUE_RATE_LIMIT_OTP`.
 
-**It is a token bucket, not a five minute block** (`tollbooth.NewLimiter(rate/(60*5)).SetBurst(30)`). Each address starts with 30 tries and gets one back every 300/150 = 2 seconds. So a `429` turns back into `400` within seconds, and a drained bucket refills fully in about a minute. Session refreshes made by the proxy on Vercel draw on the same buckets as sign ins.
+**It is a token bucket, not a five minute block** (`tollbooth.NewLimiter(rate/(60*5)).SetBurst(30)`). Each address starts with 30 tries and gets one back every 300/150 = 2 seconds. So a `429` turns back into `400` within seconds, and a drained bucket refills fully in about a minute.
 
 **Finding (2026-10-04): Supabase counts Vercel's addresses, not the visitor's.** How it was measured, from one network:
 
@@ -189,11 +158,11 @@ There are no automatic backups on Free. If losing data would hurt, revisit the p
 ## 9. Before and after a release
 
 1. Before: run `pnpm tmdb:live` and `pnpm igdb:live` to confirm TMDB and IGDB answer with your credentials.
-2. After the deploy: open `https://bestats-app.vercel.app/sitemap.xml`. It should list `/movies`, `/shows`, `/games`, the fifteen list pages, `/privacy`, `/terms`, then a few hundred movie and show pages and up to 200 game pages. A sitemap with only the static routes means TMDB failed at build time, and one with no `/games/{id}` entries means IGDB did: redeploy from Vercel.
-3. Check `https://bestats-app.vercel.app/robots.txt` allows crawling and names the sitemap.
+2. After the deploy: open `/sitemap.xml` on the production origin. It should list exactly `/`, `/privacy` and `/terms` (spec 0038, AC-7); an empty one means the build saw no production context or no site URL.
+3. Check `/robots.txt` allows `/`, disallows `/api/` and names the sitemap.
 4. Once, submit the sitemap in Google Search Console (add the origin as a URL prefix property, verify it, then Sitemaps, `sitemap.xml`).
 
-Checked on 2026-10-04: `robots.txt` allows crawling and names the sitemap, `/movies/550` carries a canonical on the production origin, and the sitemap lists 402 URLs (398 titles). The Search Console submission is still yours to do.
+Checked on 2026-10-04, before spec 0038 shrank the sitemap to three pages: `robots.txt` allowed crawling and named the sitemap. Steps 2 and 3 are owed again on the next production deploy. The Search Console submission is still yours to do.
 
 Moved on 2026-11-18: production moved from the Vercel-assigned alias to `https://bestats-app.vercel.app` (`bestats.vercel.app` belongs to another account). The 2026-10-04 checks above ran against the old alias. On 2026-11-18 steps 2 and 3 passed on the new origin (412 sitemap URLs, canonical and `og:url` on `/movies/550`), and the old alias was then removed from the project and answers 404. Adding the new origin as its own Search Console property is still yours to do.
 
@@ -248,13 +217,13 @@ Netlify serves the same build as Vercel, so the phone app keeps working when one
 
 **While Netlify is primary** (since 2026-11-25, Vercel's account blocked), `apps/web/vercel.json` sets `"git": { "deploymentEnabled": false }`, so a push or pull request builds nothing on Vercel and shows no failing Vercel check. To switch back to Vercel, remove that block and its test in `deploy-config.test.ts` in one PR; the merge to `main` then deploys production again.
 
-**What the repo holds.** `apps/web/netlify.toml` sets the build command and Node 22, rate limits `/api/*`, and turns the website off. `deploy-config.test.ts` pins all of it, and fails when a new top-level route under `app/` is neither denied there nor on the allow list.
+**What the repo holds.** `apps/web/netlify.toml` sets the build command and Node 22, and rate limits `/api/*` with its only rule. `deploy-config.test.ts` pins all of it. The website off deny rules and `public/403.html` went with the old pages (spec 0038).
 
 **The Free plan's limits** (read on 2026-11-25):
 - 300 credits a month as a hard cap. When they run out, the site pauses until the next cycle.
 - A production deploy costs 15 credits, so about 20 deploys a month at most, less what requests (2 credits per 10,000) and compute (10 per GB-hour) use. Failed deploys and rollbacks cost nothing.
 - Functions run in Ohio. Every Supabase call crosses the Atlantic, so screens are slower than on Vercel `fra1`. `/privacy` says so through Netlify's line in `PROCESSORS`.
-- No AI bot ruleset and no dashboard firewall rules. The `403` rules and `robots.txt` already stop page renders.
+- No AI bot ruleset and no dashboard firewall rules. The site has only three prerendered pages, so a crawler costs little.
 
 ### Set up the site (once)
 
@@ -273,14 +242,12 @@ Netlify serves the same build as Vercel, so the phone app keeps working when one
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the project's publishable key |
    | `TMDB_READ_ACCESS_TOKEN` | your TMDB read token (mark it secret) |
    | `NEXT_PUBLIC_SITE_URL` | `https://bestats-app.netlify.app`, no trailing slash |
-   | `NEXT_PUBLIC_AUTH_EMAIL_DELIVERY` | `off` |
-   | `WEBSITE_OFF` | `on` |
    | `IGDB_CLIENT_ID` | your Twitch app's client id (mark it secret) |
    | `IGDB_CLIENT_SECRET` | your Twitch app's client secret (mark it secret) |
 
-   The rules from section 4 apply: no service role key, secret key or database password, and no `NEXT_PUBLIC_` prefix on the TMDB or IGDB values. Don't set `VERCEL_ENV`, so the build is never indexable.
+   The rules from section 4 apply: no service role key, secret key or database password, and no `NEXT_PUBLIC_` prefix on the TMDB or IGDB values. Netlify sets `CONTEXT=production` on the production build itself, which lets crawlers read the three pages (spec 0038); never set `CONTEXT` or `VERCEL_ENV` by hand. If the site still holds `WEBSITE_OFF` or `NEXT_PUBLIC_AUTH_EMAIL_DELIVERY` from before spec 0038, remove them; nothing reads them.
 6. Project configuration, Access & security, Visitor access: a new project sits behind **Netlify team login** for all deploys, so every path, `/api/v1` included, answers `401` with a login page. Set it to non-production deploys only (the API's `sso_login_context` is `non_production`). Password protection stays off.
-7. Push the redirect URLs: run `pnpm exec supabase config push` (section 3). The diff should show only the two `bestats-app.netlify.app` entries in `additional_redirect_urls`, besides the accepted differences in section 3. Pushed on 2026-11-25. While the website is off, `/auth/*` answers `403` on Netlify as it does on Vercel, so the callback entry waits for the day sign in on the web comes back; today's app flows never redirect there.
+7. Push the redirect URLs: run `pnpm exec supabase config push` (section 3). The diff should show only the two `bestats-app.netlify.app` entries in `additional_redirect_urls`, besides the accepted differences in section 3. Pushed on 2026-11-25. `/auth/callback` is gone since spec 0038 and answers `404`; today's app flows never redirect there, and M4 removes the entry.
 8. Optional: complete the appendix of Netlify's DPA (`https://www.netlify.com/pdf/netlify-dpa.pdf`) and email it to Netlify. Once that's done, Netlify's transfer line in `PROCESSORS` may name the EU Standard Contractual Clauses, the same way Vercel's does. Bump `LEGAL_LAST_UPDATED` with that change.
 
 ### Deploy (by hand)
@@ -295,8 +262,8 @@ A deploy that merged a migration still follows section 2: push the migration bef
 
 The `X-BeStats-App-Version` value below is `MIN_APP_VERSION` from `packages/core/src/api/v1/version.ts`.
 
-1. Website off: `curl -sI https://bestats-app.netlify.app/movies` answers `403`, and so do `/`, `/sign-in` and `/sitemap.xml`. So do private pages such as `/watchlist` and a malformed `/movies/abc`, with no `Location` header. The Next.js proxy runs as a Netlify edge function before the `netlify.toml` rules, so with `WEBSITE_OFF=on` it answers `403` itself; without the variable, private pages answer `307` to `/sign-in` instead. Each page request still costs one edge invocation.
-2. API on: `curl -s https://bestats-app.netlify.app/api/v1/config -H "X-BeStats-App-Version: <version>"` answers `200` with the app config. `/privacy`, `/terms` and `/robots.txt` answer `200`, and `robots.txt` disallows everything.
+1. Pages: `curl -sI https://bestats-app.netlify.app/` answers `200`, and so do `/privacy`, `/terms`, `/robots.txt` and `/sitemap.xml`. Old pages such as `/movies`, `/sign-in` and `/watchlist` answer `404`, with no `Set-Cookie` on any answer. `robots.txt` allows the pages, disallows `/api/` and names the sitemap, which lists the three pages (spec 0038).
+2. API on: `curl -s https://bestats-app.netlify.app/api/v1/config -H "X-BeStats-App-Version: <version>"` answers `200` with the app config.
 3. Country: `curl -s https://bestats-app.netlify.app/api/v1/movies/550/extras -H "X-BeStats-App-Version: <version>"` lists your own country's watch providers. If it always lists the United States, Netlify sends no `x-country`, so report it.
 4. Rate limit: send about 310 quick requests to `/api/v1/config` from one address. The last ones answer `429`, and a minute later every `/api` route answers again. If any `/api` route fails while unthrottled (a `404`, or a loop), the self rewrite broke it: delete the rate limit rule from `netlify.toml` together with its test, redeploy, and note it here.
 5. Private answers stay private: `curl -sI` on a `me` route with a bearer token shows `cache-control: private, no-store` and no CDN cache hit in `cache-status`.
@@ -310,12 +277,9 @@ The app reads its API origin from `EXPO_PUBLIC_API_BASE_URL`, baked in at build 
 
 The app's About links to `/privacy` and `/terms` on the same origin, so they follow the switch. App links (Universal Links, App Links and the reset link) stay bound to `bestats-app.vercel.app` (section 5), so they don't work while Vercel is paused. Production sends no email, so no reset link is affected today.
 
-Checked on 2026-11-25, first deploy (`6b06b21d414f59539972129d`):
-1. `/`, `/movies`, `/movies/550`, `/shows`, `/games`, `/search`, `/sign-in`, `/showcase`, `/auth/callback`, `/sitemap.xml` and `/opengraph-image` answered `403` with the static body. `/watchlist` and `/account` answered `307` to `/sign-in` (see check 1).
-2. `/api/v1/config` answered `200` (`{"minAppVersion":"1.0.0","apiVersion":1}`), and version `0.0.1` got `426`. `/privacy`, `/terms`, `/robots.txt`, the favicon and both logos answered `200`; `robots.txt` disallows everything, and `/privacy` names Ohio for Netlify.
+Checked on 2026-11-25, first deploy (`6b06b21d414f59539972129d`). Check 1 predates spec 0038 and is owed again on the next deploy; the API checks still stand:
+2. `/api/v1/config` answered `200` (`{"minAppVersion":"1.0.0","apiVersion":1}`), and version `0.0.1` got `426`. `/privacy`, `/terms`, `/robots.txt`, the favicon and both logos answered `200`, and `/privacy` names Ohio for Netlify.
 3. `/api/v1/movies/550/extras` named Poland from Netlify's own country header; a client sent `x-country: DE` was ignored.
 4. After about 320 requests in a minute, `/api` answered `429`; a minute later it answered again. Cached answers (`/api/v1/config`) still came from the CDN while limited.
 5. `/api/v1/me/library` with no token answered `401` with `cache-control: private,no-store`. The extras answer was `private,max-age=300` with a CDN bypass.
-
-Rechecked on 2026-11-25 with `WEBSITE_OFF=on` (deploy `6b06c6969baedb2e3243feab`): `/watchlist`, `/account`, `/up-next` and `/movies/abc` answered `403` with the static body and no `Location`; `/`, `/movies`, `/sign-in`, `/sitemap.xml` and `/opengraph-image` still answered `403`; `/privacy`, `/terms`, `/robots.txt`, the favicon, the logos and `/api/v1/config` answered `200`, and a `me` route with no token `401`. An earlier build that rewrote to `/403.html` answered `200` on Netlify and was rolled back.
 

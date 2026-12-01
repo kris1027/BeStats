@@ -1,14 +1,4 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
-
-/*
- * `legal-page:` applies on the pages `LegalDocument` marks with
- * `data-legal-page` (/privacy, /terms). The app links to them while the rest
- * of the website answers 403, so the navbar shrinks to the wordmark there
- * without reading the path (prompts/legal-pages-app-ready.md).
- */
-@custom-variant legal-page (body:has([data-legal-page]) &);
 
 /*
  * One palette, no light theme, no `.dark` variant (spec 0004, AC-1).
@@ -559,8 +549,8 @@
 /*
  * The page background's layers (prompts/warm-page-background.md), in paint
  * order: the warm gradient, three soft blobs, the pinstripe, the wash, the
- * vignette and the grain. All of them are in the prerendered HTML, so the
- * still layer is the first paint; `PageBackgroundMotion` only moves them.
+ * vignette and the grain. All of them are in the prerendered HTML and none
+ * of them moves (spec 0038, AC-5).
  */
 @utility page-gradient {
   background: linear-gradient(

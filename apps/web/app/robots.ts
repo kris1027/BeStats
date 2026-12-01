@@ -1,17 +1,22 @@
 import type { MetadataRoute } from "next";
 
+import { isIndexableDeployment, siteUrl } from "@/lib/seo/site";
+
 /**
- * `/robots.txt` (spec 0016, AC-5; prompts/web-off-keep-api.md).
+ * `/robots.txt` (spec 0038, AC-7; `lib/seo/AGENTS.md`, Rules).
  *
- * Every deployment, production included, shuts crawlers out and names no
- * sitemap. Since 2026-11-21 the website is off: a Vercel Firewall rule answers
- * `403` to every page except `/api/`, `/privacy`, `/terms` and this file, so
- * crawler renders can no longer spend the Hobby plan's Active CPU
- * (docs/deploy.md, section 5) while `/api/v1` keeps serving the mobile app.
- * This file stays reachable so crawlers read the disallow and stop asking.
- * Reopening the website restores the production branch from git history
- * together with `CRAWL_BUDGET_DISALLOW` (`lib/seo/crawl.ts`).
+ * The production deployment lets crawlers read the three pages, keeps them off
+ * the API, and names the sitemap. Every other deployment (a preview, a local
+ * run, a build with no site URL) shuts them out, so a second origin never
+ * competes with the real site. Prerendered, so the build decides the branch.
  */
 export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: "*", disallow: "/" } };
+  const origin = siteUrl();
+  if (!isIndexableDeployment() || origin === null) {
+    return { rules: { userAgent: "*", disallow: "/" } };
+  }
+  return {
+    rules: { userAgent: "*", allow: "/", disallow: "/api/" },
+    sitemap: `${origin}/sitemap.xml`,
+  };
 }

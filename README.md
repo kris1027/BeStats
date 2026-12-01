@@ -34,7 +34,7 @@ BeStats is a tracker for TV shows, movies and games, inspired by TV Time, as a w
 TMDB supplies movie and TV metadata, IGDB supplies game metadata, and Supabase stores accounts and your private data, so both apps show the same library. The stack and product rules live in [AGENTS.md](AGENTS.md); installed versions live in each `package.json`.
 
 > [!NOTE]
-> The website is paused since 2026-11-21 to stay within the free hosting plans: its pages answer `403`, while the API, `/privacy` and `/terms` stay up and the mobile app works as usual. [Deployment](#deployment) explains how to switch it back on.
+> BeStats is a mobile app. The web app serves its API (`/api/v1`) plus three small pages: a home page about the app, `/privacy` and `/terms`.
 
 ## What it does
 
@@ -139,7 +139,7 @@ pnpm dev:docker
 
 This runs the Next.js development server against the local Supabase stack, starting the stack first if it is not running. It sets the local URL, the publishable key and a site URL of `http://localhost:3000` for this process only, and those win over `.env.local`; everything else, such as the TMDB and IGDB credentials, still comes from `.env.local`. A port other than 3000 is refused, because the local auth redirect allow list in `supabase/config.toml` only covers that origin.
 
-Open [localhost:3000](http://localhost:3000): `/` redirects to `/shows`; movies are at `/movies` and games at `/games`, and `/showcase` shows the UI components and their states. The API answers at `http://localhost:3000/api/v1`.
+Open [localhost:3000](http://localhost:3000) for the home page; `/privacy` and `/terms` are the other two pages. The API answers at `http://localhost:3000/api/v1`.
 
 ### Run the mobile app
 
@@ -230,7 +230,7 @@ The live checks read their credentials from the environment or `apps/web/.env.lo
 
 ## Deployment
 
-Since 2026-11-25 Netlify is the primary host for the web app and its API, at [bestats-app.netlify.app](https://bestats-app.netlify.app), on the Free plan, with functions in Ohio. It builds only when you deploy by hand (each production deploy costs 15 of the 300 monthly credits), and `apps/web/netlify.toml` holds the build, the `/api` rate limit and the website off rules. Vercel stays as the fallback at [bestats-app.vercel.app](https://bestats-app.vercel.app), in Frankfurt (`fra1`) next to the Supabase project in `eu-central-1`; its Git deployments are off while Netlify serves. The phone app picks its host through `EXPO_PUBLIC_API_BASE_URL`. Schema and auth settings reach the cloud only from this repo, through `supabase db push --remote` and `supabase config push` (Supabase CLI v3 needs `--remote` to target the cloud). The runbook, including the firewall rules and the Netlify setup, is [docs/deploy.md](docs/deploy.md). While the website is paused, the `WEBSITE_OFF=on` variable turns its pages off on Netlify and a firewall rule does on Vercel; sections 5 and 13 of the runbook switch it back on. The app is not in the App Store yet; EAS builds and store release are planned in [spec 0033](docs/specs/0033-mobile-app-expo/index.md).
+Since 2026-11-25 Netlify is the primary host for the web app and its API, at [bestats-app.netlify.app](https://bestats-app.netlify.app), on the Free plan, with functions in Ohio. It builds only when you deploy by hand (each production deploy costs 15 of the 300 monthly credits), and `apps/web/netlify.toml` holds the build and the `/api` rate limit. Vercel stays as the fallback at [bestats-app.vercel.app](https://bestats-app.vercel.app), in Frankfurt (`fra1`) next to the Supabase project in `eu-central-1`; its Git deployments are off while Netlify serves. The phone app picks its host through `EXPO_PUBLIC_API_BASE_URL`. Schema and auth settings reach the cloud only from this repo, through `supabase db push --remote` and `supabase config push` (Supabase CLI v3 needs `--remote` to target the cloud). The runbook, including the firewall rules and the Netlify setup, is [docs/deploy.md](docs/deploy.md). The app is not in the App Store yet; EAS builds and store release are planned in [spec 0033](docs/specs/0033-mobile-app-expo/index.md).
 
 ## Repository map
 
@@ -243,7 +243,6 @@ Since 2026-11-25 Netlify is the primary host for the web app and its API, at [be
 | [apps/web/lib/igdb/](apps/web/lib/igdb/) | Server only IGDB access, token handling, catalog filter and fixtures. |
 | [apps/web/lib/supabase/](apps/web/lib/supabase/) | Browser and server clients, plus the generated database types. |
 | [apps/web/lib/](apps/web/lib/) | Auth, tracking, rating and library rules, SEO, legal facts and helpers. |
-| [apps/web/proxy.ts](apps/web/proxy.ts) | Request middleware: session refresh, early 404s and the website off `403`. |
 | [packages/core/](packages/core/) | `@bestats/core`: the pure rules, API shapes, messages and colour tokens both apps share. |
 | [supabase/](supabase/) | Local configuration, declarative schemas, migrations, seed and database tests. |
 | [scripts/](scripts/) | The local dev stack, the local API checks and the database type check. |

@@ -123,8 +123,8 @@ describe("the service role boundary", () => {
     expect(scannedPaths().length).toBeGreaterThan(5);
   });
 
-  it("scans the request-facing root files, proxy.ts above all", () => {
-    expect(scannedPaths()).toContain(`${WEB}/proxy.ts`);
+  it("scans the request-facing root files, next.config.ts above all", () => {
+    expect(scannedPaths()).toContain(`${WEB}/next.config.ts`);
   });
 
   it("scans the committed example env file", () => {
@@ -232,5 +232,33 @@ describe("the removed games flag", () => {
       readWorkspaceFile(path).includes(GAMES_FLAG),
     );
     expect(named).toEqual([]);
+  });
+});
+
+/**
+ * covers: spec 0038, AC-9
+ *
+ * The web keeps one auth path, the bearer token on `/api/v1`. The cookie
+ * session (the `@supabase/ssr` server and browser clients, the proxy that
+ * refreshed it) went with the old pages, and this fails if any source file
+ * imports it again, so no response can start setting a session cookie.
+ */
+describe("the removed cookie session", () => {
+  const COOKIE_MODULES = [
+    "@supabase/ssr",
+    "@/lib/supabase/server",
+    "@/lib/supabase/client",
+  ];
+
+  it("is imported by no source file", () => {
+    const importing = scannedPaths().filter((path) => {
+      const source = readWorkspaceFile(path);
+      return COOKIE_MODULES.some(
+        (module) =>
+          source.includes(`from "${module}"`) ||
+          source.includes(`import("${module}")`),
+      );
+    });
+    expect(importing).toEqual([]);
   });
 });

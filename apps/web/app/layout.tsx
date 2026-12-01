@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import { Suspense } from "react";
 
-import { AccountSlot } from "@/components/layout/account-slot";
-import { AccountSlotSkeleton } from "@/components/layout/account-slot-skeleton";
-import { Navbar } from "@/components/layout/navbar";
 import { PageBackground } from "@/components/layout/page-background";
 import { SiteFooter } from "@/components/layout/site-footer";
-import { Toaster } from "@/components/ui/sonner";
-import { SITE_NAME, shareMetadata } from "@/lib/seo/metadata";
+import { SiteHeader } from "@/components/layout/site-header";
+import { APP_PITCH, SITE_NAME, shareMetadata } from "@/lib/seo/metadata";
 import { siteUrl } from "@/lib/seo/site";
 import "./globals.css";
 
@@ -33,11 +29,10 @@ const origin = siteUrl();
  * The defaults every page starts from (spec 0016, AC-3, AC-20).
  *
  * `metadataBase` is set only when the site URL is valid, so a missing value
- * never fails the build. The default `openGraph` and `twitter` are what the
- * private and auth pages share as, since they set none of their own; every
- * public catalog page sets its own through `catalogMetadata()`, because the
- * merge is shallow and nested fields are replaced, not combined. Without
- * their own title and description, Next fills both cards from the page's.
+ * never fails the build. The description is the pitch the home page shows
+ * (spec 0038, AC-12). The legal pages set their own share fields through
+ * `pageMetadata()`, because the merge is shallow and nested fields are
+ * replaced, not combined.
  */
 export const metadata: Metadata = {
   metadataBase: origin === null ? undefined : new URL(origin),
@@ -45,71 +40,30 @@ export const metadata: Metadata = {
     default: SITE_NAME,
     template: `%s · ${SITE_NAME}`,
   },
-  description:
-    "Track the movies and TV shows you watch. Discover titles, keep a watchlist, and rate every episode.",
+  description: APP_PITCH,
   ...shareMetadata({}),
 };
 
 /**
- * The application shell: the navbar, a single main region, and the footer.
+ * The shell of the three pages and the 404 (spec 0038, AC-4, AC-5): the slim
+ * header, one main region and the footer, over the still page background.
  *
- * There is no scroll padding. The navbar scrolls away with the page rather
- * than sticking, so nothing covers an anchored heading, and padding sized for
- * a bar that is no longer there would only push the heading down.
- *
- * Everything here is a Server Component. The only client boundaries in the
- * shell are the media type tabs and the menu sheet, neither of which reads a
- * server dynamic API, so routes still prerender under `cacheComponents`
- * (spec 0004, AC-18).
- *
- * `SiteFooter` carries TMDB's attribution and the legal links on every route
- * (spec 0017, AC-1). It reads no request state, so it stays in the static
- * shell, and `<main>` keeps `flex-1` so a short page pushes it to the bottom.
- *
- * `Toaster` is the Sonner region the tracking controls report failed saves
- * through (spec 0007). It is a client boundary that reads no request state, so
- * it costs no route its static shell.
- *
- * `PageBackground` paints behind everything on every route
- * (prompts/warm-page-background.md). Its only client piece moves the layers
- * the server rendered and reads no request state, so it costs no route its
- * static shell either.
- *
- * `AccountSlot` is the one exception, and a Suspense boundary around each of
- * its two instances, one per navbar layout, is what contains it (spec 0005,
- * AC-14; spec 0008). It reads the session, which is request scoped; without
- * the boundary that would make every route dynamic and cost `/shows` and
- * `/movies` their prerendered static shells. Inside each, only the account
- * control waits. Nothing else in this tree may read a cookie, a header
- * or a Supabase client, and `app/layout.test.ts` fails if it does.
+ * Everything here is a Server Component that reads no cookie, header or
+ * session, so every page prerenders whole and ships no client code of its own
+ * (`app/no-client-components.test.ts`). `SiteFooter` carries TMDB's and
+ * IGDB's attribution on every page (spec 0017, AC-1; AGENTS.md section 12),
+ * and `<main>` keeps `flex-1` so a short page pushes it to the bottom.
  */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} h-full`}>
       <body className="flex min-h-full flex-col antialiased">
         <PageBackground />
-        {/*
-         * Each fallback is the footprint of the control that arrives at that
-         * width (`AccountSlotSkeleton`), so the bar does not resize when the
-         * real control streams in.
-         */}
-        <Navbar
-          mobileAccountSlot={
-            <Suspense fallback={<AccountSlotSkeleton variant="mobile" />}>
-              <AccountSlot variant="mobile" />
-            </Suspense>
-          }
-          desktopAccountSlot={
-            <Suspense fallback={<AccountSlotSkeleton variant="desktop" />}>
-              <AccountSlot variant="desktop" />
-            </Suspense>
-          }
-        />
-        <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col px-4 py-8 md:py-12">
+        <SiteHeader />
+        <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-8 md:py-12">
           {children}
         </main>
         <SiteFooter />
-        <Toaster />
       </body>
     </html>
   );

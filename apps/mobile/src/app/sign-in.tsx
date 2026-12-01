@@ -27,11 +27,11 @@ import { getSupabase } from "@/lib/supabase";
 
 /**
  * Email and password sign in (spec 0033, AC-11; child 0036), straight to
- * Supabase Auth with the same rules (`signInSchema`) and copy as the web.
+ * Supabase Auth with the rules (`signInSchema`) and copy the old web page used.
  * The password never passes through BeStats' own server. Forgot password
  * shows only while the build can send email
- * (`EXPO_PUBLIC_AUTH_EMAIL_DELIVERY`), exactly as on the web, and a finished
- * reset arrives with core's `?notice=` value, the web's sign in notice
+ * (`EXPO_PUBLIC_AUTH_EMAIL_DELIVERY`), and a finished reset arrives with
+ * core's `?notice=` value, the notice the old web sign in page shared
  * (prompts/mobile-deep-links.md, decisions 6 and 8).
  *
  * It opens as a modal over the tabs, so signing in closes it and leaves you

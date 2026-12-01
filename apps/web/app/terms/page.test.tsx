@@ -112,24 +112,27 @@ describe("/terms", () => {
     const text = (container.textContent ?? "").replace(/\s+/g, " ");
 
     expect(text).toContain(
-      "delete your account yourself under Account, on the website or in the app",
+      "delete your account yourself under Account in the app",
     );
     expect(text).toContain("Deletion is immediate and cannot be undone");
     expect(text).toContain("The BeStats app for iPhone and Android");
     expect(text).toContain("It may download updates to itself automatically");
   });
 
-  it("opens with the app, the website and games (prompts/legal-pages-app-ready.md)", () => {
+  it("opens with the app, the information website and games (spec 0038, AC-10)", () => {
     const { container } = render(<TermsPage />);
     const text = (container.textContent ?? "").replace(/\s+/g, " ");
 
     expect(text).toContain(
-      "BeStats is a free app for iPhone and Android, with a website, for tracking the movies, TV shows and games you watch and play, run by",
+      "BeStats is a free app for iPhone and Android, with an information website, for tracking the movies, TV shows and games you watch and play, run by",
     );
-    expect(container.querySelector("[data-legal-page]")).not.toBeNull();
+    expect(text).toContain("You can’t sign in or manage an account there.");
+    expect(text).not.toMatch(
+      /JavaScript|cookies enabled|web browser|on the website or in the app/i,
+    );
   });
 
-  it("builds its metadata through catalogMetadata (AC-12)", () => {
+  it("builds its metadata through pageMetadata (AC-12)", () => {
     expect(metadata.title).toBe("Terms of Service");
     expect(metadata.description).toBe(
       "The rules for using BeStats, a free app and website for tracking movies, TV shows and games.",
