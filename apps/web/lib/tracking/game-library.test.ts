@@ -29,8 +29,7 @@ const createClient = vi.fn(async () => ({
     (builder().from as (...a: unknown[]) => unknown)(...args),
 }));
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/supabase/server", () => ({ createClient }));
-/** The client function the loaders take, as the web passes `createClient`. */
+/** The client function the loaders take, as a `/api/v1` route passes its bearer client. */
 const getClient = createClient as never;
 vi.mock("@/lib/tmdb", () => ({ TmdbError: class extends Error {} }));
 

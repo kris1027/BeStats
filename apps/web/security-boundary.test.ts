@@ -234,3 +234,31 @@ describe("the removed games flag", () => {
     expect(named).toEqual([]);
   });
 });
+
+/**
+ * covers: spec 0038, AC-9
+ *
+ * The web keeps one auth path, the bearer token on `/api/v1`. The cookie
+ * session (the `@supabase/ssr` server and browser clients, the proxy that
+ * refreshed it) went with the old pages, and this fails if any source file
+ * imports it again, so no response can start setting a session cookie.
+ */
+describe("the removed cookie session", () => {
+  const COOKIE_MODULES = [
+    "@supabase/ssr",
+    "@/lib/supabase/server",
+    "@/lib/supabase/client",
+  ];
+
+  it("is imported by no source file", () => {
+    const importing = scannedPaths().filter((path) => {
+      const source = readWorkspaceFile(path);
+      return COOKIE_MODULES.some(
+        (module) =>
+          source.includes(`from "${module}"`) ||
+          source.includes(`import("${module}")`),
+      );
+    });
+    expect(importing).toEqual([]);
+  });
+});

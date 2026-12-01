@@ -257,10 +257,6 @@ describe(".env.example", () => {
     .filter((line) => /^[A-Z_]+=/.test(line))
     .map((line) => line.split("=")[0]);
 
-  it("documents the email delivery flag, off by default", () => {
-    expect(example).toMatch(/^NEXT_PUBLIC_AUTH_EMAIL_DELIVERY=off$/m);
-  });
-
   it("lists every variable Vercel's Production environment holds", () => {
     expect(assigned).toEqual(
       expect.arrayContaining([
@@ -268,7 +264,6 @@ describe(".env.example", () => {
         "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
         "TMDB_READ_ACCESS_TOKEN",
         "NEXT_PUBLIC_SITE_URL",
-        "NEXT_PUBLIC_AUTH_EMAIL_DELIVERY",
       ]),
     );
   });

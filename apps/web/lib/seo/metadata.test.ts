@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { catalogMetadata, landingMetadata } from "./metadata";
+import { catalogMetadata } from "./metadata";
 
 /**
  * covers: spec 0016, AC-3, AC-10, AC-11, AC-17
@@ -108,40 +108,6 @@ describe("catalogMetadata (AC-10)", () => {
 
       expect(metadata.openGraph?.images).toBeUndefined();
       expect(metadata.twitter?.images).toBeUndefined();
-    });
-  });
-});
-
-describe("landingMetadata (AC-17)", () => {
-  it("declares the page's own canonical with the site card", () => {
-    vi.stubEnv("NEXT_PUBLIC_SITE_URL", ORIGIN);
-
-    const metadata = landingMetadata({
-      title: "Movies",
-      description: "Browse",
-      path: "/movies?page=3",
-    });
-
-    expect(metadata.alternates).toEqual({
-      canonical: `${ORIGIN}/movies?page=3`,
-    });
-    expect(metadata.robots).toBeUndefined();
-    expect(metadata.openGraph?.images).toEqual([`${ORIGIN}/opengraph-image`]);
-  });
-
-  it("is noindex with no canonical when the page shows no results", () => {
-    vi.stubEnv("NEXT_PUBLIC_SITE_URL", ORIGIN);
-
-    expect(
-      landingMetadata({
-        title: "Movies",
-        description: "Browse",
-        path: null,
-      }),
-    ).toEqual({
-      title: "Movies",
-      description: "Browse",
-      robots: { index: false },
     });
   });
 });

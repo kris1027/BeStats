@@ -13,11 +13,6 @@ const WORKSPACE_ROOT = join(__dirname, "..", "..");
  * as a migration across finished pages (spec 0002, AC-4). Every route from here
  * on must be prerenderable or explicitly opt out with `export const instant =
  * false`, and every cached read calls `cacheLife` inside its own scope.
- *
- * TMDB serves every poster, backdrop, profile and still the app renders, and
- * IGDB every game cover; `lib/tmdb` and `lib/igdb` build those URLs from the
- * hardcoded `TMDB_IMAGE_BASE` and `IGDB_IMAGE_BASE` (spec 0002, AC-20; spec
- * 0025, AC-11), so the image config below needs no remote host of its own.
  */
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -48,24 +43,14 @@ const nextConfig: NextConfig = {
     ];
   },
   /**
-   * A custom loader points every `next/image` at its host's own pre-sized
-   * files, so the browser loads from TMDB's or IGDB's CDN and Vercel's
-   * optimizer, whose Hobby quota a catalog this size outgrows, never runs
-   * (prompts/tmdb-image-loader.md). One file sizes both hosts through core's `sizeImageUrl`, because Next
-   * takes a single `loaderFile` (spec 0025, AC-11).
-   *
-   * The loader alone leaves `/_next/image` answering anyone who still holds an
-   * old URL, so the optimizer is also given no source of ours to fetch: no
-   * `remotePatterns`, and an empty `localPatterns`, because an absent one allows
-   * every local path (prompts/close-image-optimizer.md). Next still appends
-   * its static import folders (`/_next/static/media/**` and the immutable
-   * one) to any array, which stay harmless only while no code imports an
-   * image file. The image hosts are recorded by `TMDB_IMAGE_BASE` and
-   * `IGDB_IMAGE_BASE` in `packages/core/src/{tmdb/images,igdb/constants}.ts`.
+   * No page uses `next/image` any more: the icon and logos are plain `<img>`
+   * tags (spec 0038), and the mobile app sizes its own image URLs. The
+   * optimizer is still given no source of ours to fetch, so `/_next/image`
+   * cannot be used to make the server fetch for anyone: no `remotePatterns`,
+   * and an empty `localPatterns`, because an absent one allows every local
+   * path (prompts/close-image-optimizer.md).
    */
   images: {
-    loader: "custom",
-    loaderFile: "./lib/images/loader.ts",
     localPatterns: [],
   },
 };

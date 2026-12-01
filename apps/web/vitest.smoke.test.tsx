@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { cn } from "@/lib/utils";
+import { SITE_NAME } from "@/lib/seo/metadata";
 
 /**
  * Proves the jsdom project runs, that its setup file loaded (the
@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  */
 describe("vitest jsdom project", () => {
   it("renders and resolves the @/* alias", () => {
-    render(<div className={cn("a")}>hi</div>);
-    expect(screen.getByText("hi")).toBeInTheDocument();
+    render(<div>{SITE_NAME}</div>);
+    expect(screen.getByText("BeStats")).toBeInTheDocument();
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cn } from "@/lib/utils";
+import { SITE_NAME } from "@/lib/seo/metadata";
 
 /**
  * Proves the node project runs and that the `@/*` alias resolves in it.
@@ -9,6 +9,6 @@ import { cn } from "@/lib/utils";
  */
 describe("vitest node project", () => {
   it("resolves the @/* alias", () => {
-    expect(cn("a", "b")).toBeTypeOf("string");
+    expect(SITE_NAME).toBe("BeStats");
   });
 });

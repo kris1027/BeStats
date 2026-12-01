@@ -115,33 +115,3 @@ export function catalogMetadata({
     ...shareMetadata({ title, description, url, type: ogType, image }),
   };
 }
-
-/**
- * A landing page's metadata (spec 0016, AC-17): the catalog metadata with the
- * site card when the page exists, or `noindex` with no canonical when it does
- * not (an invalid page number, one past the last page, or a failed TMDB read),
- * so neither a "That page doesn't exist" panel nor a retry panel is indexed.
- *
- * @param path The page's own address from its `pageHref`, or null when the
- * page shows no results.
- */
-export function landingMetadata({
-  title,
-  description,
-  path,
-}: {
-  title: string;
-  description: string;
-  path: string | null;
-}): Metadata {
-  if (path === null) {
-    return { title, description, robots: { index: false } };
-  }
-  return catalogMetadata({
-    title,
-    description,
-    path,
-    image: null,
-    ogType: "website",
-  });
-}
