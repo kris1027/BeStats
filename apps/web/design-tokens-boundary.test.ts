@@ -1,4 +1,5 @@
 import { extname } from "node:path";
+import { TOKENS } from "@bestats/core/tokens";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -10,8 +11,8 @@ import {
 /**
  * covers: AC-1, AC-2, AC-3, AC-4
  *
- * Spec 0004's token rules are single direction rules: a colour lives in
- * `globals.css` and nowhere else, the typeface is Inter and nothing else, and
+ * Spec 0004's token rules are single direction rules: a colour lives in one
+ * file and nowhere else (since spec 0039, `packages/core/src/tokens.ts`), the typeface is Inter and nothing else, and
  * the theme has no light/dark split to fall out of sync. Each of them holds
  * perfectly the day it ships and then erodes one hardcoded hex at a time, in
  * whichever component a later feature adds, long after anyone thinks to run
@@ -57,18 +58,17 @@ const EXCLUDED_DIRS = new Set([
 const SCANNED_EXTENSIONS = new Set([".ts", ".tsx", ".css", ".mjs", ".js"]);
 
 /**
- * Paths the colour rule does not apply to: this file, whose own subject is the
- * rule, and `globals.css`, which is the one place a colour value may be
- * written (AGENTS.md, the Tailwind v4 note). The one other exemption is
- * core's `tokens.generated.ts`, a copy `pnpm tokens` writes from
- * `globals.css` for the mobile app; core's `tokens.test.ts` fails if it ever
- * holds anything `globals.css` does not (spec 0034, Design tokens). The
- * script that writes it and its test are exempt too: converting the oklch
- * tokens to sRGB for React Native means parsing oklch and checking the hex it
- * gives (prompts/mobile-web-parity-foundation.md, decision 6).
+ * Paths the colour rule does not apply to: this file, whose own subject is
+ * the rule; `packages/core/src/tokens.ts`, the one hand written home of every
+ * colour (spec 0039, AC-1); the web's `tokens.generated.css`, which
+ * `pnpm tokens` writes from it and core's `tokens.test.ts` keeps equal to
+ * it; and the colour maths in `packages/core/src/color/` with the contrast
+ * suite, which parse and check colour values by their nature.
+ * `globals.css` is not exempt: it holds web behaviour and reads every value
+ * as a variable.
  */
 const EXEMPT_FROM_COLOUR_RULE =
-  /^(apps\/web\/(design-tokens-boundary\.test\.ts|app\/globals\.css)|packages\/core\/(src\/tokens\.generated\.ts|src\/tokens\.test\.ts|scripts\/tokens\.ts))$/;
+  /^(apps\/web\/(design-tokens-boundary\.test\.ts|app\/tokens\.generated\.css)|packages\/core\/src\/(tokens\.ts|tokens-contrast\.test\.ts|color\/[a-z-]+(\.test)?\.ts))$/;
 
 const SOURCE_FILES = workspaceFiles({
   skipDirs: EXCLUDED_DIRS,
@@ -105,44 +105,92 @@ describe("colour boundary (AC-3, AC-4)", () => {
    * current colours would pass the moment someone pastes a seventh, which is
    * the way this rule actually erodes.
    *
-   * Functional notation counts too. `globals.css` already writes one
-   * (`--border`), so a component reaching for `rgb(...)` instead of a hex is a
-   * realistic way past a hex only grep rather than a hypothetical one.
+   * Functional notation counts too. `tokens.ts` already writes one
+   * (`color-border`), so a component reaching for `rgb(...)` instead of a hex
+   * is a realistic way past a hex only grep rather than a hypothetical one.
    */
   const COLOUR_LITERAL =
     /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/gi;
 
-  /**
-   * The showcase deliberately builds a light, non brand swatch as a data URI
-   * so the plate rule has something legible to fail against (AC-5). It is test
-   * fixture artwork living in a development only route, not a product colour.
-   */
-  const ALLOWED = new Map([["apps/web/app/showcase/page.tsx", ["#C8B89A"]]]);
-
-  it("keeps every colour value in globals.css and out of the components", () => {
-    const offenders = SOURCE_FILES.flatMap((path) => {
-      const allowed = ALLOWED.get(path) ?? [];
-      const found = read(path).match(COLOUR_LITERAL) ?? [];
-      const unexpected = found.filter(
-        (value) =>
-          !allowed.some((ok) => ok.toLowerCase() === value.toLowerCase()),
-      );
-      return unexpected.map((value) => `${path}: ${value}`);
-    });
+  it("keeps every colour value in core's tokens and out of everything else", () => {
+    const offenders = SOURCE_FILES.flatMap((path) =>
+      (read(path).match(COLOUR_LITERAL) ?? []).map(
+        (value) => `${path}: ${value}`,
+      ),
+    );
 
     expect(offenders).toEqual([]);
   });
 
   it("declares the product tokens the badges and plates read from", () => {
     for (const token of [
-      "--color-rating-tmdb",
-      "--color-score-personal",
-      "--color-glass-plate-panel",
-      "--blur-glass",
-      "--ring",
+      "color-rating-tmdb",
+      "color-score-personal",
+      "color-glass-plate-panel",
+      "color-ring",
     ]) {
-      expect(GLOBALS_CSS).toContain(token);
+      expect(TOKENS).toHaveProperty(token);
     }
+  });
+
+  /**
+   * The shadcn bare aliases (`--background`, `--ring` and the rest) are gone
+   * (spec 0039, AC-6), so a rule still reading one would resolve to nothing
+   * and drop its colour silently, the focus ring first among them.
+   */
+  it("reads no bare alias in globals.css", () => {
+    const bare =
+      /var\(--(background|foreground|card|card-foreground|popover|popover-foreground|primary|primary-foreground|secondary|secondary-foreground|muted|muted-foreground|accent|accent-foreground|destructive|border|input|ring)\b/g;
+    expect(GLOBALS_CSS.match(bare) ?? []).toEqual([]);
+  });
+});
+
+/**
+ * covers: spec 0039, AC-2. `globals.css` keeps only web behaviour and reads
+ * every value from the generated file, so a `var()` naming a token that was
+ * pruned or renamed in core would resolve to nothing and drop its colour
+ * without any error.
+ */
+describe("generated token CSS (spec 0039, AC-2)", () => {
+  const GENERATED = read("apps/web/app/tokens.generated.css");
+  const withoutComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const defined = (css: string) =>
+    new Set(
+      [...withoutComments(css).matchAll(/--([a-z0-9-]+)\s*:/g)].map(
+        (match) => match[1],
+      ),
+    );
+
+  it("imports the generated tokens right after Tailwind", () => {
+    const imports = [...GLOBALS_CSS.matchAll(/@import\s+"([^"]+)"/g)].map(
+      (match) => match[1],
+    );
+    expect(imports.slice(0, 2)).toEqual([
+      "tailwindcss",
+      "./tokens.generated.css",
+    ]);
+  });
+
+  it("reads no variable that neither file nor next/font defines", () => {
+    const known = new Set([
+      ...defined(GENERATED),
+      ...defined(GLOBALS_CSS),
+      "font-inter",
+    ]);
+    const reads = [
+      ...withoutComments(GLOBALS_CSS).matchAll(/var\(--([a-z0-9-]+)/g),
+    ].map((match) => match[1]);
+    expect(reads.length).toBeGreaterThan(0);
+    expect(reads.filter((name) => !known.has(name))).toEqual([]);
+  });
+
+  it("declares no token value of its own", () => {
+    const own = defined(GLOBALS_CSS);
+    expect(
+      Object.keys(TOKENS).filter(
+        (name) => own.has(name) && !/^frost-/.test(name),
+      ),
+    ).toEqual([]);
   });
 });
 

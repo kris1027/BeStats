@@ -1,32 +1,34 @@
-import { TOKENS, TOKENS_SRGB } from "@bestats/core/tokens.generated";
+import { hexByte } from "@bestats/core/color/oklch";
+import {
+  type ColorTokenName,
+  type FractionTokenName,
+  type LengthTokenName,
+  TOKENS,
+  TOKENS_SRGB,
+} from "@bestats/core/tokens";
 
 /**
- * The web's colour tokens as the CSS variables `src/global.css` points its
- * `@theme` names at (spec 0034, Design tokens). The values come only from
- * `tokens.generated.ts`, the copy `pnpm tokens` writes from the web's
- * `globals.css`, so the app never holds a colour of its own. React Native
- * cannot draw oklch, so the page background's oklch tokens arrive as their
- * sRGB conversion, `TOKENS_SRGB` (prompts/mobile-web-parity-foundation.md,
- * decision 6); `token-vars.test.ts` checks `global.css` names every one.
+ * The colour tokens as the CSS variables `src/global.css` points its
+ * `@theme` names at (spec 0039). The values come only from `tokens.ts` in
+ * core, the one source both apps share, so the app never holds a colour of
+ * its own. React Native cannot draw oklch, so the page background's oklch
+ * tokens arrive as their sRGB conversion, `TOKENS_SRGB`
+ * (prompts/mobile-web-parity-foundation.md, decision 6);
+ * `token-vars.test.ts` checks `global.css` names every one, and no more.
  */
-const COLOUR_VARS = (Object.keys(TOKENS) as (keyof typeof TOKENS)[])
-  .filter((name) => name.startsWith("color-"))
+const COLOUR_VARS = Object.keys(TOKENS)
+  .filter((name): name is ColorTokenName => name.startsWith("color-"))
   .map((name) => [`--bs-${name}`, tokenColor(name)]);
 
 /** One rem in points, the web's 16px root size. */
 const REM = 16;
 
 /**
- * A web length token in points: `0.75rem`, `12px`, or the radius scale's
- * `calc(var(--radius) * 1.8)`, which React Native's CSS engine cannot follow
- * through a variable, so it is worked out here once.
+ * A length token in points: `0.75rem` or `12px`. Core writes the radius
+ * scale as final values (spec 0039), so there is no `calc()` to follow.
  */
-export function lengthToken(name: keyof typeof TOKENS): number {
+export function lengthToken(name: LengthTokenName): number {
   const value: string = TOKENS[name];
-  const calc = /^calc\(var\(--([a-z0-9-]+)\) \* ([\d.]+)\)$/.exec(value);
-  if (calc) {
-    return lengthToken(calc[1] as keyof typeof TOKENS) * Number(calc[2]);
-  }
   const plain = /^([\d.]+)(rem|px)$/.exec(value);
   if (!plain) throw new Error(`${name} is not a length: ${value}`);
   return Number(plain[1]) * (plain[2] === "rem" ? REM : 1);
@@ -38,10 +40,7 @@ export function lengthToken(name: keyof typeof TOKENS): number {
  */
 const RADIUS_VARS = Object.keys(TOKENS)
   .filter((name) => name.startsWith("radius"))
-  .map((name) => [
-    `--bs-${name}`,
-    `${lengthToken(name as keyof typeof TOKENS)}px`,
-  ]);
+  .map((name) => [`--bs-${name}`, `${lengthToken(name as LengthTokenName)}px`]);
 
 /** Every variable `global.css` reads, supplied by the root layout. */
 export const TOKEN_VARS: Record<`--${string}`, string> = Object.fromEntries([
@@ -51,19 +50,19 @@ export const TOKEN_VARS: Record<`--${string}`, string> = Object.fromEntries([
 
 /**
  * A token's raw value, for the few props that take a colour, not a class
- * (such as `placeholderTextColor`). It reads the generated copy so no colour
+ * (such as `placeholderTextColor`). It reads core's tokens so no colour
  * value is ever written in the app (AGENTS.md section 3; Commands and repo
  * facts, the token rule).
  */
-export function tokenColor(name: keyof typeof TOKENS): string {
-  return (TOKENS_SRGB as Record<string, string>)[name] ?? TOKENS[name];
+export function tokenColor(name: ColorTokenName): string {
+  return TOKENS_SRGB[name] ?? TOKENS[name];
 }
 
 /**
  * A percentage token (`frost-panel: 60%`, `page-wash-alpha: 60%`) as a
  * fraction, for the opacities the glass and the background draw at.
  */
-export function fractionToken(name: keyof typeof TOKENS): number {
+export function fractionToken(name: FractionTokenName): number {
   const match = /^([\d.]+)%$/.exec(TOKENS[name]);
   if (!match) throw new Error(`${name} is not a percentage: ${TOKENS[name]}`);
   return Number(match[1]) / 100;
@@ -75,10 +74,7 @@ export function fractionToken(name: keyof typeof TOKENS): number {
  * from the token keeps the app free of colour literals (AGENTS.md, the token
  * rule).
  */
-export function tokenColorAlpha(
-  name: keyof typeof TOKENS,
-  alpha: number,
-): string {
+export function tokenColorAlpha(name: ColorTokenName, alpha: number): string {
   return `${hexColor(name)}${hexByte(unit(alpha) * 255)}`;
 }
 
@@ -90,8 +86,8 @@ export function tokenColorAlpha(
  * page background).
  */
 export function tokenColorOver(
-  base: keyof typeof TOKENS,
-  overlay: keyof typeof TOKENS,
+  base: ColorTokenName,
+  overlay: ColorTokenName,
   alpha: number,
 ): string {
   const under = channels(base);
@@ -107,7 +103,7 @@ export function tokenColorOver(
  * An oklch token with no sRGB copy, or a named colour, fails loudly here
  * rather than drawing a wrong colour.
  */
-function hexColor(name: keyof typeof TOKENS): string {
+function hexColor(name: ColorTokenName): string {
   const hex = tokenColor(name);
   if (!/^#[0-9a-f]{6}$/i.test(hex)) {
     throw new Error(`${name} is not a six digit hex colour: ${hex}`);
@@ -116,7 +112,7 @@ function hexColor(name: keyof typeof TOKENS): string {
 }
 
 /** A token's red, green and blue as 0 to 255. */
-function channels(name: keyof typeof TOKENS): number[] {
+function channels(name: ColorTokenName): number[] {
   const hex = hexColor(name);
   return [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16));
 }
@@ -124,9 +120,4 @@ function channels(name: keyof typeof TOKENS): number[] {
 /** An opacity held to 0 to 1, so a stray value cannot wrap the hex. */
 function unit(alpha: number): number {
   return Math.min(1, Math.max(0, alpha));
-}
-
-/** A 0 to 255 value as two hex digits. */
-function hexByte(value: number): string {
-  return Math.round(value).toString(16).padStart(2, "0");
 }

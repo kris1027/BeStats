@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 
 import { brandMarkSvg, SPLASH_IMAGE_POINTS } from "@bestats/core/brand/mark";
-import { TOKENS } from "@bestats/core/tokens.generated";
+import { TOKENS } from "@bestats/core/tokens";
 import sharp from "sharp";
 
 /**

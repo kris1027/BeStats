@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { TOKENS } from "@bestats/core/tokens";
+
 import {
   fractionToken,
   lengthToken,
@@ -11,22 +13,38 @@ import {
 } from "./token-vars";
 
 /**
- * covers: spec 0034, Design tokens (the app holds no colour of its own)
+ * covers: spec 0039, AC-4 (the app holds no colour of its own)
  *
- * `global.css` names each colour token and `TOKEN_VARS` supplies its value at
- * runtime; a token added on the web must reach both, or a class would point at
- * a variable nobody sets.
+ * `global.css` names each colour and radius token and `TOKEN_VARS` supplies
+ * its value at runtime from core. Both directions fail: a token added in
+ * core with no line here would leave its class unstyled, and a line naming a
+ * token core no longer has would point at a variable nobody sets.
  */
-test("global.css names exactly the colour tokens TOKEN_VARS supplies", () => {
-  const css = readFileSync(join(__dirname, "..", "global.css"), "utf8");
-  const named = [...css.matchAll(/--(color-[a-z0-9-]+): var\(--bs-\1\);/g)].map(
-    (match) => `--bs-${match[1]}`,
+const CSS = readFileSync(join(__dirname, "..", "global.css"), "utf8");
+
+/** The token names `global.css` maps onto a `--bs-` variable. */
+function named(prefix: string): Set<string> {
+  return new Set(
+    [...CSS.matchAll(/--([a-z0-9-]+): var\(--bs-\1\);/g)]
+      .map((match) => match[1])
+      .filter((name) => name.startsWith(prefix)),
   );
-  expect(named.length).toBeGreaterThan(0);
-  const colours = Object.keys(TOKEN_VARS).filter((name) =>
-    name.startsWith("--bs-color-"),
-  );
-  expect(new Set(named)).toEqual(new Set(colours));
+}
+
+/** Core's token names that start with `prefix`. */
+function core(prefix: string): Set<string> {
+  return new Set(Object.keys(TOKENS).filter((name) => name.startsWith(prefix)));
+}
+
+test("global.css names exactly core's colour tokens", () => {
+  expect(core("color-").size).toBeGreaterThan(0);
+  expect(named("color-")).toEqual(core("color-"));
+});
+
+test("TOKEN_VARS supplies a variable for every colour global.css names", () => {
+  for (const name of named("color-")) {
+    expect(TOKEN_VARS[`--bs-${name}`]).toBeDefined();
+  }
 });
 
 test("no oklch value reaches React Native, which cannot draw it", () => {
@@ -35,21 +53,14 @@ test("no oklch value reaches React Native, which cannot draw it", () => {
   }
 });
 
-test("global.css names every radius token TOKEN_VARS supplies", () => {
-  const css = readFileSync(join(__dirname, "..", "global.css"), "utf8");
-  const named = [...css.matchAll(/--(radius[a-z0-9-]*): var\(--bs-\1\);/g)].map(
-    (match) => `--bs-${match[1]}`,
-  );
-  const radii = Object.keys(TOKEN_VARS).filter((name) =>
-    name.startsWith("--bs-radius"),
-  );
-  expect(radii.length).toBeGreaterThan(0);
-  expect(new Set(named)).toEqual(new Set(radii));
+test("global.css names exactly core's radius tokens", () => {
+  expect(core("radius").size).toBeGreaterThan(0);
+  expect(named("radius")).toEqual(core("radius"));
 });
 
-test("the radius scale follows the web's calc() steps", () => {
+test("the radius scale reads as points", () => {
   expect(lengthToken("radius")).toBe(12);
-  expect(lengthToken("radius-2xl")).toBeCloseTo(21.6);
+  expect(lengthToken("radius-xl")).toBeCloseTo(16.8);
   expect(lengthToken("radius-panel")).toBe(24);
   expect(TOKEN_VARS["--bs-radius-panel"]).toBe("24px");
 });

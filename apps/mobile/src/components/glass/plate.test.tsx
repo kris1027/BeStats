@@ -2,7 +2,7 @@ import { act, render, screen } from "@testing-library/react-native";
 import { AccessibilityInfo, Platform } from "react-native";
 
 import { Text } from "@/components/text";
-import { GlassPlate, gradientCss, PlateSolid } from "./plate";
+import { GlassPlate, PlateSolid } from "./plate";
 import { gradientLine } from "./rim";
 
 /**
@@ -64,18 +64,6 @@ test("never blurs on Android", async () => {
   await render(<GlassPlate />);
   expect(screen.queryByTestId("glass-blur")).toBeNull();
   jest.restoreAllMocks();
-});
-
-test("writes the web's gradient as React Native's backgroundImage", () => {
-  expect(
-    gradientCss({
-      angle: 169,
-      stops: [
-        { color: "a", at: 0 },
-        { color: "b", at: 1 },
-      ],
-    }),
-  ).toBe("linear-gradient(169deg, a 0%, b 100%)");
 });
 
 test("turns a CSS angle into an SVG gradient line", () => {

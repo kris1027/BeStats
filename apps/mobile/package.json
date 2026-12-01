@@ -1,6 +1,6 @@
 {
   "name": "@bestats/mobile",
-  "version": "0.0.107",
+  "version": "0.0.108",
   "main": "expo-router/entry",
   "dependencies": {
     "@bestats/core": "workspace:*",
