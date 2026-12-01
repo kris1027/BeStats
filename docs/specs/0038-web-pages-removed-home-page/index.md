@@ -1,7 +1,7 @@
 # 0038. Web pages removed, simple home page
 
 **Date**: 2026-12-01
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

@@ -31,7 +31,7 @@ scope feature G1. It mirrors `lib/tmdb/` in shape but shares no code with it.
   read, spec 0028) and `reference.ts`.
 - Pure code outside this folder (`packages/core/src/catalog/game-lists.ts`,
   `packages/core/src/catalog/media-type.ts`, `lib/catalog-list-read.ts`, `packages/core/src/format.ts`,
-  `lib/images/` and `lib/search/`) may import `constants.ts` and `types.ts`
+  and `lib/search/`) may import `constants.ts` and `types.ts`
   directly, since `index.ts` is server only. Both live in core since spec 0034
   (`packages/core/src/igdb/`, imported as `@bestats/core/igdb/constants` and
   `@bestats/core/igdb/types`); a page or component never does, and
@@ -97,7 +97,7 @@ scope feature G1. It mirrors `lib/tmdb/` in shape but shares no code with it.
 - **The module never reads the clock for a filter.** Discover callers pass UTC
   days; only the year bound of a filter reads the current year.
 - **Covers are built at `t_cover_big_2x` (528px), the ceiling, not the size
-  every image loads.** `sizeImageUrl` in `packages/core/src/images/image-url.ts` steps a `next/image` width
+  every image loads.** `sizeImageUrl` in `packages/core/src/images/image-url.ts` steps a display width
   down `IGDB_COVER_LADDER` in core's `igdb/constants.ts` and never past the URL's own size
   (spec 0025, AC-12). A game's wide art (`artUrl`, built at `t_1080p`) steps
   down `IGDB_ART_LADDER` the same way (spec 0028, AC-6). `artUrl` picks the
@@ -106,8 +106,7 @@ scope feature G1. It mirrors `lib/tmdb/` in shape but shares no code with it.
   only upscale a small upload. The one `t_original` URL is `fullCoverUrl`,
   the uploaded cover when IGDB says it is wider than 528px (else null), the
   landing hero's phone art, served whole past the cover ladder. The sizer is pure
-  and shared with the mobile app; `lib/images/loader.ts`, the `loaderFile`,
-  calls it for every IGDB URL.
+  and lives in core; the mobile app calls it for every IGDB URL.
 - Adding a field is a four place change across two packages: `schemas.ts`
   and `normalize.ts` here, and `igdb/types.ts` and the field list in
   `igdb/constants.ts` in core.

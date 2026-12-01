@@ -15,7 +15,7 @@ Public: the movie, TV and game catalogs, title pages (cast, seasons, episodes), 
 For each implementation request:
 
 1. Read this file, any skill the user names, and the nested `AGENTS.md` of every area you touch (Context files, below).
-2. Inspect the existing code and the related UI (the shipped pages and `/showcase`).
+2. Inspect the existing code and the related UI (the mobile app and the shipped web pages).
 3. Ask focused questions in the question panel when a material requirement is ambiguous.
 4. Write the plan to `prompts/<descriptive-name>.md`: goal, inspected code, skills used, decisions and assumptions, expected files, requirements, security considerations, acceptance criteria, automated checks, exact manual test steps.
 5. Ask "I prepared the implementation plan at prompts/<name>.md. Is this good to execute?" with Yes and No, then wait. Approval to prepare a plan is not approval to implement it; only an explicit waiver from the user skips this step.
@@ -25,7 +25,7 @@ Close with three headings: **What I did** (short bullets), **Test** (numbered st
 
 ## 3. UI
 
-The shipped UI and `/showcase` are the design reference (the `design/` artboards were removed on 2026-10-06). Use Tailwind v4 and shadcn/ui adapted to the glass system, reuse existing components and patterns, and redesign nothing unasked. Every view has loading, empty, error, missing-image and signed-out states, works at phone width with 44px touch targets, keyboard use and visible focus, and shows only real metadata (English TMDB text first, the original language as fallback). A screen with no precedent gets its layout approved in its plan. The plate rule, tokens and shell boundaries: [components/AGENTS.md](apps/web/components/AGENTS.md).
+The shipped UI is the design reference (the `design/` artboards were removed on 2026-10-06, `/showcase` in spec 0038). Use Tailwind v4 and shadcn/ui adapted to the glass system, reuse existing components and patterns, and redesign nothing unasked. Every view has loading, empty, error, missing-image and signed-out states, works at phone width with 44px touch targets, keyboard use and visible focus, and shows only real metadata (English TMDB text first, the original language as fallback). A screen with no precedent gets its layout approved in its plan. The plate rule, tokens and shell boundaries: [components/AGENTS.md](apps/web/components/AGENTS.md).
 
 ## 4. Skills and docs
 
@@ -37,7 +37,7 @@ A pnpm workspace: the Next.js App Router app lives in `apps/web/` (`app/`, `comp
 
 - Server Components by default; a Client Component only where an interaction needs it.
 - `lib/tmdb/` and `lib/igdb/` are server-only modules that own every catalog request, its normalization, caching and errors.
-- Mutations are Server Actions (or Route Handlers, following the existing pattern): validate input with Zod, authenticate inside the action, and take the user ID from the verified session, never from the client.
+- Mutations are `/api/v1` Route Handlers wrapped in `withV1` (the web Server Actions went in spec 0038): validate input with Zod, authenticate inside the handler, and take the user ID from the verified bearer token, never from the client.
 - Business rules (ratings, episode eligibility, library placement) are pure functions in `packages/core/src/`, never importing a framework, Supabase or `process.env` (`purity.test.ts`).
 - Postgres constraints and RLS enforce ownership and valid data independently of the UI.
 - Ordinary user operations never use an elevated role that bypasses RLS: no service role key in application code or `.env.example` (`security-boundary.test.ts`).
@@ -85,7 +85,7 @@ One row per user and movie, per user and episode, per user and tracked show, per
 - Progress counts aired regular episodes only: no specials, unaired or undated episodes. A zero total shows an empty state, never a division error. Air dates are UTC days; never imply a local release time.
 - Every tracked show, planned movie and listed game sits on exactly one library page, worked out per request from the user's state and the catalog's dates. No page writes when it loads.
 
-Page placement: [lib/tracking/AGENTS.md](apps/web/lib/tracking/AGENTS.md). Page routes, names and links: [lib/catalog/AGENTS.md](apps/web/lib/catalog/AGENTS.md).
+Page placement: [lib/tracking/AGENTS.md](apps/web/lib/tracking/AGENTS.md). Page names: `libraryPageName` in `packages/core/src/catalog/library-list.ts`.
 
 ## 10. Search
 
@@ -106,7 +106,7 @@ Handle catalog rate limits, failures, missing translations, images and episode d
 
 ## 13. Checks
 
-Run from the repo root and report actual results: `pnpm typecheck` and `pnpm lint` for any change; `pnpm build` when routes, config, dependencies or server code change; `pnpm test` with targeted tests for ratings, eligibility, page placement and security; `pnpm test:db` when database behavior changes; and a runtime check in the running app (`next-dev-loop`). A check blocked by credentials or provider setup is reported as blocked, never replaced by a mock. Current plan: [docs/scope/scope.md](docs/scope/scope.md).
+Run from the repo root and report actual results: `pnpm typecheck` and `pnpm lint` for any change; `pnpm build` when routes, config, dependencies or server code change; `pnpm test` with targeted tests for ratings, eligibility, page placement and security; `pnpm test:db` when database behavior changes; and a runtime check in the running app (`pnpm dev:docker`, and the mobile app on the simulator for API changes). A check blocked by credentials or provider setup is reported as blocked, never replaced by a mock. Current plan: [docs/scope/scope.md](docs/scope/scope.md).
 
 ## 14. When in doubt
 
@@ -122,10 +122,10 @@ Shipped (games scope G1 to G10, in `docs/scope/games.md` at tag `v0.0.105`). IGD
 - Imports use the `@/*` alias for the app root (`apps/web/`).
 - Env files (`.env.local`, `.env.example`) live in `apps/web/`, where Next reads them.
 - A test that reads repo files resolves their paths from its own file (`import.meta.url`), never the working directory, and the boundary scans walk the whole workspace, so a new app or package is covered the day it appears.
-- `cacheComponents: true`: every route is prerenderable or exports `instant = false`; every cached read calls `cacheLife` inside its own `use cache` scope, and returns a plain result rather than throwing (a thrown error loses its class across the scope). Routing, proxy, images and region rules: [app/AGENTS.md](apps/web/app/AGENTS.md), read before editing `proxy.ts`, `next.config.ts` or a route.
-- Middleware is `proxy.ts` exporting `proxy` (Next.js 16 ignores a `middleware.ts`).
-- Read public env values through `getPublicEnv()` in `lib/env.ts`, never `process.env`. It validates lazily, so a build with no Supabase project still succeeds while every auth call fails loudly. Code on every page calls `publicEnvProblems()` first and falls back to signed out, so a missing auth config never takes the catalog down.
-- Supabase clients: `lib/supabase/client.ts` (browser) and the async `lib/supabase/server.ts`, created per request.
+- `cacheComponents: true`: every route is prerenderable or exports `instant = false`; every cached read calls `cacheLife` inside its own `use cache` scope, and returns a plain result rather than throwing (a thrown error loses its class across the scope). Routing, images and region rules: [app/AGENTS.md](apps/web/app/AGENTS.md), read before editing `next.config.ts` or a route.
+- There is no middleware since spec 0038. Next.js 16 would read it from `proxy.ts` exporting `proxy` and ignores a `middleware.ts`.
+- Read public env values through `getPublicEnv()` in `lib/env.ts`, never `process.env`. It validates lazily, so a build with no Supabase project still succeeds while every auth call fails loudly.
+- Supabase client: `lib/supabase/bearer.ts`, created per `/api/v1` request with the caller's token. There is no cookie or browser client since spec 0038.
 - A colour value lives only in `app/globals.css` (Tailwind v4 is CSS first; there is no `tailwind.config.*`); `design-tokens-boundary.test.ts` enforces it. Its one copy, `packages/core/src/tokens.generated.ts` for the mobile app, is written by `pnpm tokens` after any token change (`tokens.test.ts` fails while it is stale).
 - Legal facts live only in `packages/core/src/legal/operator.ts` (with `IGDB_ATTRIBUTION`) and `packages/core/src/legal/attribution.ts` (`TMDB_ATTRIBUTION`), checked by `apps/web/lib/legal/boundary.test.ts`. A change that adds a processor, email provider or analytics updates `PROCESSORS`, `/privacy`, `/terms`, `LEGAL_LAST_UPDATED` and the store answers in `docs/store-privacy-labels.md` in the same PR. Never edit `public/tmdb-logo.svg` or `public/igdb-logo.svg` (hash checked).
 - Production: push a migration with `supabase db push --remote` before merging its PR (CLI v3 targets the local stack without `--remote`); auth settings reach the cloud only through `supabase config push`. Both ask first and refuse to run unattended without `--yes`, so pass `--yes` only once approved. Functions are pinned to `fra1` beside Supabase `eu-central-1` on Vercel; Netlify's Free plan runs them in Ohio, which `/privacy` states.
@@ -142,13 +142,11 @@ Each folder's `AGENTS.md` holds its files and rules; read it before changing cod
 
 - [packages/core/AGENTS.md](packages/core/AGENTS.md): `@bestats/core`, the pure rules both apps share, its purity rule and the generated tokens.
 - [apps/mobile/AGENTS.md](apps/mobile/AGENTS.md): the Expo app, its session store, `/api/v1` client, NativeWind tokens, EAS builds and Agent Skills.
-- [app/AGENTS.md](apps/web/app/AGENTS.md): routes, `proxy.ts`, `next.config.ts`, images, visitor region.
-- [components/AGENTS.md](apps/web/components/AGENTS.md): plate rule, tokens, client boundaries, navbar, library and landing components.
-- [lib/catalog/AGENTS.md](apps/web/lib/catalog/AGENTS.md): library page routes and names, media type params, link builders.
+- [app/AGENTS.md](apps/web/app/AGENTS.md): routes, the `/api/v1` conventions, `next.config.ts`, images, visitor region.
+- [components/AGENTS.md](apps/web/components/AGENTS.md): plate rule, tokens, the slim header and footer, store pills, legal components.
 - [lib/tracking/AGENTS.md](apps/web/lib/tracking/AGENTS.md): movie, episode, show and game state rules, library placement, Undo.
-- [lib/auth/AGENTS.md](apps/web/lib/auth/AGENTS.md): session boundary, private paths, auth forms and actions, email delivery flag.
+- [lib/auth/AGENTS.md](apps/web/lib/auth/AGENTS.md): the bearer boundary, auth errors and logs, account and username commands.
 - [lib/tmdb/AGENTS.md](apps/web/lib/tmdb/AGENTS.md) and [lib/igdb/AGENTS.md](apps/web/lib/igdb/AGENTS.md): catalog modules, caching, errors, live checks.
-- [lib/seo/AGENTS.md](apps/web/lib/seo/AGENTS.md): metadata, sitemap, robots, crawl budget.
+- [lib/seo/AGENTS.md](apps/web/lib/seo/AGENTS.md): metadata, the three page sitemap, robots, the share card.
 - [supabase/AGENTS.md](supabase/AGENTS.md): schema, RLS, migrations, pgTAP.
-- [scripts/perf/AGENTS.md](scripts/perf/AGENTS.md): the `perf:*` scripts, the route map, the `Server-Timing` counter and where a run writes its raw results.
 - [docs/scope/scope.md](docs/scope/scope.md): the mobile first scope (M1 to M11) and its status. [docs/deploy.md](docs/deploy.md): production runbook.
