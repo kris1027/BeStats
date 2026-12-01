@@ -56,12 +56,12 @@ The colour tokens move from the web's `globals.css` to a hand written source in 
 **Done when:** one token source in `packages/core`; the app looks the same; the web pages look the same; the drift test fails when a generated copy is stale.
 spec [0039](../specs/0039-design-tokens-in-core/index.md) · code in `packages/core/src/`, `apps/web/app/`, `apps/mobile/src/theme/`
 - [x] Design it (spec): `/architect design tokens live in core`
-- [ ] Build it: `/develop design tokens live in core`
-  - [ ] Baseline snapshot, colour maths and `tokens.ts` in core (AC-1, AC-5, AC-6)
-  - [ ] Mobile reads core directly (AC-4, AC-6)
-  - [ ] Generated web CSS, slim `globals.css`, share card from core (AC-2, AC-3, AC-6, AC-8)
-  - [ ] One contrast suite in core and the boundary test updated (AC-1, AC-7)
-  - [ ] Checks and before and after screenshots, web and simulator (AC-5, AC-9)
+- [x] Build it: `/develop design tokens live in core`
+  - [x] Baseline snapshot, colour maths and `tokens.ts` in core (AC-1, AC-5, AC-6)
+  - [x] Mobile reads core directly (AC-4, AC-6)
+  - [x] Generated web CSS, slim `globals.css`, share card from core (AC-2, AC-3, AC-6, AC-8)
+  - [x] One contrast suite in core and the boundary test updated (AC-1, AC-7)
+  - [x] Checks and before and after screenshots, web and simulator (AC-5, AC-9)
 - [ ] Verify it: `/check verify design tokens live in core`
 - [ ] Test it: `/test design tokens live in core`
 
