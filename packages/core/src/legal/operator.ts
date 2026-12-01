@@ -49,7 +49,7 @@ export const MINIMUM_AGE = 16;
  * whenever the text changes materially. Pages format it in UTC and never read
  * the clock (spec 0017, AC-7).
  */
-export const LEGAL_LAST_UPDATED = "2026-11-25";
+export const LEGAL_LAST_UPDATED = "2026-12-01";
 
 /**
  * Where the production Supabase project stores your data, read from
@@ -92,9 +92,8 @@ export const IGDB_HOME_URL = "https://www.igdb.com";
 
 /**
  * The legal pages' paths on the deployment. The phone app's About links to
- * them on the same origin as `/api/v1`, since the website and the API ship as
- * one deployment, and the "Website off, API on" firewall rule keeps both pages
- * reachable (prompts/mobile-about-legal-links.md; docs/deploy.md section 5).
+ * them on the same origin as `/api/v1`, since the three pages and the API ship
+ * as one deployment (prompts/mobile-about-legal-links.md; spec 0038).
  */
 export const PRIVACY_PATH = "/privacy";
 
@@ -180,7 +179,8 @@ export const PROCESSORS: readonly Processor[] = [
   },
   {
     name: "Vercel",
-    purpose: "Hosts the website and the app's API, and keeps request logs.",
+    purpose:
+      "Hosts the app's API and this information website, and keeps request logs.",
     url: "https://vercel.com",
     transfer:
       "Vercel is a United States company. Where its staff access your data for support and operations, that access is covered by the EU Standard Contractual Clauses.",
@@ -188,22 +188,22 @@ export const PROCESSORS: readonly Processor[] = [
   {
     name: BACKUP_HOST.name,
     purpose:
-      "Hosts the website and the app's API when it serves the app in place of Vercel, and keeps request logs.",
+      "Hosts the app's API and this information website when it serves them in place of Vercel, and keeps request logs.",
     url: "https://www.netlify.com",
     transfer: `${BACKUP_HOST.name} is a United States company. When it serves the app, the app's server functions run on its servers in ${BACKUP_HOST.functionLocation}, so the requests you make there, with the account and tracking data they carry, are processed in the United States.`,
   },
   {
     name: "TMDB",
     purpose:
-      "Delivers posters, photos and other catalog images straight to your browser, which shares your IP address with it.",
+      "Delivers posters, photos and other catalog images straight to the app, which shares your IP address with it.",
     url: TMDB_HOME_URL,
     transfer:
-      "TMDB is a United States company. The images your browser loads from it come from its content delivery network, which may serve them from outside the EEA.",
+      "TMDB is a United States company. The images the app loads from it come from its content delivery network, which may serve them from outside the EEA.",
   },
   {
     name: "YouTube",
     purpose:
-      "Plays a title's trailer, only after you press Trailer on its page.",
+      "Plays a title's trailer, only after you press Trailer on its page in the app.",
     url: "https://www.youtube.com",
   },
   {
