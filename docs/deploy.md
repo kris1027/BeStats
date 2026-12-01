@@ -87,26 +87,7 @@ Checked on 2026-10-04: the variables match this table, and a preview of `feat/de
 
 **Branch protection on `main`** (GitHub, Settings, Branches): require the `checks` and `database` status checks, include administrators, require a pull request with 0 approving reviews, no force pushes, no deletion. Check it with `gh api repos/kris1027/BeStats/branches/main/protection`. Checked on 2026-10-04: all of that is on.
 
-**Vercel Firewall rate limit on `/api/search`** (spec 0018 AC-20). Exact settings:
-- Rule type: rate limit
-- Condition: request path equals `/api/search`
-- Limit: 60 requests per 60 seconds, fixed window
-- Key: IP address
-- Action: respond `429`
-
-The rule is named `Rate limit api search`. The Hobby plan offers it. You can recreate it from the CLI (it stages a draft, then `publish` makes it live):
-
-```sh
-vercel firewall rules add "Rate limit api search" \
-  --condition '{"type":"path","op":"eq","value":"/api/search"}' \
-  --action rate_limit --rate-limit-algo fixed_window --rate-limit-keys ip \
-  --rate-limit-requests 60 --rate-limit-window 60 --rate-limit-action rate_limit --yes
-vercel firewall publish --yes
-```
-
-Check it with `vercel firewall overview` (one active custom rule).
-
-Checked on 2026-10-04: a burst of 70 requests from one address got 60 answers of `200`, then `429` (`x-vercel-mitigated: deny`), while `/shows` kept answering `200`. With the limit reached, the navbar quick search showed its "Couldn't reach TMDB" error with Try again. A normal typing session sends one request per pause (the field debounces), so it stays far below the limit.
+**Vercel Firewall rate limit** (spec 0018 AC-20). The one custom rule is named `Rate limit api search`: a rate limit of 60 requests per 60 seconds, fixed window, keyed by IP address, answering `429`, on the condition request path equals `/api/search`. That route went with the old pages in spec 0038 and answers `404`, so until you widen the rule (below) it limits nothing. The Hobby plan offers one such rule. Check it with `vercel firewall overview` (one active custom rule).
 
 **Vercel Firewall AI Bots ruleset: Deny**. Set on 2026-10-28, when crawlers pushed Fluid Active CPU past the Hobby limit of 4 hours. It blocks AI crawlers such as ClaudeBot; search engines such as Googlebot are not affected and are steered by `robots.txt` instead. Set it from the CLI:
 
@@ -115,13 +96,13 @@ vercel firewall rules update ai-bots --action deny --yes
 vercel firewall publish --yes
 ```
 
-Check it with `vercel firewall status` (`AI Bots  Deny`). Checked on 2026-10-28: a ClaudeBot user agent on `/games/2554` gets `403`, and a plain request gets `200`.
+Check it with `vercel firewall status` (`AI Bots  Deny`). Checked on 2026-10-28: a ClaudeBot user agent got `403` on a page, and a plain request `200`. That page is gone since spec 0038, so recheck on `/`.
 
 Hobby refuses a second rate limit rule ("Rate limiting is not available for this plan") and any `header:` rate limit key, so crawlers cannot be rate limited while `Rate limit api search` exists.
 
 **Widen that rule to the mobile API** (spec 0035, Rate limits; decided on 2026-11-19). Not applied yet: you take this step at deploy time, before the first store build ships. Spec 0035 asks for three rules (search 60, lists and genres 120, the rest of `/api/v1` 300 per minute per IP), but Hobby allows the one rule above, so it becomes one rule with one shared limit per IP:
-- Condition: request path equals `/api/search`, **or** request path starts with `/api/v1/`
-- Limit: proposed 300 requests per 60 seconds, fixed window, keyed by IP address (the spec's general `/api/v1` limit; mobile carriers put many users behind one IP, and the app's library and title screens call several routes per screen). This also loosens `/api/search` from 60. The number owes your approval before you apply it.
+- Condition: request path starts with `/api/v1/` (the old `/api/search` condition matches nothing since spec 0038)
+- Limit: proposed 300 requests per 60 seconds, fixed window, keyed by IP address (the spec's general `/api/v1` limit; mobile carriers put many users behind one IP, and the app's library and title screens call several routes per screen). The number owes your approval before you apply it.
 - Action: respond `429`; the app reads it as `rate_limited`.
 - Rename the rule `Rate limit api` so its name matches its reach.
 
@@ -177,11 +158,11 @@ There are no automatic backups on Free. If losing data would hurt, revisit the p
 ## 9. Before and after a release
 
 1. Before: run `pnpm tmdb:live` and `pnpm igdb:live` to confirm TMDB and IGDB answer with your credentials.
-2. After the deploy: open `https://bestats-app.vercel.app/sitemap.xml`. It should list `/movies`, `/shows`, `/games`, the fifteen list pages, `/privacy`, `/terms`, then a few hundred movie and show pages and up to 200 game pages. A sitemap with only the static routes means TMDB failed at build time, and one with no `/games/{id}` entries means IGDB did: redeploy from Vercel.
-3. Check `https://bestats-app.vercel.app/robots.txt` allows crawling and names the sitemap.
+2. After the deploy: open `/sitemap.xml` on the production origin. It should list exactly `/`, `/privacy` and `/terms` (spec 0038, AC-7); an empty one means the build saw no production context or no site URL.
+3. Check `/robots.txt` allows `/`, disallows `/api/` and names the sitemap.
 4. Once, submit the sitemap in Google Search Console (add the origin as a URL prefix property, verify it, then Sitemaps, `sitemap.xml`).
 
-Checked on 2026-10-04: `robots.txt` allows crawling and names the sitemap, `/movies/550` carries a canonical on the production origin, and the sitemap lists 402 URLs (398 titles). The Search Console submission is still yours to do.
+Checked on 2026-10-04, before spec 0038 shrank the sitemap to three pages: `robots.txt` allowed crawling and named the sitemap. Steps 2 and 3 are owed again on the next production deploy. The Search Console submission is still yours to do.
 
 Moved on 2026-11-18: production moved from the Vercel-assigned alias to `https://bestats-app.vercel.app` (`bestats.vercel.app` belongs to another account). The 2026-10-04 checks above ran against the old alias. On 2026-11-18 steps 2 and 3 passed on the new origin (412 sitemap URLs, canonical and `og:url` on `/movies/550`), and the old alias was then removed from the project and answers 404. Adding the new origin as its own Search Console property is still yours to do.
 
@@ -296,12 +277,9 @@ The app reads its API origin from `EXPO_PUBLIC_API_BASE_URL`, baked in at build 
 
 The app's About links to `/privacy` and `/terms` on the same origin, so they follow the switch. App links (Universal Links, App Links and the reset link) stay bound to `bestats-app.vercel.app` (section 5), so they don't work while Vercel is paused. Production sends no email, so no reset link is affected today.
 
-Checked on 2026-11-25, first deploy (`6b06b21d414f59539972129d`), before spec 0038 removed the old pages:
-1. `/`, `/movies`, `/movies/550`, `/shows`, `/games`, `/search`, `/sign-in`, `/showcase`, `/auth/callback`, `/sitemap.xml` and `/opengraph-image` answered `403` with the static body. `/watchlist` and `/account` answered `307` to `/sign-in` (see check 1).
-2. `/api/v1/config` answered `200` (`{"minAppVersion":"1.0.0","apiVersion":1}`), and version `0.0.1` got `426`. `/privacy`, `/terms`, `/robots.txt`, the favicon and both logos answered `200`; `robots.txt` disallows everything, and `/privacy` names Ohio for Netlify.
+Checked on 2026-11-25, first deploy (`6b06b21d414f59539972129d`). Check 1 predates spec 0038 and is owed again on the next deploy; the API checks still stand:
+2. `/api/v1/config` answered `200` (`{"minAppVersion":"1.0.0","apiVersion":1}`), and version `0.0.1` got `426`. `/privacy`, `/terms`, `/robots.txt`, the favicon and both logos answered `200`, and `/privacy` names Ohio for Netlify.
 3. `/api/v1/movies/550/extras` named Poland from Netlify's own country header; a client sent `x-country: DE` was ignored.
 4. After about 320 requests in a minute, `/api` answered `429`; a minute later it answered again. Cached answers (`/api/v1/config`) still came from the CDN while limited.
 5. `/api/v1/me/library` with no token answered `401` with `cache-control: private,no-store`. The extras answer was `private,max-age=300` with a CDN bypass.
-
-Rechecked on 2026-11-25 with `WEBSITE_OFF=on` (deploy `6b06c6969baedb2e3243feab`): `/watchlist`, `/account`, `/up-next` and `/movies/abc` answered `403` with the static body and no `Location`; `/`, `/movies`, `/sign-in`, `/sitemap.xml` and `/opengraph-image` still answered `403`; `/privacy`, `/terms`, `/robots.txt`, the favicon, the logos and `/api/v1/config` answered `200`, and a `me` route with no token `401`. An earlier build that rewrote to `/403.html` answered `200` on Netlify and was rolled back.
 
