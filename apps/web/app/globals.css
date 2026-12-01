@@ -559,8 +559,8 @@
 /*
  * The page background's layers (prompts/warm-page-background.md), in paint
  * order: the warm gradient, three soft blobs, the pinstripe, the wash, the
- * vignette and the grain. All of them are in the prerendered HTML, so the
- * still layer is the first paint; `PageBackgroundMotion` only moves them.
+ * vignette and the grain. All of them are in the prerendered HTML and none
+ * of them moves (spec 0038, AC-5).
  */
 @utility page-gradient {
   background: linear-gradient(
