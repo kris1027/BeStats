@@ -78,14 +78,24 @@ export function channelsFromOklch(value: string): Rgb | null {
   return [r, g, bl];
 }
 
-/** WCAG 2 relative luminance of an sRGB colour. */
+/**
+ * WCAG 2 relative luminance of an sRGB colour, the step `contrastRatio`
+ * needs. Exported so the contrast suite can find a gradient's brightest
+ * stop, the pixel that decides whether text over it stays legible
+ * (AGENTS.md section 3: every view keeps its text readable at 4.5:1).
+ */
 export function relativeLuminance([r, g, b]: Rgb): number {
   const linear = (c: number) =>
     c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
 }
 
-/** WCAG 2 contrast ratio between two colours, whichever is lighter. */
+/**
+ * WCAG 2 contrast ratio between two colours, whichever is lighter. The
+ * token suite holds every text colour to `TEXT_CONTRAST` with it, so a token
+ * change that costs legibility fails in core before either app draws it
+ * (AGENTS.md section 3; components/AGENTS.md, the plate rule).
+ */
 export function contrastRatio(a: Rgb, b: Rgb): number {
   const [hi, lo] = [relativeLuminance(a), relativeLuminance(b)].sort(
     (x, y) => y - x,

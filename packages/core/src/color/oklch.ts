@@ -16,7 +16,7 @@ export type Rgba = { r: number; g: number; b: number; a: number };
  * An `oklch(L C H)` colour as sRGB hex, or null when the value is not one.
  * React Native cannot draw oklch, so the page background's colours reach the
  * app as this conversion, built on `channelsFromOklch` so the OKLab maths
- * exists once.
+ * exists once (AGENTS.md, Commands and repo facts: the token rule).
  */
 export function oklchToHex(value: string): string | null {
   if (!value.trim().startsWith("oklch(")) return null;
@@ -38,7 +38,8 @@ export function hexByte(value: number): string {
 /**
  * A colour as straight RGBA: `white`, `transparent`, six digit hex or
  * `rgb(r g b / a)`, the forms the glass values are written in. Anything else
- * throws, so a gradient can never be built from a colour this cannot read.
+ * throws, so a gradient can never be built from a colour this cannot read
+ * (AGENTS.md section 3: shows only real values, never a guessed colour).
  */
 export function parseColor(value: string): Rgba {
   const text = value.trim();
@@ -70,7 +71,8 @@ export function parseColor(value: string): Rgba {
  * CSS `color-mix(in srgb, first weight, second)`: `weight` (0 to 1) of the
  * first colour, the rest of the second, mixed premultiplied as browsers do.
  * The selected personal sheen and the score rim are tinted from the score
- * cyan this way, so the cyan is written once (spec 0039, The core source).
+ * cyan this way, so the cyan is written once (spec 0039, The core source;
+ * AGENTS.md, Commands and repo facts: the token rule).
  */
 export function mix(
   first: string | Rgba,
@@ -89,7 +91,8 @@ export function mix(
 /**
  * RGBA in the `rgb(r g b / a)` form the other gradient stops are written in:
  * integer channels and alpha to three decimals, which the app's `Rim` and the
- * contrast suite parse.
+ * contrast suite parse, so a mixed stop reads exactly like a written one
+ * (AGENTS.md, Commands and repo facts: the token rule).
  */
 export function rgbaCss({ r, g, b, a }: Rgba): string {
   const alpha = Math.round(a * 1000) / 1000;

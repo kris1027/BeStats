@@ -39,7 +39,8 @@ const THEME_NAMESPACES = /^(color|radius|blur)-/;
 /**
  * The generated stylesheet's full text. It is a pure string so
  * `src/tokens.test.ts` can rebuild it in memory and fail on drift without
- * writing to disk, which is how CI keeps the web's copy honest.
+ * writing to disk, which is how CI keeps the web's copy honest (AGENTS.md,
+ * Commands and repo facts: the token rule).
  */
 export function renderTokensCss(): string {
   const entries = Object.entries(TOKENS);
