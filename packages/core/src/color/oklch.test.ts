@@ -45,3 +45,59 @@ describe("mix", () => {
     );
   });
 });
+
+describe("oklchToHex edges", () => {
+  it("reads a percentage lightness and surrounding spaces", () => {
+    expect(oklchToHex("  oklch(100% 0 0)")).toBe("#ffffff");
+  });
+
+  it("returns null for an oklch() it cannot read", () => {
+    expect(oklchToHex("oklch(none)")).toBeNull();
+  });
+
+  it("clamps a colour outside sRGB to a valid hex", () => {
+    expect(oklchToHex("oklch(0.7 0.4 140)")).toMatch(/^#[0-9a-f]{6}$/);
+  });
+});
+
+describe("parseColor edges", () => {
+  it("reads upper case hex and rgb() with no alpha as opaque", () => {
+    expect(parseColor("#FFFFFF")).toEqual({ r: 255, g: 255, b: 255, a: 1 });
+    expect(parseColor("rgb(10 20 30)")).toEqual({ r: 10, g: 20, b: 30, a: 1 });
+  });
+
+  it("throws on short hex and comma separated rgb, rather than guessing", () => {
+    expect(() => parseColor("#fff")).toThrow(/unsupported colour/);
+    expect(() => parseColor("rgb(1, 2, 3)")).toThrow(/unsupported colour/);
+  });
+});
+
+describe("mix edges", () => {
+  it("returns the first colour at weight 1 and the second at weight 0", () => {
+    expect(rgbaCss(mix("#50c6e5", 1, "white"))).toBe("rgb(80 198 229 / 1)");
+    expect(rgbaCss(mix("#50c6e5", 0, "white"))).toBe("rgb(255 255 255 / 1)");
+  });
+
+  it("gives zero channels, not NaN, when both colours are transparent", () => {
+    expect(mix("transparent", 0.5, "transparent")).toEqual({
+      r: 0,
+      g: 0,
+      b: 0,
+      a: 0,
+    });
+  });
+
+  it("accepts an already parsed colour", () => {
+    expect(mix(parseColor("white"), 0.5, "transparent")).toEqual(
+      mix("white", 0.5, "transparent"),
+    );
+  });
+});
+
+describe("rgbaCss", () => {
+  it("rounds channels to integers and alpha to three decimals", () => {
+    expect(rgbaCss({ r: 1.4, g: 1.6, b: 254.5, a: 0.12345 })).toBe(
+      "rgb(1 2 255 / 0.123)",
+    );
+  });
+});
