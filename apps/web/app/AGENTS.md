@@ -22,7 +22,7 @@ Routes, plus `next.config.ts` beside them. The `cacheComponents` basics are in r
 
 ## .well-known
 
-`public/.well-known/` holds the app link files, written only by `pnpm app-links` (never by hand); `next.config.ts` `headers()` serves both as `application/json`, since Apple's file has no extension and would otherwise verify nothing.
+`public/.well-known/` holds the app link files, written only by `pnpm app-links` (never by hand); `next.config.ts` `headers()` serves both as `application/json`, reading their paths from `APP_LINK_FILE_PATHS` in `@bestats/core/links/app-links` like the script does, since Apple's file has no extension and would otherwise verify nothing.
 
 ## Images
 

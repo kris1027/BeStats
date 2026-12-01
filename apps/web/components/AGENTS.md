@@ -29,7 +29,7 @@ All values live in `app/globals.css`, split across four blocks: `@theme inline` 
 - **Focus** is a 2px `#F6F7F8` outline at 2px offset on `:focus-visible` only, driven by `--ring` in the base layer. Do not restate it per component.
 - **Backdrop blur** comes with the plate utilities (`--blur-control`, `--blur-panel`, `--blur-overlay`, no saturation), so never add `backdrop-blur-*` to a frosted surface yourself.
 - **Touch targets** are 44px on mobile; a control drawn smaller carries `hit-area` instead (root AGENTS.md section 3). One accepted exception: the footer's `kris1027` credit link has a 36px tap area, because 44px would mean taking taps from the legal links above it.
-- **Images** are plain `<img>` tags with explicit width and height (the app icon from `public/app-icon.png`, the TMDB and IGDB logos), since the site has no image optimizer. Never invent a placeholder image or placeholder metadata.
+- **Images** are plain `<img>` tags with explicit width and height (the app icon through `AppIcon`, the TMDB and IGDB logos), since the site has no image optimizer. Never invent a placeholder image or placeholder metadata.
 
 ## Layout
 
@@ -37,7 +37,8 @@ All values live in `app/globals.css`, split across four blocks: `@theme inline` 
 - `layout/site-footer.tsx` renders under every route from the root layout and reads no request state. It is flat (no glass, no border) and carries no email address: links to `/privacy` and `/terms`, the TMDB logo with `TMDB_ATTRIBUTION`, the IGDB credit with `IGDB_ATTRIBUTION`, and the credit line (`CREDIT_LINE_PREFIX`, then `OPERATOR_HANDLE` linking to `OPERATOR_GITHUB_URL`), all from `packages/core/src/legal/`.
 - `layout/page-background.tsx` (rendered first in `<body>`) is the static background: fixed at `-z-10`, `aria-hidden`, `pointer-events-none`, its layers plain CSS utilities in paint order (`page-gradient`, the `page-blob-*` layers, `page-stripes`, `page-wash`, `page-vignette`, `page-grain`), with no motion. [`app/page-background-contrast.test.ts`](../app/page-background-contrast.test.ts) holds `text-muted-foreground` at 4.5:1 over its brightest pixel, so raising a `--page-*-alpha` fails there first. Nothing may paint an opaque full page background over it.
 - `store-pills.tsx` renders the two store pills from `STORE_LINKS` in `@bestats/core/store-links`: a `<span>` reading "Coming soon" while it is `null`, a link once it holds both URLs. It is the only switch; no env var, no flag.
-- `glass-pill.tsx` (`GlassPill`) is the one glass surface; a new pill reuses it rather than re-deriving it.
+- `glass-pill.tsx` (`GlassPill`) is the one glass surface, neutral only on the web (the personal score tone lives in the mobile app); a new pill reuses it rather than re-deriving it.
+- `app-icon.tsx` (`AppIcon`) draws `public/app-icon.png` for the home page and the header; `text-link.ts` (`TEXT_LINK_CLASS`) is the quiet link look the footer and the 404 share.
 - `components/legal/` holds the reading column and helpers `/privacy` and `/terms` share; use `LEGAL_LINK_CLASS` for any link in legal text (spec 0017).
 
 ## Checking your work
