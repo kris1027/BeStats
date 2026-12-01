@@ -1,3 +1,4 @@
+import { hexByte } from "@bestats/core/color/oklch";
 import { TOKENS, TOKENS_SRGB, type TokenName } from "@bestats/core/tokens";
 
 /**
@@ -113,9 +114,4 @@ function channels(name: TokenName): number[] {
 /** An opacity held to 0 to 1, so a stray value cannot wrap the hex. */
 function unit(alpha: number): number {
   return Math.min(1, Math.max(0, alpha));
-}
-
-/** A 0 to 255 value as two hex digits. */
-function hexByte(value: number): string {
-  return Math.round(value).toString(16).padStart(2, "0");
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { mix, oklchToHex, parseColor, rgbaCss } from "./oklch";
+import { hexByte, mix, oklchToHex, parseColor, rgbaCss } from "./oklch";
 
 describe("oklchToHex", () => {
   it("converts oklch to sRGB hex", () => {
@@ -13,6 +13,15 @@ describe("oklchToHex", () => {
   it("returns null for anything that is not oklch()", () => {
     expect(oklchToHex("#123456")).toBeNull();
     expect(oklchToHex("0.5 0 0")).toBeNull();
+  });
+});
+
+describe("hexByte", () => {
+  it("rounds a channel to two hex digits, padding a small one", () => {
+    expect(hexByte(0)).toBe("00");
+    expect(hexByte(10.4)).toBe("0a");
+    expect(hexByte(127.5)).toBe("80");
+    expect(hexByte(255)).toBe("ff");
   });
 });
 

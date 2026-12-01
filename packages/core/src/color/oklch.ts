@@ -22,13 +22,17 @@ export function oklchToHex(value: string): string | null {
   if (!value.trim().startsWith("oklch(")) return null;
   const channels = channelsFromOklch(value);
   if (!channels) return null;
-  return `#${channels
-    .map((c) =>
-      Math.round(c * 255)
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("")}`;
+  return `#${channels.map((c) => hexByte(c * 255)).join("")}`;
+}
+
+/**
+ * A 0 to 255 channel as two hex digits, rounded. Both apps spell colours
+ * this way (core's `oklchToHex`, the app's alpha and overlay helpers), so the
+ * rounding lives once and an sRGB copy never drifts from its token by one
+ * step (AGENTS.md, Commands and repo facts: the token rule).
+ */
+export function hexByte(value: number): string {
+  return Math.round(value).toString(16).padStart(2, "0");
 }
 
 /**
