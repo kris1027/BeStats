@@ -23,7 +23,7 @@ describe("design tokens", () => {
 
   it("give every oklch colour an sRGB copy, and nothing else", () => {
     const oklch = Object.entries(TOKENS)
-      .filter(([, value]) => value.startsWith("oklch("))
+      .filter(([, value]) => /^oklch\(/.test(value))
       .map(([name]) => name);
     expect(oklch.length).toBeGreaterThan(0);
     expect(Object.keys(TOKENS_SRGB).sort()).toEqual(oklch.sort());

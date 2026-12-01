@@ -28,8 +28,8 @@ describe("channelsFromComputed", () => {
   });
 });
 
-// Written without the hash: a colour literal anywhere but globals.css fails
-// design-tokens-boundary.test.ts, and the token tests read hashed values.
+// Written without the hash, as `channelsFromHex` also accepts, so the test
+// reads the same however the colour boundary treats this folder.
 describe("channelsFromHex", () => {
   it("reads a six digit hex colour", () => {
     expect(channelsFromHex("0e6a80")).toEqual([14 / 255, 106 / 255, 128 / 255]);
