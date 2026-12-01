@@ -123,8 +123,8 @@ describe("the service role boundary", () => {
     expect(scannedPaths().length).toBeGreaterThan(5);
   });
 
-  it("scans the request-facing root files, proxy.ts above all", () => {
-    expect(scannedPaths()).toContain(`${WEB}/proxy.ts`);
+  it("scans the request-facing root files, next.config.ts above all", () => {
+    expect(scannedPaths()).toContain(`${WEB}/next.config.ts`);
   });
 
   it("scans the committed example env file", () => {
