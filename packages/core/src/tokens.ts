@@ -173,6 +173,20 @@ export type GlassGradient = {
   stops: readonly { color: string; at: number }[];
 };
 
+/**
+ * A gradient as CSS, each position rounded to two decimals so the output is
+ * deterministic (`0.45 * 100` is not exactly 45). The web's generated
+ * stylesheet and the app's `backgroundImage` both take this form, so the one
+ * writer keeps the two apps' sheens identical (AGENTS.md section 3; Commands
+ * and repo facts, the token rule).
+ */
+export function gradientCss({ angle, stops }: GlassGradient): string {
+  const parts = stops.map(
+    ({ color, at }) => `${color} ${Number((at * 100).toFixed(2))}%`,
+  );
+  return `linear-gradient(${angle}deg, ${parts.join(", ")})`;
+}
+
 const cyan = TOKENS["color-score-personal"];
 
 /**

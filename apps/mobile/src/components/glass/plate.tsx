@@ -1,4 +1,9 @@
-import { GLASS, PLATE_ROLES, type PlateRole } from "@bestats/core/tokens";
+import {
+  GLASS,
+  gradientCss,
+  PLATE_ROLES,
+  type PlateRole,
+} from "@bestats/core/tokens";
 import { BlurView } from "expo-blur";
 import type { ReactNode } from "react";
 import { StyleSheet, View, type ViewProps } from "react-native";
@@ -33,22 +38,6 @@ export const SURFACES = {
  * tuned by eye in the simulator against the web at 375px.
  */
 export const BLUR_INTENSITY_PER_PX = 4;
-
-/**
- * A core gradient back in CSS form, because React Native's
- * `backgroundImage` takes CSS gradients: the sheen keeps the web's exact
- * angle and stops with no second copy of them (components/AGENTS.md, Tokens
- * and utilities).
- */
-export function gradientCss(gradient: {
-  angle: number;
-  stops: readonly { color: string; at: number }[];
-}): string {
-  const stops = gradient.stops
-    .map((stop) => `${stop.color} ${stop.at * 100}%`)
-    .join(", ");
-  return `linear-gradient(${gradient.angle}deg, ${stops})`;
-}
 
 /** Each sheen's gradient in core's `GLASS`. */
 const SHEENS = {

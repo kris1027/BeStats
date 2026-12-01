@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { GLASS, type GlassGradient, TOKENS } from "../src/tokens.ts";
+import { GLASS, gradientCss, TOKENS } from "../src/tokens.ts";
 
 /**
  * `pnpm tokens`: writes the web's `app/tokens.generated.css` from
@@ -35,14 +35,6 @@ export const WEB_GRADIENTS = ["glass", "glass-rim"] as const;
  * rest are plain variables the `@utility` rules read, so they go in `:root`.
  */
 const THEME_NAMESPACES = /^(color|radius|blur)-/;
-
-/** A gradient as CSS, each position rounded so the output is deterministic. */
-function gradientCss({ angle, stops }: GlassGradient): string {
-  const parts = stops.map(
-    ({ color, at }) => `${color} ${Number((at * 100).toFixed(2))}%`,
-  );
-  return `linear-gradient(${angle}deg, ${parts.join(", ")})`;
-}
 
 /**
  * The generated stylesheet's full text. It is a pure string so

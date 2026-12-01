@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { renderTokensCss, TOKENS_CSS, WEB_GRADIENTS } from "../scripts/tokens";
-import { GLASS, TOKENS, TOKENS_SRGB } from "./tokens";
+import { GLASS, gradientCss, TOKENS, TOKENS_SRGB } from "./tokens";
 
 /**
  * spec 0039, AC-3: `apps/web/app/tokens.generated.css` is a copy of
@@ -40,6 +40,26 @@ function block(css: string, selector: string): string[] {
   const body = css.slice(start, css.indexOf("}", start));
   return [...body.matchAll(/^\s+--([a-z0-9-]+):/gm)].map((match) => match[1]);
 }
+
+describe("gradientCss", () => {
+  it("writes the angle and every stop, as both apps paint it", () => {
+    expect(
+      gradientCss({
+        angle: 169,
+        stops: [
+          { color: "a", at: 0 },
+          { color: "b", at: 1 },
+        ],
+      }),
+    ).toBe("linear-gradient(169deg, a 0%, b 100%)");
+  });
+
+  it("rounds a stop that floating point would not land exactly", () => {
+    expect(gradientCss({ angle: 0, stops: [{ color: "a", at: 0.07 }] })).toBe(
+      "linear-gradient(0deg, a 7%)",
+    );
+  });
+});
 
 describe("renderTokensCss (covers: AC-3)", () => {
   const css = renderTokensCss();
