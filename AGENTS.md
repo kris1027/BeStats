@@ -126,7 +126,7 @@ Shipped (games scope G1 to G10, in `docs/scope/games.md` at tag `v0.0.105`). IGD
 - There is no middleware since spec 0038. Next.js 16 would read it from `proxy.ts` exporting `proxy` and ignores a `middleware.ts`.
 - Read public env values through `getPublicEnv()` in `lib/env.ts`, never `process.env`. It validates lazily, so a build with no Supabase project still succeeds while every auth call fails loudly.
 - Supabase client: `lib/supabase/bearer.ts`, created per `/api/v1` request with the caller's token. There is no cookie or browser client since spec 0038.
-- A colour value lives only in `app/globals.css` (Tailwind v4 is CSS first; there is no `tailwind.config.*`); `design-tokens-boundary.test.ts` enforces it. Its one copy, `packages/core/src/tokens.generated.ts` for the mobile app, is written by `pnpm tokens` after any token change (`tokens.test.ts` fails while it is stale).
+- A colour value lives only in `packages/core/src/tokens.ts` (spec 0039); `design-tokens-boundary.test.ts` enforces it. The mobile app imports it; the web reads `apps/web/app/tokens.generated.css`, which `pnpm tokens` writes from it after any token change and `app/globals.css` imports (Tailwind v4 is CSS first; there is no `tailwind.config.*`). `tokens.test.ts` fails while the CSS is stale, and `tokens-contrast.test.ts` fails when a change costs text its 4.5:1.
 - Legal facts live only in `packages/core/src/legal/operator.ts` (with `IGDB_ATTRIBUTION`) and `packages/core/src/legal/attribution.ts` (`TMDB_ATTRIBUTION`), checked by `apps/web/lib/legal/boundary.test.ts`. A change that adds a processor, email provider or analytics updates `PROCESSORS`, `/privacy`, `/terms`, `LEGAL_LAST_UPDATED` and the store answers in `docs/store-privacy-labels.md` in the same PR. Never edit `public/tmdb-logo.svg` or `public/igdb-logo.svg` (hash checked).
 - Production: push a migration with `supabase db push --remote` before merging its PR (CLI v3 targets the local stack without `--remote`); auth settings reach the cloud only through `supabase config push`. Both ask first and refuse to run unattended without `--yes`, so pass `--yes` only once approved. Functions are pinned to `fra1` beside Supabase `eu-central-1` on Vercel; Netlify's Free plan runs them in Ohio, which `/privacy` states.
 
@@ -140,7 +140,7 @@ Shipped (games scope G1 to G10, in `docs/scope/games.md` at tag `v0.0.105`). IGD
 
 Each folder's `AGENTS.md` holds its files and rules; read it before changing code there.
 
-- [packages/core/AGENTS.md](packages/core/AGENTS.md): `@bestats/core`, the pure rules both apps share, its purity rule and the generated tokens.
+- [packages/core/AGENTS.md](packages/core/AGENTS.md): `@bestats/core`, the pure rules both apps share, its purity rule and the design tokens.
 - [apps/mobile/AGENTS.md](apps/mobile/AGENTS.md): the Expo app, its session store, `/api/v1` client, NativeWind tokens, EAS builds and Agent Skills.
 - [app/AGENTS.md](apps/web/app/AGENTS.md): routes, the `/api/v1` conventions, `next.config.ts`, images, visitor region.
 - [components/AGENTS.md](apps/web/components/AGENTS.md): plate rule, tokens, the slim header and footer, store pills, legal components.
