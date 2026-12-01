@@ -31,7 +31,7 @@ const origin = siteUrl();
  * `metadataBase` is set only when the site URL is valid, so a missing value
  * never fails the build. The description is the pitch the home page shows
  * (spec 0038, AC-12). The legal pages set their own share fields through
- * `catalogMetadata()`, because the merge is shallow and nested fields are
+ * `pageMetadata()`, because the merge is shallow and nested fields are
  * replaced, not combined.
  */
 export const metadata: Metadata = {

@@ -202,7 +202,7 @@ describe("/privacy", () => {
     );
   });
 
-  it("builds its metadata through catalogMetadata (AC-12)", () => {
+  it("builds its metadata through pageMetadata (AC-12)", () => {
     expect(metadata.title).toBe("Privacy Policy");
     expect(metadata.description).toBe(
       "How BeStats collects, uses and protects your data, and the rights you have over it.",

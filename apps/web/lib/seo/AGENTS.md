@@ -5,7 +5,7 @@ How BeStats presents itself to search engines and link previews. Governed by [sp
 ## Files
 
 - `site.ts`: `siteUrl()` (the http(s) origin from `NEXT_PUBLIC_SITE_URL`, or null), `absoluteUrl()` (that origin plus a path, or null) and `isIndexableDeployment()` (true only on a production deployment, Vercel's `VERCEL_ENV=production` or Netlify's `CONTEXT=production`, with a valid site URL).
-- `metadata.ts`: `SITE_NAME`, `APP_PITCH` (the one pitch line the home page, the root description and the share card use), `siteCardUrl()`, `shareMetadata()` for the Open Graph and X fields every page shares, and `catalogMetadata()`.
+- `metadata.ts`: `SITE_NAME`, `APP_PITCH` (the one pitch line the home page, the root description and the share card use), `siteCardUrl()`, `shareMetadata()` for the Open Graph and X fields every page shares (always `website` with the site card), and `pageMetadata()`, the title, canonical and share fields of `/privacy` and `/terms`.
 - `theme-tokens.ts`: `rootTokens()`, which reads colours from the `:root` block of `app/globals.css` for `app/opengraph-image.tsx`.
 - The routes that use them: `app/robots.ts`, `app/sitemap.ts`, `app/opengraph-image.tsx`.
 

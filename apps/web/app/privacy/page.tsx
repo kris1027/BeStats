@@ -21,15 +21,13 @@ import {
   LegalSection,
   OperatorLink,
 } from "@/components/legal/legal-document";
-import { catalogMetadata } from "@/lib/seo/metadata";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = catalogMetadata({
+export const metadata: Metadata = pageMetadata({
   title: "Privacy Policy",
   description:
     "How BeStats collects, uses and protects your data, and the rights you have over it.",
   path: "/privacy",
-  image: null,
-  ogType: "website",
 });
 
 /**

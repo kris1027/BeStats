@@ -14,29 +14,22 @@ export const APP_PITCH =
 
 /**
  * The path Next.js serves the root `app/opengraph-image.tsx` at, the share
- * card a page falls back to when it has no TMDB or IGDB artwork (spec 0016,
- * AC-10).
+ * card of every page (spec 0016, AC-10).
  */
 export const SITE_CARD_PATH = "/opengraph-image";
 
-/** What `catalogMetadata()` needs to describe one public catalog page. */
-export type CatalogMetadataInput = {
+/** What `pageMetadata()` needs to describe one page. */
+export type PageMetadataInput = {
   /** The raw title; the root template adds ` · BeStats` in the tab only. */
   title: string;
-  /** Left undefined when TMDB has none: nothing is invented. */
-  description: string | undefined;
-  /** The page path, never with a query string except a list page's `?page=N`. */
+  description: string;
+  /** The page path, with no query string. */
   path: string;
-  /** An absolute TMDB or IGDB image URL, or null to use the site card. */
-  image: string | null;
-  ogType: OgType;
 };
-
-type OgType = "website" | "video.movie" | "video.tv_show";
 
 /**
  * The absolute site card URL, or null without a site URL, so a page with no
- * catalog image and no site URL simply carries no `og:image` (spec 0016, AC-11;
+ * site URL simply carries no `og:image` (spec 0016, AC-11;
  * `lib/seo/AGENTS.md`, Rules).
  */
 export function siteCardUrl(): string | null {
@@ -48,28 +41,24 @@ export function siteCardUrl(): string | null {
  * locale, card size and image fallback are written once (spec 0016, AC-10,
  * AC-11).
  *
- * `images` is always set, to the given image or else the site card, because
- * Next merges metadata shallowly and a page that sets `openGraph` would
- * otherwise lose the root layout's site card (`lib/seo/AGENTS.md`, Rules).
- * Without a site URL and an image it is undefined, so no `og:image` is
- * emitted rather than a relative one (AC-3).
+ * `images` is always set to the site card, because Next merges metadata
+ * shallowly and a page that sets `openGraph` would otherwise lose the root
+ * layout's site card (`lib/seo/AGENTS.md`, Rules). Without a site URL it is
+ * undefined, so no `og:image` is emitted rather than a relative one (AC-3).
+ * Every page is a plain `website`: the catalog pages and their artwork went
+ * with spec 0038.
  */
 export function shareMetadata({
   title,
   description,
   url,
-  type = "website",
-  image = null,
 }: {
   title?: string;
   description?: string;
   /** The absolute canonical; omitted on pages that have none. */
   url?: string;
-  type?: OgType;
-  /** An absolute TMDB or IGDB image URL, or null for the site card. */
-  image?: string | null;
 }): Pick<Metadata, "openGraph" | "twitter"> {
-  const shareImage = image ?? siteCardUrl();
+  const shareImage = siteCardUrl();
   const images = shareImage === null ? undefined : [shareImage];
 
   return {
@@ -79,7 +68,7 @@ export function shareMetadata({
       url,
       siteName: SITE_NAME,
       locale: "en_US",
-      type,
+      type: "website",
       images,
     },
     twitter: {
@@ -92,26 +81,26 @@ export function shareMetadata({
 }
 
 /**
- * The metadata of every public catalog page: title, canonical, Open Graph and
- * X card, built in one place (spec 0016, AC-10; `lib/seo/AGENTS.md`, Rules).
+ * The metadata of `/privacy` and `/terms`: title, canonical, Open Graph and X
+ * card, built in one place (spec 0016, AC-10; spec 0038, AC-12;
+ * `lib/seo/AGENTS.md`, Rules). The home page sets only its own title, since
+ * the root layout's share fields already describe it.
  *
  * Every URL is written out absolute here rather than left relative for
  * `metadataBase` to resolve, so a missing site URL drops those fields instead
  * of failing the build (AC-3).
  */
-export function catalogMetadata({
+export function pageMetadata({
   title,
   description,
   path,
-  image,
-  ogType,
-}: CatalogMetadataInput): Metadata {
+}: PageMetadataInput): Metadata {
   const url = absoluteUrl(path) ?? undefined;
 
   return {
     title,
     description,
     alternates: url === undefined ? undefined : { canonical: url },
-    ...shareMetadata({ title, description, url, type: ogType, image }),
+    ...shareMetadata({ title, description, url }),
   };
 }

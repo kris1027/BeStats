@@ -133,7 +133,7 @@ describe("/terms", () => {
     expect(container.querySelector("[data-legal-page]")).not.toBeNull();
   });
 
-  it("builds its metadata through catalogMetadata (AC-12)", () => {
+  it("builds its metadata through pageMetadata (AC-12)", () => {
     expect(metadata.title).toBe("Terms of Service");
     expect(metadata.description).toBe(
       "The rules for using BeStats, a free app and website for tracking movies, TV shows and games.",

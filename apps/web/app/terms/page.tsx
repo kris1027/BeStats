@@ -16,15 +16,13 @@ import {
   LegalSection,
   OperatorLink,
 } from "@/components/legal/legal-document";
-import { catalogMetadata } from "@/lib/seo/metadata";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = catalogMetadata({
+export const metadata: Metadata = pageMetadata({
   title: "Terms of Service",
   description:
     "The rules for using BeStats, a free app and website for tracking movies, TV shows and games.",
   path: "/terms",
-  image: null,
-  ogType: "website",
 });
 
 /**
