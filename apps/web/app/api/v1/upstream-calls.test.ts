@@ -28,7 +28,7 @@ import {
   READS,
   type RouteEntry,
   SAMPLES,
-} from "../../../../../scripts/perf/routes";
+} from "./upstream-routes";
 
 /**
  * covers: spec 0037, AC-5. Each baseline route's real handler runs with

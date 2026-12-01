@@ -1,15 +1,12 @@
 /**
- * The route map `pnpm perf:api` times (spec 0037, feature design, Route map).
+ * The baseline routes `upstream-calls.test.ts` counts upstream calls for
+ * (spec 0037, feature design, Route map). Each entry is one call a baseline
+ * screen of the app makes, read from the screen's queries in
+ * `apps/mobile/src/`. `route` is the route file's folder under
+ * `apps/web/app/api/v1/`. IDs are fixed so two runs measure the same thing.
  *
- * Each entry is one call a baseline screen makes, read from the screen's
- * queries in `apps/mobile/src/` (the screen names come from the scope's
- * baseline set). `route` is the route file's folder under
- * `apps/web/app/api/v1/`, so the AC-17 coverage test can match every route
- * file against this map or the exclude list below. IDs are fixed so two runs
- * measure the same thing.
- *
- * Plain data with erasable types only, so Node's type stripping runs it as is
- * and the web's Vitest can import it for the coverage test.
+ * It lived in `scripts/perf/` beside the timing scripts, which went with the
+ * old website (spec 0038); the call ceilings stay as an API guard.
  */
 
 /** The fixed sample titles every run reads. */
@@ -197,36 +194,3 @@ export const EPISODE_WRITE = {
   showId: longShow,
   season,
 } as const;
-
-/**
- * Routes no baseline screen calls, each with its reason (spec 0037, AC-17).
- * A new route file must land in the map above or here, or the coverage test
- * fails.
- */
-export const EXCLUDED: Record<string, string> = {
-  "me/account/delete": "destructive; deletes the measure account",
-  "me/profile": "the Account tab, not in the baseline set",
-  "me/episodes/[episodeId]/restore": "Undo restore, not in the baseline set",
-  "me/games/[id]": "a game status write, not in the baseline set",
-  "me/games/[id]/restore": "Undo restore, not in the baseline set",
-  "me/movies/[id]/rating": "a movie write, not in the baseline set",
-  "me/movies/[id]/watched": "a movie write, not in the baseline set",
-  "me/movies/[id]/watched/restore": "Undo restore, not in the baseline set",
-  "me/movies/[id]/watchlist": "a movie write, not in the baseline set",
-  "me/movies/[id]/watchlist/restore": "Undo restore, not in the baseline set",
-  "me/shows/[id]/seasons/[n]/watched":
-    "a season write, not in the baseline set (the seed uses it)",
-  "me/shows/[id]/seasons/[n]/watched/restore":
-    "Undo restore, not in the baseline set",
-  "me/shows/[id]/tracking": "a tracking write, not in the baseline set",
-  "me/shows/[id]/tracking/restore": "Undo restore, not in the baseline set",
-  "movies/[id]": "the movie page is not in the baseline set",
-  "movies/[id]/extras": "the movie page is not in the baseline set",
-  "games/[id]": "the game page is not in the baseline set",
-  "games/[id]/similar": "the game page is not in the baseline set",
-};
-
-/** Every route folder the map times, writes included. */
-export function mappedRoutes(): Set<string> {
-  return new Set([...READS.map((entry) => entry.route), EPISODE_WRITE.route]);
-}
