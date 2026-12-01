@@ -41,13 +41,13 @@ This scope replaces the web scope; the old scope files, the plan history in `pro
 ### M2. Web pages removed, simple home page · in-progress
 Every web page except `/privacy` and `/terms` goes, with its components, server actions, auth forms, web only libraries, tests, the `next-*` skills and `scripts/perf`. The website off system (flag, `403.html`, Netlify 403 rules) goes too, and `/` becomes a static page about the app. `/api/v1` and the `.well-known` link files keep working.
 **Done when:** the server has only `/`, `/privacy`, `/terms`, `/api/v1`, the link files, robots and a three page sitemap; any other path answers 404; the home page shows the logo, a one line pitch, "coming soon" store badges driven by one constant that is `null` until release, legal links and TMDB and IGDB attribution, with no client JavaScript; the mobile app works against it unchanged.
-spec [0038](../specs/0038-web-pages-removed-home-page/index.md)
+spec [0038](../specs/0038-web-pages-removed-home-page/index.md) · code in `apps/web/app/`, `apps/web/components/`
 - [x] Design it (spec): `/architect web pages removed, simple home page` (the home page layout has no precedent, so its plan shows it for your approval)
-- [ ] Build it: `/develop web pages removed, simple home page`
-  - [ ] Home page, store links constant and cookie free API path (AC-2, AC-3, AC-9, AC-11)
-  - [ ] Old pages, redirects, proxy and website off removed (AC-1, AC-8, AC-9)
-  - [ ] Slim shell, static pages and the unused code, tests, deps, skills and perf scripts removed (AC-4, AC-5, AC-6, AC-13)
-  - [ ] Robots, sitemap, share card and app only legal text (AC-7, AC-10, AC-12)
+- [x] Build it: `/develop web pages removed, simple home page`
+  - [x] Home page, store links constant and cookie free API path (AC-2, AC-3, AC-9, AC-11)
+  - [x] Old pages, redirects, proxy and website off removed (AC-1, AC-8, AC-9)
+  - [x] Slim shell, static pages and the unused code, tests, deps, skills and perf scripts removed (AC-4, AC-5, AC-6, AC-13)
+  - [x] Robots, sitemap, share card and app only legal text (AC-7, AC-10, AC-12)
 - [ ] Verify it: `/check verify web pages removed, simple home page`
 - [ ] Test it: `/test web pages removed, simple home page`
 

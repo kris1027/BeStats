@@ -97,3 +97,25 @@ You can run these after the build:
 5. Open `/robots.txt` (locally: disallows everything) and `/sitemap.xml` (locally: empty).
 6. In the browser dev tools, check that no response sets an `sb-` cookie.
 7. Start the mobile app on the simulator against your machine, open a title, mark something, and open Privacy and Terms from the About screen.
+
+## Results
+
+Built on 2026-12-01 on `feat/web-pages-removed-home-page`, in 9 commits plus the version bump.
+
+What changed from the plan:
+
+- Tasks 3 and 4 landed as one commit: once the routes went, the components behind them no longer typechecked without their Server Actions, so the slim shell and those components went in the same commit to keep every commit building.
+- `scripts/perf/routes.ts` moved to `apps/web/app/api/v1/upstream-routes.ts` (without its exclude list), because `upstream-calls.test.ts`, which the spec keeps, imports it.
+- `NEXT_PUBLIC_AUTH_EMAIL_DELIVERY`, `getAuthEmailDelivery()` and `publicEnvProblems()` went too: after the walk, nothing read them.
+- `app/glass-contrast.test.ts` keeps the deleted sheets' 60% backdrop dim as a constant until M3.
+- `shadcn` and `tw-animate-css` stay: `globals.css` still imports their CSS. M3 owns the stylesheet.
+
+Checks, run from the repo root:
+
+- `pnpm typecheck`: passed (core, web, mobile).
+- `pnpm lint`: passed (621 files, 1 info, no errors).
+- `pnpm test`: passed (core 955 passed and 1 skipped; web 1133 tests in 82 files; mobile 551 tests in 72 suites).
+- `pnpm build`: passed. `/`, `/privacy`, `/terms`, `/_not-found`, `/robots.txt`, `/sitemap.xml` and `/opengraph-image` are static; no proxy in the output.
+- `pnpm api:local`: passed (17 tests) against the local stack.
+- Runtime (`pnpm dev:docker`): `/`, `/privacy`, `/terms`, `/robots.txt`, `/sitemap.xml`, `/opengraph-image`, the favicon, icon and logo answered 200; `/shows`, `/movies/550`, `/sign-in`, `/reset-password/app`, `/auth/callback`, `/showcase`, `/api/search`, `/watchlist` and `/403.html` answered 404; `/api/v1/config` 200 and `/api/v1/me/library` without a token 401; no `Set-Cookie` on any page or API answer; local robots disallows everything and the sitemap is empty. The home page and the 404 were checked at 390px and 1280px.
+- Not run: the app on the simulator (manual step 7).
