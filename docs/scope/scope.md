@@ -17,7 +17,7 @@ Everything below already works and is the ground this scope stands on: the TMDB 
 
 | # | Feature | Phase | Status |
 |---|---------|-------|--------|
-| M1 | Mobile first scope and docs cleanup | Cleanup | in-progress |
+| M1 | Mobile first scope and docs cleanup | Cleanup | done |
 | M2 | Web pages removed, simple home page | Cleanup | planned |
 | M3 | Design tokens live in core | Cleanup | planned |
 | M4 | One host: Netlify | Cleanup | planned |
@@ -33,10 +33,10 @@ Everything below already works and is the ground this scope stands on: the TMDB 
 
 Removes everything that only served the website, so what is left is the app, its server and the shared core. Done first, so the best practice work below moves and touches less.
 
-### M1. Mobile first scope and docs cleanup · in-progress
+### M1. Mobile first scope and docs cleanup · done
 This scope replaces the web scope; the old scope files, the plan history in `prompts/`, the review reports and the performance reports go. `prompts/` stays, empty, for new plans.
 **Done when:** `docs/scope/` holds only this file; `prompts/`, `docs/reviews/` and `docs/perf/` hold no old files; no live doc links to a deleted scope file.
-- [ ] Build it: `/develop mobile first scope and docs cleanup`
+- [x] Build it: `/develop mobile first scope and docs cleanup`
 
 ### M2. Web pages removed, simple home page · needs a decision
 Every web page except `/privacy` and `/terms` goes, with its components, server actions, auth forms, web only libraries, tests, the `next-*` skills and `scripts/perf`. The website off system (flag, `403.html`, Netlify 403 rules) goes too, and `/` becomes a static page about the app. `/api/v1` and the `.well-known` link files keep working.
