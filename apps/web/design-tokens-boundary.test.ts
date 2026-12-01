@@ -156,6 +156,55 @@ describe("colour boundary (AC-3, AC-4)", () => {
   });
 });
 
+/**
+ * covers: spec 0039, AC-2. `globals.css` keeps only web behaviour and reads
+ * every value from the generated file, so a `var()` naming a token that was
+ * pruned or renamed in core would resolve to nothing and drop its colour
+ * without any error.
+ */
+describe("generated token CSS (spec 0039, AC-2)", () => {
+  const GENERATED = read("apps/web/app/tokens.generated.css");
+  const withoutComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const defined = (css: string) =>
+    new Set(
+      [...withoutComments(css).matchAll(/--([a-z0-9-]+)\s*:/g)].map(
+        (match) => match[1],
+      ),
+    );
+
+  it("imports the generated tokens right after Tailwind", () => {
+    const imports = [...GLOBALS_CSS.matchAll(/@import\s+"([^"]+)"/g)].map(
+      (match) => match[1],
+    );
+    expect(imports.slice(0, 2)).toEqual([
+      "tailwindcss",
+      "./tokens.generated.css",
+    ]);
+  });
+
+  it("reads no variable that neither file nor next/font defines", () => {
+    const known = new Set([
+      ...defined(GENERATED),
+      ...defined(GLOBALS_CSS),
+      "font-inter",
+    ]);
+    const reads = [
+      ...withoutComments(GLOBALS_CSS).matchAll(/var\(--([a-z0-9-]+)/g),
+    ].map((match) => match[1]);
+    expect(reads.length).toBeGreaterThan(0);
+    expect(reads.filter((name) => !known.has(name))).toEqual([]);
+  });
+
+  it("declares no token value of its own", () => {
+    const own = defined(GLOBALS_CSS);
+    expect(
+      Object.keys(TOKENS).filter(
+        (name) => own.has(name) && !/^frost-/.test(name),
+      ),
+    ).toEqual([]);
+  });
+});
+
 describe("theme boundary (AC-1)", () => {
   it("has one theme, with no dark variant structure to drift out of sync", () => {
     expect(GLOBALS_CSS).not.toMatch(/@custom-variant\s+dark/);
