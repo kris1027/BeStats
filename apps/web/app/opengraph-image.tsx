@@ -3,15 +3,16 @@ import { join } from "node:path";
 import { cacheLife } from "next/cache";
 import { ImageResponse } from "next/og";
 
+import { APP_PITCH, SITE_NAME } from "@/lib/seo/metadata";
 import { rootTokens } from "@/lib/seo/theme-tokens";
 
-export const alt = "BeStats, track the movies and TV shows you watch";
+export const alt = `${SITE_NAME}. ${APP_PITCH}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 /**
- * The site card: the share image of every page with no TMDB artwork of its own
- * (spec 0016, AC-19, AC-20).
+ * The site card: the share image of every page (spec 0016, AC-19, AC-20), with
+ * the home page's pitch as its tagline (spec 0038, AC-12).
  *
  * Its colours are read from `app/globals.css` while the image is prerendered,
  * so the card follows the theme and this file holds no colour value
@@ -46,7 +47,7 @@ export default async function OpengraphImage() {
         BeStats
       </div>
       <div style={{ fontSize: 44, color: tokens["--muted-foreground"] }}>
-        Track the movies and TV shows you watch
+        {APP_PITCH}
       </div>
     </div>,
     size,
