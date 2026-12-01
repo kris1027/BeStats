@@ -78,18 +78,14 @@ const PEAK = greyOf(
   (relativeLuminance(hex("--muted-foreground")) + 0.05) / TEXT_CONTRAST - 0.05,
 );
 
-/** White behind the dialog and menu sheet's dimming backdrop. */
-const DIMMED_WHITE = (() => {
-  const dims = [
-    "components/ui/dialog.tsx",
-    "components/layout/mobile-menu-sheet.tsx",
-  ].map((path) => {
-    const match = readFileSync(path, "utf8").match(/bg-background\/(\d+)/);
-    if (!match) throw new Error(`${path} lost its dimming backdrop`);
-    return Number(match[1]) / 100;
-  });
-  return over(BLACK, Math.min(...dims), WHITE);
-})();
+/**
+ * White behind a sheet's dimming backdrop. The web's dialog and menu sheet
+ * that drew it went with the old pages (spec 0038), so the 60% dim they used
+ * is kept here as the value the sheet plate's frost was sized for, until M3
+ * moves the tokens to core.
+ */
+const SHEET_BACKDROP_DIM = 0.6;
+const DIMMED_WHITE = over(BLACK, SHEET_BACKDROP_DIM, WHITE);
 
 /** Every text colour a frosted surface carries. */
 const TEXT = {

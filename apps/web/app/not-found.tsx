@@ -1,31 +1,30 @@
 import type { Metadata } from "next";
-
-import { StatePanel } from "@/components/state-panel";
-import { ButtonLink } from "@/components/ui/button";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Page not found",
 };
 
 /**
- * The app wide 404, rendered for any URL no route matches, and for a malformed
- * movie id that `proxy.ts` rewrites here with a real 404 status (spec 0006,
- * AC-8). It uses the shared panel so a wrong link still lands inside the app
- * with a way back, not on the framework's default page.
+ * The 404 for every URL no route matches, the old website's pages included
+ * (spec 0038, AC-1, AC-4). Inside the shared shell, with one way back: the
+ * home page. A Server Component with no request state, so it prerenders.
  */
 export default function NotFound() {
   return (
-    <div className="flex flex-1 flex-col justify-center py-12">
-      <StatePanel
-        variant="empty"
-        title="Page not found"
-        description="There's nothing at this address. Check the link, or head back to the catalog."
-        action={
-          <ButtonLink size="touch" href="/movies">
-            Browse movies
-          </ButtonLink>
-        }
-      />
-    </div>
+    <section className="flex flex-1 flex-col items-center justify-center gap-4 py-12 text-center">
+      <h1 className="text-3xl leading-tight font-bold tracking-[-0.03em] text-foreground">
+        Page not found
+      </h1>
+      <p className="max-w-[40ch] text-muted-foreground">
+        There&rsquo;s nothing at this address.
+      </p>
+      <Link
+        href="/"
+        className="inline-flex min-h-11 items-center rounded-sm text-text-link underline-offset-4 hover:text-foreground hover:underline"
+      >
+        Go to the home page
+      </Link>
+    </section>
   );
 }

@@ -10,36 +10,30 @@ import {
   TMDB_HOME_URL,
 } from "@bestats/core/legal/operator";
 import { cn } from "cn";
-import Image from "next/image";
 import Link from "next/link";
 import type * as React from "react";
 
-import { IconKey } from "./icon-key";
-
 /**
- * The quiet footer under every route: the icon key to the card marks
- * (`IconKey`), then TMDB's logo and the notice its API terms require, then
+ * The quiet footer under every page (spec 0038, AC-4): TMDB's logo and the notice its API terms require, then
  * IGDB's logo and credit (spec 0032, AC-8, AC-10), then the two legal pages
  * and the credit line (spec 0017, AC-1 to AC-5). The
  * credit names the operator by handle, linked to their GitHub profile, the
  * same way the legal pages do.
  *
  * A Server Component that reads no cookie, header or session, so it sits in
- * every route's prerendered shell (`app/layout-purity.test.ts` holds it to
- * that). It carries no email address on purpose: the contact address lives
+ * every page's prerendered HTML (`app/no-client-components.test.ts` holds it
+ * to no client code). It carries no email address on purpose: the contact address lives
  * only on `/privacy` and `/terms`, off the pages scrapers crawl most.
  *
- * Flat, with no glass, blur, background or border, not even a hairline
- * above the key: it sits straight on the page background, like the navbar
- * (`components/AGENTS.md`, backdrop blur).
+ * Flat, with no glass, blur, background or border: it sits straight on the
+ * page background (`components/AGENTS.md`, backdrop blur). The logos are
+ * plain `<img>` tags, since the site has no image optimizer to route them
+ * through.
  */
 export function SiteFooter() {
   return (
     <footer className="w-full">
-      <div className="mx-auto w-full max-w-[1600px] px-4">
-        <IconKey />
-      </div>
-      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-3 px-4 py-4 md:flex-row md:items-center md:justify-between md:gap-6">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-4 md:flex-row md:items-center md:justify-between md:gap-6">
         <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-4">
           <a
             href={TMDB_HOME_URL}
@@ -49,18 +43,16 @@ export function SiteFooter() {
           >
             {/*
              * The official file, byte for byte (`./tmdb-logo.test.ts`).
-             * `unoptimized` because the image optimizer refuses SVG without
-             * `dangerouslyAllowSVG`. The size attributes are the file's
-             * viewBox (273.42 × 35.52) rounded, since next/image takes whole
-             * pixels; CSS sets only the height, smaller than the 20px BeStats
-             * wordmark, as TMDB's terms ask.
+             * The size attributes are the file's viewBox (273.42 × 35.52)
+             * rounded, to reserve its shape; CSS sets only the height,
+             * smaller than the 20px BeStats wordmark, as TMDB's terms ask.
              */}
-            <Image
+            {/* biome-ignore lint/performance/noImgElement: a static local SVG, see the JSDoc above */}
+            <img
               src="/tmdb-logo.svg"
               alt="TMDB"
               width={273}
               height={36}
-              unoptimized
               className="h-3 w-auto md:h-3.5"
             />
           </a>
@@ -79,12 +71,12 @@ export function SiteFooter() {
              * TMDB's logo, never taller; the size attributes are its viewBox
              * (114 × 55).
              */}
-            <Image
+            {/* biome-ignore lint/performance/noImgElement: a static local SVG, see the JSDoc above */}
+            <img
               src="/igdb-logo.svg"
               alt="IGDB"
               width={114}
               height={55}
-              unoptimized
               className="h-3 w-auto md:h-3.5"
             />
             <span>{IGDB_ATTRIBUTION}</span>

@@ -1,7 +1,5 @@
 import { join } from "node:path";
-import { legacyLibraryRedirects } from "@bestats/core/catalog/library-list";
 import type { NextConfig } from "next";
-import { getAuthEmailDelivery } from "./lib/env";
 
 /**
  * The workspace root, two folders above this app (spec 0034, Tooling). Turbopack
@@ -28,64 +26,8 @@ const nextConfig: NextConfig = {
   // `@bestats/core` ships TypeScript source with no build step, so Next
   // compiles it like the app's own files (spec 0034, Tooling).
   transpilePackages: ["@bestats/core"],
-  /**
-   * `/` sends people to `/shows` (spec 0004, AC-17).
-   *
-   * In the routing layer rather than a Server Component, so nothing renders and
-   * the question of whether a redirecting component counts as prerendered under
-   * `cacheComponents` never arises. Temporary rather than permanent, because a
-   * browser caches a 308 effectively forever and a real home page later would
-   * be fighting it.
-   *
-   * `/check-email` goes to `/sign-in` while the deployment sends no email,
-   * because there is nothing to check for (spec 0018, AC-13). Decided here at
-   * build time, so the page never streams a redirect after a 200. Temporary,
-   * because turning email on brings the page back.
-   *
-   * `/shows?page=N` and `/movies?page=N` go to the Popular list page that now
-   * holds that paged grid (spec 0021, AC-14), any value of `page`, with the
-   * query string carried over by Next. Permanent on purpose: unlike `/`, a
-   * landing with `?page` has no future meaning, so a browser caching the 308
-   * forever is what an old bookmark should get.
-   *
-   * An old library URL whose page moved, such as `/watchlist?type=game`, goes
-   * to the page's own route, `/want-to-play` (prompts/library-page-urls.md),
-   * with the query carried over, so `type` and `page` survive. Matched on its
-   * `type` value, which Next anchors, because the other tabs still own those
-   * routes. Temporary, like `/`: a cached 308 could never be taken back if a
-   * route is ever reused.
-   */
-  async redirects() {
-    return [
-      {
-        source: "/shows",
-        has: [{ type: "query", key: "page" }],
-        destination: "/shows/popular",
-        permanent: true,
-      },
-      {
-        source: "/movies",
-        has: [{ type: "query", key: "page" }],
-        destination: "/movies/popular",
-        permanent: true,
-      },
-      ...legacyLibraryRedirects().map(({ source, type, destination }) => ({
-        source,
-        has: [{ type: "query" as const, key: "type", value: type }],
-        destination,
-        permanent: false,
-      })),
-      ...(getAuthEmailDelivery() === "off"
-        ? [
-            {
-              source: "/check-email",
-              destination: "/sign-in",
-              permanent: false,
-            },
-          ]
-        : []),
-    ];
-  },
+  // No `redirects()`: every old page is gone and answers 404, and `/` is the
+  // home page itself (spec 0038, AC-1, AC-2).
   /**
    * The two link verification files are JSON, and Apple's has no extension,
    * so without this it would be served as `application/octet-stream` and the
