@@ -112,23 +112,12 @@ describe("colour boundary (AC-3, AC-4)", () => {
   const COLOUR_LITERAL =
     /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/gi;
 
-  /**
-   * The showcase deliberately builds a light, non brand swatch as a data URI
-   * so the plate rule has something legible to fail against (AC-5). It is test
-   * fixture artwork living in a development only route, not a product colour.
-   */
-  const ALLOWED = new Map([["apps/web/app/showcase/page.tsx", ["#C8B89A"]]]);
-
   it("keeps every colour value in core's tokens and out of everything else", () => {
-    const offenders = SOURCE_FILES.flatMap((path) => {
-      const allowed = ALLOWED.get(path) ?? [];
-      const found = read(path).match(COLOUR_LITERAL) ?? [];
-      const unexpected = found.filter(
-        (value) =>
-          !allowed.some((ok) => ok.toLowerCase() === value.toLowerCase()),
-      );
-      return unexpected.map((value) => `${path}: ${value}`);
-    });
+    const offenders = SOURCE_FILES.flatMap((path) =>
+      (read(path).match(COLOUR_LITERAL) ?? []).map(
+        (value) => `${path}: ${value}`,
+      ),
+    );
 
     expect(offenders).toEqual([]);
   });
