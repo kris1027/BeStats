@@ -67,7 +67,7 @@ The mobile app, captured on 2026-11-27 in the iOS Simulator with live TMDB and I
 
 ## Development status
 
-BeStats is turning mobile first: the website is being removed, leaving the app's server, a home page and the legal pages, and the Expo app is moving to current React Native best practices. The plan is the [mobile first scope](docs/scope/scope.md) (M1 to M11). The decisions behind each feature are in [docs/specs/](docs/specs/), and the plans for smaller changes in [prompts/](prompts/).
+BeStats is turning mobile first; what changes and in what order is the [mobile first scope](docs/scope/scope.md) (M1 to M11). The decisions behind each feature are in [docs/specs/](docs/specs/), and the plans for smaller changes in [prompts/](prompts/).
 
 ## How it fits together
 
