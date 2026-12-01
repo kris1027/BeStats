@@ -2,15 +2,15 @@
 // spec 0034, Design tokens: globals.css stays the single source.
 
 export const TOKENS = {
-  "accent": "#17181a",
+  accent: "#17181a",
   "accent-foreground": "#f6f7f8",
-  "background": "#000000",
+  background: "#000000",
   "blur-control": "12px",
   "blur-glass": "16px",
   "blur-overlay": "24px",
   "blur-panel": "20px",
-  "border": "rgb(255 255 255 / 12%)",
-  "card": "#101416",
+  border: "rgb(255 255 255 / 12%)",
+  card: "#101416",
   "card-foreground": "#f6f7f8",
   "color-accent": "#17181a",
   "color-accent-foreground": "#f6f7f8",
@@ -55,11 +55,11 @@ export const TOKENS = {
   "color-text-link": "#d7d9e0",
   "color-text-on-personal": "#04161c",
   "color-text-secondary": "#ced1dc",
-  "destructive": "#fb8a8a",
+  destructive: "#fb8a8a",
   "font-heading": "var(--font-inter)",
-  "font-mono": "ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
+  "font-mono": 'ui-monospace, "SF Mono", Menlo, Consolas, monospace',
   "font-sans": "var(--font-inter)",
-  "foreground": "#f6f7f8",
+  foreground: "#f6f7f8",
   "frost-blur-control": "blur(var(--blur-control))",
   "frost-blur-overlay": "blur(var(--blur-overlay))",
   "frost-blur-panel": "blur(var(--blur-panel))",
@@ -69,8 +69,8 @@ export const TOKENS = {
   "frost-score": "65%",
   "frost-sheet": "75%",
   "hero-art-height": "min(56.25vw, 900px)",
-  "input": "rgb(255 255 255 / 14%)",
-  "muted": "#17181a",
+  input: "rgb(255 255 255 / 14%)",
+  muted: "#17181a",
   "muted-foreground": "#a8adbc",
   "navbar-height": "calc(2.5rem + 2 * 0.5rem)",
   "page-blob-amber-alpha": "30%",
@@ -82,11 +82,11 @@ export const TOKENS = {
   "page-shade-alpha": "75%",
   "page-stripe-alpha": "4.5%",
   "page-wash-alpha": "60%",
-  "popover": "#090a0d",
+  popover: "#090a0d",
   "popover-foreground": "#f6f7f8",
-  "primary": "#f6f7f8",
+  primary: "#f6f7f8",
   "primary-foreground": "#000000",
-  "radius": "0.75rem",
+  radius: "0.75rem",
   "radius-2xl": "calc(var(--radius) * 1.8)",
   "radius-3xl": "calc(var(--radius) * 2.2)",
   "radius-4xl": "calc(var(--radius) * 2.6)",
@@ -95,8 +95,8 @@ export const TOKENS = {
   "radius-panel": "1.5rem",
   "radius-sm": "calc(var(--radius) * 0.6)",
   "radius-xl": "calc(var(--radius) * 1.4)",
-  "ring": "#f6f7f8",
-  "secondary": "#17181a",
+  ring: "#f6f7f8",
+  secondary: "#17181a",
   "secondary-foreground": "#f6f7f8",
 } as const;
 
@@ -114,88 +114,88 @@ export const TOKENS_SRGB = {
 
 // The glass utilities' gradients and shadow, redrawn natively by the app.
 export const GLASS = {
-  "gradients": {
-    "glass": {
-      "angle": 169,
-      "stops": [
+  gradients: {
+    glass: {
+      angle: 169,
+      stops: [
         {
-          "color": "rgb(255 255 255 / 0.12)",
-          "at": 0
+          color: "rgb(255 255 255 / 0.12)",
+          at: 0,
         },
         {
-          "color": "rgb(213 217 241 / 0.037)",
-          "at": 0.45
+          color: "rgb(213 217 241 / 0.037)",
+          at: 0.45,
         },
         {
-          "color": "rgb(179 188 216 / 0.067)",
-          "at": 1
-        }
-      ]
+          color: "rgb(179 188 216 / 0.067)",
+          at: 1,
+        },
+      ],
     },
     "glass-selected": {
-      "angle": 172,
-      "stops": [
+      angle: 172,
+      stops: [
         {
-          "color": "rgb(255 255 255 / 0.38)",
-          "at": 0
+          color: "rgb(255 255 255 / 0.38)",
+          at: 0,
         },
         {
-          "color": "rgb(239 242 255 / 0.18)",
-          "at": 0.52
+          color: "rgb(239 242 255 / 0.18)",
+          at: 0.52,
         },
         {
-          "color": "rgb(255 255 255 / 0.26)",
-          "at": 1
-        }
-      ]
+          color: "rgb(255 255 255 / 0.26)",
+          at: 1,
+        },
+      ],
     },
     "glass-selected-personal": {
-      "angle": 172,
-      "stops": [
+      angle: 172,
+      stops: [
         {
-          "color": "rgb(133 215 237 / 0.95)",
-          "at": 0
+          color: "rgb(133 215 237 / 0.95)",
+          at: 0,
         },
         {
-          "color": "rgb(80 198 229 / 0.8)",
-          "at": 0.52
+          color: "rgb(80 198 229 / 0.8)",
+          at: 0.52,
         },
         {
-          "color": "rgb(106 207 233 / 0.9)",
-          "at": 1
-        }
-      ]
+          color: "rgb(106 207 233 / 0.9)",
+          at: 1,
+        },
+      ],
     },
     "glass-rim": {
-      "angle": 166,
-      "stops": [
+      angle: 166,
+      stops: [
         {
-          "color": "rgb(255 255 255 / 0.62)",
-          "at": 0
+          color: "rgb(255 255 255 / 0.62)",
+          at: 0,
         },
         {
-          "color": "rgb(255 255 255 / 0.1)",
-          "at": 0.42
+          color: "rgb(255 255 255 / 0.1)",
+          at: 0.42,
         },
         {
-          "color": "rgb(226 233 255 / 0.26)",
-          "at": 1
-        }
-      ]
+          color: "rgb(226 233 255 / 0.26)",
+          at: 1,
+        },
+      ],
     },
     "glass-rim-score": {
-      "angle": 166,
-      "stops": [
+      angle: 166,
+      stops: [
         {
-          "color": "rgb(80 198 229 / 0.65)",
-          "at": 0
+          color: "rgb(80 198 229 / 0.65)",
+          at: 0,
         },
         {
-          "color": "rgb(80 198 229 / 0.65)",
-          "at": 1
-        }
-      ]
-    }
+          color: "rgb(80 198 229 / 0.65)",
+          at: 1,
+        },
+      ],
+    },
   },
-  "shadow": "0 5px 10px rgb(6 10 25 / 0.22)"
+  shadow: "0 5px 10px rgb(6 10 25 / 0.22)",
 } as const;
