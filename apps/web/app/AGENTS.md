@@ -27,15 +27,15 @@ Routes, plus the root files that shape them: `proxy.ts` and `next.config.ts`. Th
 - It answers a malformed title ID, season number or list slug under `/movies/`, `/shows/` and `/games/` with a real 404 before its auth check, using the pages' own parsers in `packages/core/src/catalog/ids.ts` and `packages/core/src/catalog/lists.ts`. A streamed page has already sent 200, so an unknown or adult ID is a soft 404 (`noindex`).
 - The `matcher` skips image extensions everywhere except under those three prefixes, so `/movies/550.jpg` still reaches that rule; a new ID checked route needs the same exception.
 - The `matcher` also skips `api/`, `.well-known/`, `robots.txt`, `sitemap.xml` and `opengraph-image`, each shared or prerendered, so no session refresh attaches `Set-Cookie` to them. A new metadata route needs the same exclusion and a case in `proxy.test.ts`.
-- `public/.well-known/` holds the app link files, written only by `pnpm app-links` (never by hand); `next.config.ts` `headers()` serves both as `application/json`, since Apple's file has no extension and would otherwise verify nothing (prompts/mobile-deep-links.md).
+- `public/.well-known/` holds the app link files, written only by `pnpm app-links` (never by hand); `next.config.ts` `headers()` serves both as `application/json`, since Apple's file has no extension and would otherwise verify nothing.
 
 ## Images
 
-Every image goes through `next/image` and the one `loaderFile`, `lib/images/loader.ts`, which steps TMDB and IGDB URLs down with `sizeImageUrl` from `@bestats/core/images/image-url`, the same rule the mobile app uses (spec 0035, Images). The optimizer is closed (no `remotePatterns`, empty `localPatterns`; [prompts/close-image-optimizer.md](../../../prompts/close-image-optimizer.md)): a new host gets its own ladder in that core file, and components reference images by URL rather than importing image files.
+Every image goes through `next/image` and the one `loaderFile`, `lib/images/loader.ts`, which steps TMDB and IGDB URLs down with `sizeImageUrl` from `@bestats/core/images/image-url`, the same rule the mobile app uses (spec 0035, Images). The optimizer is closed (no `remotePatterns`, empty `localPatterns`): a new host gets its own ladder in that core file, and components reference images by URL rather than importing image files.
 
 ## Visitor region
 
-Where to watch and the age rating chip read the country only from `getVisitorRegion()` in `lib/region.ts` (Vercel's `x-vercel-ip-country`, else Netlify's `x-country`, `US` fallback). Call it inside a streamed Suspense boundary only, never in a page shell, cached scope or SEO surface, and never store, log or send it to TMDB. A `/api/v1` route has its request in hand and calls `regionFromHeaders(request.headers)` instead, the same rule; its answer is then `private`, never shared cached (the title extras routes, prompts/mobile-look-title-extras.md).
+Where to watch and the age rating chip read the country only from `getVisitorRegion()` in `lib/region.ts` (Vercel's `x-vercel-ip-country`, else Netlify's `x-country`, `US` fallback). Call it inside a streamed Suspense boundary only, never in a page shell, cached scope or SEO surface, and never store, log or send it to TMDB. A `/api/v1` route has its request in hand and calls `regionFromHeaders(request.headers)` instead, the same rule; its answer is then `private`, never shared cached (the title extras routes).
 
 ## Search rate limit
 

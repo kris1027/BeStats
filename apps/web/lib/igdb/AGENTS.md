@@ -105,7 +105,7 @@ scope feature G1. It mirrors `lib/tmdb/` in shape but shares no code with it.
   keeps in a 16:9 box; a tie goes to an artwork), because IGDB's larger sizes
   only upscale a small upload. The one `t_original` URL is `fullCoverUrl`,
   the uploaded cover when IGDB says it is wider than 528px (else null), the
-  landing hero's phone art, served whole past the cover ladder (prompts/detail-backdrop-hero-size.md, decision 14). The sizer is pure
+  landing hero's phone art, served whole past the cover ladder. The sizer is pure
   and shared with the mobile app; `lib/images/loader.ts`, the `loaderFile`,
   calls it for every IGDB URL.
 - Adding a field is a four place change across two packages: `schemas.ts`
