@@ -51,8 +51,8 @@ export const metadata: Metadata = {
  * Everything here is a Server Component that reads no cookie, header or
  * session, so every page prerenders whole and ships no client code of its own
  * (`app/no-client-components.test.ts`). `SiteFooter` carries TMDB's and
- * IGDB's attribution on every page (spec 0017, AC-1), and `<main>` keeps
- * `flex-1` so a short page pushes it to the bottom.
+ * IGDB's attribution on every page (spec 0017, AC-1; AGENTS.md section 12),
+ * and `<main>` keeps `flex-1` so a short page pushes it to the bottom.
  */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

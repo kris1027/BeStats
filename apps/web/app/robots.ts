@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 import { isIndexableDeployment, siteUrl } from "@/lib/seo/site";
 
 /**
- * `/robots.txt` (spec 0038, AC-7).
+ * `/robots.txt` (spec 0038, AC-7; `lib/seo/AGENTS.md`, Rules).
  *
  * The production deployment lets crawlers read the three pages, keeps them off
  * the API, and names the sitemap. Every other deployment (a preview, a local

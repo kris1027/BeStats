@@ -36,7 +36,8 @@ export const metadata: Metadata = catalogMetadata({
  * `/privacy` (spec 0017, AC-6 to AC-8, AC-10 to AC-12).
  *
  * Fully static: it reads no request state and never the clock, so it is
- * prerendered whole. Every operator fact comes from `lib/legal/operator.ts`.
+ * prerendered whole. Every operator fact comes from
+ * `packages/core/src/legal/operator.ts` (AGENTS.md, Commands and repo facts).
  * BeStats is an app with an information website (spec 0038, AC-10): the
  * text describes no web sign in or web cookies. It states only what the app
  * does today, from the spec's Privacy

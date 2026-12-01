@@ -3,8 +3,8 @@ export type StoreLinks = { appStore: string; googlePlay: string };
 
 /**
  * The App Store and Google Play listing URLs the home page links to, or null
- * until the store release (spec 0038, AC-3; scope Deferred, "Mobile store
- * release").
+ * until the store release (spec 0038, AC-3; AGENTS.md section 14, never
+ * invent unavailable data; scope Deferred, "Mobile store release").
  *
  * One nullable object rather than two nullable strings, so the page can never
  * show one live store beside one "coming soon". It is the only switch for the

@@ -8,7 +8,8 @@ export const metadata: Metadata = {
 /**
  * The 404 for every URL no route matches, the old website's pages included
  * (spec 0038, AC-1, AC-4). Inside the shared shell, with one way back: the
- * home page. A Server Component with no request state, so it prerenders.
+ * home page. A Server Component with no request state, so it prerenders
+ * (`app/AGENTS.md`, Routing).
  */
 export default function NotFound() {
   return (

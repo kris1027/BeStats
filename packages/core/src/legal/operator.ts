@@ -86,7 +86,8 @@ export const TMDB_HOME_URL = "https://www.themoviedb.org";
  * IGDB's own site, linked where `/privacy` says game covers load from IGDB's
  * image service (spec 0025) and from the footer's IGDB credit (spec 0032,
  * AC-8). One home, like `TMDB_HOME_URL`. IGDB is not a processor: the server
- * sends it no user data, only the browser loads covers.
+ * sends it no user data; the app loads covers straight from IGDB's image
+ * service.
  */
 export const IGDB_HOME_URL = "https://www.igdb.com";
 
