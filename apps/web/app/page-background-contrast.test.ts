@@ -1,6 +1,4 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
-
 import {
   channelsFromHex,
   channelsFromOklch,
@@ -8,7 +6,8 @@ import {
   type Rgb,
   relativeLuminance,
   TEXT_CONTRAST,
-} from "@/lib/color/contrast";
+} from "@bestats/core/color/contrast";
+import { describe, expect, it } from "vitest";
 
 /**
  * covers: prompts/warm-page-background.md, AC-6

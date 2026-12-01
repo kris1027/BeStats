@@ -1,8 +1,9 @@
 /**
- * Colour channels and WCAG 2 contrast, shared by the page background's
- * contrast guard (prompts/warm-page-background.md, decision 6) and the
- * frosted glass contrast guard (prompts/frosted-glass.md, AC-3). Pure and
- * free of `server-only`, so any test can use it.
+ * Colour channels and WCAG 2 contrast: the one OKLab implementation behind
+ * `oklchToHex` and the contrast suite that guards the tokens (spec 0039,
+ * Colour helpers). It lives beside `tokens.ts` in core so both apps' values
+ * are checked where they are written. Pure maths with no `Intl`, so CI's
+ * Node 22 and local Node 24 agree.
  */
 
 /** An sRGB colour as three channels from 0 to 1. */
@@ -31,9 +32,8 @@ export function channelsFromComputed(value: string): Rgb | null {
 }
 
 /**
- * The channels of a six digit hex colour, the way `globals.css` declares its
- * tokens, so a test can read a token's value from the file itself. Null for
- * anything else.
+ * The channels of a six digit hex colour, the way `tokens.ts` writes most
+ * colours. Null for anything else.
  */
 export function channelsFromHex(value: string): Rgb | null {
   const match = value.match(/^#?([0-9a-f]{6})$/i);
@@ -47,16 +47,19 @@ export function channelsFromHex(value: string): Rgb | null {
 /**
  * The gamma encoded sRGB channels of an OKLCH colour, the notation the page
  * background's tokens keep from their design file. Takes the whole function
- * or just its three numbers (lightness 0 to 1, chroma, hue in degrees); an
- * alpha after them is ignored. Channels outside sRGB are clamped, as a
- * browser draws them. Null for anything else.
+ * or just its three numbers (lightness 0 to 1 or a percentage, chroma, hue
+ * in degrees); an alpha after them is ignored. Channels outside sRGB are
+ * clamped, as a browser draws them. The maths is Björn Ottosson's OKLab to
+ * linear sRGB, then the sRGB transfer curve. Null for anything else.
  */
 export function channelsFromOklch(value: string): Rgb | null {
   const match = value
     .trim()
-    .match(/^(?:oklch\(\s*)?(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)/i);
+    .match(/^(?:oklch\(\s*)?(-?[\d.]+)(%?)\s+(-?[\d.]+)\s+(-?[\d.]+)(?:deg)?/i);
   if (!match) return null;
-  const [lightness, chroma, hue] = match.slice(1, 4).map(Number);
+  const lightness = Number(match[1]) / (match[2] ? 100 : 1);
+  const chroma = Number(match[3]);
+  const hue = Number(match[4]);
   if (![lightness, chroma, hue].every(Number.isFinite)) return null;
   const a = chroma * Math.cos((hue * Math.PI) / 180);
   const b = chroma * Math.sin((hue * Math.PI) / 180);
@@ -66,7 +69,7 @@ export function channelsFromOklch(value: string): Rgb | null {
   const linear = [
     4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
     -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-    -0.0041960863 * l - 0.7034186147 * m + 1.707695601 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
   ];
   const [r, g, bl] = linear.map((c) => {
     const x = Math.min(1, Math.max(0, c));

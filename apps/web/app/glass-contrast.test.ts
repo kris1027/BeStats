@@ -1,6 +1,4 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
-
 import {
   channelsFromComputed,
   channelsFromHex,
@@ -8,7 +6,8 @@ import {
   type Rgb,
   relativeLuminance,
   TEXT_CONTRAST,
-} from "@/lib/color/contrast";
+} from "@bestats/core/color/contrast";
+import { describe, expect, it } from "vitest";
 
 /**
  * covers: prompts/frosted-glass.md, AC-3

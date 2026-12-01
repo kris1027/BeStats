@@ -68,7 +68,7 @@ const SCANNED_EXTENSIONS = new Set([".ts", ".tsx", ".css", ".mjs", ".js"]);
  * gives (prompts/mobile-web-parity-foundation.md, decision 6).
  */
 const EXEMPT_FROM_COLOUR_RULE =
-  /^(apps\/web\/(design-tokens-boundary\.test\.ts|app\/globals\.css)|packages\/core\/(src\/tokens\.generated\.ts|src\/tokens\.test\.ts|scripts\/tokens\.ts))$/;
+  /^(apps\/web\/(design-tokens-boundary\.test\.ts|app\/globals\.css)|packages\/core\/(src\/tokens\.generated\.ts|src\/tokens\.test\.ts|scripts\/tokens\.ts|src\/color\/[a-z-]+(\.test)?\.ts))$/;
 
 const SOURCE_FILES = workspaceFiles({
   skipDirs: EXCLUDED_DIRS,
