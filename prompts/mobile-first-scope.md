@@ -41,6 +41,13 @@ Docs only; no code, config or data changes.
 
 `pnpm typecheck`, `pnpm lint`, `pnpm test` (docs only, so a sanity pass), and a link check with `grep`.
 
+Results on 2026-12-01, after the review fixes:
+
+- `pnpm typecheck`: passed.
+- `pnpm lint`: passed (974 files, 8 infos, no errors).
+- `pnpm test`: passed (core 954 passed and 1 skipped; mobile 72 suites; web 3474 tests in 202 files).
+- Link check: every relative link in the 14 `AGENTS.md` files, `README.md`, `docs/deploy.md` and `docs/scope/scope.md` resolves (0 broken). No spec links a deleted scope file. Code comments that cite deleted plans stay for M2 and M5, as decided above.
+
 ## Manual test
 
 1. Open `docs/scope/scope.md` and read the At a glance table: M1 to M11.
