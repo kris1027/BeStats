@@ -19,12 +19,12 @@ describe("next.config", () => {
     vi.unstubAllEnvs();
   });
 
-  it("sends / to /shows", async () => {
+  it("serves / itself, with no redirect (spec 0038, AC-2)", async () => {
     vi.stubEnv("NEXT_PUBLIC_AUTH_EMAIL_DELIVERY", "on");
     const redirects = await nextConfig.redirects?.();
 
-    expect(redirects).toContainEqual(
-      expect.objectContaining({ source: "/", destination: "/shows" }),
+    expect(redirects).not.toContainEqual(
+      expect.objectContaining({ source: "/" }),
     );
     expect(redirects).not.toContainEqual(
       expect.objectContaining({ source: "/check-email" }),
@@ -66,12 +66,6 @@ describe("next.config", () => {
       destination: "/sign-in",
       permanent: false,
     });
-  });
-
-  it("makes the / redirect temporary, so no browser caches it forever", async () => {
-    const redirects = await nextConfig.redirects?.();
-
-    expect(redirects?.find((r) => r.source === "/")?.permanent).toBe(false);
   });
 
   /** covers: prompts/library-page-urls.md, AC-4 */

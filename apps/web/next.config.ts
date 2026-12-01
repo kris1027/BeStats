@@ -57,7 +57,6 @@ const nextConfig: NextConfig = {
    */
   async redirects() {
     return [
-      { source: "/", destination: "/shows", permanent: false },
       {
         source: "/shows",
         has: [{ type: "query", key: "page" }],

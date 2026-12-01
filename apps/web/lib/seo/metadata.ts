@@ -6,6 +6,13 @@ import { absoluteUrl } from "./site";
 export const SITE_NAME = "BeStats";
 
 /**
+ * The one line pitch the home page, the root description and the share card
+ * all show, so the three never drift apart (spec 0038, AC-2, AC-12).
+ */
+export const APP_PITCH =
+  "Track the movies, shows and games you watch and play.";
+
+/**
  * The path Next.js serves the root `app/opengraph-image.tsx` at, the share
  * card a page falls back to when it has no TMDB or IGDB artwork (spec 0016,
  * AC-10).
