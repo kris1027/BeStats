@@ -3,7 +3,7 @@
 **Date**: 2026-10-26
 **Status**: Accepted
 
-Scope feature: [G9. Richer game page](../../scope/games.md#g9-richer-game-page) · Beta tier
+Scope feature: G9. Richer game page · Beta tier
 
 ## Summary
 

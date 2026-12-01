@@ -4,7 +4,7 @@
 **Status**: Accepted
 **Amended**: 2026-10-25 by [spec 0029](../0029-game-search-filters/index.md), AC-19. AC-12: several genres now match all of them (`genres = [ids]`), platforms still any; `searchGames` takes `minRatingCount` and `pageSize` 20 or 24. AC-13: `discoverGames` takes `requireSortField` (default `true`).
 
-Scope feature: [G1. IGDB integration module](../../scope/games.md#g1-igdb-integration-module) · Beta tier
+Scope feature: G1. IGDB integration module · Beta tier
 
 ## Summary
 
@@ -42,7 +42,7 @@ This decides how BeStats talks to IGDB, the games database that will supply ever
 - **AC-18**: `pnpm igdb:live` runs `lib/igdb/igdb.live.ts` against real IGDB and skips without credentials. It proves: a token is issued; `getGame` parses a known game; the pinned game type ids and the Erotic theme id match their names on IGDB's `game_types` and `themes` endpoints; a known hidden game (an edition, an Erotic themed game) is excluded by the query filter; a game with no themes and one with no `game_type` pass both the query filter and the `hidden` rule; the any of syntax for a genre list; `search` combined with a `where` filter returns only matching games; a `;` inside the quoted search text stays literal; whether the count header is present; and a built cover URL answers 200. It also reports any `game_type` id it sees that is not pinned. It has its own config, `vitest.igdb-live.mts`, and `vitest.live.mts` is narrowed to `lib/tmdb`, so the two never run or label each other.
 - **AC-19**: `pnpm test` covers the module with fixtures under `lib/igdb/__fixtures__/` and no network: token memo and expiry, single flight, 401 refresh, retry and timeout, the limiter, query escaping, the filter rule, normalization of missing values, batch `missingIds`, and the failure cache profile.
 - **AC-20**: `lib/igdb/index.ts` is the only entry point and exports exactly the reads, `isIgdbNotFound`, `IgdbError`, `IgdbValidationError` and the types in the design section (every row but the internal `IgdbResult`); a surface test fails on anything else, runtime export or type.
-- **AC-21**: `lib/igdb/AGENTS.md` records this module's conventions, and root `AGENTS.md` gains a pointer to it plus the settled games rules from [games.md](../../scope/games.md), as the scope's G1 row asks.
+- **AC-21**: `lib/igdb/AGENTS.md` records this module's conventions, and root `AGENTS.md` gains a pointer to it plus the settled games rules from games.md, as the scope's G1 row asks.
 
 ## Decision
 

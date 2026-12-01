@@ -3,9 +3,9 @@
 **Date**: 2026-10-18
 **Status**: Accepted
 
-Scope feature: [G2. Game data model and security policies](../../scope/games.md) · GA tier
+Scope feature: G2. Game data model and security policies · GA tier
 
-Builds on: [0023](../0023-igdb-integration-module/index.md) (the IGDB game id and the release date the Server Action gates on). Settled in an `/architect` session on 2026-10-18, on top of the games rules from the 2026-10-17 grilling in [docs/scope/games.md](../../scope/games.md).
+Builds on: [0023](../0023-igdb-integration-module/index.md) (the IGDB game id and the release date the Server Action gates on). Settled in an `/architect` session on 2026-10-18, on top of the games rules from the 2026-10-17 grilling in docs/scope/games.md.
 
 ## Summary
 

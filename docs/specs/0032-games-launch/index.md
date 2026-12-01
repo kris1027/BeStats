@@ -5,7 +5,7 @@
 **Amended**: 2026-10-26. AC-2 no longer says "no Open Graph or X fields". These pages keep the root layout's default site card (its `og:title`, `og:image` and X fields), as `/movies/{id}` does; what they never carry is anything game specific. Found by `/check verify`.
 **Amended**: 2026-10-27. AC-7: a complete sitemap now lives `hours`, not `days`, so its IGDB ids stay inside the 24 hour caching clause (AC-11). A partial one still lives `minutes`. Found by `/check review` ([review](../../reviews/2026-10-27-feat-games-launch.md)).
 
-Scope feature: [G10. Games launch](../../scope/games.md#g10-games-launch--done--ga) · GA tier
+Scope feature: G10. Games launch · GA tier
 
 ## Summary
 

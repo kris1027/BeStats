@@ -4,7 +4,7 @@ The decision record behind [index.md](index.md). `/develop` builds from `index.m
 
 ## Context
 
-BeStats is adding games as a third media type ([games.md](../../scope/games.md)), with IGDB as the catalog. Every later games feature (the game page, status and rating, the library tabs, home rows, search, cards, launch) needs game metadata, and none of them should decide on its own how to authenticate, how fast to call IGDB, or what to do when IGDB is slow or wrong (basis: your AGENTS.md section 5, a server only integration module per provider).
+BeStats is adding games as a third media type (games.md), with IGDB as the catalog. Every later games feature (the game page, status and rating, the library tabs, home rows, search, cards, launch) needs game metadata, and none of them should decide on its own how to authenticate, how fast to call IGDB, or what to do when IGDB is slow or wrong (basis: your AGENTS.md section 5, a server only integration module per provider).
 
 IGDB differs from TMDB in ways that matter. Access needs a Twitch app token from a client id and secret, and that token expires (about 58 days in Twitch's example). Requests are `POST`s with a query language body, so visitor search text ends up inside a query string, an injection risk TMDB's URL parameters never had. IGDB enforces a low request rate, and the per query maximum is 500 records. IGDB also returns an empty list rather than a 404 for a missing id, and holds many records the product hides (DLC, bundles, editions, the Erotic theme).
 
@@ -96,7 +96,7 @@ Option 3 solves a problem not yet measured. Library and catalog reads are cached
 **Project sources**:
 - `AGENTS.md` sections 5, 10, 11, 12 and the cache components repo fact
 - Spec 0002 ([index](../0002-tmdb-integration-module/index.md)) and `lib/tmdb/AGENTS.md`
-- [games.md](../../scope/games.md), settled decisions of 2026-10-17
+- games.md, settled decisions of 2026-10-17
 - `security-boundary.test.ts`, `vitest.live.mts`
 - `next-cache-components-adoption` skill
 
