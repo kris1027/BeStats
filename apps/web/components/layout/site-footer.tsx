@@ -13,6 +13,8 @@ import { cn } from "cn";
 import Link from "next/link";
 import type * as React from "react";
 
+import { TEXT_LINK_CLASS } from "@/components/text-link";
+
 /**
  * The quiet footer under every page (spec 0038, AC-4): TMDB's logo and the notice its API terms require, then
  * IGDB's logo and credit (spec 0032, AC-8, AC-10), then the two legal pages
@@ -118,7 +120,7 @@ export function SiteFooter() {
               target="_blank"
               rel="noopener noreferrer"
               className={cn(
-                FOOTER_LINK_CLASS,
+                TEXT_LINK_CLASS,
                 "relative inline-block after:absolute after:-inset-x-2 after:-top-1 after:-bottom-4 after:content-['']",
               )}
             >
@@ -130,11 +132,6 @@ export function SiteFooter() {
     </footer>
   );
 }
-
-// The `link` button variant's colours and underline, shared by the legal links
-// and the credit so the two kinds of footer link cannot drift apart.
-const FOOTER_LINK_CLASS =
-  "rounded-sm text-text-link underline-offset-4 hover:text-foreground hover:underline";
 
 /**
  * A footer link in the `link` button variant's colours, at the 44px mobile and
@@ -153,7 +150,7 @@ function FooterLink({
     <Link
       href={href}
       className={cn(
-        FOOTER_LINK_CLASS,
+        TEXT_LINK_CLASS,
         "inline-flex min-h-11 items-center text-sm md:min-h-9",
       )}
     >

@@ -1,5 +1,8 @@
+import { cn } from "cn";
 import type { Metadata } from "next";
 import Link from "next/link";
+
+import { TEXT_LINK_CLASS } from "@/components/text-link";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -22,7 +25,7 @@ export default function NotFound() {
       </p>
       <Link
         href="/"
-        className="inline-flex min-h-11 items-center rounded-sm text-text-link underline-offset-4 hover:text-foreground hover:underline"
+        className={cn(TEXT_LINK_CLASS, "inline-flex min-h-11 items-center")}
       >
         Go to the home page
       </Link>

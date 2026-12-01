@@ -44,7 +44,7 @@ export default async function OpengraphImage() {
           color: tokens["--foreground"],
         }}
       >
-        BeStats
+        {SITE_NAME}
       </div>
       <div style={{ fontSize: 44, color: tokens["--muted-foreground"] }}>
         {APP_PITCH}
