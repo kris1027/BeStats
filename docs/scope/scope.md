@@ -48,8 +48,8 @@ spec [0038](../specs/0038-web-pages-removed-home-page/index.md) · code in `apps
   - [x] Old pages, redirects, proxy and website off removed (AC-1, AC-8, AC-9)
   - [x] Slim shell, static pages and the unused code, tests, deps, skills and perf scripts removed (AC-4, AC-5, AC-6, AC-13)
   - [x] Robots, sitemap, share card and app only legal text (AC-7, AC-10, AC-12)
-- [ ] Verify it: `/check verify web pages removed, simple home page`
-- [ ] Test it: `/test web pages removed, simple home page`
+- [x] Verify it: `/check verify web pages removed, simple home page`
+- [x] Test it: `/test web pages removed, simple home page`
 
 ### M3. Design tokens live in core · needs a decision
 The colour tokens move from the web's `globals.css` to a hand written source in `packages/core`. The mobile app reads them from there and the three web pages read a small CSS file made from them.
