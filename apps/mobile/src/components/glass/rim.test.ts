@@ -1,4 +1,4 @@
-import { GLASS } from "@bestats/core/tokens.generated";
+import { GLASS } from "@bestats/core/tokens";
 
 import { tokenColor } from "@/theme/token-vars";
 
@@ -27,7 +27,7 @@ describe("svgStop", () => {
     expect(svgStop(top.color).color).toMatch(/^#[0-9a-f]{6}$/);
   });
 
-  it("parses every stop pnpm tokens writes", () => {
+  it("parses every stop in core's GLASS", () => {
     for (const gradient of Object.values(GLASS.gradients)) {
       for (const stop of gradient.stops) {
         expect(svgStop(stop.color).color).toMatch(/^#[0-9a-f]{6}$/);

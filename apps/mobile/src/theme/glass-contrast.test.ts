@@ -1,6 +1,9 @@
-import { GLASS, type TokenName } from "@bestats/core/tokens.generated";
-
-import { PLATE_ROLES, type PlateRole } from "@/components/glass/plate";
+import {
+  GLASS,
+  PLATE_ROLES,
+  type PlateRole,
+  type TokenName,
+} from "@bestats/core/tokens";
 
 import { fractionToken, tokenColor } from "./token-vars";
 

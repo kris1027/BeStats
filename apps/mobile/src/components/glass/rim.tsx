@@ -1,4 +1,4 @@
-import { GLASS } from "@bestats/core/tokens.generated";
+import { GLASS } from "@bestats/core/tokens";
 import { useId, useState } from "react";
 import { type LayoutChangeEvent, StyleSheet, View } from "react-native";
 import Svg, { LinearGradient, Rect, Stop } from "react-native-svg";
@@ -20,9 +20,9 @@ export function gradientLine(angle: number) {
 }
 
 /**
- * A generated stop colour as an SVG colour and opacity. `pnpm tokens` writes
+ * A core stop colour as an SVG colour and opacity. `GLASS` in core writes
  * every stop in CSS's space separated rgb form with the alpha after a slash
- * (`rgbaCss` in packages/core/scripts/tokens.ts), which the plate's
+ * (`rgbaCss` in packages/core/src/color/oklch.ts), which the plate's
  * `backgroundImage` also reads, so only that form is parsed. react-native-svg
  * ignores the alpha part and would draw every stop solid, so it moves to
  * `stopOpacity`. Anything else, such as an opaque hex, passes through whole.

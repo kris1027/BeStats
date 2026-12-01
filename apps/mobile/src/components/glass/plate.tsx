@@ -1,4 +1,4 @@
-import { GLASS, type TokenName } from "@bestats/core/tokens.generated";
+import { GLASS, PLATE_ROLES, type PlateRole } from "@bestats/core/tokens";
 import { BlurView } from "expo-blur";
 import type { ReactNode } from "react";
 import { StyleSheet, View, type ViewProps } from "react-native";
@@ -12,40 +12,6 @@ import {
 
 import { Rim } from "./rim";
 import { SolidPlates, useFrosted } from "./use-frosted";
-
-/**
- * The web's five plates (components/AGENTS.md, Tokens and utilities): each a
- * colour, the opacity it frosts at, and the blur that comes with it, all read
- * from the generated tokens so no number is restated here
- * (prompts/mobile-web-parity-foundation.md, requirement 3).
- */
-export const PLATE_ROLES = {
-  control: {
-    color: "color-glass-plate",
-    frost: "frost-control",
-    blur: "blur-control",
-  },
-  panel: {
-    color: "color-glass-plate-panel",
-    frost: "frost-panel",
-    blur: "blur-panel",
-  },
-  float: {
-    color: "color-glass-plate-sheet",
-    frost: "frost-float",
-    blur: "blur-overlay",
-  },
-  score: {
-    color: "color-glass-plate-score",
-    frost: "frost-score",
-    blur: "blur-control",
-  },
-} as const satisfies Record<
-  string,
-  { color: TokenName; frost: TokenName; blur: TokenName }
->;
-
-export type PlateRole = keyof typeof PLATE_ROLES;
 
 /**
  * The plate and rim that travel together: a control's, and the personal
@@ -69,7 +35,7 @@ export const SURFACES = {
 export const BLUR_INTENSITY_PER_PX = 4;
 
 /**
- * A generated gradient back in CSS form, because React Native's
+ * A core gradient back in CSS form, because React Native's
  * `backgroundImage` takes CSS gradients: the sheen keeps the web's exact
  * angle and stops with no second copy of them (components/AGENTS.md, Tokens
  * and utilities).
@@ -84,7 +50,7 @@ export function gradientCss(gradient: {
   return `linear-gradient(${gradient.angle}deg, ${stops})`;
 }
 
-/** Each sheen's gradient in the generated copy of the web's utilities. */
+/** Each sheen's gradient in core's `GLASS`. */
 const SHEENS = {
   glass: "glass",
   selected: "glass-selected",
