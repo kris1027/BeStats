@@ -19,7 +19,7 @@ Everything below already works and is the ground this scope stands on: the TMDB 
 |---|---------|-------|--------|
 | M1 | Mobile first scope and docs cleanup | Cleanup | done |
 | M2 | Web pages removed, simple home page | Cleanup | done |
-| M3 | Design tokens live in core | Cleanup | in-progress |
+| M3 | Design tokens live in core | Cleanup | done |
 | M4 | One host: Netlify | Cleanup | planned |
 | M5 | `apps/server` and a mobile first repo | Cleanup | planned |
 | M6 | Feature folders in the mobile app | Mobile best practices | planned |
@@ -51,7 +51,7 @@ spec [0038](../specs/0038-web-pages-removed-home-page/index.md) · code in `apps
 - [x] Verify it: `/check verify web pages removed, simple home page`
 - [x] Test it: `/test web pages removed, simple home page`
 
-### M3. Design tokens live in core · in-progress
+### M3. Design tokens live in core · done
 The colour tokens move from the web's `globals.css` to a hand written source in `packages/core`. The mobile app reads them from there and the three web pages read a small CSS file made from them.
 **Done when:** one token source in `packages/core`; the app looks the same; the web pages look the same; the drift test fails when a generated copy is stale.
 spec [0039](../specs/0039-design-tokens-in-core/index.md) · code in `packages/core/src/`, `apps/web/app/`, `apps/mobile/src/theme/`

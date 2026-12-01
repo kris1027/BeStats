@@ -1,7 +1,7 @@
 # 0039. Design tokens live in core: one typed source in `packages/core`, a generated CSS file for the web
 
 **Date**: 2026-12-01
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
