@@ -67,7 +67,7 @@ The mobile app, captured on 2026-11-27 in the iOS Simulator with live TMDB and I
 
 ## Development status
 
-Every planned feature of the web app has shipped: features 1 to 25 in the [movie and TV scope](docs/scope/scope.md) and G1 to G10 in the [games scope](docs/scope/games.md). The mobile app follows [spec 0033](docs/specs/0033-mobile-app-expo/index.md); its store release is still to come. The decisions behind each feature are in [docs/specs/](docs/specs/), and the plans for smaller changes in [prompts/](prompts/).
+BeStats is turning mobile first; what changes and in what order is the [mobile first scope](docs/scope/scope.md) (M1 to M11). The decisions behind each feature are in [docs/specs/](docs/specs/), and the plans for smaller changes in [prompts/](prompts/).
 
 ## How it fits together
 

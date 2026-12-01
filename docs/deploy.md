@@ -109,7 +109,7 @@ Check it with `vercel firewall overview` (one active custom rule).
 
 Checked on 2026-10-04: a burst of 70 requests from one address got 60 answers of `200`, then `429` (`x-vercel-mitigated: deny`), while `/shows` kept answering `200`. With the limit reached, the navbar quick search showed its "Couldn't reach TMDB" error with Try again. A normal typing session sends one request per pause (the field debounces), so it stays far below the limit.
 
-**Vercel Firewall AI Bots ruleset: Deny** (prompts/crawl-budget-cut.md). Set on 2026-10-28, when crawlers pushed Fluid Active CPU past the Hobby limit of 4 hours. It blocks AI crawlers such as ClaudeBot; search engines such as Googlebot are not affected and are steered by `robots.txt` instead. Set it from the CLI:
+**Vercel Firewall AI Bots ruleset: Deny**. Set on 2026-10-28, when crawlers pushed Fluid Active CPU past the Hobby limit of 4 hours. It blocks AI crawlers such as ClaudeBot; search engines such as Googlebot are not affected and are steered by `robots.txt` instead. Set it from the CLI:
 
 ```sh
 vercel firewall rules update ai-bots --action deny --yes
@@ -120,7 +120,7 @@ Check it with `vercel firewall status` (`AI Bots  Deny`). Checked on 2026-10-28:
 
 Hobby refuses a second rate limit rule ("Rate limiting is not available for this plan") and any `header:` rate limit key, so crawlers cannot be rate limited while `Rate limit api search` exists.
 
-**Widen that rule to the mobile API** (spec 0035, Rate limits; decided on 2026-11-19 in [prompts/mobile-api-v1.md](../prompts/mobile-api-v1.md)). Not applied yet: you take this step at deploy time, before the first store build ships. Spec 0035 asks for three rules (search 60, lists and genres 120, the rest of `/api/v1` 300 per minute per IP), but Hobby allows the one rule above, so it becomes one rule with one shared limit per IP:
+**Widen that rule to the mobile API** (spec 0035, Rate limits; decided on 2026-11-19). Not applied yet: you take this step at deploy time, before the first store build ships. Spec 0035 asks for three rules (search 60, lists and genres 120, the rest of `/api/v1` 300 per minute per IP), but Hobby allows the one rule above, so it becomes one rule with one shared limit per IP:
 - Condition: request path equals `/api/search`, **or** request path starts with `/api/v1/`
 - Limit: proposed 300 requests per 60 seconds, fixed window, keyed by IP address (the spec's general `/api/v1` limit; mobile carriers put many users behind one IP, and the app's library and title screens call several routes per screen). This also loosens `/api/search` from 60. The number owes your approval before you apply it.
 - Action: respond `429`; the app reads it as `rate_limited`.
@@ -128,7 +128,7 @@ Hobby refuses a second rate limit rule ("Rate limiting is not available for this
 
 Set it in the Vercel dashboard (Firewall, the existing rule, Edit), then check it with `vercel firewall overview` (still one active custom rule) and a burst against `/api/v1/config` from one address. Record the checked date here. Spec 0035's Rate limits section records this single rule as the Hobby form of its three rule table.
 
-**Website off, API on** ([prompts/web-off-keep-api.md](../prompts/web-off-keep-api.md)). Decided on 2026-11-21: the owner uses only the mobile app, so the website is switched off to keep the Hobby limits, and `/api/v1` keeps serving the app. The rule denies (`403`, no function runs) every path except these: anything under `/api/` and `/_next/`, plus `/privacy`, `/terms`, `/robots.txt`, `/favicon.ico`, `/tmdb-logo.svg` and `/igdb-logo.svg`. `robots.txt` disallows everything on every deployment (`app/robots.ts`), so crawlers read that and stop.
+**Website off, API on**. Decided on 2026-11-21: the owner uses only the mobile app, so the website is switched off to keep the Hobby limits, and `/api/v1` keeps serving the app. The rule denies (`403`, no function runs) every path except these: anything under `/api/` and `/_next/`, plus `/privacy`, `/terms`, `/robots.txt`, `/favicon.ico`, `/tmdb-logo.svg` and `/igdb-logo.svg`. `robots.txt` disallows everything on every deployment (`app/robots.ts`), so crawlers read that and stop.
 
 ```sh
 vercel firewall rules add "Website off, API on" \
@@ -144,9 +144,9 @@ vercel firewall rules add "Website off, API on" \
 vercel firewall publish --yes
 ```
 
-**When the app link files ship (release step 6, [prompts/mobile-deep-links.md](../prompts/mobile-deep-links.md)).** Universal Links and App Links only verify if Apple's and Google's fetchers can read the two files, and a reset link must reach `/reset-password/app` when the app is missing. Run `pnpm app-links --apple-team-id <TEAMID> --android-sha256 <FINGERPRINT>`, commit `apps/web/public/.well-known/`, then add two conditions to the rule above, `--condition '{"type":"path","op":"pre","value":"/.well-known/","neg":true}'` and `--condition '{"type":"path","op":"eq","value":"/reset-password/app","neg":true}'`, and publish. Check that `curl -sI https://bestats-app.vercel.app/.well-known/apple-app-site-association` answers `200` with `Content-Type: application/json` and no `Set-Cookie`.
+**When the app link files ship (release step 6).** Universal Links and App Links only verify if Apple's and Google's fetchers can read the two files, and a reset link must reach `/reset-password/app` when the app is missing. Run `pnpm app-links --apple-team-id <TEAMID> --android-sha256 <FINGERPRINT>`, commit `apps/web/public/.well-known/`, then add two conditions to the rule above, `--condition '{"type":"path","op":"pre","value":"/.well-known/","neg":true}'` and `--condition '{"type":"path","op":"eq","value":"/reset-password/app","neg":true}'`, and publish. Check that `curl -sI https://bestats-app.vercel.app/.well-known/apple-app-site-association` answers `200` with `Content-Type: application/json` and no `Set-Cookie`.
 
-Keep `/privacy` and `/terms` in that allow list: the app's About links to both on the API's origin ([prompts/mobile-about-legal-links.md](../prompts/mobile-about-legal-links.md)), and the store listings will link to them too.
+Keep `/privacy` and `/terms` in that allow list: the app's About links to both on the API's origin, and the store listings will link to them too.
 
 Check it: `/movies` answers `403`, while `/privacy` and `/api/v1/lists/tv/trending` (with `X-BeStats-App-Version`) answer `200`. To reopen the website, run `vercel firewall rules disable "Website off, API on" --yes` and `vercel firewall publish --yes`, then restore the production branch of `app/robots.ts` from git history.
 
@@ -227,7 +227,7 @@ Run it from `apps/web`, where `@supabase/supabase-js` is installed; from the rep
 
 ## 12. Mobile release (remote)
 
-The store release of the phone app (spec [0033](specs/0033-mobile-app-expo/index.md), Build plan step 6). Everything the repo needs is in place ([prompts/mobile-release-prep.md](../prompts/mobile-release-prep.md)); these steps need your developer accounts, so they are yours. Run EAS as `npx eas-cli@latest <command>` from `apps/mobile`. Every step below is **remote**.
+The store release of the phone app (spec [0033](specs/0033-mobile-app-expo/index.md), Build plan step 6). Everything the repo needs is in place; these steps need your developer accounts, so they are yours. Run EAS as `npx eas-cli@latest <command>` from `apps/mobile`. Every step below is **remote**.
 
 **Facts.** The EAS project, the bundle ID (permanent after the first upload), the build profiles with their update channels and the runtime version policy are listed once, in [apps/mobile/AGENTS.md](../apps/mobile/AGENTS.md), EAS section.
 
@@ -239,12 +239,12 @@ The store release of the phone app (spec [0033](specs/0033-mobile-app-expo/index
 6. **Privacy labels.** Type the answers from [store-privacy-labels.md](store-privacy-labels.md) into App Store Connect and the Play Console.
 7. **App links.** Read the Team ID from your Apple account and the SHA 256 fingerprint of the **Play app signing** key from the Play Console (App integrity), then follow section 5, "When the app link files ship". Check that an https title link and a reset link open the installed store build (AC-16).
 8. **Smoke test** on a TestFlight and a Play internal build: sign in, browse, search, track a movie, an episode and a game, open every library page (AC-17).
-9. **Deploy the web first when a v1 answer gains a required field.** The app's schemas in `@bestats/core/api/v1` are strict, so a build or an update that expects a new required field fails to read every answer from a web deploy that lacks it (an older app is safe: it drops keys it does not know). Deploy the web, check the field in a live answer, then build or publish the app (prompts/mobile-look-review-fixes.md, decision 5).
+9. **Deploy the web first when a v1 answer gains a required field.** The app's schemas in `@bestats/core/api/v1` are strict, so a build or an update that expects a new required field fails to read every answer from a web deploy that lacks it (an older app is safe: it drops keys it does not know). Deploy the web, check the field in a live answer, then build or publish the app.
 10. **Over the air fixes.** For a JavaScript only fix, `eas update --channel production --environment production --message "<what changed>"`. Try it on `preview` first. A change to native code or `app.json` needs a new build instead (the `fingerprint` runtime policy refuses an update whose native fingerprint differs from the build's). A store build shows an update after up to two cold launches.
 
 ## 13. Netlify backup host (remote)
 
-Netlify serves the same build as Vercel, so the phone app keeps working when one host runs out of its free quota ([prompts/netlify-mirror.md](../prompts/netlify-mirror.md)). One host is primary at a time, and you switch the phone app by hand. Nothing in sections 1 to 12 changes: Vercel's settings and firewall rules stay as they are.
+Netlify serves the same build as Vercel, so the phone app keeps working when one host runs out of its free quota. One host is primary at a time, and you switch the phone app by hand. Nothing in sections 1 to 12 changes: Vercel's settings and firewall rules stay as they are.
 
 **While Netlify is primary** (since 2026-11-25, Vercel's account blocked), `apps/web/vercel.json` sets `"git": { "deploymentEnabled": false }`, so a push or pull request builds nothing on Vercel and shows no failing Vercel check. To switch back to Vercel, remove that block and its test in `deploy-config.test.ts` in one PR; the merge to `main` then deploys production again.
 
@@ -295,7 +295,7 @@ A deploy that merged a migration still follows section 2: push the migration bef
 
 The `X-BeStats-App-Version` value below is `MIN_APP_VERSION` from `packages/core/src/api/v1/version.ts`.
 
-1. Website off: `curl -sI https://bestats-app.netlify.app/movies` answers `403`, and so do `/`, `/sign-in` and `/sitemap.xml`. So do private pages such as `/watchlist` and a malformed `/movies/abc`, with no `Location` header. The Next.js proxy runs as a Netlify edge function before the `netlify.toml` rules, so with `WEBSITE_OFF=on` it answers `403` itself; without the variable, private pages answer `307` to `/sign-in` instead (prompts/netlify-private-pages-403.md). Each page request still costs one edge invocation.
+1. Website off: `curl -sI https://bestats-app.netlify.app/movies` answers `403`, and so do `/`, `/sign-in` and `/sitemap.xml`. So do private pages such as `/watchlist` and a malformed `/movies/abc`, with no `Location` header. The Next.js proxy runs as a Netlify edge function before the `netlify.toml` rules, so with `WEBSITE_OFF=on` it answers `403` itself; without the variable, private pages answer `307` to `/sign-in` instead. Each page request still costs one edge invocation.
 2. API on: `curl -s https://bestats-app.netlify.app/api/v1/config -H "X-BeStats-App-Version: <version>"` answers `200` with the app config. `/privacy`, `/terms` and `/robots.txt` answer `200`, and `robots.txt` disallows everything.
 3. Country: `curl -s https://bestats-app.netlify.app/api/v1/movies/550/extras -H "X-BeStats-App-Version: <version>"` lists your own country's watch providers. If it always lists the United States, Netlify sends no `x-country`, so report it.
 4. Rate limit: send about 310 quick requests to `/api/v1/config` from one address. The last ones answer `429`, and a minute later every `/api` route answers again. If any `/api` route fails while unthrottled (a `404`, or a loop), the self rewrite broke it: delete the rate limit rule from `netlify.toml` together with its test, redeploy, and note it here.

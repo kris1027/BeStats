@@ -106,7 +106,7 @@ Handle catalog rate limits, failures, missing translations, images and episode d
 
 ## 13. Checks
 
-Run from the repo root and report actual results: `pnpm typecheck` and `pnpm lint` for any change; `pnpm build` when routes, config, dependencies or server code change; `pnpm test` with targeted tests for ratings, eligibility, page placement and security; `pnpm test:db` when database behavior changes; and a runtime check in the running app (`next-dev-loop`). A check blocked by credentials or provider setup is reported as blocked, never replaced by a mock. Release-level acceptance list: [docs/scope/acceptance.md](docs/scope/acceptance.md).
+Run from the repo root and report actual results: `pnpm typecheck` and `pnpm lint` for any change; `pnpm build` when routes, config, dependencies or server code change; `pnpm test` with targeted tests for ratings, eligibility, page placement and security; `pnpm test:db` when database behavior changes; and a runtime check in the running app (`next-dev-loop`). A check blocked by credentials or provider setup is reported as blocked, never replaced by a mock. Current plan: [docs/scope/scope.md](docs/scope/scope.md).
 
 ## 14. When in doubt
 
@@ -114,7 +114,7 @@ Keep the scope small, follow the existing UI, keep ratings, watched progress and
 
 ## Games
 
-Planned in [docs/scope/games.md](docs/scope/games.md) (G1 to G10, all shipped). IGDB is read only through `lib/igdb/` ([lib/igdb/AGENTS.md](apps/web/lib/igdb/AGENTS.md): credentials, catalog filter, hidden games). `game` is a `LibraryType`, never a `MediaType`, so it is narrowed away before any TMDB read. Statuses, release gate, ratings and timestamps: [lib/tracking/AGENTS.md](apps/web/lib/tracking/AGENTS.md).
+Shipped (games scope G1 to G10, in `docs/scope/games.md` at tag `v0.0.105`). IGDB is read only through `lib/igdb/` ([lib/igdb/AGENTS.md](apps/web/lib/igdb/AGENTS.md): credentials, catalog filter, hidden games). `game` is a `LibraryType`, never a `MediaType`, so it is narrowed away before any TMDB read. Statuses, release gate, ratings and timestamps: [lib/tracking/AGENTS.md](apps/web/lib/tracking/AGENTS.md).
 
 ## Commands and repo facts
 
@@ -150,5 +150,5 @@ Each folder's `AGENTS.md` holds its files and rules; read it before changing cod
 - [lib/tmdb/AGENTS.md](apps/web/lib/tmdb/AGENTS.md) and [lib/igdb/AGENTS.md](apps/web/lib/igdb/AGENTS.md): catalog modules, caching, errors, live checks.
 - [lib/seo/AGENTS.md](apps/web/lib/seo/AGENTS.md): metadata, sitemap, robots, crawl budget.
 - [supabase/AGENTS.md](supabase/AGENTS.md): schema, RLS, migrations, pgTAP.
-- [scripts/perf/AGENTS.md](scripts/perf/AGENTS.md): the `perf:*` scripts, the route map, the `Server-Timing` counter and the `docs/perf/` baseline reports.
-- [docs/scope/scope.md](docs/scope/scope.md): feature list and status. [docs/deploy.md](docs/deploy.md): production runbook.
+- [scripts/perf/AGENTS.md](scripts/perf/AGENTS.md): the `perf:*` scripts, the route map, the `Server-Timing` counter and where a run writes its raw results.
+- [docs/scope/scope.md](docs/scope/scope.md): the mobile first scope (M1 to M11) and its status. [docs/deploy.md](docs/deploy.md): production runbook.

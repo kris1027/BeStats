@@ -3,9 +3,9 @@
 **Date**: 2026-10-24
 **Status**: Accepted
 
-Scope feature: [G4. Game status and rating](../../scope/games.md) · GA tier
+Scope feature: G4. Game status and rating · GA tier
 
-Builds on: [0024](../0024-game-data-model-security/index.md) (the `user_game_state` table, its trigger owned dates and the `bestats.restore_game` escape) and [0025](../0025-game-page/index.md) (the game page, `loadGame` and the hero's `tracking` slot). Settled in an `/architect` session on 2026-10-24, on top of the games rules in [docs/scope/games.md](../../scope/games.md).
+Builds on: [0024](../0024-game-data-model-security/index.md) (the `user_game_state` table, its trigger owned dates and the `bestats.restore_game` escape) and [0025](../0025-game-page/index.md) (the game page, `loadGame` and the hero's `tracking` slot). Settled in an `/architect` session on 2026-10-24, on top of the games rules in docs/scope/games.md.
 
 ## Summary
 

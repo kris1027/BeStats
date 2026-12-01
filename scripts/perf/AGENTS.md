@@ -1,6 +1,6 @@
 # scripts/perf
 
-The performance tools from spec 0037 ([docs/specs/0037-performance-baseline-targets](../../docs/specs/0037-performance-baseline-targets/index.md)). Results live in `docs/perf/`: one `baseline-<date>.md` report per run, with its raw JSON in `docs/perf/raw/<date>-*.json`.
+The performance tools from spec 0037 ([docs/specs/0037-performance-baseline-targets](../../docs/specs/0037-performance-baseline-targets/index.md)). A run writes its raw JSON to `docs/perf/raw/<date>-*.json`, creating the folder. The baseline reports were removed with the mobile first scope (M1) and stay in git history; M2 removes these scripts.
 
 ## Commands (repo root)
 

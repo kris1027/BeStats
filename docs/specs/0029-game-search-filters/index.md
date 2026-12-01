@@ -3,7 +3,7 @@
 **Date**: 2026-10-25
 **Status**: Accepted
 
-Scope feature: [G7. Game search and filters](../../scope/games.md) · Beta tier
+Scope feature: G7. Game search and filters · Beta tier
 
 ## Summary
 

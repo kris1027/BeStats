@@ -5,7 +5,7 @@ import { AUTH_OUTCOME } from "@bestats/core/auth/messages";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
- * Scope feature 19, `docs/scope/acceptance.md` items 3 and 4: private data is
+ * Scope feature 19, release acceptance items 3 and 4 (the list is in git history): private data is
  * unavailable without a valid session, including through a direct request.
  *
  * A Server Action is a public POST endpoint whatever page renders its form,

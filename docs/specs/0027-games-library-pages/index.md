@@ -5,7 +5,7 @@
 **Amended**: 2026-10-25 by [spec 0028](../0028-games-home-list-pages/index.md). AC-4: on a games tab the logo links to `/games` and remembers `game`, accepted only while the games flag is on (0028, AC-16). AC-14: each empty games tab gains a `Browse games` button linking to `/games` (0028, AC-17).
 **Amended**: 2026-10-25 by [spec 0029](../0029-game-search-filters/index.md). AC-2: `typedHref("/search", "game")` now compiles. AC-4: the navbar search shows on a games tab and searches games.
 
-Scope feature: [G5. Games tab and library pages](../../scope/games.md) · GA tier
+Scope feature: G5. Games tab and library pages · GA tier
 
 Builds on: [0020](../0020-progress-based-library-pages/index.md) (the library pages, `LibrarySection`, the panels and the page rules), [0024](../0024-game-data-model-security/index.md) (`user_game_state`, its dates and its RLS), [0025](../0025-game-page/index.md) (the game page and its soft 404 for a hidden game) and [0026](../0026-game-status-rating/index.md) (`removeGame`, `restoreRemovedGame`, `useGameUndo`, `isGameReleased`). Settled in an `/architect` session on 2026-10-24.
 
