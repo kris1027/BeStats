@@ -41,6 +41,27 @@ function block(css: string, selector: string): string[] {
   return [...body.matchAll(/^\s+--([a-z0-9-]+):/gm)].map((match) => match[1]);
 }
 
+/**
+ * The kinds the name types in `tokens.ts` promise: the compiler trusts the
+ * prefix, so this is where a value written in the wrong form is caught.
+ */
+const KINDS = [
+  { prefix: /^color-/, form: /^(#[0-9a-f]{6}|rgb\(.+\)|oklch\(.+\))$/i },
+  { prefix: /^(radius$|radius-|blur-)/, form: /^[\d.]+(rem|px)$/ },
+  { prefix: /^(frost-|page-.+-alpha$)/, form: /^[\d.]+%$/ },
+];
+
+describe("token kinds", () => {
+  it.each(Object.entries(TOKENS))(
+    "%s is exactly one kind, written in its form",
+    (name, value) => {
+      const kinds = KINDS.filter(({ prefix }) => prefix.test(name));
+      expect(kinds).toHaveLength(1);
+      expect(value).toMatch(kinds[0].form);
+    },
+  );
+});
+
 describe("gradientCss", () => {
   it("writes the angle and every stop, as both apps paint it", () => {
     expect(

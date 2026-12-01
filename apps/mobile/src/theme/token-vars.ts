@@ -1,5 +1,11 @@
 import { hexByte } from "@bestats/core/color/oklch";
-import { TOKENS, TOKENS_SRGB, type TokenName } from "@bestats/core/tokens";
+import {
+  type ColorTokenName,
+  type FractionTokenName,
+  type LengthTokenName,
+  TOKENS,
+  TOKENS_SRGB,
+} from "@bestats/core/tokens";
 
 /**
  * The colour tokens as the CSS variables `src/global.css` points its
@@ -10,8 +16,8 @@ import { TOKENS, TOKENS_SRGB, type TokenName } from "@bestats/core/tokens";
  * (prompts/mobile-web-parity-foundation.md, decision 6);
  * `token-vars.test.ts` checks `global.css` names every one, and no more.
  */
-const COLOUR_VARS = (Object.keys(TOKENS) as TokenName[])
-  .filter((name) => name.startsWith("color-"))
+const COLOUR_VARS = Object.keys(TOKENS)
+  .filter((name): name is ColorTokenName => name.startsWith("color-"))
   .map((name) => [`--bs-${name}`, tokenColor(name)]);
 
 /** One rem in points, the web's 16px root size. */
@@ -21,7 +27,7 @@ const REM = 16;
  * A length token in points: `0.75rem` or `12px`. Core writes the radius
  * scale as final values (spec 0039), so there is no `calc()` to follow.
  */
-export function lengthToken(name: TokenName): number {
+export function lengthToken(name: LengthTokenName): number {
   const value: string = TOKENS[name];
   const plain = /^([\d.]+)(rem|px)$/.exec(value);
   if (!plain) throw new Error(`${name} is not a length: ${value}`);
@@ -34,7 +40,7 @@ export function lengthToken(name: TokenName): number {
  */
 const RADIUS_VARS = Object.keys(TOKENS)
   .filter((name) => name.startsWith("radius"))
-  .map((name) => [`--bs-${name}`, `${lengthToken(name as TokenName)}px`]);
+  .map((name) => [`--bs-${name}`, `${lengthToken(name as LengthTokenName)}px`]);
 
 /** Every variable `global.css` reads, supplied by the root layout. */
 export const TOKEN_VARS: Record<`--${string}`, string> = Object.fromEntries([
@@ -48,7 +54,7 @@ export const TOKEN_VARS: Record<`--${string}`, string> = Object.fromEntries([
  * value is ever written in the app (AGENTS.md section 3; Commands and repo
  * facts, the token rule).
  */
-export function tokenColor(name: TokenName): string {
+export function tokenColor(name: ColorTokenName): string {
   return TOKENS_SRGB[name] ?? TOKENS[name];
 }
 
@@ -56,7 +62,7 @@ export function tokenColor(name: TokenName): string {
  * A percentage token (`frost-panel: 60%`, `page-wash-alpha: 60%`) as a
  * fraction, for the opacities the glass and the background draw at.
  */
-export function fractionToken(name: TokenName): number {
+export function fractionToken(name: FractionTokenName): number {
   const match = /^([\d.]+)%$/.exec(TOKENS[name]);
   if (!match) throw new Error(`${name} is not a percentage: ${TOKENS[name]}`);
   return Number(match[1]) / 100;
@@ -68,7 +74,7 @@ export function fractionToken(name: TokenName): number {
  * from the token keeps the app free of colour literals (AGENTS.md, the token
  * rule).
  */
-export function tokenColorAlpha(name: TokenName, alpha: number): string {
+export function tokenColorAlpha(name: ColorTokenName, alpha: number): string {
   return `${hexColor(name)}${hexByte(unit(alpha) * 255)}`;
 }
 
@@ -80,8 +86,8 @@ export function tokenColorAlpha(name: TokenName, alpha: number): string {
  * page background).
  */
 export function tokenColorOver(
-  base: TokenName,
-  overlay: TokenName,
+  base: ColorTokenName,
+  overlay: ColorTokenName,
   alpha: number,
 ): string {
   const under = channels(base);
@@ -97,7 +103,7 @@ export function tokenColorOver(
  * An oklch token with no sRGB copy, or a named colour, fails loudly here
  * rather than drawing a wrong colour.
  */
-function hexColor(name: TokenName): string {
+function hexColor(name: ColorTokenName): string {
   const hex = tokenColor(name);
   if (!/^#[0-9a-f]{6}$/i.test(hex)) {
     throw new Error(`${name} is not a six digit hex colour: ${hex}`);
@@ -106,7 +112,7 @@ function hexColor(name: TokenName): string {
 }
 
 /** A token's red, green and blue as 0 to 255. */
-function channels(name: TokenName): number[] {
+function channels(name: ColorTokenName): number[] {
   const hex = hexColor(name);
   return [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16));
 }

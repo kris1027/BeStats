@@ -155,6 +155,29 @@ export const TOKENS = {
 /** A token's name, the key both apps read it by. */
 export type TokenName = keyof typeof TOKENS;
 
+/*
+ * The token kinds, told apart by name prefix, so a caller asking for a
+ * length or an opacity cannot be handed a colour: the compiler refuses it
+ * rather than a regex at run time (AGENTS.md, Commands and repo facts: the
+ * token rule). `tokens.test.ts` checks each value is written in its kind's
+ * form, and that every token is exactly one kind.
+ */
+
+/** A colour token: hex, `rgb()` or `oklch()`. */
+export type ColorTokenName = Extract<TokenName, `color-${string}`>;
+
+/** A length token in `rem` or `px`: the corner scale and the blurs. */
+export type LengthTokenName = Extract<
+  TokenName,
+  "radius" | `radius-${string}` | `blur-${string}`
+>;
+
+/** A percentage token: a plate's frost or a page layer's strength. */
+export type FractionTokenName = Extract<
+  TokenName,
+  `frost-${string}` | `page-${string}-alpha`
+>;
+
 /**
  * Each oklch colour as sRGB hex, for React Native, which cannot draw oklch.
  * Computed here rather than written, so the page colours exist once.
@@ -292,7 +315,7 @@ export const PLATE_ROLES = {
   },
 } as const satisfies Record<
   string,
-  { color: TokenName; frost: TokenName; blur: TokenName }
+  { color: ColorTokenName; frost: FractionTokenName; blur: LengthTokenName }
 >;
 
 /** A plate role's name. */
