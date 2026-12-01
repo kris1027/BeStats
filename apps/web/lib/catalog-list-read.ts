@@ -35,7 +35,7 @@ import {
   type TvListKind,
   type TvShowSummary,
 } from "@/lib/tmdb";
-import { requestTodayUtc } from "@/lib/tracking/episode-state";
+import { requestTodayUtc } from "@/lib/tracking/today";
 
 const TV_KINDS: Record<Exclude<TvListSlug, "popular">, TvListKind> = {
   trending: "trending",

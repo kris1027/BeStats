@@ -5,7 +5,6 @@ import type {
   EpisodeTrackingState,
   TrackingRead,
 } from "@bestats/core/tracking/types";
-import { todayUtc } from "@bestats/core/tv/air-status";
 import { cache } from "react";
 import { getOptionalUser } from "@/lib/auth/user";
 import { publicEnvProblems } from "@/lib/env";
@@ -65,9 +64,4 @@ export const getSeasonEpisodeTracking = cache(
   },
 );
 
-/**
- * Today in UTC, read once per request so the header and every row agree on
- * which episodes have aired (spec 0011, AC-3). Request scoped by design: it is
- * only ever called after the session read, outside any cache scope.
- */
-export const requestTodayUtc = cache((): string => todayUtc(new Date()));
+export { requestTodayUtc } from "./today";
