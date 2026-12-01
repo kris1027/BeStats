@@ -20,7 +20,7 @@ Reasoning, options and the full removal inventory: see [rationale.md](rationale.
 - **AC-1**: The server serves exactly these paths: `/`, `/privacy`, `/terms`, every `/api/v1/*` route, `/.well-known/*` (the app link files, when `pnpm app-links` has written them), `/robots.txt`, `/sitemap.xml`, the Open Graph image route, `/favicon.ico` and the static files in `public/`. Any other path, including every old page (`/shows`, `/movies/550`, `/sign-in`, `/account`, `/reset-password/app`, `/auth/callback`, `/showcase`, `/api/search`), answers a real 404.
 - **AC-2**: The home page shows, in this order: the app icon next to the "BeStats" wordmark, the pitch "Track the movies, shows and games you watch and play.", two store pills, then the shared footer. Nothing else.
 - **AC-3**: The two store pills read "App Store · Coming soon" and "Google Play · Coming soon" and are not links while `STORE_LINKS` in `@bestats/core` is `null`. When `STORE_LINKS` holds the two URLs, each pill reads "App Store" or "Google Play" and links to its URL (opening in the same tab, `rel="noopener"`), with no other code change.
-- **AC-4**: `/`, `/privacy` and `/terms` share one root layout: a slim header (the app icon and wordmark linking to `/`), the page, and a footer with links to `/privacy` and `/terms`, the TMDB logo and `TMDB_ATTRIBUTION`, and the IGDB credit with `IGDB_ATTRIBUTION`. The styled 404 uses the same layout and shows "Page not found" with a link home.
+- **AC-4**: `/`, `/privacy` and `/terms` share one root layout: a slim header (the app icon and wordmark linking to `/`), the page, and a footer with links to `/privacy` and `/terms`, the TMDB logo and `TMDB_ATTRIBUTION`, the IGDB credit with `IGDB_ATTRIBUTION`, and the operator credit line from spec 0017 (kept by the owner on 2026-12-01). The styled 404 uses the same layout and shows "Page not found" with a link home.
 - **AC-5**: None of the three pages, the layout or the 404 contains a Client Component (no `"use client"` module is reachable from them). Next.js's own runtime script is allowed. The page background is the static server rendered gradient and grain, without the motion layer.
 - **AC-6**: All three pages and the 404 are static: the build reports them as prerendered (no request time data, no `instant = false`), and none of them reads cookies, headers or the visitor region.
 - **AC-7**: On the production deployment `robots.txt` allows `/`, `/privacy` and `/terms`, disallows `/api/`, and names the sitemap; the sitemap lists exactly the three page URLs. On any other deployment (preview, local) `robots.txt` disallows everything and the sitemap is empty.
@@ -81,7 +81,7 @@ The header on `/` shows only the small wordmark link (the hero repeats it larger
 | `app/layout.tsx` | trimmed: drops `Navbar`, `AccountSlot`, `Toaster`, `Suspense`; keeps Inter, metadata, `PageBackground` |
 | `app/page.tsx` | new, the home page |
 | `components/layout/site-header.tsx` | new, slim header (replaces `navbar.tsx` and `brand-link.tsx` if `brand-link` doesn't fit as is) |
-| `components/layout/site-footer.tsx` | trimmed: legal links plus both attributions; drops `IconKey` |
+| `components/layout/site-footer.tsx` | trimmed: legal links, both attributions and the spec 0017 credit line; drops `IconKey` |
 | `components/layout/page-background.tsx` | kept without `page-background-motion.tsx` |
 | `components/store-pills.tsx` | new, reads `STORE_LINKS` |
 | `components/glass-pill.tsx`, `components/legal/legal-document.tsx` | kept |
