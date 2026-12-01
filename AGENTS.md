@@ -150,5 +150,5 @@ Each folder's `AGENTS.md` holds its files and rules; read it before changing cod
 - [lib/tmdb/AGENTS.md](apps/web/lib/tmdb/AGENTS.md) and [lib/igdb/AGENTS.md](apps/web/lib/igdb/AGENTS.md): catalog modules, caching, errors, live checks.
 - [lib/seo/AGENTS.md](apps/web/lib/seo/AGENTS.md): metadata, sitemap, robots, crawl budget.
 - [supabase/AGENTS.md](supabase/AGENTS.md): schema, RLS, migrations, pgTAP.
-- [scripts/perf/AGENTS.md](scripts/perf/AGENTS.md): the `perf:*` scripts, the route map, the `Server-Timing` counter and the `docs/perf/` baseline reports.
+- [scripts/perf/AGENTS.md](scripts/perf/AGENTS.md): the `perf:*` scripts, the route map, the `Server-Timing` counter and where a run writes its raw results.
 - [docs/scope/scope.md](docs/scope/scope.md): the mobile first scope (M1 to M11) and its status. [docs/deploy.md](docs/deploy.md): production runbook.
