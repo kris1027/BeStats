@@ -62,8 +62,8 @@ spec [0039](../specs/0039-design-tokens-in-core/index.md) · code in `packages/c
   - [x] Generated web CSS, slim `globals.css`, share card from core (AC-2, AC-3, AC-6, AC-8)
   - [x] One contrast suite in core and the boundary test updated (AC-1, AC-7)
   - [x] Checks and before and after screenshots, web and simulator (AC-5, AC-9)
-- [ ] Verify it: `/check verify design tokens live in core`
-- [ ] Test it: `/test design tokens live in core`
+- [x] Verify it: `/check verify design tokens live in core`
+- [x] Test it: `/test design tokens live in core`
 
 ### M4. One host: Netlify
 Vercel goes. Netlify becomes the only host and the domain behind app links, Supabase `site_url` and its redirect allow list.
