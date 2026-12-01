@@ -1,253 +1,42 @@
 @import "tailwindcss";
+@import "./tokens.generated.css";
 
 /*
- * One palette, no light theme, no `.dark` variant (spec 0004, AC-1).
+ * Web behaviour only (spec 0039). Every colour, radius, blur, strength,
+ * gradient and shadow is written once in packages/core/src/tokens.ts and
+ * arrives here through `tokens.generated.css`, which `pnpm tokens` writes.
+ * This file holds no token value (`design-tokens-boundary.test.ts`), so the
+ * rules below read each one as `var(--name)`.
  *
- * Every screen is drawn on pure black, so a light palette here would be a
- * half maintained theme nothing renders. Deleting it makes the absence honest:
- * adding light later is a restructure, which is the tradeoff spec 0004
- * accepted.
+ * One palette, no light theme, no `.dark` variant (spec 0004, AC-1).
  */
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-
   --font-sans: var(--font-inter);
-  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --font-heading: var(--font-sans);
-
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
-}
-
-/*
- * Product tokens: the values the UI actually uses (spec 0004, AC-4).
- *
- * These sit in `@theme` rather than `:root` so Tailwind generates real
- * utilities for them (`text-rating-tmdb`, `bg-glass-plate-panel`,
- * `rounded-panel`, `backdrop-blur-glass`). AC-4 forbids writing any of these
- * values as a literal anywhere else, so this block is the only place they
- * appear.
- */
-@theme {
-  /* The three colours that carry meaning. Nothing else may borrow them. */
-  --color-rating-tmdb: #ffc526;
-  --color-score-personal: #50c6e5;
-  --color-status-planned: #29cea3;
-  --color-status-planned-mark: #06251d;
-  /*
-   * Text on the cyan selected tab (`glass-selected-personal`). Near white on
-   * the cyan measures under 3:1, so the label goes dark, as the Planned check
-   * does on its green: 6.3:1 at the gradient's darkest stop.
-   */
-  --color-text-on-personal: #04161c;
-
-  /*
-   * The opaque plates painted under every glass surface. Glass alone over a
-   * light poster drops near white text to 1.59:1, so the plate is doing the
-   * legibility work, not the gradient (spec 0004, AC-5).
-   */
-  --color-glass-plate: #101416;
-  --color-glass-plate-panel: #08090c;
-  --color-glass-plate-sheet: #090a0d;
-  --color-glass-plate-score: #0c1419;
-
-  /*
-   * The page background (prompts/warm-page-background.md): the warm
-   * gradient's three stops, the three blobs, the pinstripe, the wash, the
-   * vignette's edge, and the landing's glows and orbs, all the design file's
-   * own values. Page background only: no surface or text may use them, and
-   * the amber blob is not the TMDB rating amber. "Backdrop" is kept for a
-   * title's TMDB artwork (`backdrop-scrim`), so the two never share a name.
-   * Each one's strength is a `--page-*-alpha` in `:root`.
-   */
-  --color-page-top: oklch(0.3 0.12 22);
-  --color-page-mid: oklch(0.16 0.05 20);
-  --color-page-deep: oklch(0.1 0.01 40);
-  --color-page-blob-red: oklch(0.45 0.18 25);
-  --color-page-blob-amber: oklch(0.78 0.14 75);
-  --color-page-blob-deep: oklch(0.32 0.13 18);
-  --color-page-stripe: #ffffff;
-  --color-page-wash: #0b0807;
-  --color-page-shade: #050302;
-  --color-page-glow: #dc9646;
-  --color-page-orb: #f5c882;
-
-  /*
-   * The app icon's and launch lockup's bars and wordmark, white on the black
-   * background (prompts/mobile-app-icon-launch.md, decision 5). The design is
-   * pure black and white, so this is not the near white foreground. Brand
-   * mark only: no text or surface may borrow it.
-   */
-  --color-brand-mark: #ffffff;
-
-  /* Text greys, beyond the shadcn semantic set. */
-  --color-text-label: #e2e5ef;
-  --color-text-link: #d7d9e0;
-  --color-text-secondary: #ced1dc;
-  --color-text-legend: #a5adb3;
-
-  /* Panels and sheets sit above the card radius (`--radius`). */
-  --radius-panel: 1.5rem;
-
-  /*
-   * 16px, no saturation adjustment. The original designs supplied no blur:
-   * they only simulated the glass, so this is the one value spec 0004
-   * settled rather than read (AC-16).
-   */
-  --blur-glass: 16px;
-
-  /*
-   * The frosted plates' blur, by surface size (prompts/frosted-glass.md,
-   * decision 6): a small control needs less to soften what moves behind it
-   * than a panel or an overlay floating over content. No saturation
-   * adjustment, so the contrast test's composite stays the real one.
-   */
-  --blur-control: 12px;
-  --blur-panel: 20px;
-  --blur-overlay: 24px;
 }
 
 :root {
   color-scheme: dark;
 
-  /* shadcn's semantic tokens, remapped onto the black palette (AC-4). */
-  --background: #000000;
-  --foreground: #f6f7f8;
-  --card: #101416;
-  --card-foreground: #f6f7f8;
-  --popover: #090a0d;
-  --popover-foreground: #f6f7f8;
-  --primary: #f6f7f8;
-  --primary-foreground: #000000;
-  --secondary: #17181a;
-  --secondary-foreground: #f6f7f8;
-  --muted: #17181a;
-  --muted-foreground: #a8adbc;
-  --accent: #17181a;
-  --accent-foreground: #f6f7f8;
   /*
-   * The original designs drew no error state, so this is the one shadcn
-   * token with no product value. It carries no product meaning and is not one
-   * of the three colours above.
-   *
-   * The first pick, `#F87171`, measured 3.90:1 against the brightest point of
-   * the glass gradient over the control plate, which fails AA for body text.
-   * Raised to the nearest lighter red that clears it at 4.67:1 (AC-7, and
-   * recorded in the spec's `rationale.md`). The frosted control plate over the
-   * background's brightest pixel, under the softer sheen, keeps it above
-   * 4.5:1 too (`app/glass-contrast.test.ts`).
+   * The control plate's blur as a filter value, so the fallbacks below can
+   * turn it off in one place. The control plate (`glass-plate`) is the one
+   * plate the web still paints.
    */
-  --destructive: #fb8a8a;
-  --border: rgb(255 255 255 / 12%);
-  --input: rgb(255 255 255 / 14%);
-  /*
-   * Focus is near white, deliberately not the cyan. All three saturated
-   * colours carry meaning and AGENTS.md section 9 needs personal and community
-   * ratings kept distinct, so spending cyan on focus would erode exactly that
-   * distinction. Near white is also the only colour guaranteed visible over
-   * black, over glass and over arbitrary poster artwork (AC-6).
-   */
-  --ring: #f6f7f8;
-
-  --radius: 0.75rem;
-
-  /*
-   * How opaque each frosted plate is (prompts/frosted-glass.md). Every text
-   * colour on that surface must keep 4.5:1 over the worst pixel that can sit
-   * behind it: the background's luminance cap for controls and panels, white
-   * under the dimming backdrop for the sheet, and bare white for a float,
-   * which can land on a poster. Controls and floats sit on that limit; the
-   * others were set at the plan's values, a step or more above it.
-   * `app/glass-contrast.test.ts` recomputes all of it from this file, so
-   * lowering one of these fails the suite rather than the reader.
-   */
-  --frost-control: 65%;
-  --frost-panel: 60%;
-  --frost-sheet: 75%;
-  --frost-float: 90%;
-  --frost-score: 65%;
   --frost-blur-control: blur(var(--blur-control));
-  --frost-blur-panel: blur(var(--blur-panel));
-  --frost-blur-overlay: blur(var(--blur-overlay));
-
-  /*
-   * The page background's strengths (prompts/warm-page-background.md,
-   * decision 6). The blobs and stripe are the design's; the wash is darker
-   * and the glow and orb fainter than the design, so the brightest pixel the
-   * layers can stack to keeps `--muted-foreground` at 4.5:1.
-   * `app/page-background-contrast.test.ts` recomputes it from these.
-   */
-  --page-blob-red-alpha: 60%;
-  --page-blob-amber-alpha: 30%;
-  --page-blob-deep-alpha: 60%;
-  --page-stripe-alpha: 4.5%;
-  --page-wash-alpha: 60%;
-  --page-shade-alpha: 75%;
-  --page-grain-alpha: 7%;
-  --page-glow-alpha: 6%;
-  --page-orb-alpha: 8%;
-
-  /*
-   * The navbar's height: one 40px row with 8px of padding above and below,
-   * at every width (the mobile bar is the brand and the menu button,
-   * prompts/mobile-navigation.md), written out in those parts. A title
-   * page's backdrop pulls up by it to sit behind the bar
-   * (`components/catalog/detail-hero.tsx`), so `navbar.test.tsx` fails if the
-   * bar's padding stops matching these parts.
-   */
-  --navbar-height: calc(2.5rem + 2 * 0.5rem);
-
-  /*
-   * A hero's artwork height from `lg`: `HERO_ART_FIT`'s 16:9 at the hero's
-   * width, which `main` caps at 1600px (`app/layout.tsx`), so 900px at most.
-   * Both heroes size their box from it (`DETAIL_HERO_BOX`, `HERO_BOX`), so a
-   * change to the fit or the column cap is made here once
-   * (prompts/detail-hero-wide-gap.md, decision 2).
-   */
-  --hero-art-height: min(56.25vw, 900px);
 }
 
 /*
  * Glass made solid again (prompts/frosted-glass.md, decision 5): for anyone
  * who asks the system for less transparency or more contrast, and for a
  * browser that cannot blur, where a see-through plate would show the moving
- * background sharp behind the text. Every plate returns to its opaque token
+ * background sharp behind the text. The plate returns to its opaque token
  * and nothing blurs.
  */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   :root {
     --frost-control: 100%;
-    --frost-panel: 100%;
-    --frost-sheet: 100%;
-    --frost-float: 100%;
-    --frost-score: 100%;
     --frost-blur-control: none;
-    --frost-blur-panel: none;
-    --frost-blur-overlay: none;
   }
 }
 
@@ -257,124 +46,28 @@
   ) {
   :root {
     --frost-control: 100%;
-    --frost-panel: 100%;
-    --frost-sheet: 100%;
-    --frost-float: 100%;
-    --frost-score: 100%;
     --frost-blur-control: none;
-    --frost-blur-panel: none;
-    --frost-blur-overlay: none;
   }
 }
 
 /*
  * The glass system (spec 0004, AC-3).
  *
- * Three gradients and one shadow, defined once. The rim is the hard part: the
- * original designs drew it as an SVG stroke with a gradient on a rounded
- * shape, and the obvious CSS translation (`border-image`) ignores
- * `border-radius`, so it would square off every pill. The technique that works
- * is a two layer background over a transparent border: fill and plate clipped
- * to `padding-box`, rim gradient clipped to `border-box`.
+ * The rim is the hard part: the original designs drew it as an SVG stroke
+ * with a gradient on a rounded shape, and the obvious CSS translation
+ * (`border-image`) ignores `border-radius`, so it would square off every
+ * pill. The technique that works is a two layer background over a
+ * transparent border: fill and plate clipped to `padding-box`, rim gradient
+ * clipped to `border-box`.
  *
- * `glass` and `glass-selected` own that stack; `glass-rim` and the plate
- * utilities feed it through custom properties, which resolve on the element
- * regardless of the order the classes are written in. The plate is deliberately
- * NOT applied by `glass` itself, so the showcase can render the unreadable
- * plate-less case beside the correct one (AC-5).
- *
- * The sheen's top stop is 12% white, two thirds of the original 18%
- * (prompts/frosted-glass.md, decision 9): over a see-through plate the sheen
- * costs more contrast than the plate does, so a softer sheen is what lets the
- * plates go frosted at all.
+ * `glass` owns that stack; `glass-rim` and `glass-plate` feed it through
+ * custom properties, which resolve on the element regardless of the order
+ * the classes are written in.
  */
-
 @utility glass {
   border: 1.5px solid transparent;
   background:
-    linear-gradient(
-      169deg,
-      rgb(255 255 255 / 0.12) 0%,
-      rgb(213 217 241 / 0.037) 45%,
-      rgb(179 188 216 / 0.067) 100%
-    )
-    padding-box,
-    linear-gradient(
-      var(--glass-plate, transparent) 0%,
-      var(--glass-plate, transparent) 100%
-    )
-    padding-box,
-    var(--glass-rim, none) border-box;
-}
-
-@utility glass-selected {
-  border: 1.5px solid transparent;
-  background:
-    linear-gradient(
-      172deg,
-      rgb(255 255 255 / 0.38) 0%,
-      rgb(239 242 255 / 0.18) 52%,
-      rgb(255 255 255 / 0.26) 100%
-    )
-    padding-box,
-    linear-gradient(
-      var(--glass-plate-solid, var(--glass-plate, transparent)) 0%,
-      var(--glass-plate-solid, var(--glass-plate, transparent)) 100%
-    )
-    padding-box,
-    var(--glass-rim, none) border-box;
-}
-
-/*
- * The selected navbar tab (prompts/grid-tabs-footer-legend.md): the same
- * layer stack as `glass-selected`, its gradient tinted from the personal
- * score cyan so the lit tab reads in the colour of the user's own star. The
- * stops stay translucent, so the plate and rim still show through as glass;
- * at 80% the darkest stop over the control plate keeps
- * `text-on-personal` at 6.3:1.
- */
-@utility glass-selected-personal {
-  border: 1.5px solid transparent;
-  background:
-    linear-gradient(
-      172deg,
-      color-mix(
-          in srgb,
-          color-mix(in srgb, var(--color-score-personal) 70%, white) 95%,
-          transparent
-        )
-        0%,
-      color-mix(in srgb, var(--color-score-personal) 80%, transparent) 52%,
-      color-mix(
-          in srgb,
-          color-mix(in srgb, var(--color-score-personal) 85%, white) 90%,
-          transparent
-        )
-        100%
-    )
-    padding-box,
-    linear-gradient(
-      var(--glass-plate-solid, var(--glass-plate, transparent)) 0%,
-      var(--glass-plate-solid, var(--glass-plate, transparent)) 100%
-    )
-    padding-box,
-    var(--glass-rim, none) border-box;
-}
-
-/*
- * A plated surface with the rim but no glass gradient: the missing poster
- * fallback and the loading skeletons, which are the surfaces that should read
- * as an absence rather than as content.
- *
- * Same two layer technique as `glass`, minus the fill. It depends on the plate
- * being opaque: `background-clip: border-box` paints across the whole element,
- * not just the border, so it is the plate on `padding-box` above it that
- * reduces the rim to a ring. Without a plate this floods, and through a
- * frosted one it shows, so every `plate-rim` also carries `plate-solid`.
- */
-@utility plate-rim {
-  border: 1.5px solid transparent;
-  background:
+    var(--gradient-glass) padding-box,
     linear-gradient(
       var(--glass-plate, transparent) 0%,
       var(--glass-plate, transparent) 100%
@@ -384,56 +77,35 @@
 }
 
 /*
- * The rim alone, over artwork: the poster frame, which is a bare gradient
- * stroke on a photo.
+ * The rim alone, over artwork: a bare gradient stroke on a photo.
  *
  * There is no plate to reduce the gradient to a ring here, so this masks the
- * padding box out instead and paints only the border ring. That also means the
- * mask clips everything the element paints, so this belongs on an empty
- * decorative overlay and never on an element with content or a background of
- * its own. A poster frame uses it exactly that way: the rim is a background
- * layer, which would otherwise sit underneath the `<img>` and vanish.
+ * padding box out instead and paints only the border ring. That also means
+ * the mask clips everything the element paints, so this belongs on an empty
+ * decorative overlay and never on an element with content or a background
+ * of its own.
  */
 @utility rim {
   border: 1.5px solid transparent;
   background: var(--glass-rim, none) border-box;
   mask:
-    linear-gradient(#000 0 0) padding-box,
-    linear-gradient(#000 0 0) border-box;
+    linear-gradient(black 0 0) padding-box,
+    linear-gradient(black 0 0) border-box;
   mask-composite: exclude;
 }
 
 @utility glass-rim {
-  --glass-rim: linear-gradient(
-    166deg,
-    rgb(255 255 255 / 0.62) 0%,
-    rgb(255 255 255 / 0.1) 42%,
-    rgb(226 233 255 / 0.26) 100%
-  );
-}
-
-/* The personal score badge is the one surface with a coloured rim. */
-@utility glass-rim-score {
-  --glass-rim: linear-gradient(
-    166deg,
-    rgb(80 198 229 / 0.65) 0%,
-    rgb(80 198 229 / 0.65) 100%
-  );
+  --glass-rim: var(--gradient-glass-rim);
 }
 
 /*
- * The plates (prompts/frosted-glass.md). Each sets its colour at the role's
- * frost opacity and the blur that comes with it, so a see-through plate can
- * never ship without the blur that keeps the moving background soft behind
- * its text. `--glass-plate-solid` carries the opaque colour for the selected
- * utilities, which stay solid so near white text keeps 4.5:1 under their
- * brighter gradient. `plate-solid` makes a plate opaque again.
- *
- * Each role sets only its colour, frost and blur; `glass-plate-frost` turns
- * those into the plate, written once, and only the roles apply it.
+ * The plate (prompts/frosted-glass.md): its colour at the role's frost
+ * opacity and the blur that comes with it, so a see-through plate can never
+ * ship without the blur that keeps the moving background soft behind its
+ * text. The role sets only its colour, frost and blur; `glass-plate-frost`
+ * turns those into the plate.
  */
 @utility glass-plate-frost {
-  --glass-plate-solid: var(--plate-color);
   --glass-plate: color-mix(
     in srgb,
     var(--plate-color) var(--plate-frost),
@@ -450,100 +122,8 @@
   @apply glass-plate-frost;
 }
 
-@utility glass-plate-panel {
-  --plate-color: var(--color-glass-plate-panel);
-  --plate-frost: var(--frost-panel);
-  --plate-blur: var(--frost-blur-panel);
-  @apply glass-plate-frost;
-}
-
-/* The dialog and the menu sheet, both over the dimming backdrop. */
-@utility glass-plate-sheet {
-  --plate-color: var(--color-glass-plate-sheet);
-  --plate-frost: var(--frost-sheet);
-  --plate-blur: var(--frost-blur-overlay);
-  @apply glass-plate-frost;
-}
-
-/*
- * What floats over the page with no dimming backdrop: the popover, the quick
- * search panel and the toasts. Any of them can land on a white poster, so
- * this is the most opaque plate.
- */
-@utility glass-plate-float {
-  --plate-color: var(--color-glass-plate-sheet);
-  --plate-frost: var(--frost-float);
-  --plate-blur: var(--frost-blur-overlay);
-  @apply glass-plate-frost;
-}
-
-@utility glass-plate-score {
-  --plate-color: var(--color-glass-plate-score);
-  --plate-frost: var(--frost-score);
-  --plate-blur: var(--frost-blur-control);
-  @apply glass-plate-frost;
-}
-
-/*
- * Opaque plates, no blur, for this element and everything inside it: the
- * poster card's badge and control slots, where artwork of any colour sits
- * behind (the plate rule), and the skeletons and placeholder tiles, which
- * stand in for a poster and should read as an absence. It works through
- * inheritance, so the slot decides and the pills inside need no switch.
- */
-@utility plate-solid {
-  --frost-control: 100%;
-  --frost-panel: 100%;
-  --frost-sheet: 100%;
-  --frost-float: 100%;
-  --frost-score: 100%;
-  --frost-blur-control: none;
-  --frost-blur-panel: none;
-  --frost-blur-overlay: none;
-}
-
-/*
- * `feDropShadow dy=5 stdDeviation=5` in the original designs. An SVG standard
- * deviation of 5 is roughly a 10px CSS blur radius, which is the conversion
- * used here.
- */
 @utility glass-shadow {
-  box-shadow: 0 5px 10px rgb(6 10 25 / 0.22);
-}
-
-/*
- * A tap area of at least 44px around a 40px control. The navbar draws every
- * control at 40px, below the 44px touch target AGENTS.md section 3 asks for,
- * so this stretches an invisible pseudo element past each edge. The pseudo
- * element is placed from the padding box, inside the 1.5px glass border, so
- * the offset is that border plus 2px: 44px on a glass control, 47px on a
- * borderless one. None of the glass utilities paint a pseudo element, so it
- * collides with nothing.
- */
-@utility hit-area {
-  position: relative;
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: -3.5px;
-  }
-}
-
-/*
- * The same for a 28px tab inside a 40px pill: 9.5px above and below reach
- * 44px on the selected tab (which has the 1.5px border) and 47px on the
- * others, and only 2px to each side, so neighbouring tabs a 4px gap apart
- * never overlap.
- */
-@utility hit-area-tab {
-  position: relative;
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: -9.5px -2px;
-  }
+  box-shadow: var(--glass-shadow-value);
 }
 
 /*
@@ -608,11 +188,7 @@
   );
 }
 
-/*
- * One stripe every 14px across a 135 degree line, so the pattern repeats
- * every 14√2 px along either axis; the motion moves it modulo that period
- * and the 80px bleed hides every edge.
- */
+/* One stripe every 14px across a 135 degree line. */
 @utility page-stripes {
   background: repeating-linear-gradient(
     135deg,
@@ -655,113 +231,6 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/*
- * The shade at the top of a title page's backdrop, under the navbar. Held at
- * 75% black across the bar, any artwork behind it stays darker than the page
- * background's brightest pixel, so the bar's text and frosted controls keep
- * the contrast `app/glass-contrast.test.ts` proves over that background. It
- * then lifts over the next 8rem so the artwork comes through below the bar.
- */
-@utility backdrop-scrim {
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--background) 75%, transparent) 0,
-    color-mix(in srgb, var(--background) 75%, transparent) var(--navbar-height),
-    transparent calc(var(--navbar-height) + 8rem)
-  );
-}
-
-/*
- * The catalog landing's drifting lights (prompts/home-parallax-landing.md,
- * decision 7): a large soft glow and a small crisp orb in the background's
- * own amber (prompts/warm-page-background.md), so they read as more of the
- * background rather than a surface. Kept faint, so `text-muted-foreground`
- * keeps its contrast where one passes over the brightest blobs.
- */
-@utility landing-blob {
-  border-radius: 9999px;
-  background: color-mix(
-    in srgb,
-    var(--color-page-glow) var(--page-glow-alpha),
-    transparent
-  );
-  filter: blur(40px);
-}
-
-@utility landing-orb {
-  border-radius: 9999px;
-  background: color-mix(
-    in srgb,
-    var(--color-page-orb) var(--page-orb-alpha),
-    transparent
-  );
-}
-
-/*
- * A landing poster's artwork drifting inside its frame. `LandingParallax`
- * sets the two properties on the card; the image itself is never written to,
- * so the HTML React hydrates is the HTML the server sent.
- */
-@utility poster-drift {
-  & img {
-    transform: translate3d(0, var(--poster-drift-y, 0px), 0)
-      scale(var(--poster-drift-scale, 1));
-  }
-}
-
-/*
- * A rank drawn as an outline, the landing's Trending numbers. Decorative
- * only: the list they sit beside is ordered, so the rank is announced
- * without them.
- */
-@utility rank-outline {
-  color: transparent;
-  -webkit-text-stroke: 2px
-    color-mix(in srgb, var(--foreground) 35%, transparent);
-}
-
-/*
- * The fainter rank behind a Top rated poster: a barely there fill under a
- * thin outline, so it reads as depth rather than as a second label
- * (prompts/top-rated-parallax-columns.md, decision 4).
- */
-@utility rank-ghost {
-  color: color-mix(in srgb, var(--foreground) 7%, transparent);
-  -webkit-text-stroke: 1px
-    color-mix(in srgb, var(--foreground) 14%, transparent);
-}
-
-/*
- * The deep drop shadow under a Top rated poster, which lifts it off the
- * rank behind it (decision 5).
- */
-@utility poster-lift {
-  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.7);
-}
-
-/*
- * Loading pulse, 2 seconds ease in out, cut entirely under reduced motion
- * rather than merely slowed: a permanently animating page is the thing the
- * setting exists to prevent (AC-12).
- */
-@keyframes bestats-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.45;
-  }
-}
-
-@utility skeleton-pulse {
-  animation: bestats-pulse 2s ease-in-out infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-
 @layer base {
   * {
     @apply border-border;
@@ -769,11 +238,11 @@
 
   /*
    * `:focus-visible` only, so a mouse click leaves no ring behind while every
-   * keyboard user keeps one (AC-6). 2px at 2px offset, on the near white
-   * `--ring` token.
+   * keyboard user keeps one (spec 0004, AC-6). 2px at 2px offset, on the
+   * near white ring colour.
    */
   *:focus-visible {
-    outline: 2px solid var(--ring);
+    outline: 2px solid var(--color-ring);
     outline-offset: 2px;
   }
 
