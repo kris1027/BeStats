@@ -7,7 +7,7 @@ BeStats is a mobile app (iOS and Android, built with Expo) for tracking the movi
 
 _These are recommendations to keep your build orderly, not requirements. Skip anything that does not fit. You decide when a feature is `done`._
 
-_2026-12-01: this file replaces the web scope. BeStats turned mobile first: the web app's pages, components, tests, skills and docs go, and the work below makes the Expo app the product. The old movie and TV scope (features 1 to 30), the games scope (G1 to G10) and the release acceptance list live in git history (before this branch). The decisions came from a grilling session on 2026-12-01._
+_2026-12-01: this file replaces the web scope. BeStats turned mobile first: the web app's pages, components, tests, skills and docs go, and the work below makes the Expo app the product. The old movie and TV scope (features 1 to 30), the games scope (G1 to G10) and the release acceptance list live in git history at tag `v0.0.105` (`docs/scope/`). The decisions came from a grilling session on 2026-12-01._
 
 ## Shipped baseline
 

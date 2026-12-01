@@ -114,7 +114,7 @@ Keep the scope small, follow the existing UI, keep ratings, watched progress and
 
 ## Games
 
-Shipped (games scope G1 to G10, now in git history). IGDB is read only through `lib/igdb/` ([lib/igdb/AGENTS.md](apps/web/lib/igdb/AGENTS.md): credentials, catalog filter, hidden games). `game` is a `LibraryType`, never a `MediaType`, so it is narrowed away before any TMDB read. Statuses, release gate, ratings and timestamps: [lib/tracking/AGENTS.md](apps/web/lib/tracking/AGENTS.md).
+Shipped (games scope G1 to G10, in `docs/scope/games.md` at tag `v0.0.105`). IGDB is read only through `lib/igdb/` ([lib/igdb/AGENTS.md](apps/web/lib/igdb/AGENTS.md): credentials, catalog filter, hidden games). `game` is a `LibraryType`, never a `MediaType`, so it is narrowed away before any TMDB read. Statuses, release gate, ratings and timestamps: [lib/tracking/AGENTS.md](apps/web/lib/tracking/AGENTS.md).
 
 ## Commands and repo facts
 
