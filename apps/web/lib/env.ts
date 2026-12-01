@@ -1,18 +1,19 @@
 import { z } from "zod";
 
 /**
- * Environment variables that are deliberately public.
+ * The public Supabase config the `/api/v1` bearer client is built from
+ * (`lib/supabase/bearer.ts`; AGENTS.md, Commands and repo facts).
  *
- * `NEXT_PUBLIC_*` values are inlined into the browser bundle at build time, so
- * only values that are safe to publish may live here. The Supabase publishable
- * key is one of them: it is the key the browser client is meant to use, and
+ * `NEXT_PUBLIC_*` values are inlined at build time, so only values that are
+ * safe to publish may live here. The Supabase publishable key is one of them:
  * Row Level Security, not secrecy, is what protects user data (AGENTS.md
  * sections 5 and 11). The service role key and the TMDB token are server only
- * and must never be added to this file.
+ * and must never be added to this file. The site URL is not here: only the
+ * SEO routes read it, through `siteUrl()` in `lib/seo/site.ts`, so a missing
+ * one never breaks the API (spec 0038).
  *
  * Each `process.env.X` is read as a literal property access, because Next.js
- * replaces those literals at build time and a dynamic lookup would resolve to
- * `undefined` in the browser.
+ * replaces those literals at build time and a dynamic lookup would miss them.
  *
  * Validation is lazy rather than at module load, so `pnpm build` succeeds in an
  * environment with no Supabase project configured. A missing or malformed value
@@ -44,20 +45,6 @@ const publicEnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z
     .string()
     .min(1, "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is missing"),
-  // The absolute origin Supabase builds confirmation and recovery links from
-  // (spec 0005, AC-23). It has to be absolute because it is baked into an email
-  // that opens in a browser with no notion of this app's origin, and it has to
-  // match the Supabase redirect allow list exactly or Supabase refuses the
-  // redirect. Public because the sign in and sign up forms pass it through, and
-  // an origin is not a secret.
-  NEXT_PUBLIC_SITE_URL: z
-    .url(
-      "NEXT_PUBLIC_SITE_URL must be an absolute URL, for example http://localhost:3000",
-    )
-    // A trailing slash would produce `https://site.example//auth/callback`,
-    // which no longer matches the allow list entry, so normalise it away rather
-    // than let the mismatch surface as an opaque Supabase redirect refusal.
-    .transform((value) => value.replace(/\/+$/, "")),
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;
@@ -90,7 +77,6 @@ function parsePublicEnv() {
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   });
 }
 

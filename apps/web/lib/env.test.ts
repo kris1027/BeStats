@@ -5,7 +5,6 @@ import { getPublicEnv } from "@/lib/env";
 const COMPLETE = {
   NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
-  NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
 };
 
 function stubEnv(values: Record<string, string>) {
@@ -31,8 +30,14 @@ describe("getPublicEnv", () => {
   });
 
   it("names a missing variable without echoing any value", () => {
-    stubEnv({ ...COMPLETE, NEXT_PUBLIC_SITE_URL: "" });
-    expect(() => getPublicEnv()).toThrow("NEXT_PUBLIC_SITE_URL");
+    stubEnv({ ...COMPLETE, NEXT_PUBLIC_SUPABASE_URL: "" });
+    expect(() => getPublicEnv()).toThrow("NEXT_PUBLIC_SUPABASE_URL");
     expect(() => getPublicEnv()).not.toThrow("sb_publishable_test");
+  });
+
+  it("works without a site URL, which only the SEO routes read (spec 0038)", () => {
+    stubEnv(COMPLETE);
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
+    expect(getPublicEnv()).toEqual(COMPLETE);
   });
 });

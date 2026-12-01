@@ -236,7 +236,6 @@ beforeEach(() => {
   counts = { tmdb: 0, igdb: 0, db: 0, auth: 0 };
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", SUPABASE);
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_test");
-  vi.stubEnv("NEXT_PUBLIC_SITE_URL", "http://localhost:3000");
   vi.stubEnv("TMDB_READ_ACCESS_TOKEN", "test-token");
   vi.stubEnv("IGDB_CLIENT_ID", "test-client-id");
   vi.stubEnv("IGDB_CLIENT_SECRET", "test-client-secret");
