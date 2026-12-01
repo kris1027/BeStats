@@ -130,7 +130,6 @@ describe("/terms", () => {
     expect(text).not.toMatch(
       /JavaScript|cookies enabled|web browser|on the website or in the app/i,
     );
-    expect(container.querySelector("[data-legal-page]")).not.toBeNull();
   });
 
   it("builds its metadata through pageMetadata (AC-12)", () => {

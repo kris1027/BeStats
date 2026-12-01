@@ -38,7 +38,7 @@ All values live in `app/globals.css`, split across four blocks: `@theme inline` 
 - `layout/page-background.tsx` (rendered first in `<body>`) is the static background: fixed at `-z-10`, `aria-hidden`, `pointer-events-none`, its layers plain CSS utilities in paint order (`page-gradient`, the `page-blob-*` layers, `page-stripes`, `page-wash`, `page-vignette`, `page-grain`), with no motion. [`app/page-background-contrast.test.ts`](../app/page-background-contrast.test.ts) holds `text-muted-foreground` at 4.5:1 over its brightest pixel, so raising a `--page-*-alpha` fails there first. Nothing may paint an opaque full page background over it.
 - `store-pills.tsx` renders the two store pills from `STORE_LINKS` in `@bestats/core/store-links`: a `<span>` reading "Coming soon" while it is `null`, a link once it holds both URLs. It is the only switch; no env var, no flag.
 - `glass-pill.tsx` (`GlassPill`) is the one glass surface; a new pill reuses it rather than re-deriving it.
-- `components/legal/` holds the reading column and helpers `/privacy` and `/terms` share; use `LEGAL_LINK_CLASS` for any link in legal text (spec 0017). `LegalDocument` sets `data-legal-page`, which the `legal-page:` variant in `globals.css` reads.
+- `components/legal/` holds the reading column and helpers `/privacy` and `/terms` share; use `LEGAL_LINK_CLASS` for any link in legal text (spec 0017).
 
 ## Checking your work
 
