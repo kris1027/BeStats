@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { APP_LINK_FILE_PATHS } from "@bestats/core/links/app-links";
 import type { NextConfig } from "next";
 
 /**
@@ -28,19 +29,14 @@ const nextConfig: NextConfig = {
    * so without this it would be served as `application/octet-stream` and the
    * app's Universal Links would never verify (spec 0033, child 0036). The
    * files themselves come from `pnpm app-links` once the Apple Team ID and
-   * the Android signing fingerprint exist (prompts/mobile-deep-links.md).
+   * the Android signing fingerprint exist (prompts/mobile-deep-links.md), and
+   * both read their names from `APP_LINK_FILE_PATHS`.
    */
   async headers() {
-    return [
-      {
-        source: "/.well-known/apple-app-site-association",
-        headers: [{ key: "Content-Type", value: "application/json" }],
-      },
-      {
-        source: "/.well-known/assetlinks.json",
-        headers: [{ key: "Content-Type", value: "application/json" }],
-      },
-    ];
+    return APP_LINK_FILE_PATHS.map((source) => ({
+      source,
+      headers: [{ key: "Content-Type", value: "application/json" }],
+    }));
   },
   /**
    * No page uses `next/image` any more: the icon and logos are plain `<img>`
