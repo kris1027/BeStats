@@ -27,7 +27,14 @@ export type LibraryCardBadge =
  */
 const LIBRARY_CARD_BADGES = {
   movie: { watchlist: "community", upcoming: null, watched: "personal" },
-  tv: { watchlist: null, upcoming: null, watched: "show-rating" },
+  // Every show page carries the calculated show rating once a season is
+  // rated, beside the Up next or Upcoming pill (owner's choice, 2026-12-03,
+  // prompts/mobile-card-parity.md).
+  tv: {
+    watchlist: "show-rating",
+    upcoming: "show-rating",
+    watched: "show-rating",
+  },
   game: {
     "coming-soon": "community",
     watchlist: "community",

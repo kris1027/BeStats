@@ -159,18 +159,27 @@ export function gameFace(
 /**
  * A tracked show where the server placed it: Up next the next episode,
  * Upcoming the air date or Date TBA (the episode goes under the name on a
- * library card, as a three column card cuts a longer pill short), Watched
- * the calculated show rating when a season is rated, at one decimal
- * (AGENTS.md section 9).
+ * library card, as a three column card cuts a longer pill short), and on
+ * every page the calculated show rating once a season is rated, at one
+ * decimal (AGENTS.md section 9).
  */
 export function showFace(
   place: V1ShowPlace,
   showRating: number | null,
 ): CardFace {
+  const text = showRating === null ? null : formatCalculatedRating(showRating);
+  const badge: CardBadge | null =
+    libraryCardBadge("tv", place.page) === "show-rating" && text !== null
+      ? {
+          tone: "personal",
+          text,
+          label: `${LIBRARY_CARD_MESSAGES.yourShowRating} ${text}`,
+        }
+      : null;
   if (place.page === "watchlist") {
     const { season, episode } = place.next;
     return {
-      badge: null,
+      badge,
       pill: {
         text: NEXT_EPISODE_MESSAGES.pill(season, episode),
         label: NEXT_EPISODE_MESSAGES.accessible(season, episode),
@@ -182,25 +191,14 @@ export function showFace(
   if (place.page === "upcoming") {
     const pill = upcomingEpisodePill(place.airDate, place.next);
     return {
-      badge: null,
+      badge,
       // Core's dated text names the episode too; the card prints the date.
       pill: cardPill(
         pill.kind === "dated" ? { ...pill, text: pill.date } : pill,
       ),
     };
   }
-  const text = showRating === null ? null : formatCalculatedRating(showRating);
-  return {
-    badge:
-      libraryCardBadge("tv", place.page) === "show-rating" && text !== null
-        ? {
-            tone: "personal",
-            text,
-            label: `${LIBRARY_CARD_MESSAGES.yourShowRating} ${text}`,
-          }
-        : null,
-    pill: null,
-  };
+  return { badge, pill: null };
 }
 
 /** What a screen reader hears for a face, after the card's name. */

@@ -192,7 +192,8 @@ describe("show card menu", () => {
         place: { page: "watchlist", next: { season: 2, episode: 3 } },
       }),
     );
-    expect(upNext?.badge).toBeNull();
+    // Up next carries both: the next episode and the user's show rating.
+    expect(upNext?.badge).toMatchObject({ tone: "personal", text: "7.5" });
     expect(upNext?.pill).toMatchObject({ nextEpisode: true, isDate: false });
     const upcoming = faceOf(
       showCardFace({
@@ -201,7 +202,21 @@ describe("show card menu", () => {
         place: { page: "upcoming", airDate: null, next: null },
       }),
     );
-    expect(upcoming).toMatchObject({ badge: null, pill: { text: "Date TBA" } });
+    expect(upcoming).toMatchObject({
+      badge: { text: "7.5" },
+      pill: { text: "Date TBA" },
+    });
+    // No rated season: no badge, never a zero (AGENTS.md section 9).
+    expect(
+      faceOf(
+        showCardFace({
+          ...show,
+          showRating: null,
+          tracked: true,
+          place: { page: "watchlist", next: { season: 1, episode: 1 } },
+        }),
+      )?.badge,
+    ).toBeNull();
     // Not placed (untracked, or its catalog read failed): the catalog card.
     expect(faceOf(showCardFace(show))).toBeNull();
   });
