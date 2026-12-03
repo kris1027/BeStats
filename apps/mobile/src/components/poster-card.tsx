@@ -353,12 +353,13 @@ function PosterCardView({
         recyclingKey={`${type}:${item.id}`}
         name={item.title}
       >
-        {/* A show's pill spans the poster, as on its library card, since
-            show cards carry no button (owner's choice, 2026-11-30). */}
+        {/* With no button beside it, the pill spans the poster with its
+            text centred, as on the library card (owner's choice,
+            2026-12-03). */}
         <CardOverlay
           face={face}
           width={width}
-          fill={type === "tv" && !quick}
+          fill={!quick}
           reserveRight={quick ? CARD_INSET + CARD_ACTION_SIZE : 0}
         />
       </PosterFrame>

@@ -158,7 +158,9 @@ export function LibraryCard({
 }) {
   const view = libraryCardView(entry, page);
   const isTitle = view.kind === "title";
-  const fillsWidth = entry.type === "tv" && !quick;
+  // With no button beside it, any pill spans the poster with its text
+  // centred (owner's choice, 2026-12-03; show cards since 2026-11-30).
+  const fillsWidth = !quick;
   const episodeName = useNextEpisodeName(
     entry.id,
     isTitle ? view.next : undefined,
@@ -181,8 +183,6 @@ export function LibraryCard({
           <CardOverlay
             face={view}
             width={width}
-            // A show's pill spans the poster: its cards carry no button
-            // (owner's choice, 2026-11-30).
             fill={fillsWidth}
             reserveRight={quick ? CARD_INSET + CARD_ACTION_SIZE : 0}
           />
