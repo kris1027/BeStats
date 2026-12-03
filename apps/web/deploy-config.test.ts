@@ -7,10 +7,11 @@ import { describe, expect, it } from "vitest";
 /**
  * The deployment is configured from the repo: `supabase config push` sends
  * `supabase/config.toml` to the hosted project, and Netlify, the only host,
- * reads `netlify.toml` (spec 0018, AC-7; scope M4). So these files are the production auth settings, and a
- * stray edit here reaches the cloud on the next push. These tests pin the values
- * the spec fixed, so changing one is a deliberate act with a failing test, not
- * a quiet drift between the repo, `docs/deploy.md` and the hosted project.
+ * reads `netlify.toml` (spec 0018, AC-7; scope M4). So these files are the
+ * production auth settings, and a stray edit here reaches the cloud on the
+ * next push. These tests pin the values the spec fixed, so changing one is a
+ * deliberate act with a failing test, not a quiet drift between the repo,
+ * `docs/deploy.md` and the hosted project.
  */
 
 /**
@@ -283,7 +284,7 @@ function readNetlify(): { tables: TomlTables; redirects: NetlifyRule[] } {
 }
 
 /**
- * covers: prompts/netlify-mirror.md, decision 12; spec 0038, AC-8
+ * covers: spec 0038, AC-8; scope M4
  *
  * Netlify serves the API, the three pages and their files. The one rule it
  * keeps is the API rate limit; the website off deny rules and their static

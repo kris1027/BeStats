@@ -49,7 +49,7 @@ describe("getVisitorRegion", () => {
 });
 
 /**
- * covers: prompts/netlify-mirror.md, decision 7; scope M4
+ * covers: scope M4
  *
  * Netlify, the only host, names the country `x-country`.
  */
@@ -65,5 +65,10 @@ describe("the host's country header", () => {
 
   it("falls back to the United States with no header", () => {
     expect(regionFromHeaders(new Headers()).code).toBe("US");
+  });
+
+  it("ignores the old host's header, which no deployment sends any more", () => {
+    const headers = new Headers({ "x-vercel-ip-country": "PL" });
+    expect(regionFromHeaders(headers).code).toBe("US");
   });
 });
