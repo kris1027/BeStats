@@ -3,7 +3,7 @@
  * Links verify (spec 0033, Proposed stack "Deep links"). It is the Supabase
  * `site_url` of the cloud project and the host of the mobile API.
  */
-export const APP_LINK_HOST = "bestats-app.vercel.app";
+export const APP_LINK_HOST = "bestats-app.netlify.app";
 
 /** The store bundle and package ID, permanent after the first upload. */
 export const APP_BUNDLE_ID = "com.kris1027.bestats";

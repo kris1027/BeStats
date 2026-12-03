@@ -97,8 +97,8 @@ describe("assetLinks", () => {
 /** covers: spec 0033, child 0036 (Password reset and deep links) */
 describe("appResetRedirectUrl", () => {
   it("joins the site origin and the fixed app path", () => {
-    expect(appResetRedirectUrl("https://bestats-app.vercel.app/api/v1")).toBe(
-      `https://bestats-app.vercel.app${APP_RESET_PATH}`,
+    expect(appResetRedirectUrl("https://bestats-app.netlify.app/api/v1")).toBe(
+      `https://bestats-app.netlify.app${APP_RESET_PATH}`,
     );
     expect(appResetRedirectUrl("http://localhost:3000")).toBe(
       "http://localhost:3000/reset-password/app",

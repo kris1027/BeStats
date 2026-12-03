@@ -12,7 +12,7 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       },
-      "associatedDomains": ["applinks:bestats-app.vercel.app"]
+      "associatedDomains": ["applinks:bestats-app.netlify.app"]
     },
     "android": {
       "adaptiveIcon": {
@@ -30,22 +30,22 @@
           "data": [
             {
               "scheme": "https",
-              "host": "bestats-app.vercel.app",
+              "host": "bestats-app.netlify.app",
               "pathPrefix": "/movies/"
             },
             {
               "scheme": "https",
-              "host": "bestats-app.vercel.app",
+              "host": "bestats-app.netlify.app",
               "pathPrefix": "/shows/"
             },
             {
               "scheme": "https",
-              "host": "bestats-app.vercel.app",
+              "host": "bestats-app.netlify.app",
               "pathPrefix": "/games/"
             },
             {
               "scheme": "https",
-              "host": "bestats-app.vercel.app",
+              "host": "bestats-app.netlify.app",
               "path": "/reset-password/app"
             }
           ],
