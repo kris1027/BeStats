@@ -7,12 +7,17 @@ import {
   type V1ShowTitleState,
   type V1Titles,
 } from "@bestats/core/api/v1/titles";
-import type { ShowEpisodes } from "@bestats/core/tmdb/types";
+import type { ShowEpisodes, TvShow } from "@bestats/core/tmdb/types";
 import { todayUtc } from "@bestats/core/tv/air-status";
+import {
+  classifyShow,
+  type EpisodeKey,
+  episodeKey,
+} from "@bestats/core/tv/library-page";
 import { showProgress } from "@bestats/core/tv/progress";
 import { ratingsBySeason, showRating } from "@bestats/core/tv/ratings";
 
-import { getShowEpisodesSettled } from "@/lib/tmdb";
+import { getShowEpisodesSettled, getTvShowsSettled } from "@/lib/tmdb";
 
 import { logTrackingEvent, TRACKING_EVENT } from "../log";
 import type { TrackingClient, TrackingDeps } from "./run";
@@ -30,8 +35,12 @@ const EPISODE_PAGE_SIZE = 1000;
  * Show progress and ratings are derived here, per request, with core's
  * `showProgress`, `ratingsBySeason` and `showRating` over the cached TMDB
  * episode list, exactly as the web show page derives them (AGENTS.md
- * section 9). A show whose catalog read fails keeps its tracking and ratings
- * with `progress: null`, so history stays visible (AGENTS.md section 12).
+ * section 9). A tracked show also gets its library `place` from core's
+ * `classifyShow`, as the library tab places it, so a catalog card can show
+ * what the show's library card shows (prompts/mobile-card-parity.md). A show
+ * whose catalog read fails keeps its tracking and ratings with
+ * `progress: null` and `place: null`, so history stays visible (AGENTS.md
+ * section 12).
  *
  * @returns The titles, or null when a database read failed.
  */
@@ -88,6 +97,7 @@ type EpisodeRow = {
   show_id: number;
   episode_id: number;
   season_number: number;
+  episode_number: number;
   watched_at: string | null;
   rating: number | null;
 };
@@ -111,7 +121,9 @@ async function readShows(
   for (let offset = 0; ; offset += EPISODE_PAGE_SIZE) {
     const { data, error } = await supabase
       .from("user_episode_state")
-      .select("show_id, episode_id, season_number, watched_at, rating")
+      .select(
+        "show_id, episode_id, season_number, episode_number, watched_at, rating",
+      )
       .eq("user_id", userId)
       .in("show_id", showIds)
       .order("show_id")
@@ -128,14 +140,19 @@ async function readShows(
   // At most `TMDB_CONCURRENCY_LIMIT` shows are read at once. A show TMDB
   // failed for, or an outage for all of them, leaves its progress null while
   // the user's own state still shows (AGENTS.md section 12).
+  // The details `classifyShow` reads are the ones the episode list was built
+  // from, so for a tracked show they are a cache hit, not a second request.
+  const trackedIds = new Set((tracked.data ?? []).map((row) => row.show_id));
   let catalogs: Map<number, ShowEpisodes> = new Map();
+  let details: Map<number, TvShow> = new Map();
   try {
     catalogs = (await getShowEpisodesSettled(showIds)).found;
+    details = (await getTvShowsSettled([...trackedIds])).found;
   } catch {
-    // A systemic TMDB failure: every show keeps its state with null progress.
+    // A systemic TMDB failure: every show keeps its state with null progress
+    // and no place.
   }
 
-  const trackedIds = new Set((tracked.data ?? []).map((row) => row.show_id));
   const today = todayUtc(new Date());
   const titles: V1Titles = {};
   for (const id of showIds) {
@@ -143,6 +160,7 @@ async function readShows(
       trackedIds.has(id),
       rows.filter((row) => row.show_id === id),
       catalogs.get(id) ?? null,
+      details.get(id) ?? null,
       today,
     );
   }
@@ -153,6 +171,7 @@ function showState(
   tracked: boolean,
   rows: EpisodeRow[],
   catalog: ShowEpisodes | null,
+  show: TvShow | null,
   today: string,
 ): V1ShowTitleState {
   const ratings = ratingsBySeason(
@@ -175,7 +194,20 @@ function showState(
       .sort(([a], [b]) => a - b)
       .map(([seasonNumber, season]) => ({ seasonNumber, ...season })),
     showRating: showRating(ratings).mean,
+    // Only a tracked show is on a library page; one the user stopped
+    // tracking keeps its history but sits on none (AGENTS.md section 7).
+    place:
+      tracked && show ? classifyShow(show, watchedRegular(rows), today) : null,
   };
+}
+
+/** The watched regular episodes as `classifyShow` keys; Specials never count. */
+function watchedRegular(rows: EpisodeRow[]): Set<EpisodeKey> {
+  return new Set(
+    rows
+      .filter((row) => row.watched_at !== null && row.season_number >= 1)
+      .map((row) => episodeKey(row.season_number, row.episode_number)),
+  );
 }
 
 async function readGames(

@@ -40,6 +40,7 @@ vi.mock("@/lib/tmdb/load-show", () => ({ loadShow }));
 const loadSeason = vi.fn();
 vi.mock("@/lib/tmdb/load-season", () => ({ loadSeason }));
 const getShowEpisodes = vi.fn();
+const getTvShow = vi.fn();
 const getShowCast = vi.fn();
 // The real capped batch over a mocked single show read, so the tests see the
 // same concurrency and per show failures the route does.
@@ -51,6 +52,8 @@ vi.mock("@/lib/tmdb", async () => {
     TmdbError,
     getShowEpisodesSettled: (ids: readonly number[]) =>
       readEachSettled(ids, getShowEpisodes),
+    getTvShowsSettled: (ids: readonly number[]) =>
+      readEachSettled(ids, getTvShow),
   };
 });
 const verifyBearer = vi.fn();
@@ -93,6 +96,7 @@ beforeEach(() => {
   resetDb();
   verifyBearer.mockResolvedValue({ userId: "user-a", client: fakeClient() });
   loadShow.mockResolvedValue({ kind: "found", show: SHOW });
+  getTvShow.mockResolvedValue(SHOW);
   getShowCast.mockResolvedValue(CAST);
   loadSeason.mockResolvedValue(FOUND_SEASON);
   vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -507,6 +511,7 @@ describe("GET /api/v1/me/titles with tv keys", () => {
             show_id: 1396,
             episode_id: 62085,
             season_number: 1,
+            episode_number: 1,
             watched_at: "2026-11-01T09:00:00+00:00",
             rating: 8,
           },
@@ -514,6 +519,7 @@ describe("GET /api/v1/me/titles with tv keys", () => {
             show_id: 1396,
             episode_id: 62086,
             season_number: 1,
+            episode_number: 2,
             watched_at: null,
             rating: 7,
           },
@@ -521,6 +527,7 @@ describe("GET /api/v1/me/titles with tv keys", () => {
             show_id: 1396,
             episode_id: 99,
             season_number: 2,
+            episode_number: 1,
             watched_at: null,
             rating: 6,
           },
@@ -528,6 +535,7 @@ describe("GET /api/v1/me/titles with tv keys", () => {
             show_id: 1396,
             episode_id: 98,
             season_number: 0,
+            episode_number: 1,
             watched_at: null,
             rating: 1,
           },
@@ -552,6 +560,85 @@ describe("GET /api/v1/me/titles with tv keys", () => {
     ]);
     // Seasons rated 7.5 and 6 give 6.75; Specials never count (AGENTS.md section 9).
     expect(state?.showRating).toBe(6.75);
+    // S1E1 watched: the show sits on Up next at S1E2, as its library card
+    // does (prompts/mobile-card-parity.md, decision 6).
+    expect(state?.place).toEqual({
+      page: "watchlist",
+      next: { season: 1, episode: 2 },
+    });
+  });
+
+  it("places a fully watched tracked show on Watched", async () => {
+    const regular = SHOW.seasons.filter((season) => season.seasonNumber >= 1);
+    const rows = regular.flatMap((season) =>
+      Array.from({ length: season.episodeCount }, (_, index) => ({
+        show_id: 1396,
+        episode_id: season.seasonNumber * 1000 + index,
+        season_number: season.seasonNumber,
+        episode_number: index + 1,
+        watched_at: "2026-11-01T09:00:00+00:00",
+        rating: null,
+      })),
+    );
+    setDbResult(
+      { data: [{ show_id: 1396 }], error: null },
+      { data: rows, error: null },
+    );
+    getShowEpisodes.mockResolvedValue({ episodes: SEASON.episodes });
+    const response = await send(getTitles, "/api/v1/me/titles?ids=tv:1396", {});
+    const state = pickTitleState(
+      v1TitlesSchema.parse(await response.json()),
+      "tv",
+      1396,
+    );
+    expect(state?.place).toEqual({ page: "watched", label: "finished" });
+  });
+
+  it("gives a show the user does not track no place", async () => {
+    setDbResult(
+      { data: [], error: null },
+      {
+        data: [
+          {
+            show_id: 1396,
+            episode_id: 62085,
+            season_number: 1,
+            episode_number: 1,
+            watched_at: "2026-11-01T09:00:00+00:00",
+            rating: 8,
+          },
+        ],
+        error: null,
+      },
+    );
+    getShowEpisodes.mockResolvedValue({ episodes: SEASON.episodes });
+    const response = await send(getTitles, "/api/v1/me/titles?ids=tv:1396", {});
+    const state = pickTitleState(
+      v1TitlesSchema.parse(await response.json()),
+      "tv",
+      1396,
+    );
+    expect(state?.tracked).toBe(false);
+    expect(state?.place).toBeNull();
+    expect(getTvShow).not.toHaveBeenCalled();
+  });
+
+  it("gives a tracked show whose details read failed no place", async () => {
+    setDbResult(
+      { data: [{ show_id: 1396 }], error: null },
+      { data: [], error: null },
+    );
+    getShowEpisodes.mockResolvedValue({ episodes: SEASON.episodes });
+    getTvShow.mockRejectedValue(new TmdbError("timeout", "/tv/1396", "slow"));
+    const response = await send(getTitles, "/api/v1/me/titles?ids=tv:1396", {});
+    const state = pickTitleState(
+      v1TitlesSchema.parse(await response.json()),
+      "tv",
+      1396,
+    );
+    expect(state?.tracked).toBe(true);
+    expect(state?.progress).not.toBeNull();
+    expect(state?.place).toBeNull();
   });
 
   it("reads at most TMDB_CONCURRENCY_LIMIT shows at once", async () => {
@@ -605,6 +692,7 @@ describe("GET /api/v1/me/titles with tv keys", () => {
       progress: null,
       seasonRatings: [],
       showRating: null,
+      place: null,
     });
   });
 });
