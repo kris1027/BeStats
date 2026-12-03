@@ -63,7 +63,7 @@ export type AuthOutcome = (typeof AUTH_OUTCOME)[keyof typeof AUTH_OUTCOME];
 
 /**
  * What `/sign-in` and `/sign-up` show instead of a form on a deployment with
- * no Supabase configuration, such as a Vercel preview (spec 0018, AC-21). A
+ * no Supabase configuration, such as a deploy preview (spec 0018, AC-21). A
  * form there could only fail on submit, so the page says so up front.
  */
 export const AUTH_UNCONFIGURED_MESSAGE =

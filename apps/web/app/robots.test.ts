@@ -7,39 +7,29 @@ const ORIGIN = "https://bestats.example";
 
 afterEach(() => vi.unstubAllEnvs());
 
-function deployment(vercelEnv?: string, context?: string, site?: string) {
-  vi.stubEnv("VERCEL_ENV", vercelEnv);
+function deployment(context?: string, site?: string) {
   vi.stubEnv("CONTEXT", context);
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", site);
 }
 
 describe("robots.txt", () => {
-  it.each([
-    ["Vercel production", "production", undefined],
-    ["Netlify production", undefined, "production"],
-  ])(
-    "opens the pages, closes the API and names the sitemap on %s",
-    (_, vercelEnv, context) => {
-      deployment(vercelEnv, context, ORIGIN);
+  it("opens the pages, closes the API and names the sitemap on Netlify production", () => {
+    deployment("production", ORIGIN);
 
-      expect(robots()).toEqual({
-        rules: { userAgent: "*", allow: "/", disallow: "/api/" },
-        sitemap: `${ORIGIN}/sitemap.xml`,
-      });
-    },
-  );
+    expect(robots()).toEqual({
+      rules: { userAgent: "*", allow: "/", disallow: "/api/" },
+      sitemap: `${ORIGIN}/sitemap.xml`,
+    });
+  });
 
   it.each([
-    ["a Vercel preview", "preview", undefined, ORIGIN],
-    ["a Netlify deploy preview", undefined, "deploy-preview", ORIGIN],
-    ["a local run", undefined, undefined, ORIGIN],
-    ["production with no site URL", "production", "production", undefined],
-  ])(
-    "disallows everything and names no sitemap on %s",
-    (_, vercelEnv, context, site) => {
-      deployment(vercelEnv, context, site);
+    ["a Netlify deploy preview", "deploy-preview", ORIGIN],
+    ["a Netlify branch deploy", "branch-deploy", ORIGIN],
+    ["a local run", undefined, ORIGIN],
+    ["production with no site URL", "production", undefined],
+  ])("disallows everything and names no sitemap on %s", (_, context, site) => {
+    deployment(context, site);
 
-      expect(robots()).toEqual({ rules: { userAgent: "*", disallow: "/" } });
-    },
-  );
+    expect(robots()).toEqual({ rules: { userAgent: "*", disallow: "/" } });
+  });
 });

@@ -18,7 +18,7 @@ export type IgdbLogRecord = {
 
 /**
  * Writes one record as a single JSON line. `console.warn`, not a logging
- * library, so Vercel's log view picks it up with no setup; the record type is
+ * library, so the host's function log view picks it up with no setup; the record type is
  * the whole allow list of what may be logged, which keeps tokens, the secret
  * and visitor search text out (root `AGENTS.md` §11).
  */
