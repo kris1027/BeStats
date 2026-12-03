@@ -35,10 +35,20 @@ Mobile only. The web serves no poster cards since spec 0038.
    - Game: from `gameCardStatus`: Want to play unreleased goes to `coming-soon`, Want to play released to `watchlist`, Playing to `upcoming`, Finished to `watched`. This is the same mapping the library tab uses. If that mapping lives only in the web, it moves into core (with `git mv` and its test), so nothing is copied.
    - Show: from the server (decision 6).
 6. **The API adds a show's place (additive).** `v1ShowTitleStateSchema` gains `place: showPlaceSchema.nullable()`, reusing the library's place schema (exported from `api/v1/library.ts`). It is set only for a tracked show whose details read succeeded. `readTitles` gets details through the cached `getTvShowsSettled` and runs `classifyShow` with the watched set it already reads. Old app builds ignore the new key, so `MIN_APP_VERSION` stays where it is.
-7. **Corner marks.** `PosterCard` drops the bookmark (top right) and the Watched mark (bottom right). It keeps the long-press menu and doesn't get the Library's quick-action button. The pill's right edge therefore always sits at `CARD_INSET`.
+7. **Corner marks.** `PosterCard` drops the bookmark (top right) and the Watched mark (bottom right). It keeps the long-press menu. Superseded by follow-ups F1 and F4: a catalog card now carries its library card's quick action, or an add button.
 8. **Lines under the poster stay.** `PosterCard` keeps the title and year. The Library keeps its episode name, episode line and meta.
 9. **Loading.** Signed in, a `PosterCard` draws no top-left badge until its state is known, so the TMDB badge never flashes and then swaps. Signed out (or with `known` off), the community badge shows at once, as today.
 10. **Screen reader words.** The card's label comes from the same face: the badge label and pill label in place of today's `marks.words`. The "Planned" and "Watched" words go along with their marks.
+
+## Follow-ups (asked during review, 2026-12-03)
+
+- **F1.** Catalog cards carry the Library's real quick action buttons. A tap runs the card menu's entry, with the same Undo.
+- **F2.** Show cards on every library page show the show rating; with no rated season, TMDB's rating in amber.
+- **F3.** A watched unscored movie shows the TMDB rating.
+- **F4.** A released title on no page gets an add button (Plan, Track, Want to play, outline bookmark). It never runs a removal.
+- **F5.** Card buttons are 22pt with a 44pt tap area. Every card badge and pill is compact (22pt, 11pt text and icons). Title screens keep 28pt.
+- **F6.** A card pill with no button beside it spans the poster with centred text, for every type, on Home and in the Library.
+- **F7.** The About legend matches the marks: "TMDB / IGDB rating", "Plan / Track / Want to play", a new "Remove" X, and "Mark watched". The web footer has no legend since spec 0038.
 
 ## Expected files
 
@@ -68,8 +78,8 @@ Mobile only. The web serves no poster cards since spec 0038.
 
 1. Home, Search, catalog lists, Similar, Library, the season header and every missing-poster placeholder show no rim.
 2. A fully watched, rated, tracked show shows the cyan show rating with no bookmark on Home, exactly as on the Library's Watched page.
-3. A tracked Up next show on Home shows the next-episode pill across the poster and no badge. An Upcoming show shows the date pill and no badge.
-4. A planned released movie shows the TMDB badge. A planned unreleased movie shows only the release pill. A watched scored movie shows the cyan score. A watched unscored movie shows no badge.
+3. A tracked Up next show on Home shows the next-episode pill across the poster and the show rating (TMDB's while no season is rated). An Upcoming show shows the date pill and the same badge (F2).
+4. A planned released movie shows the TMDB badge. A planned unreleased movie shows only the release pill. A watched scored movie shows the cyan score. A watched unscored movie shows the TMDB badge (F3).
 5. Games follow their library page: Coming soon gets the IGDB badge + date pill, Want to play the IGDB badge, Playing/Finished the user's score or else the IGDB badge.
 6. An untracked show, or a tracked show whose TMDB read failed, shows the plain TMDB badge.
 7. Signed in, no TMDB badge flashes before the state loads. Signed out, the TMDB badge shows at once.
@@ -83,7 +93,7 @@ Mobile only. The web serves no poster cards since spec 0038.
 
 1. `orb start`, `pnpm exec supabase start`, `pnpm dev:docker`; start the app on the iOS simulator (`expo start --clear`).
 2. Sign in with a non-`.test` account. Mark every aired episode of one show watched, rate an episode, and keep the show tracked.
-3. Library → Shows → Watched: note the cyan show rating badge. Open Home and find the same show in a row: the same cyan badge, no bookmark, no rim.
+3. Library → Shows → Watched: note the cyan show rating badge. Open Home and find the same show in a row: the same cyan badge, the same pill spanning the poster, no rim.
 4. Track a show that is partly watched. Home and Library Up next both show the same stretched next-episode pill and no badge.
 5. Plan an unreleased movie: Home shows only the date pill, as on Coming soon. Watch and score a released movie: the cyan score on both.
 6. Set games to Want to play (one unreleased), Playing and Finished. Each card matches its Library page.
