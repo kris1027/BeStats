@@ -31,9 +31,11 @@ import {
 } from "@/lib/catalog-card-actions";
 import { sizedImageUri } from "@/lib/images";
 import {
+  type CardAction,
   type CardActionKind,
   type CardActionLook,
-  pageCardAction,
+  gameCardAction,
+  movieCardAction,
 } from "@/lib/library-actions";
 import { CARD_FONT_SCALE_CAP } from "@/theme/font-scale";
 import { lengthToken, tokenColor } from "@/theme/token-vars";
@@ -225,12 +227,14 @@ function addAction(props: Props, today: string): QuickAction | null {
  * What a card whose state is known draws: its library page's face and quick
  * action, or the catalog card's face and the add button when the title is
  * on no page (prompts/mobile-card-parity.md).
+ *
+ * @param pageAction The type's quick action on a page; a show has none.
  */
 function placedView(
   props: Props,
   place: CardPlace | null,
   today: string,
-  started = false,
+  pageAction?: (page: CardPlace["page"]) => CardAction | null,
 ): { face: CardFace; action: QuickAction | null } {
   if (place === null) {
     return {
@@ -242,12 +246,7 @@ function placedView(
       action: addAction(props, today),
     };
   }
-  const action = pageCardAction(
-    props.type,
-    place.page,
-    props.item.title,
-    started,
-  );
+  const action = pageAction?.(place.page) ?? null;
   const menuId = action ? ACTION_MENU_ID[action.kind] : undefined;
   return {
     face: place.face,
@@ -271,7 +270,9 @@ function MovieCard(props: Props) {
   return (
     <PosterCardView
       {...props}
-      {...placedView(props, movieCardFace(state, item, today), today)}
+      {...placedView(props, movieCardFace(state, item, today), today, (page) =>
+        movieCardAction(page, item.title),
+      )}
       menu={menu}
     />
   );
@@ -301,11 +302,12 @@ function GameCard(props: Props) {
   return (
     <PosterCardView
       {...props}
-      {...placedView(
-        props,
-        gameCardFace(state, item, today),
-        today,
-        state.status === "playing" || state.status === "finished",
+      {...placedView(props, gameCardFace(state, item, today), today, (page) =>
+        gameCardAction(
+          page,
+          item.title,
+          state.status === "playing" || state.status === "finished",
+        ),
       )}
       menu={menu}
     />
