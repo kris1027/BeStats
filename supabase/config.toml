@@ -237,8 +237,9 @@ anonymous_users = 30
 # endpoint applies it to the password grant too. Spec 0018 AC-18 found on
 # 2026-10-04 that sign ins sent from the old host's server functions shared a
 # small pool of addresses. The phone app now signs in straight to Supabase, so
-# each phone's own address should get its own token bucket (burst 30, one try
-# back every 2 seconds); see docs/deploy.md section 6.
+# we expect each phone's own address to get its own token bucket (burst 30, one
+# try back every 2 seconds). Not yet measured on production; see
+# docs/deploy.md section 6.
 token_refresh = 150
 # Number of sign up and sign-in requests that can be made in a 5 minute interval per IP address (excludes anonymous users).
 # Spec 0005 AC-18.
