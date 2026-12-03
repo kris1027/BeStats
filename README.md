@@ -95,7 +95,7 @@ The mobile app signs in with Supabase Auth directly and reaches the catalog and 
 
 ## Local setup
 
-You will want Node.js 22 (the version CI and Vercel use), the pnpm version pinned in the `packageManager` field of [package.json](package.json), and a running Docker compatible container runtime for local Supabase and the database tests. For the app you also need Xcode with the iOS Simulator.
+You will want Node.js 22 (the version CI and Netlify use), the pnpm version pinned in the `packageManager` field of [package.json](package.json), and a running Docker compatible container runtime for local Supabase and the database tests. For the app you also need Xcode with the iOS Simulator.
 
 From a clone of this repository:
 
@@ -230,7 +230,7 @@ The live checks read their credentials from the environment or `apps/web/.env.lo
 
 ## Deployment
 
-Since 2026-11-25 Netlify is the primary host for the web app and its API, at [bestats-app.netlify.app](https://bestats-app.netlify.app), on the Free plan, with functions in Ohio. It builds only when you deploy by hand (each production deploy costs 15 of the 300 monthly credits), and `apps/web/netlify.toml` holds the build and the `/api` rate limit. Vercel stays as the fallback at [bestats-app.vercel.app](https://bestats-app.vercel.app), in Frankfurt (`fra1`) next to the Supabase project in `eu-central-1`; its Git deployments are off while Netlify serves. The phone app picks its host through `EXPO_PUBLIC_API_BASE_URL`. Schema and auth settings reach the cloud only from this repo, through `supabase db push --remote` and `supabase config push` (Supabase CLI v3 needs `--remote` to target the cloud). The runbook, including the firewall rules and the Netlify setup, is [docs/deploy.md](docs/deploy.md). The app is not in the App Store yet; EAS builds and store release are planned in [spec 0033](docs/specs/0033-mobile-app-expo/index.md).
+Netlify is the only host for the server and its API, at [bestats-app.netlify.app](https://bestats-app.netlify.app), on the Free plan, with functions in Ohio. It builds only when you deploy by hand (each production deploy costs 15 of the 300 monthly credits), and `apps/web/netlify.toml` holds the build and the `/api` rate limit. The same origin is the app link host and the Supabase site URL. The phone app reads it from `EXPO_PUBLIC_API_BASE_URL`. Schema and auth settings reach the cloud only from this repo, through `supabase db push --remote` and `supabase config push` (Supabase CLI v3 needs `--remote` to target the cloud). The runbook, including the rate limit and the Netlify setup, is [docs/deploy.md](docs/deploy.md). The app is not in the App Store yet; EAS builds and store release are planned in [spec 0033](docs/specs/0033-mobile-app-expo/index.md).
 
 ## Repository map
 

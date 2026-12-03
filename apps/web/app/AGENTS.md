@@ -30,8 +30,8 @@ No page uses `next/image`: the app icon and the TMDB and IGDB logos are plain `<
 
 ## Visitor region
 
-The title extras routes (`/api/v1/{movies,shows}/[id]/extras`) read the country with `regionFromHeaders(request.headers)` in `lib/region.ts` (Vercel's `x-vercel-ip-country`, else Netlify's `x-country`, `US` fallback). Their answer is then `private`, never shared cached. Never store, log or send the region to TMDB.
+The title extras routes (`/api/v1/{movies,shows}/[id]/extras`) read the country with `regionFromHeaders(request.headers)` in `lib/region.ts` (Netlify's `x-country`, `US` fallback). Their answer is then `private`, never shared cached. Never store, log or send the region to TMDB.
 
 ## Rate limit
 
-On Netlify one code rule in `netlify.toml` limits all of `/api/*`. The Vercel Firewall rule is recorded only in [docs/deploy.md](../../../docs/deploy.md).
+On Netlify, the only host, one code rule in `netlify.toml` limits all of `/api/*` ([docs/deploy.md](../../../docs/deploy.md), section 5).
