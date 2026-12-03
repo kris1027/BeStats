@@ -5,6 +5,9 @@ import type { CardFace } from "@/lib/card-face";
 
 import { GlassPill, RatingStar } from "./glass-pill";
 
+/** The icon size inside a card's compact pills. */
+const CARD_ICON_SIZE = 11;
+
 /**
  * The inset of every badge, pill and button from a poster's edge, the web's
  * 10px card corners (components/AGENTS.md, Card corners). Every card reads
@@ -51,8 +54,14 @@ export function CardOverlay({
         >
           <GlassPill
             tone={personal ? "score" : "neutral"}
-            icon={<RatingStar tone={personal ? "personal" : "community"} />}
+            icon={
+              <RatingStar
+                tone={personal ? "personal" : "community"}
+                size={CARD_ICON_SIZE}
+              />
+            }
             accessibilityLabel={badge.label}
+            compact
           >
             {badge.text}
           </GlassPill>
@@ -72,14 +81,15 @@ export function CardOverlay({
           <GlassPill
             icon={
               pill.nextEpisode ? (
-                <NextEpisodeIcon />
+                <NextEpisodeIcon size={CARD_ICON_SIZE} />
               ) : pill.isDate ? (
-                <CalendarIcon />
+                <CalendarIcon size={CARD_ICON_SIZE} />
               ) : null
             }
             fitDate={pill.isDate}
             fill={fill}
             accessibilityLabel={pill.label}
+            compact
           >
             {pill.text}
           </GlassPill>

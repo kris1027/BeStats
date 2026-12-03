@@ -36,6 +36,12 @@ type PillProps = {
    * episode or date pill spans the poster (owner's choice, 2026-11-30).
    */
   fill?: boolean;
+  /**
+   * The card size: 22pt tall with 11pt text, so the badges over a poster
+   * match its 22pt buttons (owner's choice, 2026-12-03). Title screens keep
+   * the full 28pt pill.
+   */
+  compact?: boolean;
   children: ReactNode;
 };
 
@@ -51,8 +57,11 @@ export function GlassPill({
   accessibilityLabel,
   fitDate = false,
   fill = false,
+  compact = false,
   children,
 }: PillProps) {
+  const height = compact ? "h-[22px] gap-1" : "h-7 gap-1.5";
+  const sides = fitDate || compact ? "px-2" : "px-2.5";
   return (
     // Liquid Glass where the phone has it, tinted its plate's dark so the
     // white text and the star keep their contrast over bright artwork. A
@@ -69,14 +78,14 @@ export function GlassPill({
       radius={PILL_RADIUS}
       accessible={accessibilityLabel !== undefined}
       accessibilityLabel={accessibilityLabel}
-      className={`h-7 max-w-full flex-row items-center gap-1.5 ${fill ? "self-stretch justify-center" : "self-start"} ${fitDate ? "px-2" : "px-2.5"}`}
+      className={`${height} max-w-full flex-row items-center ${fill ? "self-stretch justify-center" : "self-start"} ${sides}`}
     >
       {icon ? <View className="shrink-0">{icon}</View> : null}
       <Text
         numberOfLines={1}
         maxFontSizeMultiplier={PILL_FONT_SCALE_CAP}
         adjustsFontSizeToFit={fitDate}
-        className={`text-[13px] leading-none font-bold text-foreground ${fitDate ? "shrink" : ""}`}
+        className={`${compact ? "text-[11px]" : "text-[13px]"} leading-none font-bold text-foreground ${fitDate ? "shrink" : ""}`}
       >
         {children}
       </Text>
