@@ -1,4 +1,5 @@
 import type { GameTrackingState, StartedGameStatus } from "../tracking/types";
+import type { LibraryPageKey } from "./library-list";
 import { isMovieReleased, movieReleaseNote } from "./movie-page";
 
 /**
@@ -63,3 +64,27 @@ export function gameCardStatus(
 export type GameCardStatus =
   | { status: "want_to_play"; unreleased: boolean }
   | { status: StartedGameStatus; rating: number | null };
+
+/**
+ * The library page a game card's status puts it on, so a catalog card can
+ * draw what that page's card draws (prompts/mobile-card-parity.md, decision
+ * 5): Want to play splits on the release gate into Coming soon and Want to
+ * play, as the library's Want to play tab does, Playing is the `upcoming`
+ * page and Finished the `watched` one (`GAME_LIBRARY_TABS` in the web, the
+ * route to status table). No status is on no page.
+ *
+ * @param card `gameCardStatus`'s answer.
+ */
+export function gameCardPage(
+  card: GameCardStatus | null,
+): LibraryPageKey | null {
+  if (card === null) return null;
+  switch (card.status) {
+    case "want_to_play":
+      return card.unreleased ? "coming-soon" : "watchlist";
+    case "playing":
+      return "upcoming";
+    case "finished":
+      return "watched";
+  }
+}
