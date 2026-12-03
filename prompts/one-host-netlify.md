@@ -29,7 +29,7 @@ No spec: the scope fixes the outcome and every value already has a named source 
 1. **What "no Vercel reference" covers.** Code, config, tests, `AGENTS.md` files, `README.md`, `docs/deploy.md`, `docs/store-privacy-labels.md` and `.gitignore`. Left alone because they are names or history, not hosting: the `vercel-react-native-skills` skill (a third party skill name, in `skills-lock.json`, `apps/mobile/AGENTS.md`, `prompts/mobile-first-scope.md`), the vendored vitest docs in `.agents/`, `docs/specs/` (decision history; M5 prunes uncited specs), and older plans in `prompts/`.
 2. **Supabase auth URLs.** `site_url = "https://bestats-app.netlify.app"` and `additional_redirect_urls = [".../auth/callback", ".../**"]` for that one origin, the same two entry shape the local block uses. `deploy-config.test.ts` drops the backup origin and checks exactly those two.
 3. **App links.** `APP_LINK_HOST = "bestats-app.netlify.app"`; `app.json` follows (`applinks:` plus the four intent filter hosts). `native-intent.test.ts` builds its URLs from `APP_LINK_HOST` instead of a literal, so the host lives in one place. This changes native config: your installed dev and release builds keep the old host until you rebuild. The `.well-known` files hold no host, so they need no change.
-4. **Legal text.** `BACKUP_HOST` becomes `HOST` (same name and location). Vercel leaves `PROCESSORS`. Netlify's purpose reads "Hosts the app's API and this information website, and keeps request logs." and its transfer line drops "When it serves the app". `/privacy` says the server functions run on Netlify's servers in Ohio, United States. `LEGAL_LAST_UPDATED` moves to the merge day (2026-12-03 unless it slips). `docs/store-privacy-labels.md` drops Vercel and its privacy and deletion URLs move to the Netlify origin. This is a material text change, so the legal read through (deploy.md section 10) applies before release.
+4. **Legal text.** `BACKUP_HOST` becomes `HOSTING_PROVIDER` (same name and location). Vercel leaves `PROCESSORS`. Netlify's purpose reads "Hosts the app's API and this information website, and keeps request logs." and its transfer line drops "When it serves the app". `/privacy` says the server functions run on Netlify's servers in Ohio, United States. `LEGAL_LAST_UPDATED` moves to the merge day (2026-12-03 unless it slips). `docs/store-privacy-labels.md` drops Vercel and its privacy and deletion URLs move to the Netlify origin. This is a material text change, so the legal read through (deploy.md section 10) applies before release.
 5. **Region header.** `regionFromHeaders` reads only Netlify's `x-country`. The core comment about `XX` and `T1` stays as a guard but stops naming Vercel ("codes hosts use for an unknown country and Tor").
 6. **Indexing.** `isIndexableDeployment()` reads only `CONTEXT=production`; `VERCEL_ENV` leaves the code, tests, `.env.example` and `lib/seo/AGENTS.md`.
 7. **`docs/deploy.md` keeps its section numbers** (other files cite "section 13"). The facts table names Netlify only; section 4 becomes Netlify environment variables (the table moved from 13); section 5 keeps branch protection and describes the `netlify.toml` rate limit instead of the Vercel Firewall; section 6 keeps the 2026-10-04 measurement as history and says the phone now signs in straight to Supabase, so each phone's own address should count (to recheck); section 13 becomes "Netlify host" with setup, deploy and checks, minus the switch between hosts. The `config.toml` comment beside `token_refresh` follows.
@@ -70,7 +70,7 @@ Changed:
 
 ## Acceptance criteria
 
-1. `git grep -il vercel -- ':!docs/specs' ':!.agents' ':!pnpm-lock.yaml' ':!prompts'` lists only `skills-lock.json` and `apps/mobile/AGENTS.md` (the skill name).
+1. `git grep -il vercel -- ':!docs/specs' ':!.agents' ':!pnpm-lock.yaml' ':!prompts'` lists only `skills-lock.json` and `apps/mobile/AGENTS.md` (the skill name), plus the files that name Vercel on purpose: the tests that prove it is gone (`apps/web/app/privacy/page.test.tsx`, `apps/web/deploy-config.test.ts`, `apps/web/lib/region.test.ts`) and the M4 entry in `docs/scope/scope.md`.
 2. `deploy-config.test.ts` passes with one origin, and fails if a `vercel.app` URL returns to `config.toml`.
 3. `native-intent.test.ts` and `app-links.test.ts` pass with the Netlify host.
 4. `/privacy` renders "Netlify" as the host and no "Vercel"; its test checks both.
@@ -83,9 +83,9 @@ Changed:
 
 ## Manual test steps
 
-1. `git grep -il vercel` with the exclusions above: only the skill name files.
+1. `git grep -il vercel` with the exclusions above: only the files acceptance criterion 1 names.
 2. `pnpm dev:docker`, open `http://localhost:3000/privacy`: "Transfers outside the EEA" names Netlify and Ohio, no Vercel; "Last updated" shows the new date.
-3. `curl -s localhost:3000/api/v1/movies/550/extras -H "x-country: PL" -H "X-BeStats-App-Version: <MIN_APP_VERSION>"` lists Polish providers; with `x-vercel-ip-country: PL` alone it falls back to the US.
+3. `curl -s localhost:3000/api/v1/movies/550/extras -H "x-country: PL" -H "X-BeStats-App-Version: <MIN_APP_VERSION>"` lists Polish providers; with `x-vercel-ip-country: PL` alone it falls back to the US. This works only locally: on Netlify the edge sets `x-country` itself and ignores the one a client sends (docs/deploy.md section 13), so there you check the country from where you are.
 4. Mobile: `pnpm --filter @bestats/mobile exec expo prebuild --clean` (or your usual dev build), check `ios/*/*.entitlements` holds `applinks:bestats-app.netlify.app`; open the app on the simulator, sign in, browse a movie.
 5. After your yes: `pnpm exec supabase config push` shows only `site_url` and `additional_redirect_urls` changing to the Netlify origin.
 6. After your yes: Netlify deploy, then deploy.md section 13 checks 1 to 3, and `curl -s https://bestats-app.netlify.app/privacy | grep -c Vercel` gives `0`.
