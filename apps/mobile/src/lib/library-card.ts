@@ -1,57 +1,21 @@
 import type { V1LibraryEntry } from "@bestats/core/api/v1/library";
-import {
-  type CardPillText,
-  gameDateLine,
-  libraryCardBadge,
-  releasePillText,
-  upcomingEpisodePill,
-} from "@bestats/core/catalog/library-card";
+import { gameDateLine } from "@bestats/core/catalog/library-card";
 import type { LibraryPageKey } from "@bestats/core/catalog/library-list";
 import { CATALOG_SOURCES } from "@bestats/core/catalog/media-type";
 import {
-  formatCalculatedRating,
-  formatPersonalScore,
-  formatReleaseDate,
-} from "@bestats/core/format";
-import {
   LIBRARY_CARD_MESSAGES,
   NEXT_EPISODE_MESSAGES,
-  UPCOMING_MESSAGES,
   WATCHED_SHOW_LABELS,
 } from "@bestats/core/tracking/messages";
 import type { EpisodePlace } from "@bestats/core/tv/library-page";
 
 import {
-  communityRatingLabel,
-  formatCommunityRating,
-} from "./community-rating";
-
-/**
- * The badge in a card's top left corner: a community rating named by its
- * catalog (amber) or the user's own value (cyan), never both, so the two can
- * never be mistaken for each other (AGENTS.md section 9; spec 0033, AC-14).
- */
-export type CardBadge = {
-  tone: "community" | "personal";
-  text: string;
-  /** What a screen reader says: the value with whose it is. */
-  label: string;
-};
-
-/**
- * A pill over the poster's foot: a date, Date TBA or the next episode.
- * `nextEpisode` marks the Up next pill, which leads with the TV icon as the
- * web's `NextEpisodePill` does; a flag rather than the icon itself, so this
- * file stays free of views (prompts/mobile-look-verify-extras.md, decision 4).
- * `isDate` marks a date or Date TBA, which must always show whole
- * (prompts/mobile-date-pill-visible.md, decision 3).
- */
-export type CardPill = {
-  text: string;
-  label: string;
-  nextEpisode?: boolean;
-  isDate: boolean;
-};
+  type CardBadge,
+  type CardPill,
+  gameFace,
+  movieFace,
+  showFace,
+} from "./card-face";
 
 /**
  * Everything a library card shows, worked out from the server's entry
@@ -88,46 +52,9 @@ export type LibraryCardView =
 export const FAILED_CARD_NAME = LIBRARY_CARD_MESSAGES.failed;
 
 /**
- * The amber community badge, drawn as the catalog cards' `CommunityRatingBadge`:
- * the amber star and the value, with the source named in what a screen
- * reader hears, so a game reads "IGDB community rating" everywhere
- * (AGENTS.md section 9). Printing the source too pushed the value under a
- * card's corner button (prompts/mobile-look-library.md, build deviations).
- */
-function community(
-  type: V1LibraryEntry["type"],
-  value: number | null,
-): CardBadge | null {
-  const label = communityRatingLabel(type, value);
-  return value === null || label === null
-    ? null
-    : { tone: "community", text: formatCommunityRating(value), label };
-}
-
-function personalScore(value: number | null): CardBadge | null {
-  if (value === null) return null;
-  const text = formatPersonalScore(value);
-  return {
-    tone: "personal",
-    text,
-    label: `${LIBRARY_CARD_MESSAGES.yourScore} ${text}`,
-  };
-}
-
-/**
- * A core pill as a card draws it: Date TBA prints short and is heard in full.
- * The library cards and the catalog cards' own marks
- * (prompts/mobile-look-card-actions.md, decision 9) share it, so the two
- * never print a different pill for the same date (AGENTS.md section 9, UTC
- * days).
- */
-export function cardPill(pill: CardPillText): CardPill {
-  const text = pill.kind === "tba" ? UPCOMING_MESSAGES.dateTba : pill.text;
-  return { text, label: pill.label, isDate: true };
-}
-
-/**
- * A library card as the web's cards draw it on each page. The badge per page
+ * A library card as the web's cards draw it on each page. The badge and pill
+ * are `card-face.ts`'s, which the catalog cards draw too, so a title shows
+ * one face everywhere (prompts/mobile-card-parity.md): the badge per page
  * is core's `libraryCardBadge`, the date pills' words come from core's
  * `releasePillText` and `upcomingEpisodePill`, and a game's month line from
  * core's `gameDateLine`, the same rules the web reads
@@ -161,7 +88,6 @@ export function libraryCardView(
       name: LIBRARY_CARD_MESSAGES.missing(CATALOG_SOURCES[entry.type]),
     };
   }
-  const badge = libraryCardBadge(entry.type, page);
 
   if (entry.type === "movie") {
     const card = entry.card;
@@ -169,35 +95,18 @@ export function libraryCardView(
       kind: "title",
       name: card.name,
       imageUrl: card.posterUrl,
-      badge:
-        badge === "community"
-          ? community("movie", card.tmdbRating)
-          : badge === "personal"
-            ? personalScore(entry.user.rating)
-            : null,
-      pill:
-        page === "upcoming"
-          ? cardPill(releasePillText(formatReleaseDate(card.releaseDate)))
-          : null,
+      ...movieFace(page, card, entry.user.rating),
       meta: null,
     };
   }
 
   if (entry.type === "game") {
     const card = entry.card;
-    const rating = community("game", card.communityRating);
     return {
       kind: "title",
       name: card.name,
       imageUrl: card.coverUrl,
-      badge:
-        badge === "personal-else-community"
-          ? (personalScore(entry.user.rating) ?? rating)
-          : rating,
-      pill:
-        page === "coming-soon"
-          ? cardPill(releasePillText(formatReleaseDate(card.releaseDate)))
-          : null,
+      ...gameFace(page, card, entry.user.rating),
       meta: gameDateLine(page, card),
     };
   }
@@ -208,49 +117,19 @@ export function libraryCardView(
     kind: "title" as const,
     name: card.name,
     imageUrl: card.posterUrl,
+    ...showFace(place, entry.user.showRating),
   };
   if (place.page === "watchlist") {
-    const { season, episode } = place.next;
-    return {
-      ...base,
-      badge: null,
-      pill: {
-        text: NEXT_EPISODE_MESSAGES.pill(season, episode),
-        label: NEXT_EPISODE_MESSAGES.accessible(season, episode),
-        nextEpisode: true,
-        isDate: false,
-      },
-      meta: null,
-      next: { season, episode },
-    };
+    return { ...base, meta: null, next: place.next };
   }
   if (place.page === "upcoming") {
-    const pill = upcomingEpisodePill(place.airDate, place.next);
     return {
       ...base,
-      badge: null,
-      // Core's dated text names the episode too; the card prints the date.
-      pill: cardPill(
-        pill.kind === "dated" ? { ...pill, text: pill.date } : pill,
-      ),
       meta: null,
       episodeLine: place.next
         ? NEXT_EPISODE_MESSAGES.pill(place.next.season, place.next.episode)
         : undefined,
     };
   }
-  const rating = entry.user.showRating;
-  return {
-    ...base,
-    badge:
-      badge === "show-rating" && rating !== null
-        ? {
-            tone: "personal",
-            text: formatCalculatedRating(rating),
-            label: `${LIBRARY_CARD_MESSAGES.yourShowRating} ${formatCalculatedRating(rating)}`,
-          }
-        : null,
-    pill: null,
-    meta: WATCHED_SHOW_LABELS[place.label],
-  };
+  return { ...base, meta: WATCHED_SHOW_LABELS[place.label] };
 }
