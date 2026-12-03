@@ -1,6 +1,6 @@
 import {
   DELETION_DAYS,
-  HOST,
+  HOSTING_PROVIDER,
   IGDB_HOME_URL,
   MINIMUM_AGE,
   OPERATOR_COUNTRY,
@@ -167,7 +167,8 @@ export default function PrivacyPage() {
         <p>
           Your data is stored in the EU: the database is in{" "}
           {SUPABASE_REGION.name}. The app&rsquo;s server functions run on{" "}
-          {HOST.name}&rsquo;s servers in {HOST.functionLocation}.
+          {HOSTING_PROVIDER.name}&rsquo;s servers in{" "}
+          {HOSTING_PROVIDER.functionLocation}.
         </p>
         {PROCESSORS.flatMap((processor) =>
           processor.transfer ? (

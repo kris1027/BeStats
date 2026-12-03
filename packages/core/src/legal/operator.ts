@@ -56,8 +56,7 @@ export const LEGAL_LAST_UPDATED = "2026-12-03";
  * `supabase projects list` (spec 0018, AC-23). A region can't change after a
  * project is created, so this moves only with a new project, and the EU test
  * beside it fails if that project ever leaves the EU. The app's functions run
- * on `HOST`, whose Free plan can't choose a region, so they sit in Ohio, which
- * its transfer line in `PROCESSORS` says (scope M4).
+ * elsewhere, where `HOSTING_PROVIDER` says (scope M4).
  */
 export const SUPABASE_REGION = {
   code: "eu-central-1",
@@ -149,7 +148,7 @@ export type Processor = {
  * never drift (root AGENTS.md, Commands and repo facts). Netlify's Free plan
  * can't choose a region, hence Ohio.
  */
-export const HOST = {
+export const HOSTING_PROVIDER = {
   name: "Netlify",
   functionLocation: "Ohio, United States",
 } as const;
@@ -177,11 +176,11 @@ export const PROCESSORS: readonly Processor[] = [
       "Supabase is a United States company. Where its staff access your data for support and operations, that access is covered by the EU Standard Contractual Clauses.",
   },
   {
-    name: HOST.name,
+    name: HOSTING_PROVIDER.name,
     purpose:
       "Hosts the app's API and this information website, and keeps request logs.",
     url: "https://www.netlify.com",
-    transfer: `${HOST.name} is a United States company. The app's server functions run on its servers in ${HOST.functionLocation}, so the requests you make there, with the account and tracking data they carry, are processed in the United States.`,
+    transfer: `${HOSTING_PROVIDER.name} is a United States company. The app's server functions run on its servers in ${HOSTING_PROVIDER.functionLocation}, so the requests you make there, with the account and tracking data they carry, are processed in the United States.`,
   },
   {
     name: "TMDB",
