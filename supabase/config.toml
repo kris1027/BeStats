@@ -234,13 +234,11 @@ anonymous_users = 30
 # Number of sessions that can be refreshed in a 5 minute interval per IP address.
 # Despite the name, this is the bucket password sign ins use (and so the
 # current password check in `changePasswordAction`): Supabase Auth's /token
-# endpoint applies it to the password grant too. Spec 0018 AC-18, measured on
-# production on 2026-10-04: Supabase counts the address of Vercel's function,
-# not the visitor's. Sign ins leave from a small pool of Vercel addresses, each
-# with its own token bucket (burst 30, one try back every 2 seconds), so the
-# limit is shared by every visitor: a burst of wrong passwords from one person
-# makes some sign ins fail with the rate limited copy for everyone while it
-# lasts. Accepted for now; see docs/deploy.md section 6.
+# endpoint applies it to the password grant too. Spec 0018 AC-18 found on
+# 2026-10-04 that sign ins sent from the old host's server functions shared a
+# small pool of addresses. The phone app now signs in straight to Supabase, so
+# each phone's own address should get its own token bucket (burst 30, one try
+# back every 2 seconds); see docs/deploy.md section 6.
 token_refresh = 150
 # Number of sign up and sign-in requests that can be made in a 5 minute interval per IP address (excludes anonymous users).
 # Spec 0005 AC-18.
@@ -466,12 +464,11 @@ enabled = true
 # this block over the settings above when the linked project's ref matches, so
 # the two origin dependent values are the only differences from the local
 # stack. Never set them in the dashboard: the next push overwrites them. See
-# docs/deploy.md for the push routine. The redirect list also names the Netlify
-# backup host, which serves the same build (prompts/netlify-mirror.md); the site
-# URL stays on Vercel.
+# docs/deploy.md for the push routine. Netlify is the only host (scope M4), so
+# its origin is the site URL and the only redirect target.
 [remotes.production]
 project_id = "kyatxtclyikcmkebjxan"
 
 [remotes.production.auth]
-site_url = "https://bestats-app.vercel.app"
-additional_redirect_urls = ["https://bestats-app.vercel.app/auth/callback", "https://bestats-app.vercel.app/**", "https://bestats-app.netlify.app/auth/callback", "https://bestats-app.netlify.app/**"]
+site_url = "https://bestats-app.netlify.app"
+additional_redirect_urls = ["https://bestats-app.netlify.app/auth/callback", "https://bestats-app.netlify.app/**"]
