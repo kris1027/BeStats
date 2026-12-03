@@ -116,8 +116,8 @@ export function catalogFace(
 
 /**
  * A movie on `page`: core's per page badge (`libraryCardBadge`), the TMDB
- * rating on Watchlist, the user's score on Watched, nothing on Coming soon,
- * whose pill is the release date.
+ * rating on Watchlist, the user's score on Watched (TMDB's while it has
+ * none), nothing on Coming soon, whose pill is the release date.
  */
 export function movieFace(
   page: LibraryPageKey,
@@ -129,8 +129,8 @@ export function movieFace(
     badge:
       badge === "community"
         ? communityBadge("movie", movie.tmdbRating)
-        : badge === "personal"
-          ? personalBadge(score)
+        : badge === "personal-else-community"
+          ? (personalBadge(score) ?? communityBadge("movie", movie.tmdbRating))
           : null,
     pill: page === "upcoming" ? releasePill(movie.releaseDate) : null,
   };

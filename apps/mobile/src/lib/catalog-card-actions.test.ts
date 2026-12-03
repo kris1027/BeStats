@@ -108,7 +108,7 @@ describe("movie card menu", () => {
       badge: { tone: "personal", text: "8", label: "Your score 8" },
       pill: null,
     });
-    // Watched with no score: the library card carries no badge at all.
+    // Watched with no score: TMDB's rating, as on the Watched page.
     expect(
       faceOf(
         movieCardFace(
@@ -117,7 +117,10 @@ describe("movie card menu", () => {
           TODAY,
         ),
       ),
-    ).toEqual({ badge: null, pill: null });
+    ).toEqual({
+      badge: { tone: "community", text: "7.4", label: "TMDB rating 7.4" },
+      pill: null,
+    });
     // No state: on no page, so the card stays the catalog card.
     expect(
       faceOf(movieCardFace(EMPTY_MOVIE, movie(RELEASED), TODAY)),
