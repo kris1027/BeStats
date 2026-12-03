@@ -24,9 +24,8 @@ export const getVisitorRegion = cache(async (): Promise<Region> => {
  * mobile-look-title-extras.md, decision 1): the host's approximate country of
  * the connection, read through core's `parseRegion`. Netlify, the only host
  * (scope M4), names it `x-country` (app/AGENTS.md, Visitor region). A route
- * handler, which has its
- * request's headers in hand, calls this directly; pages go through
- * `getVisitorRegion`. Never stored, logged or sent to TMDB.
+ * handler, which has its request's headers in hand, calls this directly;
+ * pages go through `getVisitorRegion`. Never stored, logged or sent to TMDB.
  */
 export function regionFromHeaders(requestHeaders: Headers): Region {
   return parseRegion(requestHeaders.get("x-country"));
