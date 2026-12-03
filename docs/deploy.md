@@ -1,21 +1,18 @@
 # Deploying BeStats
 
-This is the runbook for production, written for you, the operator. Every step is a recommendation you may run or skip. It follows spec [0018](specs/0018-deploy-and-provider-setup/index.md): Vercel hosts the app, the existing Supabase Free project holds the data, and everything Supabase knows comes from this repo. Since 2026-11-25 Netlify hosts the same build as a backup, and is the primary host while Vercel's quota is spent (section 13).
+This is the runbook for production, written for you, the operator. Every step is a recommendation you may run or skip. It follows spec [0018](specs/0018-deploy-and-provider-setup/index.md): one host serves the app, the existing Supabase Free project holds the data, and everything Supabase knows comes from this repo. Since scope M4 (2026-12-03) Netlify is the only host (section 13); the first host is gone.
 
-Steps that change Vercel, GitHub or the Supabase project are marked **remote**. Run them yourself from your own terminal. Since CLI v3, `db push --remote` and `config push` ask before they change the hosted project, and an agent can still answer for you or pass `--yes`, so never ask an agent to run one "just to see the diff".
+Steps that change Netlify, GitHub or the Supabase project are marked **remote**. Run them yourself from your own terminal. Since CLI v3, `db push --remote` and `config push` ask before they change the hosted project, and an agent can still answer for you or pass `--yes`, so never ask an agent to run one "just to see the diff".
 
 ## The facts
 
 | What | Value | Where it is set |
 |---|---|---|
-| Production origin | `https://bestats-app.vercel.app` | a domain on Vercel project `bestats`; repeated in `NEXT_PUBLIC_SITE_URL` and `[remotes.production.auth]` |
+| Production origin | `https://bestats-app.netlify.app` | Netlify site `bestats-app` (Free plan); repeated in `NEXT_PUBLIC_SITE_URL`, `[remotes.production.auth]` and `APP_LINK_HOST` (`packages/core/src/links/app-links.ts`, which `apps/mobile/app.json` follows) |
 | Supabase project | `kyatxtclyikcmkebjxan` (name `BeStats`, Free plan) | `[remotes.production]` in `supabase/config.toml` |
 | Supabase region | `eu-central-1`, Frankfurt | `SUPABASE_REGION` in `apps/web/lib/legal/operator.ts` |
-| Vercel function region | `fra1`, Frankfurt | `regions` in `apps/web/vercel.json` |
-| Vercel Root Directory | `apps/web`, with files outside the root directory included | the Vercel project settings (spec 0034) |
 | Supabase CLI | `3.2.0`, run as `pnpm exec supabase` | the root `package.json`, and the `database` job in `.github/workflows/checks.yml` |
-| Node | 22 | the Vercel project settings, `NODE_VERSION` in `apps/web/netlify.toml`, and CI |
-| Backup origin | `https://bestats-app.netlify.app` | Netlify site `bestats-app` (Free plan); in `[remotes.production.auth]` as a redirect only (section 13) |
+| Node | 22 | `NODE_VERSION` in `apps/web/netlify.toml`, and CI |
 | Netlify function region | Ohio (`us-east-2`) | Netlify's Free plan default; choosing one needs Pro |
 | Netlify base and package directory | repo root, and `apps/web` | the Netlify site settings |
 | Access token signing | ES256 (asymmetric) | Supabase dashboard, JWT Keys |
@@ -53,7 +50,7 @@ Auth settings reach the cloud only through `pnpm exec supabase config push`. Nev
 
 **What the hosted project carries** (checked on 2026-10-04 through the public `auth/v1/settings` endpoint where it exposes them): sign up enabled, confirmation off (`mailer_autoconfirm: true`), only the email provider enabled. From `config.toml`: `minimum_password_length = 8`, `jwt_expiry = 600`, `sign_in_sign_ups = 30`, `secure_password_change = false`, and the production `site_url` and redirect list above. Google and every other external provider stay disabled.
 
-**Accepted differences.** The first push ran on 2026-10-04 from an agent shell, which applied it without stopping at the prompt, so its diff was never read. You ran the push again yourself later that day, and it wrote nothing: API, database and storage settings were up to date, and auth had only the difference below. `pnpm exec supabase config diff` (read only, safe to run any time) lists the differences below, which are accepted. Since the 2026-11-25 push (section 13) it lists only the two pooler values; that push also set `auth.sms.enable_confirmations` to `false` on the hosted project, harmless since phone sign up is off (`[auth.sms] enable_signup = false`), and `auth.sms.twilio.enabled` no longer shows.
+**Accepted differences.** The first push ran on 2026-10-04 from an agent shell, which applied it without stopping at the prompt, so its diff was never read. You ran the push again yourself later that day, and it wrote nothing: API, database and storage settings were up to date, and auth had only the difference below. `pnpm exec supabase config diff` (read only, safe to run any time) lists the differences below, which are accepted. Since the 2026-11-25 push (section 13) it lists only the two pooler values, and it did again after the 2026-12-03 push (scope M4); that push also set `auth.sms.enable_confirmations` to `false` on the hosted project, harmless since phone sign up is off (`[auth.sms] enable_signup = false`), and `auth.sms.twilio.enabled` no longer shows.
 - `db.pooler.default_pool_size` (`20` here, `15` hosted) and `db.pooler.max_client_conn` (`100` here, `200` hosted). The Management API has no field for these, so the hosted values are the Free plan's own. BeStats never connects through the pooler (it uses the Data API), so they don't matter.
 
 The CLI also skips some declared properties without comparing them, such as `auth.rate_limit.email_sent` (needs custom SMTP), the `[storage.vector]` and `[storage.analytics]` limits, and the Apple and Twilio credentials. `config diff` names them under "not part of the current comparison". `[storage.vector] enabled = false` stays because the Free plan refuses vector buckets with a 402, which would fail every push.
@@ -62,82 +59,56 @@ If a later push shows anything beyond these, cancel and investigate.
 
 **Not available on Free.** Leaked password protection (the breach check of spec 0005 AC-9) needs the Pro plan, so it stays off.
 
-## 4. Vercel environment variables (remote)
+## 4. Netlify environment variables (remote)
 
-Set them in the Vercel project, under Settings, Environment Variables. `apps/web/.env.example` documents each one with a placeholder.
+Set them in the Netlify site, under Project configuration, Environment variables, scoped to Builds and Functions, production context. `apps/web/.env.example` documents each one with a placeholder.
 
-| Variable | Production | Preview |
-|---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | `https://kyatxtclyikcmkebjxan.supabase.co` | not set |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the project's publishable key | not set |
-| `TMDB_READ_ACCESS_TOKEN` | your TMDB read token (sensitive) | the same token |
-| `NEXT_PUBLIC_SITE_URL` | `https://bestats-app.vercel.app`, no trailing slash | not set |
-| `IGDB_CLIENT_ID` | your Twitch app's client id (sensitive) | the same id |
-| `IGDB_CLIENT_SECRET` | your Twitch app's client secret (sensitive) | the same secret |
+| Variable | Value |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | `https://kyatxtclyikcmkebjxan.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the project's publishable key |
+| `TMDB_READ_ACCESS_TOKEN` | your TMDB read token (mark it secret) |
+| `NEXT_PUBLIC_SITE_URL` | `https://bestats-app.netlify.app`, no trailing slash |
+| `IGDB_CLIENT_ID` | your Twitch app's client id (mark it secret) |
+| `IGDB_CLIENT_SECRET` | your Twitch app's client secret (mark it secret) |
 
-Never add a Supabase service role key, a secret key or a database password to any environment, and never give the TMDB token or either IGDB variable a `NEXT_PUBLIC_` prefix (`security-boundary.test.ts` fails if one does). Without the IGDB pair a deployment still builds, but every games read answers "Couldn't reach IGDB" (spec 0032, AC-7). Remove any leftover `NEXT_PUBLIC_AUTH_EMAIL_DELIVERY` or `WEBSITE_OFF`: nothing reads them since spec 0038.
+Never add a Supabase service role key, a secret key or a database password, and never give the TMDB token or either IGDB variable a `NEXT_PUBLIC_` prefix (`security-boundary.test.ts` fails if one does). Without the IGDB pair a deployment still builds, but every games read answers "Couldn't reach IGDB" (spec 0032, AC-7). Remove any leftover `NEXT_PUBLIC_AUTH_EMAIL_DELIVERY`, `WEBSITE_OFF` or `NEXT_PUBLIC_GAMES_LIBRARY`: nothing reads them.
 
-`NEXT_PUBLIC_` values are inlined at build time, so changing one takes a redeploy, not just an edit. Games have no flag since spec 0032: the GAMES tab shows everywhere, so remove any leftover `NEXT_PUBLIC_GAMES_LIBRARY` from Preview. You can check the list with `vercel env ls`.
+`NEXT_PUBLIC_` values are inlined at build time, so changing one takes a redeploy, not just an edit. Netlify sets `CONTEXT=production` on the production build itself, which lets crawlers read the three pages (spec 0038); never set `CONTEXT` by hand.
 
-**Previews** have no Supabase variables on purpose. They show the three pages (`/`, `/privacy`, `/terms`), and a `robots.txt` that disallows everything with an empty sitemap. Vercel's deployment protection stays on, so only you (signed in to Vercel) or someone holding the protection bypass token can open one. `vercel curl <path> --deployment <url>` opens a preview with the bypass for a quick check. No preview origin ever goes into the Supabase redirect list.
+**No previews.** Deploy Previews are off and branch deploys are set to None (section 13), so no preview origin exists, and none ever goes into the Supabase redirect list.
 
-Checked on 2026-10-04: the variables match this table, and a preview of `feat/deploy-previews` passed every one of those checks behind the login wall.
-
-## 5. Branch protection and the firewall rule (remote)
+## 5. Branch protection and the rate limit (remote)
 
 **Branch protection on `main`** (GitHub, Settings, Branches): require the `checks` and `database` status checks, include administrators, require a pull request with 0 approving reviews, no force pushes, no deletion. Check it with `gh api repos/kris1027/BeStats/branches/main/protection`. Checked on 2026-10-04: all of that is on.
 
-**Vercel Firewall rate limit** (spec 0018 AC-20). The one custom rule is named `Rate limit api search`: a rate limit of 60 requests per 60 seconds, fixed window, keyed by IP address, answering `429`, on the condition request path equals `/api/search`. That route went with the old pages in spec 0038 and answers `404`, so until you widen the rule (below) it limits nothing. The Hobby plan offers one such rule. Check it with `vercel firewall overview` (one active custom rule).
+**The API rate limit** (spec 0018 AC-20; spec 0035, Rate limits). `apps/web/netlify.toml` holds one code rule: every `/api/*` request, 300 per 60 seconds per IP and domain, answering `429`, which the app reads as `rate_limited`. Spec 0035 asks for three limits (search 60, lists and genres 120, the rest of `/api/v1` 300 per minute per IP); the Free plan allows two code rules, so this one shared limit is the form in use. `deploy-config.test.ts` pins it, and section 13 says how to check it after a deploy.
 
-**Vercel Firewall AI Bots ruleset: Deny**. Set on 2026-10-28, when crawlers pushed Fluid Active CPU past the Hobby limit of 4 hours. It blocks AI crawlers such as ClaudeBot; search engines such as Googlebot are not affected and are steered by `robots.txt` instead. Set it from the CLI:
+**No bot ruleset.** Netlify's Free plan has no AI bot ruleset and no dashboard firewall rules. The site has only three prerendered pages, so a crawler costs little, and `robots.txt` steers search engines.
 
-```sh
-vercel firewall rules update ai-bots --action deny --yes
-vercel firewall publish --yes
-```
-
-Check it with `vercel firewall status` (`AI Bots  Deny`). Checked on 2026-10-28: a ClaudeBot user agent got `403` on a page, and a plain request `200`. That page is gone since spec 0038, so recheck on `/`.
-
-Hobby refuses a second rate limit rule ("Rate limiting is not available for this plan") and any `header:` rate limit key, so crawlers cannot be rate limited while `Rate limit api search` exists.
-
-**Widen that rule to the mobile API** (spec 0035, Rate limits; decided on 2026-11-19). Not applied yet: you take this step at deploy time, before the first store build ships. Spec 0035 asks for three rules (search 60, lists and genres 120, the rest of `/api/v1` 300 per minute per IP), but Hobby allows the one rule above, so it becomes one rule with one shared limit per IP:
-- Condition: request path starts with `/api/v1/` (the old `/api/search` condition matches nothing since spec 0038)
-- Limit: proposed 300 requests per 60 seconds, fixed window, keyed by IP address (the spec's general `/api/v1` limit; mobile carriers put many users behind one IP, and the app's library and title screens call several routes per screen). The number owes your approval before you apply it.
-- Action: respond `429`; the app reads it as `rate_limited`.
-- Rename the rule `Rate limit api` so its name matches its reach.
-
-Set it in the Vercel dashboard (Firewall, the existing rule, Edit), then check it with `vercel firewall overview` (still one active custom rule) and a burst against `/api/v1/config` from one address. Record the checked date here. Spec 0035's Rate limits section records this single rule as the Hobby form of its three rule table.
-
-**Website off, API on** (2026-11-21 until spec 0038). The old website pages are gone since spec 0038: the server has only `/`, `/privacy`, `/terms`, `/api/v1` and its files, and every other path answers `404` with no function work beyond the 404 page. The repo no longer needs the rule. On Vercel it still sits in the dashboard and would answer `403` on `/`, so if Vercel serves again before M4 shuts it down, remove it first:
-
-```sh
-vercel firewall rules disable "Website off, API on" --yes
-vercel firewall publish --yes
-```
-
-**When the app link files ship (release step 6).** Universal Links and App Links only verify if Apple's and Google's fetchers can read the two files. Run `pnpm app-links --apple-team-id <TEAMID> --android-sha256 <FINGERPRINT>` and commit `apps/web/public/.well-known/`. Check that `curl -sI https://bestats-app.netlify.app/.well-known/apple-app-site-association` answers `200` with `Content-Type: application/json` and no `Set-Cookie`. A reset link opened in a browser without the app now lands on the 404 page (spec 0038, Consequences).
+**When the app link files ship (release step 6).** Universal Links and App Links only verify if Apple's and Google's fetchers can read the two files. Run `pnpm app-links --apple-team-id <TEAMID> --android-sha256 <FINGERPRINT>` and commit `apps/web/public/.well-known/`. Check that `curl -sI https://bestats-app.netlify.app/.well-known/apple-app-site-association` answers `200` with `Content-Type: application/json` and no `Set-Cookie`. A reset link opened in a browser without the app lands on the 404 page (spec 0038, Consequences).
 
 The app's About links to `/privacy` and `/terms` on the API's origin, and the store listings will link to them too.
 
 ## 6. Which IP address Supabase counts (AC-18)
 
-Sign ins run in a Server Action on Vercel, so Supabase may count the visitor's address or Vercel's outbound address. If it counts Vercel's, the limit is shared by everyone, and one person sending wrong passwords quickly makes sign in fail for every visitor.
+Until spec 0038, web sign ins ran in a Server Action on the old host, so Supabase counted that host's outbound addresses (the finding below). Today the phone app signs in straight to Supabase (`apps/mobile/src/app/sign-in.tsx`), with no server function in between, so Supabase should count each phone's own address and the shared limit below should no longer apply. Recheck it with the steps below, sent from the app, before the store release.
 
 **Which knob limits a password sign in.** Not `sign_in_sign_ups`. A password sign in is `POST auth/v1/token?grant_type=password`, and Supabase Auth limits every `/token` grant (password and session refresh alike) with the limiter built from `token_refresh` (150 per five minutes in `config.toml`). `sign_in_sign_ups` limits sign ups, password recovery, OTP and `PUT /user`. Source: `supabase/auth`, `internal/api/token.go` (`limiter := a.limiterOpts.Token`) and `internal/api/apilimiter/apilimiter.go`; the CLI maps `token_refresh` to `GOTRUE_RATE_LIMIT_TOKEN_REFRESH` and `sign_in_sign_ups` to `GOTRUE_RATE_LIMIT_OTP`.
 
 **It is a token bucket, not a five minute block** (`tollbooth.NewLimiter(rate/(60*5)).SetBurst(30)`). Each address starts with 30 tries and gets one back every 300/150 = 2 seconds. So a `429` turns back into `400` within seconds, and a drained bucket refills fully in about a minute.
 
-**Finding (2026-10-04): Supabase counts Vercel's addresses, not the visitor's.** How it was measured, from one network:
+**Finding (2026-10-04, web sign ins on the old host): Supabase counted the host's addresses, not the visitor's.** How it was measured, from one network:
 
 1. Wrong passwords sent straight to `auth/v1/token` from your own address until Supabase answered `429` (after 30 to 36 on a fresh bucket, fewer on a bucket not yet refilled, since one try comes back every 2 seconds).
 2. Right after that `429`, a correct sign in through the production app succeeded in under a second. This step alone proves nothing: a try can refill between the two requests, and a second run saw `400` again moments later. Step 3 is the evidence.
 3. Six browsers then sent 150 wrong sign ins through the app in about 20 seconds: about 100 got "Those details did not match", about 50 got `You have reached the limit for now. Please wait a little and try again.` Run alongside a burst, wrong current passwords on `/account` got the same rate limited copy, so they draw on the same buckets.
 4. A minute later, correct sign ins worked again.
 
-The mix in step 3 is the proof. All 150 came from one network, so one bucket keyed on the visitor's address would have let through about 40 (30 plus ten refills in 20 seconds), not about 100. Vercel sends these calls from a small pool of addresses, each with its own bucket. What that means for you:
+The mix in step 3 is the proof. All 150 came from one network, so one bucket keyed on the visitor's address would have let through about 40 (30 plus ten refills in 20 seconds), not about 100. The old host sent these calls from a small pool of addresses, each with its own bucket. What that meant then:
 - The limit is shared by every visitor. One person sending wrong passwords quickly makes some sign ins, current password checks and session refreshes fail for everyone (sign ups use the separate `sign_in_sign_ups` bucket), for as long as they keep sending (each bucket lets one try through every 2 seconds). Accepted for now (spec 0018, Consequences).
 - One person gets a few buckets rather than one, so the brute force protection is a few times looser than one bucket: each bucket alone already allows a steady 150 tries per five minutes.
-- If it bites, the follow up is a second Vercel Firewall rule on sign in and sign up posts per IP (spec 0018, Follow-up). The same note sits beside `[auth.rate_limit]` in `supabase/config.toml`.
+- If a recheck from the app ever shows a shared limit again, tighten `token_refresh` or move sign in behind the API rate limit (spec 0018, Follow-up). The same note sits beside `[auth.rate_limit]` in `supabase/config.toml`.
 
 ## 7. Restoring a paused project (remote)
 
@@ -151,7 +122,7 @@ There are no automatic backups on Free. If losing data would hurt, revisit the p
 
 ## 8. Rolling back
 
-- **Code:** Vercel Instant Rollback. In the Vercel project, Deployments, pick the last good production deployment and promote it. Then fix forward on a branch.
+- **Code:** in the Netlify site, Deploys, open the last good production deploy and choose Publish deploy (a rollback costs no credits). Then fix forward on a branch.
 - **Schema:** never edit or delete an applied migration. Write a new forward migration that undoes the change, push it (step 2), then merge.
 - **Auth settings:** check out the previous `supabase/config.toml` (`git show <good commit>:supabase/config.toml`), push it (step 3), then commit the revert so the repo matches production again.
 
@@ -164,7 +135,7 @@ There are no automatic backups on Free. If losing data would hurt, revisit the p
 
 Checked on 2026-10-04, before spec 0038 shrank the sitemap to three pages: `robots.txt` allowed crawling and named the sitemap. Steps 2 and 3 are owed again on the next production deploy. The Search Console submission is still yours to do.
 
-Moved on 2026-11-18: production moved from the Vercel-assigned alias to `https://bestats-app.vercel.app` (`bestats.vercel.app` belongs to another account). The 2026-10-04 checks above ran against the old alias. On 2026-11-18 steps 2 and 3 passed on the new origin (412 sitemap URLs, canonical and `og:url` on `/movies/550`), and the old alias was then removed from the project and answers 404. Adding the new origin as its own Search Console property is still yours to do.
+Moved on 2026-12-03 (scope M4): production is `https://bestats-app.netlify.app` only. The checks above ran on the first host's origins. Adding the Netlify origin as its own Search Console property is still yours to do.
 
 ## 10. The legal read through (release gate)
 
@@ -176,7 +147,7 @@ Production sends no email, so a person who forgets their password writes to the 
 
 **Check it is plausibly the owner.** Addresses are unproven while confirmation is off, so an email from the address is not enough on its own. Reply asking them to name a few titles on their watchlist, and compare with their rows in the dashboard (Table Editor, `user_movie_state` and `user_show_state`, filtered by their user id from Authentication, Users). If you're unsure, don't reset.
 
-**Set a temporary password** with a one off script on your machine. Copy a secret key from the dashboard (Project Settings, API Keys) just for this run. Never store it in the repo, Vercel, a file or your shell history.
+**Set a temporary password** with a one off script on your machine. Copy a secret key from the dashboard (Project Settings, API Keys) just for this run. Never store it in the repo, Netlify, a file or your shell history.
 
 ```sh
 read -rs SUPABASE_SECRET_KEY && export SUPABASE_SECRET_KEY
@@ -201,7 +172,7 @@ The store release of the phone app (spec [0033](specs/0033-mobile-app-expo/index
 **Facts.** The EAS project, the bundle ID (permanent after the first upload), the build profiles with their update channels and the runtime version policy are listed once, in [apps/mobile/AGENTS.md](../apps/mobile/AGENTS.md), EAS section.
 
 1. **Accounts.** Join the Apple Developer Program and create a Google Play Console account, both as kris1027, so the seller name matches the data controller on `/privacy`.
-2. **Public values in EAS.** A store build bundles its JavaScript on EAS, so it can't read your `.env` files. Create the four values in the EAS `production` environment (and `preview` if you build that profile), visibility plain text, since they are all public: `EXPO_PUBLIC_API_BASE_URL=https://bestats-app.vercel.app`, `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (the cloud values), `EXPO_PUBLIC_AUTH_EMAIL_DELIVERY=off`. Never put a secret there (AGENTS.md section 11).
+2. **Public values in EAS.** A store build bundles its JavaScript on EAS, so it can't read your `.env` files. Create the four values in the EAS `production` environment (and `preview` if you build that profile), visibility plain text, since they are all public: `EXPO_PUBLIC_API_BASE_URL=https://bestats-app.netlify.app`, `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (the cloud values), `EXPO_PUBLIC_AUTH_EMAIL_DELIVERY=off`. Never put a secret there (AGENTS.md section 11).
 3. **Before the first upload,** recheck the spec's last Follow up item: the Expo SDK's React version and NativeWind v5's status.
 4. **iOS.** `eas build --platform ios --profile production` (let EAS create the certificate and profile; `eas credentials --platform ios` shows, downloads or replaces them later), then `eas submit --platform ios --latest`. It creates the App Store Connect record the first time. Add yourself as an internal TestFlight tester.
 5. **Android.** `eas build --platform android --profile production` (let EAS create the upload keystore; back it up with `eas credentials --platform android`, since Play needs that key for every later upload). Upload the first `.aab` to Play internal testing by hand in the Play Console, since Google requires the first upload there. Later uploads can use `eas submit --platform android` with a Play service account key, kept out of the repo.
@@ -211,18 +182,16 @@ The store release of the phone app (spec [0033](specs/0033-mobile-app-expo/index
 9. **Deploy the web first when a v1 answer gains a required field.** The app's schemas in `@bestats/core/api/v1` are strict, so a build or an update that expects a new required field fails to read every answer from a web deploy that lacks it (an older app is safe: it drops keys it does not know). Deploy the web, check the field in a live answer, then build or publish the app.
 10. **Over the air fixes.** For a JavaScript only fix, `eas update --channel production --environment production --message "<what changed>"`. Try it on `preview` first. A change to native code or `app.json` needs a new build instead (the `fingerprint` runtime policy refuses an update whose native fingerprint differs from the build's). A store build shows an update after up to two cold launches.
 
-## 13. Netlify backup host (remote)
+## 13. Netlify host (remote)
 
-Netlify serves the same build as Vercel, so the phone app keeps working when one host runs out of its free quota. One host is primary at a time, and you switch the phone app by hand. Nothing in sections 1 to 12 changes: Vercel's settings and firewall rules stay as they are.
-
-**While Netlify is primary** (since 2026-11-25, Vercel's account blocked), `apps/web/vercel.json` sets `"git": { "deploymentEnabled": false }`, so a push or pull request builds nothing on Vercel and shows no failing Vercel check. To switch back to Vercel, remove that block and its test in `deploy-config.test.ts` in one PR; the merge to `main` then deploys production again.
+Netlify serves the app's API and the three web pages, and is the only host since scope M4 (2026-12-03). It was the backup host from 2026-11-25 and the primary one while the first host's account was blocked. On 2026-12-03 the auth URLs were pushed to name only this site, and you deleted the old host's project, so its address no longer serves the app.
 
 **What the repo holds.** `apps/web/netlify.toml` sets the build command and Node 22, and rate limits `/api/*` with its only rule. `deploy-config.test.ts` pins all of it. The website off deny rules and `public/403.html` went with the old pages (spec 0038).
 
 **The Free plan's limits** (read on 2026-11-25):
 - 300 credits a month as a hard cap. When they run out, the site pauses until the next cycle.
 - A production deploy costs 15 credits, so about 20 deploys a month at most, less what requests (2 credits per 10,000) and compute (10 per GB-hour) use. Failed deploys and rollbacks cost nothing.
-- Functions run in Ohio. Every Supabase call crosses the Atlantic, so screens are slower than on Vercel `fra1`. `/privacy` says so through Netlify's line in `PROCESSORS`.
+- Functions run in Ohio. Every Supabase call crosses the Atlantic, so screens are slower than functions beside Frankfurt would be. `/privacy` says so through Netlify's line in `PROCESSORS`.
 - No AI bot ruleset and no dashboard firewall rules. The site has only three prerendered pages, so a crawler costs little.
 
 ### Set up the site (once)
@@ -234,25 +203,14 @@ Netlify serves the same build as Vercel, so the phone app keeps working when one
    - Continuous deployment, Build settings: set **Builds** to **Stopped**, so a merge to `main` costs no credits.
    - Deploy Previews: **Off**.
    - Branch deploys: **None**.
-5. Environment variables, scoped to Builds and Functions, production context:
-
-   | Variable | Value |
-   |---|---|
-   | `NEXT_PUBLIC_SUPABASE_URL` | `https://kyatxtclyikcmkebjxan.supabase.co` |
-   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the project's publishable key |
-   | `TMDB_READ_ACCESS_TOKEN` | your TMDB read token (mark it secret) |
-   | `NEXT_PUBLIC_SITE_URL` | `https://bestats-app.netlify.app`, no trailing slash |
-   | `IGDB_CLIENT_ID` | your Twitch app's client id (mark it secret) |
-   | `IGDB_CLIENT_SECRET` | your Twitch app's client secret (mark it secret) |
-
-   The rules from section 4 apply: no service role key, secret key or database password, and no `NEXT_PUBLIC_` prefix on the TMDB or IGDB values. Netlify sets `CONTEXT=production` on the production build itself, which lets crawlers read the three pages (spec 0038); never set `CONTEXT` or `VERCEL_ENV` by hand. If the site still holds `WEBSITE_OFF` or `NEXT_PUBLIC_AUTH_EMAIL_DELIVERY` from before spec 0038, remove them; nothing reads them.
+5. Environment variables: set the ones in section 4.
 6. Project configuration, Access & security, Visitor access: a new project sits behind **Netlify team login** for all deploys, so every path, `/api/v1` included, answers `401` with a login page. Set it to non-production deploys only (the API's `sso_login_context` is `non_production`). Password protection stays off.
-7. Push the redirect URLs: run `pnpm exec supabase config push` (section 3). The diff should show only the two `bestats-app.netlify.app` entries in `additional_redirect_urls`, besides the accepted differences in section 3. Pushed on 2026-11-25. `/auth/callback` is gone since spec 0038 and answers `404`; today's app flows never redirect there, and M4 removes the entry.
-8. Optional: complete the appendix of Netlify's DPA (`https://www.netlify.com/pdf/netlify-dpa.pdf`) and email it to Netlify. Once that's done, Netlify's transfer line in `PROCESSORS` may name the EU Standard Contractual Clauses, the same way Vercel's does. Bump `LEGAL_LAST_UPDATED` with that change.
+7. Push the auth URLs: run `pnpm exec supabase config push` (section 3). Since scope M4 the diff for this site is `site_url` and `additional_redirect_urls` naming only `bestats-app.netlify.app`, besides the accepted differences in section 3. The redirect entries were first pushed on 2026-11-25; the push of 2026-12-03 moved `site_url` here and dropped the old host's entries. `/auth/callback` is gone since spec 0038 and answers `404`; the entry stays only because `deploy-config.test.ts` keeps the remote list the same shape as the local one.
+8. Optional: complete the appendix of Netlify's DPA (`https://www.netlify.com/pdf/netlify-dpa.pdf`) and email it to Netlify. Once that's done, Netlify's transfer line in `PROCESSORS` may name the EU Standard Contractual Clauses, the same way Supabase's does. Bump `LEGAL_LAST_UPDATED` with that change.
 
 ### Deploy (by hand)
 
-Netlify builds only when you ask. Deploy when you switch to Netlify, or when a fix the phone app needs has merged:
+Netlify builds only when you ask. Deploy when a fix the phone app or the pages need has merged:
 - In the dashboard: Deploys, Trigger deploy, Deploy project.
 - Or from the repo root: `npx netlify-cli@latest deploy --prod --filter @bestats/web` (it asks you to log in and link the site the first time). Run it from the root, not from `apps/web`: the project's publish directory is `apps/web/.next` relative to the root, so a run inside `apps/web` looks for `apps/web/apps/web/.next` and fails. A CLI deploy builds on your machine with `apps/web/.env.local` loaded; the Netlify variables win where both exist, so keep nothing in `.env.local` that production must not carry.
 
@@ -268,14 +226,14 @@ The `X-BeStats-App-Version` value below is `MIN_APP_VERSION` from `packages/core
 4. Rate limit: send about 310 quick requests to `/api/v1/config` from one address. The last ones answer `429`, and a minute later every `/api` route answers again. If any `/api` route fails while unthrottled (a `404`, or a loop), the self rewrite broke it: delete the rate limit rule from `netlify.toml` together with its test, redeploy, and note it here.
 5. Private answers stay private: `curl -sI` on a `me` route with a bearer token shows `cache-control: private, no-store` and no CDN cache hit in `cache-status`.
 
-### Switch the phone app
+### Point the phone app at it
 
 The app reads its API origin from `EXPO_PUBLIC_API_BASE_URL`, baked in at build time.
-1. In `apps/mobile/.env.production.local`, set `EXPO_PUBLIC_API_BASE_URL=https://bestats-app.netlify.app`. To switch back, set it to `https://bestats-app.vercel.app`.
-2. Rebuild and install your local release build.
+1. In `apps/mobile/.env.production.local` (and the EAS `production` environment, section 12), set `EXPO_PUBLIC_API_BASE_URL=https://bestats-app.netlify.app`.
+2. Rebuild and install your local release build. The app link host moved to `bestats-app.netlify.app` in scope M4 (`APP_LINK_HOST`, `app.json`), which is native config, so a build from before M4 keeps the old host until you rebuild.
 3. Sign in, browse, search, and track a movie, an episode and a game.
 
-The app's About links to `/privacy` and `/terms` on the same origin, so they follow the switch. App links (Universal Links, App Links and the reset link) stay bound to `bestats-app.vercel.app` (section 5), so they don't work while Vercel is paused. Production sends no email, so no reset link is affected today.
+The app's About links to `/privacy` and `/terms` on the same origin. Production sends no email, so no reset link is affected today.
 
 Checked on 2026-11-25, first deploy (`6b06b21d414f59539972129d`). Check 1 predates spec 0038 and is owed again on the next deploy; the API checks still stand:
 2. `/api/v1/config` answered `200` (`{"minAppVersion":"1.0.0","apiVersion":1}`), and version `0.0.1` got `426`. `/privacy`, `/terms`, `/robots.txt`, the favicon and both logos answered `200`, and `/privacy` names Ohio for Netlify.

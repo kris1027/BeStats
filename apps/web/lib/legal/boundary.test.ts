@@ -1,7 +1,7 @@
 import { extname } from "node:path";
 import {
-  BACKUP_HOST,
   CONTACT_EMAIL,
+  HOSTING_PROVIDER,
   IGDB_ATTRIBUTION,
   IGDB_HOME_URL,
   JUSTWATCH_ATTRIBUTION,
@@ -84,11 +84,11 @@ describe("one home for each legal fact", () => {
     expect(read(`${WEB}/app/privacy/page.tsx`)).not.toContain("United States");
   });
 
-  /** covers: prompts/netlify-mirror.md, decision 9 */
-  it("names the backup host and its function region only in core", () => {
+  /** covers: scope M4 */
+  it("names the host and its function region only in core", () => {
     const source = read(`${WEB}/app/privacy/page.tsx`);
-    expect(source).not.toContain(BACKUP_HOST.name);
-    expect(source).not.toContain(BACKUP_HOST.functionLocation);
+    expect(source).not.toContain(HOSTING_PROVIDER.name);
+    expect(source).not.toContain(HOSTING_PROVIDER.functionLocation);
   });
 
   it("writes the JustWatch credit only in core legal/operator.ts (spec 0022, AC-12)", () => {

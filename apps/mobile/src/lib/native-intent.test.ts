@@ -17,10 +17,10 @@ describe("redirectSystemPath", () => {
     ["bestats://movies/550", "/movies/550"],
     ["bestats://shows/1396/season/2", "/shows/1396/season/2"],
     ["bestats://games/1942", "/games/1942"],
-    ["https://bestats-app.vercel.app/movies/550", "/movies/550"],
+    [`https://${APP_LINK_HOST}/movies/550`, "/movies/550"],
     ["/shows/1396", "/shows/1396"],
     [
-      "https://bestats-app.vercel.app/reset-password/app?code=abc",
+      `https://${APP_LINK_HOST}/reset-password/app?code=abc`,
       "/reset-password/app?code=abc",
     ],
     ["bestats://reset-password/app?code=abc", "/reset-password/app?code=abc"],
@@ -31,7 +31,7 @@ describe("redirectSystemPath", () => {
   it.each([
     "bestats://library",
     "bestats://up-next",
-    "https://bestats-app.vercel.app/account",
+    `https://${APP_LINK_HOST}/account`,
     "/reset-password",
     "bestats://",
     "",

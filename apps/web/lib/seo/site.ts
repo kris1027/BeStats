@@ -37,18 +37,14 @@ export function absoluteUrl(path: string): string | null {
 
 /**
  * Whether this deployment may be indexed: only a production deployment with a
- * site URL set (spec 0016, AC-2; spec 0038, AC-7). Vercel marks it with
- * `VERCEL_ENV=production` and Netlify, the primary host, with
- * `CONTEXT=production`.
+ * site URL set (spec 0016, AC-2; spec 0038, AC-7). Netlify, the only host
+ * (scope M4), marks it with `CONTEXT=production`.
  *
- * Local runs, CI builds and preview or branch deployments on either host
- * answer false, so a half finished build never competes with the real site in
+ * Local runs, CI builds and Netlify's preview or branch deployments answer
+ * false, so a half finished build never competes with the real site in
  * search results. `/robots.txt` and `/sitemap.xml` are prerendered, so this is
  * read when `pnpm build` runs, not per request (`lib/seo/AGENTS.md`, Rules).
  */
 export function isIndexableDeployment(): boolean {
-  const production =
-    process.env.VERCEL_ENV === "production" ||
-    process.env.CONTEXT === "production";
-  return production && siteUrl() !== null;
+  return process.env.CONTEXT === "production" && siteUrl() !== null;
 }

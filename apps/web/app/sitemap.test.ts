@@ -20,7 +20,6 @@ describe("sitemap.xml", () => {
   });
 
   it("is empty on any other deployment", () => {
-    vi.stubEnv("VERCEL_ENV", "preview");
     vi.stubEnv("CONTEXT", "deploy-preview");
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", ORIGIN);
 

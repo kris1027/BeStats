@@ -44,7 +44,7 @@ A pnpm workspace: the Next.js App Router app lives in `apps/web/` (`app/`, `comp
 
 ## 6. Stack
 
-Next.js 16, TypeScript strict, Supabase (Postgres and Auth), Tailwind v4, shadcn/ui, Zod, Vitest, pnpm; Vercel and Supabase Cloud host it, with Netlify as a backup host for the same build (`apps/web/netlify.toml`, [docs/deploy.md](docs/deploy.md) section 13). Biome lints and formats (`pnpm lint`, `pnpm lint:ci`); the repo uses Biome alone, so add no ESLint or Prettier. Versions and scripts: `package.json`.
+Next.js 16, TypeScript strict, Supabase (Postgres and Auth), Tailwind v4, shadcn/ui, Zod, Vitest, pnpm; Netlify and Supabase Cloud host it (`apps/web/netlify.toml`, [docs/deploy.md](docs/deploy.md) section 13). Biome lints and formats (`pnpm lint`, `pnpm lint:ci`); the repo uses Biome alone, so add no ESLint or Prettier. Versions and scripts: `package.json`.
 
 ## 7. Product rules
 
@@ -128,7 +128,7 @@ Shipped (games scope G1 to G10, in `docs/scope/games.md` at tag `v0.0.105`). IGD
 - Supabase client: `lib/supabase/bearer.ts`, created per `/api/v1` request with the caller's token. There is no cookie or browser client since spec 0038.
 - A colour value lives only in `packages/core/src/tokens.ts` (spec 0039); `design-tokens-boundary.test.ts` enforces it. The mobile app imports it; the web reads `apps/web/app/tokens.generated.css`, which `pnpm tokens` writes from it after any token change and `app/globals.css` imports (Tailwind v4 is CSS first; there is no `tailwind.config.*`). `tokens.test.ts` fails while the CSS is stale, and `tokens-contrast.test.ts` fails when a change costs text its 4.5:1.
 - Legal facts live only in `packages/core/src/legal/operator.ts` (with `IGDB_ATTRIBUTION`) and `packages/core/src/legal/attribution.ts` (`TMDB_ATTRIBUTION`), checked by `apps/web/lib/legal/boundary.test.ts`. A change that adds a processor, email provider or analytics updates `PROCESSORS`, `/privacy`, `/terms`, `LEGAL_LAST_UPDATED` and the store answers in `docs/store-privacy-labels.md` in the same PR. Never edit `public/tmdb-logo.svg` or `public/igdb-logo.svg` (hash checked).
-- Production: push a migration with `supabase db push --remote` before merging its PR (CLI v3 targets the local stack without `--remote`); auth settings reach the cloud only through `supabase config push`. Both ask first and refuse to run unattended without `--yes`, so pass `--yes` only once approved. Functions are pinned to `fra1` beside Supabase `eu-central-1` on Vercel; Netlify's Free plan runs them in Ohio, which `/privacy` states.
+- Production: push a migration with `supabase db push --remote` before merging its PR (CLI v3 targets the local stack without `--remote`); auth settings reach the cloud only through `supabase config push`. Both ask first and refuse to run unattended without `--yes`, so pass `--yes` only once approved. Netlify is the only host (`bestats-app.netlify.app`, also `APP_LINK_HOST` and the Supabase `site_url`); its Free plan runs functions in Ohio, away from Supabase `eu-central-1`, which `/privacy` states.
 
 ## Code conventions
 

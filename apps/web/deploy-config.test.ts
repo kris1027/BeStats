@@ -1,21 +1,22 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { SUPABASE_REGION } from "@bestats/core/legal/operator";
+import { APP_LINK_HOST } from "@bestats/core/links/app-links";
 import { describe, expect, it } from "vitest";
 
 /**
  * The deployment is configured from the repo: `supabase config push` sends
- * `supabase/config.toml` to the hosted project, and Vercel reads `vercel.json`
- * (spec 0018, AC-7). So these files are the production auth settings, and a
- * stray edit here reaches the cloud on the next push. These tests pin the values
- * the spec fixed, so changing one is a deliberate act with a failing test, not
- * a quiet drift between the repo, `docs/deploy.md` and the hosted project.
+ * `supabase/config.toml` to the hosted project, and Netlify, the only host,
+ * reads `netlify.toml` (spec 0018, AC-7; scope M4). So these files are the
+ * production auth settings, and a stray edit here reaches the cloud on the
+ * next push. These tests pin the values the spec fixed, so changing one is a
+ * deliberate act with a failing test, not a quiet drift between the repo,
+ * `docs/deploy.md` and the hosted project.
  */
 
 /**
  * The web app's folder, found from this file rather than the working directory.
- * `vercel.json` and `.env.example` live here; `supabase/` sits at the
+ * `netlify.toml` and `.env.example` live here; `supabase/` sits at the
  * workspace root, one level above `apps/` (spec 0034).
  */
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
@@ -78,19 +79,6 @@ function table(name: string): Map<string, TomlValue> {
 const productionAuth = table("remotes.production.auth");
 const PRODUCTION_ORIGIN = productionAuth.get("site_url") as string;
 
-/**
- * The Netlify backup host's origin, which serves the same build and so may
- * receive auth redirects too (docs/deploy.md, section 13). It is a redirect
- * target only; the site URL stays on Vercel. Read from `config.toml` like the
- * production origin, so a site rename is one edit there; empty when no
- * `*.netlify.app` redirect exists, which the tests below then fail on.
- */
-const BACKUP_ORIGIN = (
-  (productionAuth.get("additional_redirect_urls") as string[]).find((url) =>
-    /^https:\/\/[a-z0-9-]+\.netlify\.app\//.test(url),
-  ) ?? ""
-).replace(/^(https:\/\/[^/]+).*$/, "$1");
-
 /** covers: spec 0018, AC-7, AC-8 */
 describe("the auth settings config push sends", () => {
   it.each([
@@ -124,20 +112,19 @@ describe("the production remote", () => {
     );
   });
 
-  it("sets the site URL to an https origin with no trailing slash", () => {
-    expect(PRODUCTION_ORIGIN).toMatch(/^https:\/\/[a-z0-9.-]+$/);
+  it("sets the site URL to the Netlify origin with no trailing slash", () => {
+    expect(PRODUCTION_ORIGIN).toMatch(/^https:\/\/[a-z0-9-]+\.netlify\.app$/);
   });
 
-  it("names the backup host by its https netlify.app origin", () => {
-    expect(BACKUP_ORIGIN).toMatch(/^https:\/\/[a-z0-9-]+\.netlify\.app$/);
+  /** covers: scope M4 (one host behind app links and auth) */
+  it("puts the site URL on the host the app links verify on", () => {
+    expect(PRODUCTION_ORIGIN).toBe(`https://${APP_LINK_HOST}`);
   });
 
-  it("allows exactly each host's callback and origin wildcard as redirects", () => {
+  it("allows exactly the host's callback and origin wildcard as redirects", () => {
     expect(productionAuth.get("additional_redirect_urls")).toEqual([
       `${PRODUCTION_ORIGIN}/auth/callback`,
       `${PRODUCTION_ORIGIN}/**`,
-      `${BACKUP_ORIGIN}/auth/callback`,
-      `${BACKUP_ORIGIN}/**`,
     ]);
   });
 
@@ -153,8 +140,8 @@ describe("the production remote", () => {
  * covers: spec 0018, AC-21
  *
  * Previews carry no Supabase variables, so no preview origin may sit in the
- * allow list: a `*.vercel.app` wildcard would let any Vercel deployment,
- * anyone's, receive a redirect carrying an auth code.
+ * allow list: a wildcard host such as `*.netlify.app` would let any site on
+ * that host, anyone's, receive a redirect carrying an auth code.
  */
 describe("the redirect allow list", () => {
   const everyRedirect = [
@@ -164,12 +151,11 @@ describe("the redirect allow list", () => {
     ...(productionAuth.get("additional_redirect_urls") as string[]),
   ] as string[];
 
-  it("holds only localhost, the production origin and the backup host", () => {
+  it("holds only localhost and the production origin", () => {
     for (const url of everyRedirect) {
       expect(
         url.startsWith("http://localhost:3000") ||
-          url.startsWith(PRODUCTION_ORIGIN) ||
-          url.startsWith(BACKUP_ORIGIN),
+          url.startsWith(PRODUCTION_ORIGIN),
         url,
       ).toBe(true);
     }
@@ -208,44 +194,10 @@ describe("the external sign in providers", () => {
   });
 });
 
-/**
- * The Vercel region beside each Supabase region production has used. A move to
- * another EU region adds its pair here, alongside the `vercel.json` change.
- */
-const VERCEL_REGION_FOR_SUPABASE: Record<string, string> = {
-  "eu-central-1": "fra1",
-};
-
-/**
- * covers: spec 0018, AC-1, AC-23
- *
- * Every Server Component and Server Action talks to Supabase, so functions
- * pinned far from the database pay a round trip on each request, and the
- * privacy policy promises the functions run in the matching EU region.
- */
-describe("vercel.json", () => {
-  const vercel = JSON.parse(
-    readFileSync(join(ROOT, "vercel.json"), "utf8"),
-  ) as { regions?: string[]; git?: { deploymentEnabled?: boolean } };
-
-  it("pins functions to one region", () => {
-    expect(vercel.regions).toHaveLength(1);
-  });
-
-  it("pins them beside the Supabase region the privacy policy names", () => {
-    expect(vercel.regions?.[0]).toBe(
-      VERCEL_REGION_FOR_SUPABASE[SUPABASE_REGION.code],
-    );
-  });
-
-  /**
-   * Temporary, while Vercel's account is blocked and Netlify serves the app
-   * (docs/deploy.md, section 13): Git pushes build nothing on Vercel, so no
-   * pull request carries a failing Vercel check. Switching back to Vercel
-   * removes the `git` block and this test together.
-   */
-  it("builds no Git push while Netlify is the primary host", () => {
-    expect(vercel.git).toEqual({ deploymentEnabled: false });
+/** covers: scope M4 */
+describe("one host", () => {
+  it("keeps no vercel.json", () => {
+    expect(existsSync(join(ROOT, "vercel.json"))).toBe(false);
   });
 });
 
@@ -257,7 +209,7 @@ describe(".env.example", () => {
     .filter((line) => /^[A-Z_]+=/.test(line))
     .map((line) => line.split("=")[0]);
 
-  it("lists every variable Vercel's Production environment holds", () => {
+  it("lists every variable Netlify's production environment holds", () => {
     expect(assigned).toEqual(
       expect.arrayContaining([
         "NEXT_PUBLIC_SUPABASE_URL",
@@ -332,7 +284,7 @@ function readNetlify(): { tables: TomlTables; redirects: NetlifyRule[] } {
 }
 
 /**
- * covers: prompts/netlify-mirror.md, decision 12; spec 0038, AC-8
+ * covers: spec 0038, AC-8; scope M4
  *
  * Netlify serves the API, the three pages and their files. The one rule it
  * keeps is the API rate limit; the website off deny rules and their static
@@ -341,7 +293,7 @@ function readNetlify(): { tables: TomlTables; redirects: NetlifyRule[] } {
 describe("netlify.toml", () => {
   const { tables, redirects } = readNetlify();
 
-  it("builds the web package on Node 22, like CI and Vercel", () => {
+  it("builds the web package on Node 22, like CI", () => {
     expect(tables.get("build")?.get("command")).toBe(
       "pnpm --filter @bestats/web build",
     );

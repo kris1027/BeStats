@@ -28,7 +28,7 @@ export const GENERATED_DIRS: ReadonlySet<string> = new Set([
  * relative to the workspace root, so the boundary scans (AGENTS.md section 11)
  * walk the tree one way and differ only in what they skip and keep.
  *
- * Dotted folders (`.next`, `.git`, `.vercel`) and `GENERATED_DIRS` are never
+ * Dotted folders (`.next`, `.git`, `.netlify`) and `GENERATED_DIRS` are never
  * entered. Dotted files
  * reach `keep` like any other, because one of them (`.env.example`) is exactly
  * where a leaked secret would be written; each caller decides.

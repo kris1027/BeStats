@@ -26,12 +26,12 @@
   <img src="docs/screenshots/mobile-game-page.jpg" alt="Baldur's Gate III set to Finished with a personal score of 10" width="250">
 </p>
 
-BeStats is a tracker for TV shows, movies and games, inspired by TV Time, as a web app and an iPhone app. Browse and search the catalog, keep a private list of what you plan to watch or play, mark movies and episodes watched, and rate what you finish. It tracks what you watch and play; it never streams anything.
+BeStats is a tracker for TV shows, movies and games, inspired by TV Time, as an iPhone app backed by a small server. Browse and search the catalog, keep a private list of what you plan to watch or play, mark movies and episodes watched, and rate what you finish. It tracks what you watch and play; it never streams anything.
 
-- **Web:** Next.js, which also serves the API the mobile app uses.
+- **Server:** Next.js on Netlify, which serves the API the mobile app uses and three small web pages.
 - **Mobile:** an Expo app for iPhone that reads the catalog and your data through that API.
 
-TMDB supplies movie and TV metadata, IGDB supplies game metadata, and Supabase stores accounts and your private data, so both apps show the same library. The stack and product rules live in [AGENTS.md](AGENTS.md); installed versions live in each `package.json`.
+TMDB supplies movie and TV metadata, IGDB supplies game metadata, and Supabase stores accounts and your private data. The stack and product rules live in [AGENTS.md](AGENTS.md); installed versions live in each `package.json`.
 
 > [!NOTE]
 > BeStats is a mobile app. The web app serves its API (`/api/v1`) plus three small pages: a home page about the app, `/privacy` and `/terms`.
@@ -46,12 +46,12 @@ TMDB supplies movie and TV metadata, IGDB supplies game metadata, and Supabase s
 | Library: Up next, Upcoming and Watched. | Library: Watchlist, Coming soon and Watched. | Library: Coming soon, Want to play, Playing and Finished. |
 
 - **Catalog:** a home page of rows and paged lists (trending, popular, top rated and more) for each type, plus title pages with cast, seasons and episodes.
-- **Search:** title search with genre, year and minimum community rating filters for all three types, plus a Platforms filter for games in the mobile app; shareable URLs on the web.
+- **Search:** title search with genre, year and minimum community rating filters for all three types, plus a Platforms filter for games.
 - **Library:** a SHOWS | MOVIES | GAMES switch. Shows and movies land on the right page by themselves, based on what you watched and what has aired; games follow the status you set.
 - **Ratings:** every personal rating is kept apart from the TMDB or IGDB community rating, and labelled that way.
 - **Accounts:** email and password sign in. Google sign in is planned but not built yet.
 
-**Platforms:** the web app runs in any modern browser. On mobile, iOS is the tested platform; Android is configured in `app.json` but has not been run yet. The mobile app takes the web's glass look (Inter type, frosted panels, rating pills) with a native feel: large titles, long press menus on cards, swipe to mark episodes watched, haptics and a launch animation.
+**Platforms:** iOS is the tested platform; Android is configured in `app.json` but has not been run yet. The mobile app takes the web's glass look (Inter type, frosted panels, rating pills) with a native feel: large titles, long press menus on cards, swipe to mark episodes watched, haptics and a launch animation.
 
 ## Screenshots
 
@@ -67,7 +67,7 @@ The mobile app, captured on 2026-11-27 in the iOS Simulator with live TMDB and I
 
 ## Development status
 
-BeStats is turning mobile first; what changes and in what order is the [mobile first scope](docs/scope/scope.md) (M1 to M11). The decisions behind each feature are in [docs/specs/](docs/specs/), and the plans for smaller changes in [prompts/](prompts/).
+BeStats is turning mobile first; what changes and in what order is the [mobile first scope](docs/scope/scope.md) (M1 to M11). The web pages are gone (M2), the colour tokens live in core (M3), and Netlify is now the only host (M4). The decisions behind each feature are in [docs/specs/](docs/specs/), and the plans for smaller changes in [prompts/](prompts/).
 
 ## How it fits together
 
@@ -77,7 +77,7 @@ flowchart LR
   browser["Browser"]
   subgraph web["Next.js on Netlify"]
     api["API<br/>/api/v1"]
-    pages["Web pages"]
+    pages["Three web pages"]
   end
   tmdb["TMDB<br/>movies and TV"]
   igdb["IGDB<br/>games"]
@@ -95,7 +95,7 @@ The mobile app signs in with Supabase Auth directly and reaches the catalog and 
 
 ## Local setup
 
-You will want Node.js 22 (the version CI and Vercel use), the pnpm version pinned in the `packageManager` field of [package.json](package.json), and a running Docker compatible container runtime for local Supabase and the database tests. For the app you also need Xcode with the iOS Simulator.
+You will want Node.js 22 (the version CI and Netlify use), the pnpm version pinned in the `packageManager` field of [package.json](package.json), and a running Docker compatible container runtime for local Supabase and the database tests. For the app you also need Xcode with the iOS Simulator.
 
 From a clone of this repository:
 
@@ -230,20 +230,20 @@ The live checks read their credentials from the environment or `apps/web/.env.lo
 
 ## Deployment
 
-Since 2026-11-25 Netlify is the primary host for the web app and its API, at [bestats-app.netlify.app](https://bestats-app.netlify.app), on the Free plan, with functions in Ohio. It builds only when you deploy by hand (each production deploy costs 15 of the 300 monthly credits), and `apps/web/netlify.toml` holds the build and the `/api` rate limit. Vercel stays as the fallback at [bestats-app.vercel.app](https://bestats-app.vercel.app), in Frankfurt (`fra1`) next to the Supabase project in `eu-central-1`; its Git deployments are off while Netlify serves. The phone app picks its host through `EXPO_PUBLIC_API_BASE_URL`. Schema and auth settings reach the cloud only from this repo, through `supabase db push --remote` and `supabase config push` (Supabase CLI v3 needs `--remote` to target the cloud). The runbook, including the firewall rules and the Netlify setup, is [docs/deploy.md](docs/deploy.md). The app is not in the App Store yet; EAS builds and store release are planned in [spec 0033](docs/specs/0033-mobile-app-expo/index.md).
+Netlify is the only host for the server and its API, at [bestats-app.netlify.app](https://bestats-app.netlify.app), on the Free plan, with functions in Ohio. It builds only when you deploy by hand (each production deploy costs 15 of the 300 monthly credits), and `apps/web/netlify.toml` holds the build and the `/api` rate limit. The same origin is the app link host and the Supabase site URL. The phone app reads it from `EXPO_PUBLIC_API_BASE_URL`. Schema and auth settings reach the cloud only from this repo, through `supabase db push --remote` and `supabase config push` (Supabase CLI v3 needs `--remote` to target the cloud). The runbook, including the rate limit and the Netlify setup, is [docs/deploy.md](docs/deploy.md). The app is not in the App Store yet; EAS builds and store release are planned in [spec 0033](docs/specs/0033-mobile-app-expo/index.md).
 
 ## Repository map
 
 | Path | Contents |
 | --- | --- |
 | [apps/mobile/](apps/mobile/) | The Expo app: Expo Router screens, components, the API client and the session store. |
-| [apps/web/app/](apps/web/app/) | Next.js routes, including the app's API under `api/v1/`, plus Server Actions, metadata routes and global styles. |
-| [apps/web/components/](apps/web/components/) | Shared web UI built on shadcn/ui and the glass design system. |
+| [apps/web/app/](apps/web/app/) | Next.js routes: the app's API under `api/v1/`, the home page, `/privacy`, `/terms`, metadata routes and global styles. |
+| [apps/web/components/](apps/web/components/) | The three pages' UI: the slim header and footer, legal components and store pills, in the glass design system. |
 | [apps/web/lib/tmdb/](apps/web/lib/tmdb/) | Server only TMDB access, caching, normalization and fixtures. |
 | [apps/web/lib/igdb/](apps/web/lib/igdb/) | Server only IGDB access, token handling, catalog filter and fixtures. |
-| [apps/web/lib/supabase/](apps/web/lib/supabase/) | Browser and server clients, plus the generated database types. |
-| [apps/web/lib/](apps/web/lib/) | Auth, tracking, rating and library rules, SEO, legal facts and helpers. |
-| [packages/core/](packages/core/) | `@bestats/core`: the pure rules, API shapes, messages and colour tokens both apps share. |
+| [apps/web/lib/supabase/](apps/web/lib/supabase/) | The Supabase client each `/api/v1` request creates with the caller's token. |
+| [apps/web/lib/](apps/web/lib/) | The API's auth, tracking and search commands, the visitor region, SEO and helpers. |
+| [packages/core/](packages/core/) | `@bestats/core`: the pure rules, API shapes, messages, legal facts, generated database types and colour tokens both apps share. |
 | [supabase/](supabase/) | Local configuration, declarative schemas, migrations, seed and database tests. |
 | [scripts/](scripts/) | The local dev stack, the local API checks and the database type check. |
 | [docs/](docs/) | Scopes, specs, reviews, the deploy runbook and screenshots. |

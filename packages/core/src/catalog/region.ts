@@ -13,17 +13,17 @@ export type Region = {
 export const DEFAULT_REGION: Region = { code: "US", name: "United States" };
 
 /**
- * Vercel's codes for an unknown country and for Tor traffic, plus Unicode's
- * unknown region, which `Intl.DisplayNames` names "Unknown Region".
+ * The codes hosts send for an unknown country and for Tor traffic, plus
+ * Unicode's unknown region, which `Intl.DisplayNames` names "Unknown Region".
  */
 const UNKNOWN_CODES: ReadonlySet<string> = new Set(["XX", "T1", "ZZ"]);
 
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
 
 /**
- * The visitor's region from the host's country header value, Vercel's
- * `x-vercel-ip-country` or Netlify's `x-country` (apps/web/app/AGENTS.md,
- * Visitor region; spec 0022, AC-9): two capital letters that
+ * The visitor's region from the host's country header value, Netlify's
+ * `x-country` (apps/web/app/AGENTS.md, Visitor region; spec 0022, AC-9): two
+ * capital letters that
  * `Intl.DisplayNames` can name, and not `XX` or `T1`, otherwise `US`.
  *
  * Pure and free of `server-only`, like the rest of `lib/catalog/`, so it is

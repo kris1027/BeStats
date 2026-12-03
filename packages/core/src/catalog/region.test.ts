@@ -22,7 +22,7 @@ describe("parseRegion", () => {
     ["pl", "lower case"],
     ["POL", "three letters"],
     ["P1", "a digit"],
-    ["XX", "Vercel's unknown country"],
+    ["XX", "an unknown country"],
     ["T1", "Tor"],
     ["ZZ", "Unicode's unknown region"],
     ["QQ", "a code nobody can name"],

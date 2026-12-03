@@ -1,8 +1,5 @@
-# Netlify, the backup host beside Vercel (prompts/netlify-mirror.md;
-# docs/deploy.md, section 13). The same build runs on both. Vercel's own
-# settings live in vercel.json and its dashboard, and nothing here changes
-# them. No secret ever goes in this file: env values live in the Netlify
-# site settings.
+# Netlify, the only host (scope M4; docs/deploy.md, section 13). No secret
+# ever goes in this file: env values live in the Netlify site settings.
 
 [build]
   # The site's base directory is the repo root and its package directory is
@@ -10,7 +7,7 @@
   command = "pnpm --filter @bestats/web build"
 
 [build.environment]
-  # CI and Vercel build on Node 22 (docs/deploy.md, The facts).
+  # CI builds on Node 22 too (docs/deploy.md, The facts).
   NODE_VERSION = "22"
 
 # Rules run in order, before the Next.js adapter's routing. The website off

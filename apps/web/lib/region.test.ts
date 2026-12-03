@@ -25,18 +25,18 @@ afterEach(() => {
 });
 
 describe("getVisitorRegion", () => {
-  it("reads Vercel's country header and names the country", async () => {
+  it("reads Netlify's country header and names the country", async () => {
     header.mockReturnValue("PL");
 
     const region = await getVisitorRegion();
 
-    expect(header).toHaveBeenCalledWith("x-vercel-ip-country");
+    expect(header).toHaveBeenCalledWith("x-country");
     expect(region).toEqual({ code: "PL", name: "Poland" });
   });
 
   it.each<[string | null, string]>([
     [null, "no header, as on a local run"],
-    ["XX", "Vercel's unknown country"],
+    ["XX", "an unknown country"],
     ["pl", "a lower case code"],
   ])("falls back to the United States for %j (%s)", async (value) => {
     header.mockReturnValue(value);
@@ -49,13 +49,12 @@ describe("getVisitorRegion", () => {
 });
 
 /**
- * covers: prompts/netlify-mirror.md, decision 7
+ * covers: scope M4
  *
- * The same build runs on Vercel and on the Netlify backup host, which names
- * the country `x-country`.
+ * Netlify, the only host, names the country `x-country`.
  */
-describe("the country header on either host", () => {
-  it("reads Netlify's country header when Vercel's is absent", async () => {
+describe("the host's country header", () => {
+  it("reads only Netlify's header", async () => {
     stubHeaders({ "x-country": "PL" });
 
     await expect(getVisitorRegion()).resolves.toEqual({
@@ -64,15 +63,12 @@ describe("the country header on either host", () => {
     });
   });
 
-  it("prefers Vercel's header when both are present", () => {
-    const region = regionFromHeaders(
-      new Headers({ "x-vercel-ip-country": "DE", "x-country": "PL" }),
-    );
-
-    expect(region.code).toBe("DE");
+  it("falls back to the United States with no header", () => {
+    expect(regionFromHeaders(new Headers()).code).toBe("US");
   });
 
-  it("falls back to the United States with neither header", () => {
-    expect(regionFromHeaders(new Headers()).code).toBe("US");
+  it("ignores the old host's header, which no deployment sends any more", () => {
+    const headers = new Headers({ "x-vercel-ip-country": "PL" });
+    expect(regionFromHeaders(headers).code).toBe("US");
   });
 });

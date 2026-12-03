@@ -143,7 +143,7 @@ describe("GET /api/v1/movies/{id}/extras", () => {
     const response = await getMovieExtrasRoute(
       req("/api/v1/movies/1/extras", {
         ...VERSION,
-        "x-vercel-ip-country": "PL",
+        "x-country": "PL",
       }),
       ctx({ id: "1" }),
     );
@@ -212,7 +212,7 @@ describe("GET /api/v1/shows/{id}/extras", () => {
     const response = await getShowExtrasRoute(
       req("/api/v1/shows/2/extras", {
         ...VERSION,
-        "x-vercel-ip-country": "PL",
+        "x-country": "PL",
       }),
       ctx({ id: "2" }),
     );

@@ -60,32 +60,15 @@ describe("siteUrl (AC-1)", () => {
 describe("isIndexableDeployment (spec 0016, AC-2; spec 0038, AC-7)", () => {
   const SITE = "https://bestats.example";
 
-  it("is true on Vercel production with a site URL", () => {
-    vi.stubEnv("VERCEL_ENV", "production");
-    vi.stubEnv("CONTEXT", undefined);
-    vi.stubEnv("NEXT_PUBLIC_SITE_URL", SITE);
-    expect(isIndexableDeployment()).toBe(true);
-  });
-
   it("is true on Netlify production with a site URL", () => {
-    vi.stubEnv("VERCEL_ENV", undefined);
     vi.stubEnv("CONTEXT", "production");
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", SITE);
     expect(isIndexableDeployment()).toBe(true);
   });
 
-  it.each([
-    [undefined, undefined],
-    ["preview", undefined],
-    ["development", undefined],
-    ["Production", undefined],
-    [undefined, "deploy-preview"],
-    [undefined, "branch-deploy"],
-    [undefined, "dev"],
-  ])(
-    "is false when VERCEL_ENV is %s and CONTEXT is %s",
-    (vercelEnv, context) => {
-      vi.stubEnv("VERCEL_ENV", vercelEnv);
+  it.each([undefined, "Production", "deploy-preview", "branch-deploy", "dev"])(
+    "is false when CONTEXT is %s",
+    (context) => {
       vi.stubEnv("CONTEXT", context);
       vi.stubEnv("NEXT_PUBLIC_SITE_URL", SITE);
       expect(isIndexableDeployment()).toBe(false);
@@ -93,7 +76,6 @@ describe("isIndexableDeployment (spec 0016, AC-2; spec 0038, AC-7)", () => {
   );
 
   it("is false on production with no valid site URL", () => {
-    vi.stubEnv("VERCEL_ENV", "production");
     vi.stubEnv("CONTEXT", "production");
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "nope");
     expect(isIndexableDeployment()).toBe(false);

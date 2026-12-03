@@ -96,14 +96,15 @@ describe("/privacy", () => {
     );
   });
 
-  /** covers: prompts/netlify-mirror.md, decision 9 */
-  it("says where functions run on each host, Netlify's outside the EEA", () => {
+  /** covers: scope M4 */
+  it("says the functions run on Netlify, outside the EEA, and names no Vercel", () => {
     const { container } = render(<PrivacyPage />);
     const text = container.textContent ?? "";
 
     expect(text).toMatch(
-      /server functions run in the\s+matching Vercel region or, when Netlify serves the app, in\s+Ohio, United States\./,
+      /server functions run on\s+Netlify\u2019s servers in Ohio, United States\./,
     );
+    expect(text).not.toContain("Vercel");
     expect(text).toContain("Netlify is a United States company.");
     expect(text).toContain("Ohio, United States");
     expect(text).not.toContain("stored and processed in the EU");
@@ -117,7 +118,7 @@ describe("/privacy", () => {
     expect(text).toContain("The app loads the images from");
     expect(text).not.toContain("our host delivers the images");
     expect(
-      PROCESSORS.find((processor) => processor.name === "Vercel")?.purpose,
+      PROCESSORS.find((processor) => processor.name === "Netlify")?.purpose,
     ).not.toMatch(/image/i);
   });
 
