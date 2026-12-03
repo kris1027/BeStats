@@ -45,7 +45,6 @@ import {
   type SeasonEpisodeDetail,
   SeasonSkeleton,
 } from "@/components/episode-row";
-import { Rim } from "@/components/glass/rim";
 import { RatingStar } from "@/components/glass-pill";
 import { WatchedIcon } from "@/components/icons";
 import { CardMenu } from "@/components/native/card-menu";
@@ -732,7 +731,6 @@ function SeasonHeader({
             contentFit="cover"
             style={{ flex: 1, borderRadius: radius }}
           />
-          <Rim radius={radius} />
         </View>
       ) : null}
       <View className="flex-1 gap-1">

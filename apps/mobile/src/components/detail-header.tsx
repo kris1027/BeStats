@@ -98,6 +98,7 @@ export function DetailHeader({
           <PlateSolid>
             <GlassPlate
               sheen="none"
+              rim="none"
               radius={lengthToken("radius-lg")}
               accessibilityLabel="No poster"
               className="items-center justify-center"
