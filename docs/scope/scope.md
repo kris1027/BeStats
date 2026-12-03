@@ -20,7 +20,7 @@ Everything below already works and is the ground this scope stands on: the TMDB 
 | M1 | Mobile first scope and docs cleanup | Cleanup | done |
 | M2 | Web pages removed, simple home page | Cleanup | done |
 | M3 | Design tokens live in core | Cleanup | done |
-| M4 | One host: Netlify | Cleanup | in-progress |
+| M4 | One host: Netlify | Cleanup | done |
 | M5 | `apps/server` and a mobile first repo | Cleanup | planned |
 | M6 | Feature folders in the mobile app | Mobile best practices | planned |
 | M7 | FlashList for lists and grids | Mobile best practices | planned |
@@ -65,13 +65,13 @@ spec [0039](../specs/0039-design-tokens-in-core/index.md) · code in `packages/c
 - [x] Verify it: `/check verify design tokens live in core`
 - [x] Test it: `/test design tokens live in core`
 
-### M4. One host: Netlify · in-progress
+### M4. One host: Netlify · done
 Vercel goes. Netlify becomes the only host and the domain behind app links, Supabase `site_url` and its redirect allow list.
 **Done when:** no `vercel.json` or Vercel reference is left; `associatedDomains`, the App Link host and the Supabase auth URLs name the Netlify domain; the Supabase config push and the Vercel project shutdown happen only with your approval.
 plan [prompts/one-host-netlify.md](../../prompts/one-host-netlify.md) · code in `supabase/config.toml`, `packages/core/src/links/`, `packages/core/src/legal/`, `apps/mobile/app.json`, `apps/web/`, `docs/deploy.md`
 - [x] Build it: `/develop one host: Netlify`
   - [x] Repo: `vercel.json` gone, auth URLs, app link host, legal text, region and indexing on Netlify only, docs
-  - [ ] Remote, with your approval: `supabase config push`, a Netlify deploy, the Vercel project shut down
+  - [x] Remote, with your approval: `supabase config push`, a Netlify deploy, the Vercel project shut down (config push and Vercel project deleted on 2026-12-03; the Netlify deploy of `main` follows the merge)
 
 ### M5. `apps/server` and a mobile first repo
 `apps/web` becomes `apps/server` (`@bestats/server`). The root `AGENTS.md` keeps sections 1 to 14 but describes the app first and the server as its backend; the web only nested `AGENTS.md` files go; specs that no surviving code or doc cites go; the README leads with the app; `pnpm dev` starts Expo.
