@@ -13,8 +13,8 @@ import {
 import {
   classifyShow,
   type EpisodeKey,
-  episodeKey,
   type ShowPage,
+  watchedRegularKeys,
 } from "@bestats/core/tv/library-page";
 import {
   getMovieSummaries,
@@ -437,22 +437,32 @@ export async function readWatchedRegular(
       .order("episode_id")
       .range(offset, offset + EPISODE_PAGE_SIZE - 1);
 
-  const watched = new Map<number, Set<EpisodeKey>>();
+  const rows = new Map<
+    number,
+    { seasonNumber: number; episodeNumber: number; watched: true }[]
+  >();
   for (let offset = 0; ; offset += EPISODE_PAGE_SIZE) {
     const page = await query(offset);
     if (page.error || page.count === null) return null;
 
     for (const row of page.data) {
-      let set = watched.get(row.show_id);
-      if (set === undefined) {
-        set = new Set();
-        watched.set(row.show_id, set);
-      }
-      set.add(episodeKey(row.season_number, row.episode_number));
+      const episode = {
+        seasonNumber: row.season_number,
+        episodeNumber: row.episode_number,
+        watched: true as const,
+      };
+      const list = rows.get(row.show_id);
+      if (list === undefined) rows.set(row.show_id, [episode]);
+      else list.push(episode);
     }
     // An empty page ends the loop even if rows were deleted mid read.
     if (page.data.length === 0 || offset + EPISODE_PAGE_SIZE >= page.count) {
-      return watched;
+      return new Map(
+        [...rows].map(([showId, episodes]) => [
+          showId,
+          watchedRegularKeys(episodes),
+        ]),
+      );
     }
   }
 }

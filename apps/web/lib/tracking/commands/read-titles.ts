@@ -11,8 +11,7 @@ import type { ShowEpisodes, TvShow } from "@bestats/core/tmdb/types";
 import { todayUtc } from "@bestats/core/tv/air-status";
 import {
   classifyShow,
-  type EpisodeKey,
-  episodeKey,
+  watchedRegularKeys,
 } from "@bestats/core/tv/library-page";
 import { showProgress } from "@bestats/core/tv/progress";
 import { ratingsBySeason, showRating } from "@bestats/core/tv/ratings";
@@ -197,17 +196,20 @@ function showState(
     // Only a tracked show is on a library page; one the user stopped
     // tracking keeps its history but sits on none (AGENTS.md section 7).
     place:
-      tracked && show ? classifyShow(show, watchedRegular(rows), today) : null,
+      tracked && show
+        ? classifyShow(
+            show,
+            watchedRegularKeys(
+              rows.map((row) => ({
+                seasonNumber: row.season_number,
+                episodeNumber: row.episode_number,
+                watched: row.watched_at !== null,
+              })),
+            ),
+            today,
+          )
+        : null,
   };
-}
-
-/** The watched regular episodes as `classifyShow` keys; Specials never count. */
-function watchedRegular(rows: EpisodeRow[]): Set<EpisodeKey> {
-  return new Set(
-    rows
-      .filter((row) => row.watched_at !== null && row.season_number >= 1)
-      .map((row) => episodeKey(row.season_number, row.episode_number)),
-  );
 }
 
 async function readGames(
