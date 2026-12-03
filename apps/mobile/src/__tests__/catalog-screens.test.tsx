@@ -143,7 +143,8 @@ test("signed in, Home's rows show each card's own state from one read per row", 
             tracked: true,
             progress: null,
             seasonRatings: [],
-            showRating: null,
+            showRating: 8,
+            place: { page: "watched", label: "finished" },
           },
         })
       : Promise.reject(new Error(`Unexpected ${path}`)),
@@ -151,7 +152,7 @@ test("signed in, Home's rows show each card's own state from one read per row", 
   await renderRouter({ index: HomeScreen }, { initialUrl: "/", wrapper });
 
   const tracked = await screen.findAllByRole("link", {
-    name: /^popular title 1, 2024, TMDB 7\.5, Tracking$/,
+    name: /^popular title 1, 2024, Your show rating 8\.0$/,
   });
   expect(tracked).toHaveLength(1);
   const reads = mockApiRequest.mock.calls.map(([path]) => path);
@@ -174,7 +175,7 @@ test("one failed Home list offers Try again in its section only", async () => {
   expect(screen.getAllByRole("button", { name: "Try again" })).toHaveLength(1);
   expect(
     await screen.findByRole("link", {
-      name: "trending title 1, 2024, TMDB 7.5",
+      name: "trending title 1, 2024, TMDB rating 7.5",
     }),
   ).toBeOnTheScreen();
 });

@@ -81,11 +81,11 @@ test("a scrolled grid sends one read per loaded page and never reads a page agai
     ({ ids }: { ids: number[] }) => useCardStates("movie", ids),
     { initialProps: { ids: first }, wrapper: titleWrapper(queries) },
   );
-  await waitFor(() => expect(result.current(1)).toBe(true));
+  await waitFor(() => expect(result.current(1)).toBe("known"));
   expect(queries.getQueryData(trackingKeys.title("movie", 1))).toEqual(EMPTY);
 
   await rerender({ ids: [...first, ...second] });
-  await waitFor(() => expect(result.current(1001)).toBe(true));
+  await waitFor(() => expect(result.current(1001)).toBe("known"));
 
   expect(titleReads().map((call) => call.path)).toEqual([
     pathFor(first),
@@ -113,7 +113,7 @@ test("signed out, nothing is read and no card is known", async () => {
     wrapper: titleWrapper(queries),
   });
 
-  expect(result.current(1)).toBe(false);
+  expect(result.current(1)).toBe("plain");
   expect(titleReads()).toEqual([]);
 });
 
@@ -128,12 +128,36 @@ function Grid({ ids }: { ids: number[] }) {
   const known = useCardStates("movie", ids);
   return (
     <>
-      {ids.filter(known).map((id) => (
-        <Card key={id} id={id} />
-      ))}
+      {ids
+        .filter((id) => known(id) === "known")
+        .map((id) => (
+          <Card key={id} id={id} />
+        ))}
     </>
   );
 }
+
+test("a card is pending while its batch is out, then known", async () => {
+  const ids = [1];
+  let answer: (value: unknown) => void = () => {};
+  mockApi.on(
+    "GET",
+    pathFor(ids),
+    () =>
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+  );
+  const queries = client();
+
+  const { result } = await renderHook(() => useCardStates("movie", ids), {
+    wrapper: titleWrapper(queries),
+  });
+  expect(result.current(1)).toBe("pending");
+
+  answer({ "movie:1": EMPTY });
+  await waitFor(() => expect(result.current(1)).toBe("known"));
+});
 
 test("a title the answer leaves out stays unknown and never reads alone", async () => {
   const ids = [1, 2];
@@ -143,9 +167,9 @@ test("a title the answer leaves out stays unknown and never reads alone", async 
   const { result } = await renderHook(() => useCardStates("movie", ids), {
     wrapper: titleWrapper(queries),
   });
-  await waitFor(() => expect(result.current(1)).toBe(true));
+  await waitFor(() => expect(result.current(1)).toBe("known"));
 
-  expect(result.current(2)).toBe(false);
+  expect(result.current(2)).toBe("plain");
   expect(queries.getQueryData(trackingKeys.title("movie", 2))).toBeUndefined();
 });
 
@@ -177,7 +201,7 @@ test("a state written while the read was out is not overwritten by it", async ()
   const { result } = await renderHook(() => useCardStates("movie", ids), {
     wrapper: titleWrapper(queries),
   });
-  await waitFor(() => expect(result.current(1)).toBe(true));
+  await waitFor(() => expect(result.current(1)).toBe("known"));
 
   expect(queries.getQueryData(trackingKeys.title("movie", 1))).toEqual(newer);
 });

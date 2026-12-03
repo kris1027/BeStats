@@ -65,7 +65,7 @@ export function PosterGrid({
             type={type}
             width={cardWidth}
             dateLabel={dateLabel?.(item)}
-            known={known(item.id)}
+            status={known(item.id)}
           />
         </View>
       )}

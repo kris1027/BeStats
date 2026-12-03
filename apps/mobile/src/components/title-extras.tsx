@@ -274,7 +274,7 @@ export function MoreLikeThis({
               item={item}
               type={type}
               width={ROW_CARD}
-              known={known(item.id)}
+              status={known(item.id)}
             />
           )}
         />

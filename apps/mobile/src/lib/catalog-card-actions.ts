@@ -4,29 +4,22 @@ import type {
   V1ShowTitleState,
 } from "@bestats/core/api/v1/titles";
 import {
+  gameCardPage,
   gameCardStatus,
   isGameReleased,
 } from "@bestats/core/catalog/game-page";
-import { releasePillText } from "@bestats/core/catalog/library-card";
 import {
   isMovieReleased,
   movieCardStatus,
 } from "@bestats/core/catalog/movie-page";
-import { formatPersonalScore, formatReleaseDate } from "@bestats/core/format";
 import {
   type GameIntent,
   isGameStatusHeldBack,
 } from "@bestats/core/tracking/game-intent";
 import { movieTrackingAvailability } from "@bestats/core/tracking/intent";
-import {
-  CATALOG_CARD_ACTION_LABELS,
-  GAME_STATUS_LABELS,
-  LIBRARY_CARD_MESSAGES,
-  MOVIE_TRACKING_LABELS,
-  SHOW_TRACKING_COPY,
-} from "@bestats/core/tracking/messages";
+import { CATALOG_CARD_ACTION_LABELS } from "@bestats/core/tracking/messages";
 
-import { type CardPill, cardPill } from "./library-card";
+import { type CardFace, gameFace, movieFace, showFace } from "./card-face";
 import type { MovieWrite } from "./title-writes";
 
 const MENU = CATALOG_CARD_ACTION_LABELS.menu;
@@ -45,35 +38,6 @@ export type CardMenuItem<TWrite> = {
   disabled: boolean;
   write: TWrite;
 };
-
-/**
- * What a card shows of the user's own state (decision 9), the web card's
- * slots: the green bookmark at the top right, the Watched mark at the bottom
- * right, the cyan score in place of the community pill, no community pill on
- * an Upcoming movie (the web's `CardRatingBadge`), and the pill at the
- * bottom: a game's status, or the release date of an Upcoming movie or an
- * unreleased Want to play game. `words` is what a screen reader hears for
- * the marks besides the pill.
- */
-export type CardMarks = {
-  bookmark: boolean;
-  watched: boolean;
-  score: number | null;
-  community: boolean;
-  pill: CardPill | null;
-  words: string[];
-};
-
-function scoreWords(score: number | null): string[] {
-  return score === null
-    ? []
-    : [`${LIBRARY_CARD_MESSAGES.yourScore} ${formatPersonalScore(score)}`];
-}
-
-/** The release pill, from core's `releasePillText`, as the library cards draw it. */
-function releasePill(releaseDate: string | null): CardPill {
-  return cardPill(releasePillText(formatReleaseDate(releaseDate)));
-}
 
 /**
  * A movie card's menu: Plan or Remove from plan, then Mark watched or Remove
@@ -114,40 +78,32 @@ export function movieCardMenu(
 }
 
 /**
- * A movie card's marks, placed by core's `movieCardStatus` on the same UTC
- * day as the web's catalog cards, never a copy (apps/mobile/AGENTS.md, BeStats
- * rules; AGENTS.md section 9), so a card shows what the movie's library page
- * shows: the cyan score on a scored watched movie, and on an Upcoming one the
- * release pill and no TMDB badge.
+ * A movie card's face where its library page puts it, the page placed by
+ * core's `movieCardStatus` on the same UTC day as the library (AGENTS.md
+ * section 9), so the card shows what the movie's library card shows
+ * (prompts/mobile-card-parity.md, decisions 4 and 5). Null when the movie is
+ * on no page: neither planned nor watched.
  */
-export function movieCardMarks(
+export function movieCardFace(
   state: V1MovieTitleState,
-  releaseDate: string | null,
+  movie: { communityRating: number | null; releaseDate: string | null },
   today: string,
-): CardMarks {
+): CardFace | null {
   const status = movieCardStatus(
     {
       inWatchlist: state.planned,
       watched: state.watchedAt !== null,
       rating: state.rating,
     },
-    releaseDate,
+    movie.releaseDate,
     today,
   );
-  const watched = status?.page === "watched";
-  const score = status?.page === "watched" ? status.rating : null;
-  return {
-    bookmark: state.planned,
-    watched,
-    score,
-    community: status?.page !== "upcoming",
-    pill: status?.page === "upcoming" ? releasePill(status.releaseDate) : null,
-    words: [
-      ...(state.planned ? [MOVIE_TRACKING_LABELS.planned] : []),
-      ...(watched ? [MOVIE_TRACKING_LABELS.watched] : []),
-      ...scoreWords(score),
-    ],
-  };
+  if (status === null) return null;
+  return movieFace(
+    status.page,
+    { tmdbRating: movie.communityRating, releaseDate: movie.releaseDate },
+    state.rating,
+  );
 }
 
 /**
@@ -168,21 +124,13 @@ export function showCardMenu(state: V1ShowTitleState): CardMenuItem<boolean>[] {
 }
 
 /**
- * A show card's marks: the bookmark while tracked. The web's show rating,
- * Upcoming pill and Finished line need the library page placement, which the
- * v1 title state does not carry and the app may not work out itself
- * (apps/mobile/AGENTS.md, BeStats rules: placement is the server's; AGENTS.md
- * section 9), so they stay off the app's cards (decision 9).
+ * A show card's face where the server placed it (`place`, from core's
+ * `classifyShow` on the server, since library placement is the server's;
+ * apps/mobile/AGENTS.md, BeStats rules). Null for a show on no page: not
+ * tracked, or its catalog read failed.
  */
-export function showCardMarks(state: V1ShowTitleState): CardMarks {
-  return {
-    bookmark: state.tracked,
-    watched: false,
-    score: null,
-    community: true,
-    pill: null,
-    words: state.tracked ? [SHOW_TRACKING_COPY.tracking] : [],
-  };
+export function showCardFace(state: V1ShowTitleState): CardFace | null {
+  return state.place ? showFace(state.place, state.showRating) : null;
 }
 
 /**
@@ -224,35 +172,15 @@ export function gameCardMenu(
 }
 
 /**
- * A game card's marks, from core's `gameCardStatus`, the web card's rule
- * (apps/mobile/AGENTS.md, BeStats rules; AGENTS.md section 7): the bookmark
- * on Want to play, with the release pill while the game is not out; on
- * Playing or Finished the status pill and, when scored, the cyan score.
+ * A game card's face on the library page its status puts it on, from core's
+ * `gameCardStatus` and `gameCardPage` (AGENTS.md section 7, the release
+ * gate). Null for a game with no status.
  */
-export function gameCardMarks(
+export function gameCardFace(
   state: V1GameTitleState,
-  releaseDate: string | null,
+  game: { communityRating: number | null; releaseDate: string | null },
   today: string,
-): CardMarks {
-  const card = gameCardStatus(state, releaseDate, today);
-  if (card === null || card.status === "want_to_play") {
-    const wanted = card !== null;
-    return {
-      bookmark: wanted,
-      watched: false,
-      score: null,
-      community: true,
-      pill: card?.unreleased ? releasePill(releaseDate) : null,
-      words: wanted ? [GAME_STATUS_LABELS.want_to_play] : [],
-    };
-  }
-  const status = GAME_STATUS_LABELS[card.status];
-  return {
-    bookmark: false,
-    watched: false,
-    score: card.rating,
-    community: true,
-    pill: { text: status, label: status, isDate: false },
-    words: scoreWords(card.rating),
-  };
+): CardFace | null {
+  const page = gameCardPage(gameCardStatus(state, game.releaseDate, today));
+  return page === null ? null : gameFace(page, game, state.rating);
 }
