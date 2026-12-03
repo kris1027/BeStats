@@ -221,7 +221,7 @@ function ShowCard(props: Props) {
   return (
     <PosterCardView
       {...props}
-      {...placedView(props, showCardFace(state))}
+      {...placedView(props, showCardFace(state, item.communityRating))}
       menu={menu}
     />
   );

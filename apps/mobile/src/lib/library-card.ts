@@ -66,7 +66,7 @@ export const FAILED_CARD_NAME = LIBRARY_CARD_MESSAGES.failed;
  * - Movies: Watchlist the TMDB rating; Coming soon the release date; Watched
  *   the user's score when there is one.
  * - Shows: the calculated show rating on every page once a season is
- *   rated; Up next the next episode; Upcoming the air date, or Date TBA,
+ *   rated, else the TMDB rating; Up next the next episode; Upcoming the air date, or Date TBA,
  *   with the next episode under the name, unlike the web's one pill, which a
  *   three column card cuts short; Watched Finished or Caught up.
  * - Games: Coming soon and Want to play the IGDB rating, Coming soon also the
@@ -117,7 +117,7 @@ export function libraryCardView(
     kind: "title" as const,
     name: card.name,
     imageUrl: card.posterUrl,
-    ...showFace(place, entry.user.showRating),
+    ...showFace(place, entry.user.showRating, card.tmdbRating),
   };
   if (place.page === "watchlist") {
     return { ...base, meta: null, next: place.next };

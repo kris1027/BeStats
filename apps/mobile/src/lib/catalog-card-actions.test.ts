@@ -171,11 +171,14 @@ describe("show card menu", () => {
   it("draws the face of the page the server placed the show on", () => {
     expect(
       faceOf(
-        showCardFace({
-          ...show,
-          tracked: true,
-          place: { page: "watched", label: "finished" },
-        }),
+        showCardFace(
+          {
+            ...show,
+            tracked: true,
+            place: { page: "watched", label: "finished" },
+          },
+          8.4,
+        ),
       ),
     ).toEqual({
       badge: {
@@ -186,39 +189,49 @@ describe("show card menu", () => {
       pill: null,
     });
     const upNext = faceOf(
-      showCardFace({
-        ...show,
-        tracked: true,
-        place: { page: "watchlist", next: { season: 2, episode: 3 } },
-      }),
+      showCardFace(
+        {
+          ...show,
+          tracked: true,
+          place: { page: "watchlist", next: { season: 2, episode: 3 } },
+        },
+        8.4,
+      ),
     );
     // Up next carries both: the next episode and the user's show rating.
     expect(upNext?.badge).toMatchObject({ tone: "personal", text: "7.5" });
     expect(upNext?.pill).toMatchObject({ nextEpisode: true, isDate: false });
     const upcoming = faceOf(
-      showCardFace({
-        ...show,
-        tracked: true,
-        place: { page: "upcoming", airDate: null, next: null },
-      }),
+      showCardFace(
+        {
+          ...show,
+          tracked: true,
+          place: { page: "upcoming", airDate: null, next: null },
+        },
+        8.4,
+      ),
     );
     expect(upcoming).toMatchObject({
       badge: { text: "7.5" },
       pill: { text: "Date TBA" },
     });
-    // No rated season: no badge, never a zero (AGENTS.md section 9).
+    // No rated season: TMDB's rating in amber, never a zero (AGENTS.md
+    // section 9).
     expect(
       faceOf(
-        showCardFace({
-          ...show,
-          showRating: null,
-          tracked: true,
-          place: { page: "watchlist", next: { season: 1, episode: 1 } },
-        }),
+        showCardFace(
+          {
+            ...show,
+            showRating: null,
+            tracked: true,
+            place: { page: "watchlist", next: { season: 1, episode: 1 } },
+          },
+          8.4,
+        ),
       )?.badge,
-    ).toBeNull();
+    ).toEqual({ tone: "community", text: "8.4", label: "TMDB rating 8.4" });
     // Not placed (untracked, or its catalog read failed): the catalog card.
-    expect(faceOf(showCardFace(show))).toBeNull();
+    expect(faceOf(showCardFace(show, 8.4))).toBeNull();
   });
 });
 

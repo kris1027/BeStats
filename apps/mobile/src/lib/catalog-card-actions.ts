@@ -140,11 +140,14 @@ export function showCardMenu(state: V1ShowTitleState): CardMenuItem<boolean>[] {
  * apps/mobile/AGENTS.md, BeStats rules). Null for a show on no page: not
  * tracked, or its catalog read failed.
  */
-export function showCardFace(state: V1ShowTitleState): CardPlace | null {
+export function showCardFace(
+  state: V1ShowTitleState,
+  tmdbRating: number | null,
+): CardPlace | null {
   return state.place
     ? {
         page: state.place.page,
-        face: showFace(state.place, state.showRating),
+        face: showFace(state.place, state.showRating, tmdbRating),
       }
     : null;
 }

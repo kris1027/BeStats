@@ -160,22 +160,25 @@ export function gameFace(
  * A tracked show where the server placed it: Up next the next episode,
  * Upcoming the air date or Date TBA (the episode goes under the name on a
  * library card, as a three column card cuts a longer pill short), and on
- * every page the calculated show rating once a season is rated, at one
- * decimal (AGENTS.md section 9).
+ * every page the calculated show rating at one decimal once a season is
+ * rated, else TMDB's rating in amber (AGENTS.md section 9).
  */
 export function showFace(
   place: V1ShowPlace,
   showRating: number | null,
+  tmdbRating: number | null,
 ): CardFace {
   const text = showRating === null ? null : formatCalculatedRating(showRating);
   const badge: CardBadge | null =
-    libraryCardBadge("tv", place.page) === "show-rating" && text !== null
-      ? {
-          tone: "personal",
-          text,
-          label: `${LIBRARY_CARD_MESSAGES.yourShowRating} ${text}`,
-        }
-      : null;
+    libraryCardBadge("tv", place.page) !== "show-rating-else-community"
+      ? null
+      : text !== null
+        ? {
+            tone: "personal",
+            text,
+            label: `${LIBRARY_CARD_MESSAGES.yourShowRating} ${text}`,
+          }
+        : communityBadge("tv", tmdbRating);
   if (place.page === "watchlist") {
     const { season, episode } = place.next;
     return {
