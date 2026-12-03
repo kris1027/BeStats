@@ -49,17 +49,15 @@ export const MINIMUM_AGE = 16;
  * whenever the text changes materially. Pages format it in UTC and never read
  * the clock (spec 0017, AC-7).
  */
-export const LEGAL_LAST_UPDATED = "2026-12-01";
+export const LEGAL_LAST_UPDATED = "2026-12-03";
 
 /**
  * Where the production Supabase project stores your data, read from
  * `supabase projects list` (spec 0018, AC-23). A region can't change after a
  * project is created, so this moves only with a new project, and the EU test
- * beside it fails if that project ever leaves the EU. The app's functions sit
- * in the matching Vercel region, pinned in `vercel.json`, except when the
- * Netlify backup host serves the app: Netlify's Free plan can't choose a
- * region, so its functions run in Ohio, which Netlify's transfer line in
- * `PROCESSORS` says (prompts/netlify-mirror.md, decisions 9 and 10).
+ * beside it fails if that project ever leaves the EU. The app's functions run
+ * on `HOST`, whose Free plan can't choose a region, so they sit in Ohio, which
+ * its transfer line in `PROCESSORS` says (scope M4).
  */
 export const SUPABASE_REGION = {
   code: "eu-central-1",
@@ -145,13 +143,13 @@ export type Processor = {
 };
 
 /**
- * The host that serves the same build when Vercel can't (prompts/netlify-
- * mirror.md, decisions 1 and 10). Its name and where its functions run are
- * legal facts: Netlify's transfer line and `/privacy`'s "Transfers outside the
- * EEA" both read them here, so the two never drift (root AGENTS.md, Commands
- * and repo facts). Netlify's Free plan can't choose a region, hence Ohio.
+ * The one host that serves the app's API and the three web pages (scope M4).
+ * Its name and where its functions run are legal facts: its transfer line and
+ * `/privacy`'s "Transfers outside the EEA" both read them here, so the two
+ * never drift (root AGENTS.md, Commands and repo facts). Netlify's Free plan
+ * can't choose a region, hence Ohio.
  */
-export const BACKUP_HOST = {
+export const HOST = {
   name: "Netlify",
   functionLocation: "Ohio, United States",
 } as const;
@@ -161,14 +159,14 @@ export const BACKUP_HOST = {
  * neither Google nor an email provider is listed; both join with the deferred
  * email delivery and Google sign in work, in the PR that turns them on.
  * YouTube joined with the title page trailers (spec 0022, AC-19): its player
- * loads only after you press Trailer. TMDB joined when images moved off
- * Vercel's optimizer onto TMDB's own CDN (prompts/tmdb-image-loader.md).
+ * loads only after you press Trailer. TMDB joined when images moved off the
+ * host's optimizer onto TMDB's own CDN (prompts/tmdb-image-loader.md).
  * Expo joined with EAS Update in the phone app (spec 0033, AC-15): every store
  * build asks Expo's update service for a newer bundle when it starts. Its
  * transfer line claims no contract clauses, since none was checked
- * (prompts/mobile-release-prep.md, decision 5). Netlify joined as the backup
- * host beside Vercel (prompts/netlify-mirror.md); its transfer line claims no
- * contract clauses until the operator has completed Netlify's DPA.
+ * (prompts/mobile-release-prep.md, decision 5). Netlify became the only host
+ * in scope M4; its transfer line claims no contract clauses until the operator
+ * has completed Netlify's DPA.
  */
 export const PROCESSORS: readonly Processor[] = [
   {
@@ -179,19 +177,11 @@ export const PROCESSORS: readonly Processor[] = [
       "Supabase is a United States company. Where its staff access your data for support and operations, that access is covered by the EU Standard Contractual Clauses.",
   },
   {
-    name: "Vercel",
+    name: HOST.name,
     purpose:
       "Hosts the app's API and this information website, and keeps request logs.",
-    url: "https://vercel.com",
-    transfer:
-      "Vercel is a United States company. Where its staff access your data for support and operations, that access is covered by the EU Standard Contractual Clauses.",
-  },
-  {
-    name: BACKUP_HOST.name,
-    purpose:
-      "Hosts the app's API and this information website when it serves them in place of Vercel, and keeps request logs.",
     url: "https://www.netlify.com",
-    transfer: `${BACKUP_HOST.name} is a United States company. When it serves the app, the app's server functions run on its servers in ${BACKUP_HOST.functionLocation}, so the requests you make there, with the account and tracking data they carry, are processed in the United States.`,
+    transfer: `${HOST.name} is a United States company. The app's server functions run on its servers in ${HOST.functionLocation}, so the requests you make there, with the account and tracking data they carry, are processed in the United States.`,
   },
   {
     name: "TMDB",
