@@ -95,7 +95,11 @@ export function libraryCardView(
       kind: "title",
       name: card.name,
       imageUrl: card.posterUrl,
-      ...movieFace(page, card, entry.user.rating),
+      ...movieFace(
+        page,
+        { communityRating: card.tmdbRating, releaseDate: card.releaseDate },
+        entry.user.rating,
+      ),
       meta: null,
     };
   }

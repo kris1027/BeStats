@@ -20,7 +20,13 @@ import {
 import { movieTrackingAvailability } from "@bestats/core/tracking/intent";
 import { CATALOG_CARD_ACTION_LABELS } from "@bestats/core/tracking/messages";
 
-import { type CardFace, gameFace, movieFace, showFace } from "./card-face";
+import {
+  type CardCatalogFacts,
+  type CardFace,
+  gameFace,
+  movieFace,
+  showFace,
+} from "./card-face";
 import type { MovieWrite } from "./title-writes";
 
 const MENU = CATALOG_CARD_ACTION_LABELS.menu;
@@ -94,7 +100,7 @@ export type CardPlace = { page: LibraryPageKey; face: CardFace };
  */
 export function movieCardFace(
   state: V1MovieTitleState,
-  movie: { communityRating: number | null; releaseDate: string | null },
+  movie: CardCatalogFacts,
   today: string,
 ): CardPlace | null {
   const status = movieCardStatus(
@@ -109,11 +115,7 @@ export function movieCardFace(
   if (status === null) return null;
   return {
     page: status.page,
-    face: movieFace(
-      status.page,
-      { tmdbRating: movie.communityRating, releaseDate: movie.releaseDate },
-      state.rating,
-    ),
+    face: movieFace(status.page, movie, state.rating),
   };
 }
 
@@ -197,7 +199,7 @@ export function gameCardMenu(
  */
 export function gameCardFace(
   state: V1GameTitleState,
-  game: { communityRating: number | null; releaseDate: string | null },
+  game: CardCatalogFacts,
   today: string,
 ): CardPlace | null {
   const page = gameCardPage(gameCardStatus(state, game.releaseDate, today));

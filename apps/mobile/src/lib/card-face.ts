@@ -58,7 +58,20 @@ export type CardPill = {
  */
 export type CardFace = { badge: CardBadge | null; pill: CardPill | null };
 
-/** A face with nothing on it. */
+/**
+ * The catalog facts a movie or game face reads: the community rating (TMDB's
+ * or IGDB's, never the user's; AGENTS.md section 9) and the release day.
+ */
+export type CardCatalogFacts = {
+  communityRating: number | null;
+  releaseDate: string | null;
+};
+
+/**
+ * A face with nothing on it: a signed in card while its state is pending,
+ * so it never shows a badge the user's state is about to replace
+ * (prompts/mobile-card-parity.md, decision 6; AGENTS.md section 3).
+ */
 export const EMPTY_FACE: CardFace = { badge: null, pill: null };
 
 /**
@@ -104,7 +117,8 @@ function releasePill(releaseDate: string | null): CardPill {
 
 /**
  * A title on no library page: the community badge alone (AGENTS.md
- * section 9), and the row's own date pill, if the row has one.
+ * section 9), and the row's own date pill, if the row has one, so a title
+ * the user never added reads as the catalog row it came from.
  */
 export function catalogFace(
   type: LibraryType,
@@ -117,20 +131,22 @@ export function catalogFace(
 /**
  * A movie on `page`: core's per page badge (`libraryCardBadge`), the TMDB
  * rating on Watchlist, the user's score on Watched (TMDB's while it has
- * none), nothing on Coming soon, whose pill is the release date.
+ * none), nothing on Coming soon, whose pill is the release date. The table
+ * lives in core so the web and the phone agree (AGENTS.md section 9).
  */
 export function movieFace(
   page: LibraryPageKey,
-  movie: { tmdbRating: number | null; releaseDate: string | null },
+  movie: CardCatalogFacts,
   score: number | null,
 ): CardFace {
   const badge = libraryCardBadge("movie", page);
   return {
     badge:
       badge === "community"
-        ? communityBadge("movie", movie.tmdbRating)
+        ? communityBadge("movie", movie.communityRating)
         : badge === "personal-else-community"
-          ? (personalBadge(score) ?? communityBadge("movie", movie.tmdbRating))
+          ? (personalBadge(score) ??
+            communityBadge("movie", movie.communityRating))
           : null,
     pill: page === "upcoming" ? releasePill(movie.releaseDate) : null,
   };
@@ -139,11 +155,12 @@ export function movieFace(
 /**
  * A game on `page`: the IGDB rating on Coming soon and Want to play, the
  * user's score else the IGDB rating on Playing and Finished, and the release
- * date pill on Coming soon.
+ * date pill on Coming soon (AGENTS.md section 9; section 7, the release
+ * gate).
  */
 export function gameFace(
   page: LibraryPageKey,
-  game: { communityRating: number | null; releaseDate: string | null },
+  game: CardCatalogFacts,
   score: number | null,
 ): CardFace {
   const rating = communityBadge("game", game.communityRating);
@@ -204,7 +221,11 @@ export function showFace(
   return { badge, pill: null };
 }
 
-/** What a screen reader hears for a face, after the card's name. */
+/**
+ * What a screen reader hears for a face, after the card's name: the pill
+ * then the badge, each naming whose value it is, since tone alone tells a
+ * listener nothing (AGENTS.md section 3, accessibility; section 9).
+ */
 export function faceWords(face: CardFace): string[] {
   return [face.pill?.label, face.badge?.label].filter((word): word is string =>
     Boolean(word),
