@@ -456,3 +456,65 @@ test("a placed card carries its library button, which runs the menu's write", as
     ).toBeNull(),
   );
 });
+
+/** covers: prompts/mobile-card-parity.md, follow-up (the add buttons) */
+test("a released title on no page carries an add button; an unreleased one none", async () => {
+  mockApi.on("GET", MOVIES_PATH, () => ({
+    "movie:603": { planned: false, watchedAt: null, rating: null },
+    "movie:604": { planned: false, watchedAt: null, rating: null },
+  }));
+  mockApi.on("GET", "/api/v1/me/titles?ids=movie:603", () => ({
+    "movie:603": { planned: true, watchedAt: null, rating: null },
+  }));
+  mockApi.on("PUT", "/api/v1/me/movies/603/watchlist", () => ({ ok: true }));
+  const user = userEvent.setup();
+  await openGrid("movie", [
+    MOVIES[0] as V1CatalogItem,
+    { ...MOVIES[1], releaseDate: "2099-01-01" } as V1CatalogItem,
+  ]);
+
+  await user.press(
+    await screen.findByRole("button", { name: "Plan The Matrix" }),
+  );
+  expect(
+    mockApi.callsTo("PUT", "/api/v1/me/movies/603/watchlist")[0]?.body,
+  ).toEqual({ planned: true });
+  expect(
+    screen.queryByRole("button", { name: "Plan The Matrix Reloaded" }),
+  ).toBeNull();
+  expect(
+    await screen.findByRole("button", {
+      name: "Remove The Matrix from Watchlist",
+    }),
+  ).toBeOnTheScreen();
+});
+
+test("a tracked show the catalog could not place gets no Track button", async () => {
+  mockApi.on("GET", "/api/v1/me/titles?ids=tv:1399,tv:1400", () => ({
+    "tv:1399": {
+      tracked: true,
+      progress: null,
+      seasonRatings: [],
+      showRating: null,
+      place: null,
+    },
+    "tv:1400": {
+      tracked: false,
+      progress: null,
+      seasonRatings: [],
+      showRating: null,
+      place: null,
+    },
+  }));
+  await openGrid("tv", [
+    item(1399, "Game of Thrones"),
+    item(1400, "House of the Dragon"),
+  ]);
+
+  expect(
+    await screen.findByRole("button", { name: "Track House of the Dragon" }),
+  ).toBeOnTheScreen();
+  expect(
+    screen.queryByRole("button", { name: "Track Game of Thrones" }),
+  ).toBeNull();
+});

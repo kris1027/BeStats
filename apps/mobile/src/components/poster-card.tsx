@@ -1,10 +1,13 @@
 import type { V1CatalogItem } from "@bestats/core/api/v1/browse";
+import { isGameReleased } from "@bestats/core/catalog/game-page";
 import {
   gameHref,
   type LibraryType,
   titleHref,
 } from "@bestats/core/catalog/media-type";
-import { todayUtc } from "@bestats/core/tv/air-status";
+import { isMovieReleased } from "@bestats/core/catalog/movie-page";
+import { CATALOG_CARD_ACTION_LABELS } from "@bestats/core/tracking/messages";
+import { airStatus, todayUtc } from "@bestats/core/tv/air-status";
 import { Image } from "expo-image";
 import type { Href } from "expo-router";
 import type { ReactNode } from "react";
@@ -28,8 +31,8 @@ import {
 } from "@/lib/catalog-card-actions";
 import { sizedImageUri } from "@/lib/images";
 import {
-  type CardAction,
   type CardActionKind,
+  type CardActionLook,
   pageCardAction,
 } from "@/lib/library-actions";
 import { CARD_FONT_SCALE_CAP } from "@/theme/font-scale";
@@ -169,15 +172,66 @@ function rowPill(dateLabel: string | null | undefined): CardPill | null {
 }
 
 /**
+ * A card's quick action: how its button looks, what it says, and the card
+ * menu entry it runs, so the button and the long press do the same write
+ * with the same Undo.
+ */
+type QuickAction = { look: CardActionLook; label: string; menuId: string };
+
+/** The menu entry each library quick action runs. */
+const ACTION_MENU_ID: Partial<Record<CardActionKind, string>> = {
+  unplan_movie: "plan",
+  unmark_movie: "watched",
+  remove_game: "status",
+};
+
+/**
+ * The add button of a released title on no library page: Plan, Track or
+ * Want to play, the web cards' words (owner's choice, 2026-12-03). An
+ * unreleased title keeps the long press menu alone. Dates are UTC days
+ * (AGENTS.md section 9).
+ */
+function addAction(props: Props, today: string): QuickAction | null {
+  const { item, type } = props;
+  switch (type) {
+    case "movie":
+      return isMovieReleased(item.releaseDate, today)
+        ? {
+            look: "plan",
+            label: CATALOG_CARD_ACTION_LABELS.plan(item.title),
+            menuId: "plan",
+          }
+        : null;
+    case "tv":
+      return airStatus(item.releaseDate, today) === "aired"
+        ? {
+            look: "plan",
+            label: CATALOG_CARD_ACTION_LABELS.track(item.title),
+            menuId: "tracking",
+          }
+        : null;
+    case "game":
+      return isGameReleased(item.releaseDate, today)
+        ? {
+            look: "plan",
+            label: CATALOG_CARD_ACTION_LABELS.wantToPlay(item.title),
+            menuId: "status",
+          }
+        : null;
+  }
+}
+
+/**
  * What a card whose state is known draws: its library page's face and quick
- * action, or the catalog card's face and no button when the title is on no
- * page (prompts/mobile-card-parity.md).
+ * action, or the catalog card's face and the add button when the title is
+ * on no page (prompts/mobile-card-parity.md).
  */
 function placedView(
   props: Props,
   place: CardPlace | null,
+  today: string,
   started = false,
-): { face: CardFace; action: CardAction | null } {
+): { face: CardFace; action: QuickAction | null } {
   if (place === null) {
     return {
       face: catalogFace(
@@ -185,12 +239,22 @@ function placedView(
         props.item.communityRating,
         rowPill(props.dateLabel),
       ),
-      action: null,
+      action: addAction(props, today),
     };
   }
+  const action = pageCardAction(
+    props.type,
+    place.page,
+    props.item.title,
+    started,
+  );
+  const menuId = action ? ACTION_MENU_ID[action.kind] : undefined;
   return {
     face: place.face,
-    action: pageCardAction(props.type, place.page, props.item.title, started),
+    action:
+      action && menuId
+        ? { look: action.look, label: action.label, menuId }
+        : null,
   };
 }
 
@@ -207,7 +271,7 @@ function MovieCard(props: Props) {
   return (
     <PosterCardView
       {...props}
-      {...placedView(props, movieCardFace(state, item, today))}
+      {...placedView(props, movieCardFace(state, item, today), today)}
       menu={menu}
     />
   );
@@ -215,13 +279,14 @@ function MovieCard(props: Props) {
 
 function ShowCard(props: Props) {
   const { item } = props;
+  const today = todayUtc(new Date());
   const state = useCardState("tv", item.id);
   const menu = useShowCardMenu(item.id, item.title, state);
   if (!state) return <PosterCardView {...props} face={EMPTY_FACE} />;
   return (
     <PosterCardView
       {...props}
-      {...placedView(props, showCardFace(state, item.communityRating))}
+      {...placedView(props, showCardFace(state, item.communityRating), today)}
       menu={menu}
     />
   );
@@ -239,22 +304,13 @@ function GameCard(props: Props) {
       {...placedView(
         props,
         gameCardFace(state, item, today),
+        today,
         state.status === "playing" || state.status === "finished",
       )}
       menu={menu}
     />
   );
 }
-
-/**
- * The menu entry a quick action runs: the card's own menu write, so the
- * button and the long press do the same thing, with the same Undo.
- */
-const ACTION_MENU_ID: Partial<Record<CardActionKind, string>> = {
-  unplan_movie: "plan",
-  unmark_movie: "watched",
-  remove_game: "status",
-};
 
 /**
  * The card as drawn, with its face and, once known, its menu and the quick
@@ -270,15 +326,19 @@ function PosterCardView({
   menu,
 }: Props & {
   face: CardFace;
-  action?: CardAction | null;
+  action?: QuickAction | null;
   menu?: MenuEntry[];
 }) {
   const label = [item.title, item.year, ...faceWords(face)]
     .filter(Boolean)
     .join(", ");
-  const entry =
-    action && menu?.find((item) => item.id === ACTION_MENU_ID[action.kind]);
-  const quick = action && entry ? { action, entry } : null;
+  const entry = action && menu?.find((item) => item.id === action.menuId);
+  // An add button runs only an add: a tracked show the catalog could not
+  // place still has Stop tracking under the same menu id.
+  const quick =
+    action && entry && !(action.look === "plan" && entry.destructive)
+      ? { action, entry }
+      : null;
   const card = (
     <CardLink
       href={cardHref(type, item.id)}

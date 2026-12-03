@@ -39,10 +39,11 @@ export type CardActionKind =
   | "stop_tracking";
 
 /**
- * How the button looks: the green Planned bookmark, the Watched mark or the
- * X. Every one sits bottom right (owner's choice, 2026-11-30).
+ * How the button looks: the outline bookmark that adds a title (catalog
+ * cards only), the green Planned bookmark, the Watched mark or the X. Every
+ * one sits bottom right (owner's choice, 2026-11-30).
  */
-export type CardActionLook = "planned" | "watched" | "remove";
+export type CardActionLook = "plan" | "planned" | "watched" | "remove";
 
 export type CardAction = {
   kind: CardActionKind;
