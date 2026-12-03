@@ -164,7 +164,7 @@ test("opens on Shows, Up next, with core's pages and names", async () => {
   await openLibrary();
   expect(
     await screen.findByLabelText(
-      "Game of Thrones, Next episode, season 2 episode 3",
+      "Game of Thrones, Next episode, season 2 episode 3, TMDB rating 8.4",
     ),
   ).toBeOnTheScreen();
   expect(screen.getByText("S02E03")).toBeOnTheScreen();
@@ -211,7 +211,7 @@ test("an Up next card names its next episode once the season loads", async () =>
   ).toBeOnTheScreen();
   expect(
     screen.getByLabelText(
-      "Game of Thrones, Next episode, season 2 episode 3, What Is Dead May Never Die",
+      "Game of Thrones, Next episode, season 2 episode 3, What Is Dead May Never Die, TMDB rating 8.4",
     ),
   ).toBeOnTheScreen();
 });
@@ -232,7 +232,9 @@ test("an Up next card shows no episode name after a failed season read", async (
   );
   expect(screen.queryByText("What Is Dead May Never Die")).toBeNull();
   expect(
-    screen.getByLabelText("Game of Thrones, Next episode, season 2 episode 3"),
+    screen.getByLabelText(
+      "Game of Thrones, Next episode, season 2 episode 3, TMDB rating 8.4",
+    ),
   ).toBeOnTheScreen();
 });
 
@@ -489,7 +491,7 @@ describe("libraryCardView", () => {
     expect(view.kind === "title" && view.episodeLine).toBe(episodeLine);
   });
 
-  test("a Watched show with no rated season has no badge, never 0", () => {
+  test("a Watched show with no rated season shows TMDB's rating, never 0", () => {
     const view = libraryCardView(
       {
         ...UP_NEXT_SHOW,
@@ -500,7 +502,10 @@ describe("libraryCardView", () => {
       } as never,
       "watched",
     );
-    expect(view).toMatchObject({ badge: null, meta: "Finished" });
+    expect(view).toMatchObject({
+      badge: { tone: "community", text: "8.4", label: "TMDB rating 8.4" },
+      meta: "Finished",
+    });
   });
 
   const GAME = {

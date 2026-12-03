@@ -13,13 +13,21 @@ describe("libraryCardBadge", () => {
   it("gives movies the TMDB rating on Watchlist and the score on Watched", () => {
     expect(libraryCardBadge("movie", "watchlist")).toBe("community");
     expect(libraryCardBadge("movie", "upcoming")).toBeNull();
-    expect(libraryCardBadge("movie", "watched")).toBe("personal");
+    expect(libraryCardBadge("movie", "watched")).toBe(
+      "personal-else-community",
+    );
   });
 
   it("gives shows only the calculated rating, on Watched", () => {
-    expect(libraryCardBadge("tv", "watchlist")).toBeNull();
-    expect(libraryCardBadge("tv", "upcoming")).toBeNull();
-    expect(libraryCardBadge("tv", "watched")).toBe("show-rating");
+    expect(libraryCardBadge("tv", "watchlist")).toBe(
+      "show-rating-else-community",
+    );
+    expect(libraryCardBadge("tv", "upcoming")).toBe(
+      "show-rating-else-community",
+    );
+    expect(libraryCardBadge("tv", "watched")).toBe(
+      "show-rating-else-community",
+    );
   });
 
   it("gives unstarted games the IGDB rating and started ones the score first", () => {

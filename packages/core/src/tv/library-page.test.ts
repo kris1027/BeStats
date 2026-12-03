@@ -5,6 +5,7 @@ import {
   type EpisodeKey,
   episodeKey,
   type ShowDetails,
+  watchedRegularKeys,
 } from "./library-page";
 
 /**
@@ -449,5 +450,17 @@ describe("classifyShow, one page per show (AC-8)", () => {
       expect(["watchlist", "upcoming", "watched"]).toContain(result.page);
       expect(result.page).toBe(n < order.length ? "watchlist" : "watched");
     }
+  });
+});
+
+describe("watchedRegularKeys", () => {
+  it("keeps watched regular episodes and drops specials and unwatched ones", () => {
+    const keys = watchedRegularKeys([
+      { seasonNumber: 1, episodeNumber: 1, watched: true },
+      { seasonNumber: 1, episodeNumber: 2, watched: false },
+      { seasonNumber: 0, episodeNumber: 1, watched: true },
+      { seasonNumber: 2, episodeNumber: 3, watched: true },
+    ]);
+    expect([...keys]).toEqual([episodeKey(1, 1), episodeKey(2, 3)]);
   });
 });

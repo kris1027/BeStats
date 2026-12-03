@@ -39,10 +39,11 @@ export type CardActionKind =
   | "stop_tracking";
 
 /**
- * How the button looks: the green Planned bookmark, the Watched mark or the
- * X. Every one sits bottom right (owner's choice, 2026-11-30).
+ * How the button looks: the outline bookmark that adds a title (catalog
+ * cards only), the green Planned bookmark, the Watched mark or the X. Every
+ * one sits bottom right (owner's choice, 2026-11-30).
  */
-export type CardActionLook = "planned" | "watched" | "remove";
+export type CardActionLook = "plan" | "planned" | "watched" | "remove";
 
 export type CardAction = {
   kind: CardActionKind;
@@ -79,34 +80,14 @@ export function cardActionFor(
   page: LibraryPageKey,
 ): CardAction | null {
   switch (entry.type) {
-    case "movie": {
-      const name = cardName(entry, LIBRARY_CARD_ACTION_LABELS.missingTitle);
-      if (page === "upcoming") return null;
-      if (page === "watched") {
-        return {
-          kind: "unmark_movie",
-          look: "watched",
-          label: LIBRARY_CARD_ACTION_LABELS.unmarkMovie(name),
-        };
-      }
-      return {
-        kind: "unplan_movie",
-        look: "planned",
-        label: LIBRARY_CARD_ACTION_LABELS.removeFromPage(name, page, "movie"),
-      };
-    }
-    case "game": {
-      if (entry.card?.kind === "title" && !isStartedGame(entry.user)) {
-        if (page === "coming-soon") return null;
-        return {
-          kind: "remove_game",
-          look: "planned",
-          label: LIBRARY_CARD_ACTION_LABELS.removeFromPage(
-            entry.card.name,
-            page,
-            "game",
-          ),
-        };
+    case "movie":
+      return movieCardAction(
+        page,
+        cardName(entry, LIBRARY_CARD_ACTION_LABELS.missingTitle),
+      );
+    case "game":
+      if (entry.card?.kind === "title") {
+        return gameCardAction(page, entry.card.name, isStartedGame(entry.user));
       }
       return {
         kind: "remove_game",
@@ -115,8 +96,7 @@ export function cardActionFor(
           cardName(entry, LIBRARY_CARD_ACTION_LABELS.missingGame),
         ),
       };
-    }
-    case "tv": {
+    case "tv":
       if (entry.card?.kind === "missing") {
         return {
           kind: "stop_tracking",
@@ -125,8 +105,59 @@ export function cardActionFor(
         };
       }
       return null;
-    }
   }
+}
+
+/**
+ * A movie card's quick action on `page`: the rule `cardActionFor` applies to
+ * a library card, which the catalog cards share, so a movie carries the same
+ * button on Home as on its library page (prompts/mobile-card-parity.md,
+ * follow-up; AGENTS.md section 7). Coming soon has none.
+ */
+export function movieCardAction(
+  page: LibraryPageKey,
+  name: string,
+): CardAction | null {
+  if (page === "upcoming") return null;
+  if (page === "watched") {
+    return {
+      kind: "unmark_movie",
+      look: "watched",
+      label: LIBRARY_CARD_ACTION_LABELS.unmarkMovie(name),
+    };
+  }
+  return {
+    kind: "unplan_movie",
+    look: "planned",
+    label: LIBRARY_CARD_ACTION_LABELS.removeFromPage(name, page, "movie"),
+  };
+}
+
+/**
+ * A game card's quick action on `page`, shared by the library and catalog
+ * cards like `movieCardAction`: the X once the game is Playing or Finished,
+ * else the bookmark, and none on Coming soon (AGENTS.md section 7).
+ *
+ * @param started Whether the game is Playing or Finished.
+ */
+export function gameCardAction(
+  page: LibraryPageKey,
+  name: string,
+  started: boolean,
+): CardAction | null {
+  if (started) {
+    return {
+      kind: "remove_game",
+      look: "remove",
+      label: LIBRARY_CARD_ACTION_LABELS.removeGame(name),
+    };
+  }
+  if (page === "coming-soon") return null;
+  return {
+    kind: "remove_game",
+    look: "planned",
+    label: LIBRARY_CARD_ACTION_LABELS.removeFromPage(name, page, "game"),
+  };
 }
 
 type LibraryData = InfiniteData<V1Library>;

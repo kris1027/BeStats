@@ -8,15 +8,14 @@ import type { LibraryType } from "./media-type";
 
 /**
  * What a library card's top left badge shows on a page: the community
- * rating, the user's score, the score falling back to the community rating,
- * or the calculated show rating. Personal and community values never share
- * a badge (AGENTS.md section 9).
+ * rating, the user's score falling back to the community rating,
+ * or the calculated show rating falling back to the community rating.
+ * Personal and community values never share a badge (AGENTS.md section 9).
  */
 export type LibraryCardBadge =
   | "community"
-  | "personal"
   | "personal-else-community"
-  | "show-rating";
+  | "show-rating-else-community";
 
 /**
  * Which badge each library page's cards carry, per tab (spec 0020, AC-8,
@@ -26,8 +25,21 @@ export type LibraryCardBadge =
  * soon games carry no score: their rows cannot hold one (spec 0024, AC-2).
  */
 const LIBRARY_CARD_BADGES = {
-  movie: { watchlist: "community", upcoming: null, watched: "personal" },
-  tv: { watchlist: null, upcoming: null, watched: "show-rating" },
+  // A watched movie with no score shows TMDB's rating (owner's choice,
+  // 2026-12-03, prompts/mobile-card-parity.md).
+  movie: {
+    watchlist: "community",
+    upcoming: null,
+    watched: "personal-else-community",
+  },
+  // Every show page carries the calculated show rating once a season is
+  // rated, else TMDB's, beside the Up next or Upcoming pill (owner's choice,
+  // 2026-12-03, prompts/mobile-card-parity.md).
+  tv: {
+    watchlist: "show-rating-else-community",
+    upcoming: "show-rating-else-community",
+    watched: "show-rating-else-community",
+  },
   game: {
     "coming-soon": "community",
     watchlist: "community",

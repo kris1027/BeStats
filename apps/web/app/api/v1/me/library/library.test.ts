@@ -53,6 +53,7 @@ const SHOW_STATE = {
   progress: null,
   seasonRatings: [],
   showRating: null,
+  place: null,
 };
 const MOVIE_STATE = { planned: true, watchedAt: null, rating: null };
 const GAME_STATE = { status: "playing", rating: 8 };

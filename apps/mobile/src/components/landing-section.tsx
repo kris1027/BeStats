@@ -131,7 +131,7 @@ export function LandingSection({ list, count, variant, label, blurb }: Props) {
               type={list.mediaType}
               width={variant === "large" ? LARGE_CARD : CARD}
               dateLabel={cardDateLabel(list, item)}
-              known={known(item.id)}
+              status={known(item.id)}
             />
           )}
         />

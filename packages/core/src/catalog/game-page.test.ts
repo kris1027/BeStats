@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { gameCardStatus, gameReleaseNote, isGameReleased } from "./game-page";
+import {
+  gameCardPage,
+  gameCardStatus,
+  gameReleaseNote,
+  isGameReleased,
+} from "./game-page";
 import { isMovieReleased, movieReleaseNote } from "./movie-page";
 
 /**
@@ -86,5 +91,19 @@ describe("gameCardStatus", () => {
     expect(
       gameCardStatus({ status: "finished", rating: null }, today, today),
     ).toEqual({ status: "finished", rating: null });
+  });
+});
+
+describe("gameCardPage", () => {
+  it("puts each status on the library page that lists it", () => {
+    expect(gameCardPage(null)).toBeNull();
+    expect(gameCardPage({ status: "want_to_play", unreleased: true })).toBe(
+      "coming-soon",
+    );
+    expect(gameCardPage({ status: "want_to_play", unreleased: false })).toBe(
+      "watchlist",
+    );
+    expect(gameCardPage({ status: "playing", rating: null })).toBe("upcoming");
+    expect(gameCardPage({ status: "finished", rating: 8 })).toBe("watched");
   });
 });

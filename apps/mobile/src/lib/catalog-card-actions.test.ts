@@ -1,14 +1,18 @@
 import { CARD_STATE_CHUNK, cardStateChunks } from "./card-states";
 import {
-  gameCardMarks,
+  type CardPlace,
+  gameCardFace,
   gameCardMenu,
-  movieCardMarks,
+  movieCardFace,
   movieCardMenu,
-  showCardMarks,
+  showCardFace,
   showCardMenu,
 } from "./catalog-card-actions";
 
 const TODAY = "2026-11-24";
+
+/** The face of a placed card, or null for a card on no page. */
+const faceOf = (place: CardPlace | null) => place?.face ?? null;
 const RELEASED = "2026-01-10";
 const UNRELEASED = "2027-03-01";
 const EMPTY_MOVIE = { planned: false, watchedAt: null, rating: null };
@@ -73,50 +77,71 @@ describe("movie card menu", () => {
     expect(movieCardMenu(EMPTY_MOVIE, TODAY, TODAY)[1]?.disabled).toBe(false);
   });
 
-  it("marks a planned movie, and a watched one with its score", () => {
-    expect(
-      movieCardMarks({ ...EMPTY_MOVIE, planned: true }, RELEASED, TODAY),
-    ).toEqual({
-      bookmark: true,
-      watched: false,
-      score: null,
-      community: true,
-      pill: null,
-      words: ["Planned"],
-    });
-    expect(
-      movieCardMarks(
-        { planned: false, watchedAt: WATCHED, rating: 8 },
-        RELEASED,
-        TODAY,
-      ),
-    ).toEqual({
-      bookmark: false,
-      watched: true,
-      score: 8,
-      community: true,
-      pill: null,
-      words: ["Watched", "Your score 8"],
-    });
-    expect(movieCardMarks(EMPTY_MOVIE, RELEASED, TODAY).words).toEqual([]);
+  const movie = (releaseDate: string | null) => ({
+    communityRating: 7.4,
+    releaseDate,
   });
 
-  it("marks an Upcoming planned movie as the web does: release pill, no TMDB badge", () => {
-    const upcoming = movieCardMarks(
-      { ...EMPTY_MOVIE, planned: true },
-      UNRELEASED,
-      TODAY,
-    );
-    expect(upcoming).toMatchObject({ bookmark: true, community: false });
-    expect(upcoming.pill?.text).toBe("01.03.2027");
+  /** covers: prompts/mobile-card-parity.md, decisions 4 and 5 */
+  it("draws a movie's library page face: TMDB on Watchlist, the score on Watched", () => {
     expect(
-      movieCardMarks({ ...EMPTY_MOVIE, planned: true }, null, TODAY).pill?.text,
-    ).toBe("Date TBA");
-    // A movie with no state sits on no page, so the catalog card is unchanged.
-    expect(movieCardMarks(EMPTY_MOVIE, UNRELEASED, TODAY)).toMatchObject({
-      community: true,
+      faceOf(
+        movieCardFace(
+          { ...EMPTY_MOVIE, planned: true },
+          movie(RELEASED),
+          TODAY,
+        ),
+      ),
+    ).toEqual({
+      badge: { tone: "community", text: "7.4", label: "TMDB rating 7.4" },
       pill: null,
     });
+    expect(
+      faceOf(
+        movieCardFace(
+          { planned: false, watchedAt: WATCHED, rating: 8 },
+          movie(RELEASED),
+          TODAY,
+        ),
+      ),
+    ).toEqual({
+      badge: { tone: "personal", text: "8", label: "Your score 8" },
+      pill: null,
+    });
+    // Watched with no score: TMDB's rating, as on the Watched page.
+    expect(
+      faceOf(
+        movieCardFace(
+          { ...EMPTY_MOVIE, watchedAt: WATCHED },
+          movie(RELEASED),
+          TODAY,
+        ),
+      ),
+    ).toEqual({
+      badge: { tone: "community", text: "7.4", label: "TMDB rating 7.4" },
+      pill: null,
+    });
+    // No state: on no page, so the card stays the catalog card.
+    expect(
+      faceOf(movieCardFace(EMPTY_MOVIE, movie(RELEASED), TODAY)),
+    ).toBeNull();
+  });
+
+  it("draws a Coming soon movie with the release pill and no badge", () => {
+    const upcoming = faceOf(
+      movieCardFace(
+        { ...EMPTY_MOVIE, planned: true },
+        movie(UNRELEASED),
+        TODAY,
+      ),
+    );
+    expect(upcoming?.badge).toBeNull();
+    expect(upcoming?.pill?.text).toBe("01.03.2027");
+    expect(
+      faceOf(
+        movieCardFace({ ...EMPTY_MOVIE, planned: true }, movie(null), TODAY),
+      )?.pill?.text,
+    ).toBe("Date TBA");
   });
 });
 
@@ -126,6 +151,7 @@ describe("show card menu", () => {
     progress: null,
     seasonRatings: [],
     showRating: 7.5,
+    place: null,
   };
 
   it("offers Track, then Stop tracking", () => {
@@ -145,16 +171,70 @@ describe("show card menu", () => {
     });
   });
 
-  it("marks a tracked show with the bookmark only, never a rating", () => {
-    expect(showCardMarks({ ...show, tracked: true })).toEqual({
-      bookmark: true,
-      watched: false,
-      score: null,
-      community: true,
+  it("draws the face of the page the server placed the show on", () => {
+    expect(
+      faceOf(
+        showCardFace(
+          {
+            ...show,
+            tracked: true,
+            place: { page: "watched", label: "finished" },
+          },
+          8.4,
+        ),
+      ),
+    ).toEqual({
+      badge: {
+        tone: "personal",
+        text: "7.5",
+        label: "Your show rating 7.5",
+      },
       pill: null,
-      words: ["Tracking"],
     });
-    expect(showCardMarks(show).bookmark).toBe(false);
+    const upNext = faceOf(
+      showCardFace(
+        {
+          ...show,
+          tracked: true,
+          place: { page: "watchlist", next: { season: 2, episode: 3 } },
+        },
+        8.4,
+      ),
+    );
+    // Up next carries both: the next episode and the user's show rating.
+    expect(upNext?.badge).toMatchObject({ tone: "personal", text: "7.5" });
+    expect(upNext?.pill).toMatchObject({ nextEpisode: true, isDate: false });
+    const upcoming = faceOf(
+      showCardFace(
+        {
+          ...show,
+          tracked: true,
+          place: { page: "upcoming", airDate: null, next: null },
+        },
+        8.4,
+      ),
+    );
+    expect(upcoming).toMatchObject({
+      badge: { text: "7.5" },
+      pill: { text: "Date TBA" },
+    });
+    // No rated season: TMDB's rating in amber, never a zero (AGENTS.md
+    // section 9).
+    expect(
+      faceOf(
+        showCardFace(
+          {
+            ...show,
+            showRating: null,
+            tracked: true,
+            place: { page: "watchlist", next: { season: 1, episode: 1 } },
+          },
+          8.4,
+        ),
+      )?.badge,
+    ).toEqual({ tone: "community", text: "8.4", label: "TMDB rating 8.4" });
+    // Not placed (untracked, or its catalog read failed): the catalog card.
+    expect(faceOf(showCardFace(show, 8.4))).toBeNull();
   });
 });
 
@@ -189,40 +269,57 @@ describe("game card menu", () => {
     }
   });
 
-  it("marks Want to play with the bookmark and a started game with its pill and score", () => {
-    expect(
-      gameCardMarks({ status: "want_to_play", rating: null }, RELEASED, TODAY),
-    ).toEqual({
-      bookmark: true,
-      watched: false,
-      score: null,
-      community: true,
-      pill: null,
-      words: ["Want to play"],
-    });
-    expect(
-      gameCardMarks({ status: "finished", rating: 9 }, RELEASED, TODAY),
-    ).toEqual({
-      bookmark: false,
-      watched: false,
-      score: 9,
-      community: true,
-      pill: { text: "Finished", label: "Finished", isDate: false },
-      words: ["Your score 9"],
-    });
-    expect(
-      gameCardMarks({ status: "playing", rating: null }, RELEASED, TODAY).score,
-    ).toBe(null);
+  const game = (releaseDate: string | null) => ({
+    communityRating: 81,
+    releaseDate,
   });
 
-  it("adds the release pill to an unreleased Want to play game, as the web does", () => {
+  it("draws a game's library page face", () => {
+    const igdb = {
+      tone: "community",
+      text: "81.0",
+      label: "IGDB community rating 81.0",
+    };
     expect(
-      gameCardMarks({ status: "want_to_play", rating: null }, UNRELEASED, TODAY)
-        .pill?.text,
-    ).toBe("01.03.2027");
+      faceOf(
+        gameCardFace(
+          { status: "want_to_play", rating: null },
+          game(RELEASED),
+          TODAY,
+        ),
+      ),
+    ).toEqual({ badge: igdb, pill: null });
+    const comingSoon = faceOf(
+      gameCardFace(
+        { status: "want_to_play", rating: null },
+        game(UNRELEASED),
+        TODAY,
+      ),
+    );
+    expect(comingSoon?.badge).toEqual(igdb);
+    expect(comingSoon?.pill?.text).toBe("01.03.2027");
     expect(
-      gameCardMarks({ status: null, rating: null }, UNRELEASED, TODAY).pill,
-    ).toBe(null);
+      faceOf(
+        gameCardFace({ status: "finished", rating: 9 }, game(RELEASED), TODAY),
+      ),
+    ).toEqual({
+      badge: { tone: "personal", text: "9", label: "Your score 9" },
+      pill: null,
+    });
+    expect(
+      faceOf(
+        gameCardFace(
+          { status: "playing", rating: null },
+          game(RELEASED),
+          TODAY,
+        ),
+      )?.badge,
+    ).toEqual(igdb);
+    expect(
+      faceOf(
+        gameCardFace({ status: null, rating: null }, game(UNRELEASED), TODAY),
+      ),
+    ).toBeNull();
   });
 });
 
@@ -244,23 +341,4 @@ describe("card state chunks (R6)", () => {
     expect(chunks[1]).toEqual(second);
     expect(cardStateChunks([])).toEqual([]);
   });
-});
-
-/**
- * The pill beside a Watched mark has no room for a date with its year, so the
- * two must never meet (prompts/mobile-date-pill-visible.md).
- */
-test("no movie card has both a date pill and the Watched mark", () => {
-  for (const releaseDate of [RELEASED, TODAY, UNRELEASED, null]) {
-    for (const planned of [true, false]) {
-      for (const watchedAt of [WATCHED, null]) {
-        const marks = movieCardMarks(
-          { planned, watchedAt, rating: null },
-          releaseDate,
-          TODAY,
-        );
-        expect(marks.watched && marks.pill !== null).toBe(false);
-      }
-    }
-  }
 });

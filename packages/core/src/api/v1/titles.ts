@@ -98,6 +98,32 @@ const v1ShowProgressSchema = z
   ])
   .nullable();
 
+const episodePlaceSchema = z.object({
+  season: z.number().int().min(1),
+  episode: z.number().int().min(1),
+});
+
+/**
+ * Where a show sits and what its card says there, as core's `classifyShow`
+ * places it, shared by `/me/library` and `/me/titles` so a catalog card and
+ * a library card read one shape (prompts/mobile-card-parity.md, decision
+ * 6; AGENTS.md section 9, placement is worked out per request): Up next
+ * offers the next aired episode, Upcoming its air date (null for Date TBA),
+ * Watched its Finished or Caught up label.
+ */
+export const showPlaceSchema = z.discriminatedUnion("page", [
+  z.object({ page: z.literal("watchlist"), next: episodePlaceSchema }),
+  z.object({
+    page: z.literal("upcoming"),
+    airDate: z.string().nullable(),
+    next: episodePlaceSchema.nullable(),
+  }),
+  z.object({
+    page: z.literal("watched"),
+    label: z.enum(["finished", "caught_up"]),
+  }),
+]);
+
 /**
  * One show's state: tracking, progress, and the calculated ratings at full
  * precision (the app rounds to one decimal for display and shows "Not
@@ -115,7 +141,16 @@ export const v1ShowTitleStateSchema = z.object({
     }),
   ),
   showRating: z.number().nullable(),
+  /**
+   * The library page the show sits on, for a tracked show whose catalog read
+   * succeeded; null otherwise, so the app never invents a page (AGENTS.md
+   * section 9). Added after the first build: an old build strips it, and a
+   * new build reading an older server gets null, so neither side breaks.
+   */
+  place: showPlaceSchema.nullable().default(null),
 });
+
+export type V1ShowPlace = z.infer<typeof showPlaceSchema>;
 
 export type V1ShowTitleState = z.infer<typeof v1ShowTitleStateSchema>;
 

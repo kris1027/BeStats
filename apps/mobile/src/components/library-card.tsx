@@ -6,11 +6,10 @@ import type { Href } from "expo-router";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 
-import { CalendarIcon, NextEpisodeIcon } from "@/components/icons";
 import { Text } from "@/components/text";
 import { catalogKeys, fetchSeason, findEpisode } from "@/lib/catalog";
 import type { CardAction } from "@/lib/library-actions";
-import { type CardBadge, libraryCardView } from "@/lib/library-card";
+import { libraryCardView } from "@/lib/library-card";
 import { CARD_FONT_SCALE_CAP } from "@/theme/font-scale";
 
 import { CARD_ACTION_SIZE, CardActionButton } from "./card-action-button";
@@ -20,9 +19,9 @@ import {
   useMovieCardMenu,
   useShowCardMenu,
 } from "./card-menus";
+import { CARD_INSET, CardOverlay } from "./card-overlay";
 import { PlateSolid } from "./glass/plate";
-import { GlassPill, RatingStar } from "./glass-pill";
-import { CARD_INSET, PosterFrame } from "./poster-card";
+import { PosterFrame } from "./poster-card";
 
 /** A card's quick action, wired by the library screen. */
 export type CardActionSlot = {
@@ -30,25 +29,6 @@ export type CardActionSlot = {
   disabled: boolean;
   onPress: () => void;
 };
-
-/**
- * The badge over the poster's top left corner as the web's pill: the user's
- * own score on the cyan score plate, a community rating in amber, never the
- * same tone (AGENTS.md section 9).
- */
-function Badge({ badge }: { badge: CardBadge }) {
-  const personal = badge.tone === "personal";
-  return (
-    <View style={{ position: "absolute", top: CARD_INSET, left: CARD_INSET }}>
-      <GlassPill
-        tone={personal ? "score" : "neutral"}
-        icon={<RatingStar tone={personal ? "personal" : "community"} />}
-      >
-        {badge.text}
-      </GlassPill>
-    </View>
-  );
-}
 
 /** A grey line under a card's name, capped as the poster's width asks. */
 function CardLine({
@@ -178,7 +158,9 @@ export function LibraryCard({
 }) {
   const view = libraryCardView(entry, page);
   const isTitle = view.kind === "title";
-  const fillsWidth = entry.type === "tv" && !quick;
+  // With no button beside it, any pill spans the poster with its text
+  // centred (owner's choice, 2026-12-03; show cards since 2026-11-30).
+  const fillsWidth = !quick;
   const episodeName = useNextEpisodeName(
     entry.id,
     isTitle ? view.next : undefined,
@@ -197,40 +179,13 @@ export function LibraryCard({
         recyclingKey={`${entry.type}:${entry.id}`}
         name={view.name}
       >
-        {isTitle && view.badge ? <Badge badge={view.badge} /> : null}
-        {isTitle && view.pill ? (
-          <View
-            style={{
-              position: "absolute",
-              bottom: CARD_INSET,
-              left: CARD_INSET,
-              // A show's pill spans the poster: its cards carry no button
-              // (owner's choice, 2026-11-30).
-              ...(fillsWidth
-                ? { right: CARD_INSET }
-                : {
-                    maxWidth: quick
-                      ? width - CARD_INSET * 3 - CARD_ACTION_SIZE
-                      : width - CARD_INSET * 2,
-                  }),
-            }}
-          >
-            <GlassPill
-              // The icon key's marks: the TV for the next episode, the
-              // calendar for a date, as the web's pills lead with them.
-              icon={
-                view.pill.nextEpisode ? (
-                  <NextEpisodeIcon />
-                ) : view.pill.isDate ? (
-                  <CalendarIcon />
-                ) : null
-              }
-              fitDate={view.pill.isDate}
-              fill={fillsWidth}
-            >
-              {view.pill.text}
-            </GlassPill>
-          </View>
+        {isTitle ? (
+          <CardOverlay
+            face={view}
+            width={width}
+            fill={fillsWidth}
+            reserveRight={quick ? CARD_INSET + CARD_ACTION_SIZE : 0}
+          />
         ) : null}
       </PosterFrame>
       {isTitle ? (

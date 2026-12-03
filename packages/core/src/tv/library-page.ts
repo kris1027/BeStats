@@ -62,6 +62,29 @@ export function episodeKey(season: number, episode: number): EpisodeKey {
 }
 
 /**
+ * The watched set `classifyShow` reads: the watched regular episodes as
+ * `episodeKey`s. Specials never count toward placement (AGENTS.md section
+ * 7), so a season 0 row or one with no watch mark is left out here, whatever
+ * the caller's query already filtered. The library tabs and `/me/titles`
+ * both build their set through it, so the two place a show alike.
+ */
+export function watchedRegularKeys(
+  episodes: Iterable<{
+    seasonNumber: number;
+    episodeNumber: number;
+    watched: boolean;
+  }>,
+): Set<EpisodeKey> {
+  const keys = new Set<EpisodeKey>();
+  for (const episode of episodes) {
+    if (episode.watched && episode.seasonNumber >= 1) {
+      keys.add(episodeKey(episode.seasonNumber, episode.episodeNumber));
+    }
+  }
+  return keys;
+}
+
+/**
  * Reads an `episodeKey` back. Kept beside it so the key format has one
  * owner; only regular places ever become keys.
  */

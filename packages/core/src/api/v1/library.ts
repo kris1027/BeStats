@@ -3,6 +3,7 @@ import { z } from "zod";
 import { LIBRARY_PATHS, type LibraryPath } from "../../catalog/library-list";
 import { V1_PAGE_SIZE, v1CatalogTypeSchema, v1PageQuerySchema } from "./browse";
 import {
+  showPlaceSchema,
   v1GameTitleStateSchema,
   v1MovieTitleStateSchema,
   v1ShowTitleStateSchema,
@@ -30,29 +31,6 @@ export const v1LibraryQuerySchema = z.object({
 
 /** A title the catalog no longer has: the web's "No longer on TMDB" card. */
 const missingCardSchema = z.object({ kind: z.literal("missing") });
-
-const episodePlaceSchema = z.object({
-  season: z.number().int().min(1),
-  episode: z.number().int().min(1),
-});
-
-/**
- * Where a show sits and what its card says there, as core's `classifyShow`
- * places it: Up next offers the next aired episode, Upcoming its air date
- * (null for Date TBA), Watched its Finished or Caught up label.
- */
-const showPlaceSchema = z.discriminatedUnion("page", [
-  z.object({ page: z.literal("watchlist"), next: episodePlaceSchema }),
-  z.object({
-    page: z.literal("upcoming"),
-    airDate: z.string().nullable(),
-    next: episodePlaceSchema.nullable(),
-  }),
-  z.object({
-    page: z.literal("watched"),
-    label: z.enum(["finished", "caught_up"]),
-  }),
-]);
 
 /** What a show card shows; `tmdbRating` is TMDB's, never the user's. */
 const showCardSchema = z.object({

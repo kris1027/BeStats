@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
-import { PlannedIcon, WatchedIcon, XIcon } from "@/components/icons";
+import { PlanIcon, PlannedIcon, WatchedIcon, XIcon } from "@/components/icons";
 import type { CardActionLook } from "@/lib/library-actions";
 import { PILL_RADIUS } from "@/theme/pill";
 import { tokenColor } from "@/theme/token-vars";
@@ -11,13 +11,16 @@ import { GlassPlate } from "./glass/plate";
 /** The smallest tap area a control gets (AGENTS.md section 3). */
 const MIN_TOUCH_TARGET = 44;
 
-/** Drawn size; `hitSlop` stretches the tap area to 44 points (section 3). */
-export const CARD_ACTION_SIZE = 36;
+/**
+ * Drawn size, kept small so the button never crowds the poster (owner's
+ * choice, 2026-12-03); `hitSlop` stretches the tap area to 44 points
+ * (section 3).
+ */
+export const CARD_ACTION_SIZE = 22;
 const HIT_SLOP = (MIN_TOUCH_TARGET - CARD_ACTION_SIZE) / 2;
 
-/** Icon sizes that keep the web's icon to plate ratio on each size. */
-const ACTION_ICON_SIZE = 18;
-const MARK_ICON_SIZE = 16;
+/** The icon size that keeps the web's icon to plate ratio. */
+const ACTION_ICON_SIZE = 11;
 
 /**
  * Icon and sheen per look, the web's tracking marks in place of text glyphs
@@ -31,6 +34,7 @@ const LOOKS: Record<
   CardActionLook,
   { icon: (size: number) => ReactNode; sheen: "glass" | "selected" }
 > = {
+  plan: { icon: (size) => <PlanIcon size={size} />, sheen: "glass" },
   planned: { icon: (size) => <PlannedIcon size={size} />, sheen: "glass" },
   watched: {
     icon: (size) => <WatchedIcon filled size={size} />,
@@ -95,36 +99,5 @@ export function CardActionButton({
         </View>
       </GlassPlate>
     </Pressable>
-  );
-}
-
-/** A card mark's drawn size: smaller than a button, since it is not one. */
-export const CARD_MARK_SIZE = 28;
-
-/**
- * A catalog card's own state drawn as the library button's look, but not
- * pressable (prompts/mobile-look-card-actions.md, decision 9): the card's
- * actions live in its long press menu, so the card keeps one tap target of
- * 44 points or more rather than small buttons to miss (AGENTS.md section 3).
- * It is hidden from screen readers, which hear the state in the card's label.
- */
-export function CardMark({ look }: { look: CardActionLook }) {
-  const style = LOOKS[look];
-  return (
-    <View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      pointerEvents="none"
-      style={{ width: CARD_MARK_SIZE, height: CARD_MARK_SIZE }}
-    >
-      <GlassPlate
-        sheen={style.sheen}
-        shadow
-        radius={PILL_RADIUS}
-        className="flex-1 items-center justify-center"
-      >
-        {style.icon(MARK_ICON_SIZE)}
-      </GlassPlate>
-    </View>
   );
 }

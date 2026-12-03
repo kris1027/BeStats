@@ -92,6 +92,18 @@ function readyCard(name: RegExp) {
   });
 }
 
+/**
+ * The card once its menu offers exactly `actions`: a planned movie or a
+ * listed game shows the same face as before, so its menu says what changed.
+ */
+function actionsOf(name: RegExp, actions: { name: string; label: string }[]) {
+  return waitFor(() => {
+    const found = screen.getByRole("link", { name });
+    expect(found.props.accessibilityActions).toEqual(actions);
+    return found;
+  });
+}
+
 function act11y(element: ReturnType<typeof screen.getByRole>, name: string) {
   fireEvent(element, "accessibilityAction", {
     nativeEvent: { actionName: name },
@@ -110,10 +122,10 @@ test("reads every card's state in one request and shows the marks", async () => 
   }));
   await openGrid("movie", MOVIES);
 
-  expect(await card(/^The Matrix, 1999, TMDB 8\.2, Planned$/)).toBeTruthy();
-  expect(
-    await card(/^The Matrix Reloaded, 1999, TMDB 8\.2, Watched, Your score 8$/),
-  ).toBeTruthy();
+  // Each card shows its library page's face (prompts/mobile-card-parity.md):
+  // a planned movie the TMDB rating, a watched one the user's score.
+  expect(await card(/^The Matrix, 1999, TMDB rating 8\.2$/)).toBeTruthy();
+  expect(await card(/^The Matrix Reloaded, 1999, Your score 8$/)).toBeTruthy();
   expect(screen.getByText("8")).toBeOnTheScreen();
   expect(mockApi.callsTo("GET", MOVIES_PATH)).toHaveLength(1);
   expect(
@@ -136,14 +148,17 @@ test("offers the menu's actions to screen readers, and Plan writes at once", asy
   });
   await openGrid("movie", MOVIES);
 
-  const matrix = await readyCard(/^The Matrix, 1999, TMDB 8\.2$/);
+  const matrix = await readyCard(/^The Matrix, 1999, TMDB rating 8\.2$/);
   expect(matrix.props.accessibilityActions).toEqual([
     { name: "plan", label: "Plan" },
     { name: "watched", label: "Mark watched" },
   ]);
   await act(async () => act11y(matrix, "plan"));
 
-  expect(await card(/^The Matrix, 1999, TMDB 8\.2, Planned$/)).toBeTruthy();
+  await actionsOf(/^The Matrix, /, [
+    { name: "plan", label: "Remove from plan" },
+    { name: "watched", label: "Mark watched" },
+  ]);
   expect(
     mockApi.callsTo("PUT", "/api/v1/me/movies/603/watchlist")[0]?.body,
   ).toEqual({ planned: true });
@@ -173,12 +188,12 @@ test("removing a watch mark offers Undo, which brings mark and score back", asyn
   const user = userEvent.setup();
   await openGrid("movie", MOVIES);
 
-  const matrix = await card(/^The Matrix, .*Watched/);
+  const matrix = await card(/^The Matrix, 1999, Your score 8$/);
   await act(async () => act11y(matrix, "watched"));
   expect(
     await screen.findByText(MOVIE_CLEARED_MESSAGES.unwatched),
   ).toBeOnTheScreen();
-  expect(await card(/^The Matrix, 1999, TMDB 8\.2$/)).toBeTruthy();
+  expect(await card(/^The Matrix, 1999, TMDB rating 8\.2$/)).toBeTruthy();
 
   await user.press(screen.getByRole("button", { name: "Undo" }));
   expect(
@@ -191,7 +206,7 @@ test("removing a watch mark offers Undo, which brings mark and score back", asyn
       rating: 8,
     },
   });
-  expect(await card(/^The Matrix, .*Watched, Your score 8$/)).toBeTruthy();
+  expect(await card(/^The Matrix, 1999, Your score 8$/)).toBeTruthy();
 });
 
 test("a refused write puts the card back and says why", async () => {
@@ -208,12 +223,12 @@ test("a refused write puts the card back and says why", async () => {
   await openGrid("movie", MOVIES);
 
   await act(async () =>
-    act11y(await readyCard(/^The Matrix, 1999, TMDB 8\.2$/), "plan"),
+    act11y(await readyCard(/^The Matrix, 1999, TMDB rating 8\.2$/), "plan"),
   );
   expect(
     await screen.findByText(TRACKING_MESSAGES.write_failed),
   ).toBeOnTheScreen();
-  expect(await card(/^The Matrix, 1999, TMDB 8\.2$/)).toBeTruthy();
+  expect(await card(/^The Matrix, 1999, TMDB rating 8\.2$/)).toBeTruthy();
 });
 
 test("Stop tracking a show keeps its history and offers Undo", async () => {
@@ -221,7 +236,8 @@ test("Stop tracking a show keeps its history and offers Undo", async () => {
     tracked: true,
     progress: null,
     seasonRatings: [],
-    showRating: null,
+    showRating: 7.5,
+    place: { page: "watched", label: "finished" },
   };
   mockApi.on("GET", "/api/v1/me/titles?ids=tv:1399", () => ({
     "tv:1399": show,
@@ -232,7 +248,7 @@ test("Stop tracking a show keeps its history and offers Undo", async () => {
   }));
   await openGrid("tv", [item(1399, "Game of Thrones")]);
 
-  const got = await card(/^Game of Thrones, .*Tracking$/);
+  const got = await card(/^Game of Thrones, 1999, Your show rating 7\.5$/);
   expect(got.props.accessibilityActions).toEqual([
     { name: "tracking", label: "Stop tracking" },
   ]);
@@ -252,7 +268,7 @@ test("an Upcoming planned movie shows its release date and no TMDB badge, as the
     { ...item(900, "Dune: Part Three"), releaseDate: "2099-12-18" },
   ]);
 
-  const dune = await card(/^Dune: Part Three, 1999, Releases .*, Planned$/);
+  const dune = await card(/^Dune: Part Three, 1999, Releases [^,]*, \d{4}$/);
   expect(dune.props.accessibilityLabel).not.toMatch(/TMDB/);
   expect(screen.queryByText("TMDB")).toBeNull();
 });
@@ -290,7 +306,9 @@ test("Want to play and Remove on a game card; Remove offers Undo", async () => {
   const user = userEvent.setup();
   await openGrid("game", [item(1942, "The Witcher 3")]);
 
-  const witcher = await readyCard(/^The Witcher 3, 1999, IGDB 8\.2$/);
+  const witcher = await readyCard(
+    /^The Witcher 3, 1999, IGDB community rating 8\.2$/,
+  );
   expect(witcher.props.accessibilityActions).toEqual([
     { name: "status", label: "Want to play" },
   ]);
@@ -299,15 +317,14 @@ test("Want to play and Remove on a game card; Remove offers Undo", async () => {
     status: "want_to_play",
   });
 
-  const wanted = await card(/^The Witcher 3, .*Want to play$/);
-  await waitFor(() =>
-    expect(wanted.props.accessibilityActions).toEqual([
-      { name: "status", label: "Remove from your games" },
-    ]),
-  );
+  const wanted = await actionsOf(/^The Witcher 3, /, [
+    { name: "status", label: "Remove from your games" },
+  ]);
   await act(async () => act11y(wanted, "status"));
   expect(await screen.findByText(GAME_UNDO_MESSAGES.removed)).toBeOnTheScreen();
-  expect(await card(/^The Witcher 3, 1999, IGDB 8\.2$/)).toBeTruthy();
+  await actionsOf(/^The Witcher 3, 1999, IGDB community rating 8\.2$/, [
+    { name: "status", label: "Want to play" },
+  ]);
 
   await user.press(screen.getByRole("button", { name: "Undo" }));
   expect(
@@ -320,7 +337,9 @@ test("Want to play and Remove on a game card; Remove offers Undo", async () => {
       removedAt: "2026-02-01T00:00:00+00:00",
     },
   });
-  expect(await card(/^The Witcher 3, .*Want to play$/)).toBeTruthy();
+  await actionsOf(/^The Witcher 3, /, [
+    { name: "status", label: "Remove from your games" },
+  ]);
 });
 
 test("on Android a long press opens Material's menu with the enabled actions", async () => {
@@ -336,7 +355,7 @@ test("on Android a long press opens Material's menu with the enabled actions", a
 
   expect(screen.queryAllByRole("menuitem")).toEqual([]);
   await fireEvent(
-    await readyCard(/^The Matrix, 1999, TMDB 8\.2$/),
+    await readyCard(/^The Matrix, 1999, TMDB rating 8\.2$/),
     "longPress",
   );
   const items = screen.getAllByRole("menuitem");
@@ -353,7 +372,7 @@ test("signed out, cards read nothing and carry no actions", async () => {
   mockSession = null;
   await openGrid("movie", MOVIES);
 
-  const matrix = await card(/^The Matrix, 1999, TMDB 8\.2$/);
+  const matrix = await card(/^The Matrix, 1999, TMDB rating 8\.2$/);
   expect(matrix.props.accessibilityActions).toEqual([]);
   await waitFor(() => expect(mockApi.calls).toEqual([]));
 });
@@ -367,6 +386,135 @@ test("a failed state read leaves the plain catalog cards", async () => {
   await waitFor(() =>
     expect(mockApi.callsTo("GET", MOVIES_PATH)).toHaveLength(1),
   );
-  const matrix = await card(/^The Matrix, 1999, TMDB 8\.2$/);
+  const matrix = await card(/^The Matrix, 1999, TMDB rating 8\.2$/);
   expect(matrix.props.accessibilityActions).toEqual([]);
+});
+
+/** covers: prompts/mobile-card-parity.md, decision 9 */
+test("signed in, a card holds back its badge until its state arrives", async () => {
+  let answer: (value: unknown) => void = () => {};
+  mockApi.on(
+    "GET",
+    MOVIES_PATH,
+    () =>
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+  );
+  await openGrid("movie", MOVIES);
+
+  expect(await card(/^The Matrix, 1999$/)).toBeTruthy();
+  expect(screen.queryByText("8.2")).toBeNull();
+
+  await act(async () =>
+    answer({
+      "movie:603": { planned: false, watchedAt: WATCHED_AT, rating: 9 },
+      "movie:604": { planned: false, watchedAt: null, rating: null },
+    }),
+  );
+  expect(await card(/^The Matrix, 1999, Your score 9$/)).toBeTruthy();
+  expect(
+    await card(/^The Matrix Reloaded, 1999, TMDB rating 8\.2$/),
+  ).toBeTruthy();
+});
+
+/** covers: prompts/mobile-card-parity.md, follow-up (the library's buttons) */
+test("a placed card carries its library button, which runs the menu's write", async () => {
+  let planned = true;
+  mockApi.on("GET", MOVIES_PATH, () => ({
+    "movie:603": { planned, watchedAt: null, rating: null },
+    "movie:604": { planned: false, watchedAt: WATCHED_AT, rating: 8 },
+  }));
+  mockApi.on("GET", "/api/v1/me/titles?ids=movie:603", () => ({
+    "movie:603": { planned, watchedAt: null, rating: null },
+  }));
+  mockApi.on("PUT", "/api/v1/me/movies/603/watchlist", () => {
+    planned = false;
+    return { ok: true };
+  });
+  const user = userEvent.setup();
+  await openGrid("movie", MOVIES);
+
+  expect(
+    await screen.findByRole("button", {
+      name: "Unmark The Matrix Reloaded as watched",
+    }),
+  ).toBeOnTheScreen();
+  await user.press(
+    await screen.findByRole("button", {
+      name: "Remove The Matrix from Watchlist",
+    }),
+  );
+  expect(
+    mockApi.callsTo("PUT", "/api/v1/me/movies/603/watchlist")[0]?.body,
+  ).toEqual({ planned: false });
+  await waitFor(() =>
+    expect(
+      screen.queryByRole("button", {
+        name: "Remove The Matrix from Watchlist",
+      }),
+    ).toBeNull(),
+  );
+});
+
+/** covers: prompts/mobile-card-parity.md, follow-up (the add buttons) */
+test("a released title on no page carries an add button; an unreleased one none", async () => {
+  mockApi.on("GET", MOVIES_PATH, () => ({
+    "movie:603": { planned: false, watchedAt: null, rating: null },
+    "movie:604": { planned: false, watchedAt: null, rating: null },
+  }));
+  mockApi.on("GET", "/api/v1/me/titles?ids=movie:603", () => ({
+    "movie:603": { planned: true, watchedAt: null, rating: null },
+  }));
+  mockApi.on("PUT", "/api/v1/me/movies/603/watchlist", () => ({ ok: true }));
+  const user = userEvent.setup();
+  await openGrid("movie", [
+    MOVIES[0] as V1CatalogItem,
+    { ...MOVIES[1], releaseDate: "2099-01-01" } as V1CatalogItem,
+  ]);
+
+  await user.press(
+    await screen.findByRole("button", { name: "Plan The Matrix" }),
+  );
+  expect(
+    mockApi.callsTo("PUT", "/api/v1/me/movies/603/watchlist")[0]?.body,
+  ).toEqual({ planned: true });
+  expect(
+    screen.queryByRole("button", { name: "Plan The Matrix Reloaded" }),
+  ).toBeNull();
+  expect(
+    await screen.findByRole("button", {
+      name: "Remove The Matrix from Watchlist",
+    }),
+  ).toBeOnTheScreen();
+});
+
+test("a tracked show the catalog could not place gets no Track button", async () => {
+  mockApi.on("GET", "/api/v1/me/titles?ids=tv:1399,tv:1400", () => ({
+    "tv:1399": {
+      tracked: true,
+      progress: null,
+      seasonRatings: [],
+      showRating: null,
+      place: null,
+    },
+    "tv:1400": {
+      tracked: false,
+      progress: null,
+      seasonRatings: [],
+      showRating: null,
+      place: null,
+    },
+  }));
+  await openGrid("tv", [
+    item(1399, "Game of Thrones"),
+    item(1400, "House of the Dragon"),
+  ]);
+
+  expect(
+    await screen.findByRole("button", { name: "Track House of the Dragon" }),
+  ).toBeOnTheScreen();
+  expect(
+    screen.queryByRole("button", { name: "Track Game of Thrones" }),
+  ).toBeNull();
 });

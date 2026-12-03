@@ -12,8 +12,10 @@ import {
   PlanIcon,
   PlannedIcon,
   WatchedIcon,
+  XIcon,
 } from "@/components/icons";
 import { Text } from "@/components/text";
+import { tokenColor } from "@/theme/token-vars";
 
 /** The size the key draws every mark at, the web key's `size-4`. */
 const SIZE = 16;
@@ -31,6 +33,14 @@ const ICONS: Record<IconKeyMark, ReactNode> = {
   watched: <WatchedIcon filled size={SIZE} />,
   nextEpisode: <NextEpisodeIcon size={SIZE} />,
   releaseDate: <CalendarIcon size={SIZE} />,
+  // The card button's X, as `CardActionButton` draws it.
+  remove: (
+    <XIcon
+      size={SIZE}
+      color={tokenColor("color-foreground")}
+      strokeWidth={2.5}
+    />
+  ),
 };
 
 /**

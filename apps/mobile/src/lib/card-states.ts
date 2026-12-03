@@ -67,9 +67,10 @@ export function useStableIds(ids: readonly number[]): readonly number[] {
  * title's own key (`trackingKeys.title`), the key the title screens and the
  * card writes use, so a card and its title screen always agree.
  *
- * Returns whether one card's state is known. Signed out, loading or after a
- * failed read it is not, and the card stays the plain catalog card with no
- * menu (decision 6): a missing status on twenty cards is quieter than an
+ * Returns one card's `CardStatus`. Signed out or after a failed read the
+ * card is `plain`, the catalog card with no menu (decision 6); while its
+ * batch is out it is `pending`, so a card can hold back a badge its state
+ * may replace (prompts/mobile-card-parity.md, decision 9): a missing status on twenty cards is quieter than an
  * error, as on the web, and the catalog never waits on the session
  * (AGENTS.md section 7, the catalog is public). Only a title the answer
  * carried counts as known, so a card never falls back to reading its title
@@ -81,7 +82,7 @@ export function useStableIds(ids: readonly number[]): readonly number[] {
 export function useCardStates(
   type: TitleType,
   ids: readonly number[],
-): (id: number) => boolean {
+): (id: number) => CardStatus {
   const { session } = useSession();
   const queries = useQueryClient();
   const stableIds = useStableIds(ids);
@@ -112,11 +113,26 @@ export function useCardStates(
   });
 
   const known = new Set<number>();
-  for (const result of results) {
+  const pending = new Set<number>();
+  results.forEach((result, index) => {
     if (result.isSuccess) for (const id of result.data) known.add(id);
-  }
-  return (id) => session !== null && known.has(id);
+    else if (result.isPending) for (const id of chunks[index]) pending.add(id);
+  });
+  return (id) =>
+    session === null
+      ? "plain"
+      : known.has(id)
+        ? "known"
+        : pending.has(id)
+          ? "pending"
+          : "plain";
 }
+
+/**
+ * Where a card stands with the user's state: `known` once its batch carried
+ * it, `pending` while that batch is out (signed in), `plain` otherwise.
+ */
+export type CardStatus = "plain" | "pending" | "known";
 
 /**
  * One card's state, read from the title's own key that `useCardStates`

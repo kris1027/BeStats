@@ -1,6 +1,9 @@
 import "server-only";
 
-import { isGameReleased } from "@bestats/core/catalog/game-page";
+import {
+  GAME_LIST_STATUS,
+  isGameReleased,
+} from "@bestats/core/catalog/game-page";
 import {
   LIBRARY_CLASSIFY_LIMIT,
   type LibraryList,
@@ -39,15 +42,18 @@ type GameOrder = "added_at" | "started_at" | "finished_at";
 
 /**
  * Which status each library page lists for games, and in what order (spec
- * 0027, tab mapping). The one place the route to status mapping is written.
+ * 0027, tab mapping). The status comes from core's `GAME_LIST_STATUS`, which
+ * the app's cards read too, so the pairing is written once
+ * (packages/core/AGENTS.md, a rule lives in one package); the order is the
+ * tab's own.
  */
 export const GAME_LIBRARY_TABS: Record<
   LibraryList,
   { status: GameStatus; order: GameOrder }
 > = {
-  watchlist: { status: "want_to_play", order: "added_at" },
-  upcoming: { status: "playing", order: "started_at" },
-  watched: { status: "finished", order: "finished_at" },
+  watchlist: { status: GAME_LIST_STATUS.watchlist, order: "added_at" },
+  upcoming: { status: GAME_LIST_STATUS.upcoming, order: "started_at" },
+  watched: { status: GAME_LIST_STATUS.watched, order: "finished_at" },
 };
 
 /** One game row on a tab, before IGDB fills in the card. */
