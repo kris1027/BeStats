@@ -79,34 +79,21 @@ export function cardActionFor(
   page: LibraryPageKey,
 ): CardAction | null {
   switch (entry.type) {
-    case "movie": {
-      const name = cardName(entry, LIBRARY_CARD_ACTION_LABELS.missingTitle);
-      if (page === "upcoming") return null;
-      if (page === "watched") {
-        return {
-          kind: "unmark_movie",
-          look: "watched",
-          label: LIBRARY_CARD_ACTION_LABELS.unmarkMovie(name),
-        };
-      }
-      return {
-        kind: "unplan_movie",
-        look: "planned",
-        label: LIBRARY_CARD_ACTION_LABELS.removeFromPage(name, page, "movie"),
-      };
-    }
-    case "game": {
-      if (entry.card?.kind === "title" && !isStartedGame(entry.user)) {
-        if (page === "coming-soon") return null;
-        return {
-          kind: "remove_game",
-          look: "planned",
-          label: LIBRARY_CARD_ACTION_LABELS.removeFromPage(
-            entry.card.name,
-            page,
-            "game",
-          ),
-        };
+    case "movie":
+      return pageCardAction(
+        "movie",
+        page,
+        cardName(entry, LIBRARY_CARD_ACTION_LABELS.missingTitle),
+        false,
+      );
+    case "game":
+      if (entry.card?.kind === "title") {
+        return pageCardAction(
+          "game",
+          page,
+          entry.card.name,
+          isStartedGame(entry.user),
+        );
       }
       return {
         kind: "remove_game",
@@ -115,8 +102,7 @@ export function cardActionFor(
           cardName(entry, LIBRARY_CARD_ACTION_LABELS.missingGame),
         ),
       };
-    }
-    case "tv": {
+    case "tv":
       if (entry.card?.kind === "missing") {
         return {
           kind: "stop_tracking",
@@ -125,8 +111,55 @@ export function cardActionFor(
         };
       }
       return null;
-    }
   }
+}
+
+/**
+ * The quick action of a title the catalog answered, on `page`: the rule
+ * `cardActionFor` applies to a library card, which the catalog cards share,
+ * so a title carries the same button on Home as on its library page
+ * (prompts/mobile-card-parity.md, follow-up). A show has none.
+ *
+ * @param started Whether a game is Playing or Finished, which swaps the
+ * bookmark for the X.
+ */
+export function pageCardAction(
+  type: LibraryType,
+  page: LibraryPageKey,
+  name: string,
+  started: boolean,
+): CardAction | null {
+  if (type === "movie") {
+    if (page === "upcoming") return null;
+    if (page === "watched") {
+      return {
+        kind: "unmark_movie",
+        look: "watched",
+        label: LIBRARY_CARD_ACTION_LABELS.unmarkMovie(name),
+      };
+    }
+    return {
+      kind: "unplan_movie",
+      look: "planned",
+      label: LIBRARY_CARD_ACTION_LABELS.removeFromPage(name, page, "movie"),
+    };
+  }
+  if (type === "game") {
+    if (started) {
+      return {
+        kind: "remove_game",
+        look: "remove",
+        label: LIBRARY_CARD_ACTION_LABELS.removeGame(name),
+      };
+    }
+    if (page === "coming-soon") return null;
+    return {
+      kind: "remove_game",
+      look: "planned",
+      label: LIBRARY_CARD_ACTION_LABELS.removeFromPage(name, page, "game"),
+    };
+  }
+  return null;
 }
 
 type LibraryData = InfiniteData<V1Library>;

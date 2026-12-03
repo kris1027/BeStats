@@ -8,6 +8,7 @@ import {
   gameCardStatus,
   isGameReleased,
 } from "@bestats/core/catalog/game-page";
+import type { LibraryPageKey } from "@bestats/core/catalog/library-list";
 import {
   isMovieReleased,
   movieCardStatus,
@@ -78,6 +79,13 @@ export function movieCardMenu(
 }
 
 /**
+ * The library page a catalog card's title sits on and the face that page
+ * draws, so the card shows the same face and quick action as its library
+ * card (prompts/mobile-card-parity.md).
+ */
+export type CardPlace = { page: LibraryPageKey; face: CardFace };
+
+/**
  * A movie card's face where its library page puts it, the page placed by
  * core's `movieCardStatus` on the same UTC day as the library (AGENTS.md
  * section 9), so the card shows what the movie's library card shows
@@ -88,7 +96,7 @@ export function movieCardFace(
   state: V1MovieTitleState,
   movie: { communityRating: number | null; releaseDate: string | null },
   today: string,
-): CardFace | null {
+): CardPlace | null {
   const status = movieCardStatus(
     {
       inWatchlist: state.planned,
@@ -99,11 +107,14 @@ export function movieCardFace(
     today,
   );
   if (status === null) return null;
-  return movieFace(
-    status.page,
-    { tmdbRating: movie.communityRating, releaseDate: movie.releaseDate },
-    state.rating,
-  );
+  return {
+    page: status.page,
+    face: movieFace(
+      status.page,
+      { tmdbRating: movie.communityRating, releaseDate: movie.releaseDate },
+      state.rating,
+    ),
+  };
 }
 
 /**
@@ -129,8 +140,13 @@ export function showCardMenu(state: V1ShowTitleState): CardMenuItem<boolean>[] {
  * apps/mobile/AGENTS.md, BeStats rules). Null for a show on no page: not
  * tracked, or its catalog read failed.
  */
-export function showCardFace(state: V1ShowTitleState): CardFace | null {
-  return state.place ? showFace(state.place, state.showRating) : null;
+export function showCardFace(state: V1ShowTitleState): CardPlace | null {
+  return state.place
+    ? {
+        page: state.place.page,
+        face: showFace(state.place, state.showRating),
+      }
+    : null;
 }
 
 /**
@@ -180,7 +196,9 @@ export function gameCardFace(
   state: V1GameTitleState,
   game: { communityRating: number | null; releaseDate: string | null },
   today: string,
-): CardFace | null {
+): CardPlace | null {
   const page = gameCardPage(gameCardStatus(state, game.releaseDate, today));
-  return page === null ? null : gameFace(page, game, state.rating);
+  return page === null
+    ? null
+    : { page, face: gameFace(page, game, state.rating) };
 }

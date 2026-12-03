@@ -1,5 +1,6 @@
 import { CARD_STATE_CHUNK, cardStateChunks } from "./card-states";
 import {
+  type CardPlace,
   gameCardFace,
   gameCardMenu,
   movieCardFace,
@@ -9,6 +10,9 @@ import {
 } from "./catalog-card-actions";
 
 const TODAY = "2026-11-24";
+
+/** The face of a placed card, or null for a card on no page. */
+const faceOf = (place: CardPlace | null) => place?.face ?? null;
 const RELEASED = "2026-01-10";
 const UNRELEASED = "2027-03-01";
 const EMPTY_MOVIE = { planned: false, watchedAt: null, rating: null };
@@ -81,16 +85,24 @@ describe("movie card menu", () => {
   /** covers: prompts/mobile-card-parity.md, decisions 4 and 5 */
   it("draws a movie's library page face: TMDB on Watchlist, the score on Watched", () => {
     expect(
-      movieCardFace({ ...EMPTY_MOVIE, planned: true }, movie(RELEASED), TODAY),
+      faceOf(
+        movieCardFace(
+          { ...EMPTY_MOVIE, planned: true },
+          movie(RELEASED),
+          TODAY,
+        ),
+      ),
     ).toEqual({
       badge: { tone: "community", text: "7.4", label: "TMDB rating 7.4" },
       pill: null,
     });
     expect(
-      movieCardFace(
-        { planned: false, watchedAt: WATCHED, rating: 8 },
-        movie(RELEASED),
-        TODAY,
+      faceOf(
+        movieCardFace(
+          { planned: false, watchedAt: WATCHED, rating: 8 },
+          movie(RELEASED),
+          TODAY,
+        ),
       ),
     ).toEqual({
       badge: { tone: "personal", text: "8", label: "Your score 8" },
@@ -98,27 +110,34 @@ describe("movie card menu", () => {
     });
     // Watched with no score: the library card carries no badge at all.
     expect(
-      movieCardFace(
-        { ...EMPTY_MOVIE, watchedAt: WATCHED },
-        movie(RELEASED),
-        TODAY,
+      faceOf(
+        movieCardFace(
+          { ...EMPTY_MOVIE, watchedAt: WATCHED },
+          movie(RELEASED),
+          TODAY,
+        ),
       ),
     ).toEqual({ badge: null, pill: null });
     // No state: on no page, so the card stays the catalog card.
-    expect(movieCardFace(EMPTY_MOVIE, movie(RELEASED), TODAY)).toBeNull();
+    expect(
+      faceOf(movieCardFace(EMPTY_MOVIE, movie(RELEASED), TODAY)),
+    ).toBeNull();
   });
 
   it("draws a Coming soon movie with the release pill and no badge", () => {
-    const upcoming = movieCardFace(
-      { ...EMPTY_MOVIE, planned: true },
-      movie(UNRELEASED),
-      TODAY,
+    const upcoming = faceOf(
+      movieCardFace(
+        { ...EMPTY_MOVIE, planned: true },
+        movie(UNRELEASED),
+        TODAY,
+      ),
     );
     expect(upcoming?.badge).toBeNull();
     expect(upcoming?.pill?.text).toBe("01.03.2027");
     expect(
-      movieCardFace({ ...EMPTY_MOVIE, planned: true }, movie(null), TODAY)?.pill
-        ?.text,
+      faceOf(
+        movieCardFace({ ...EMPTY_MOVIE, planned: true }, movie(null), TODAY),
+      )?.pill?.text,
     ).toBe("Date TBA");
   });
 });
@@ -151,11 +170,13 @@ describe("show card menu", () => {
 
   it("draws the face of the page the server placed the show on", () => {
     expect(
-      showCardFace({
-        ...show,
-        tracked: true,
-        place: { page: "watched", label: "finished" },
-      }),
+      faceOf(
+        showCardFace({
+          ...show,
+          tracked: true,
+          place: { page: "watched", label: "finished" },
+        }),
+      ),
     ).toEqual({
       badge: {
         tone: "personal",
@@ -164,21 +185,25 @@ describe("show card menu", () => {
       },
       pill: null,
     });
-    const upNext = showCardFace({
-      ...show,
-      tracked: true,
-      place: { page: "watchlist", next: { season: 2, episode: 3 } },
-    });
+    const upNext = faceOf(
+      showCardFace({
+        ...show,
+        tracked: true,
+        place: { page: "watchlist", next: { season: 2, episode: 3 } },
+      }),
+    );
     expect(upNext?.badge).toBeNull();
     expect(upNext?.pill).toMatchObject({ nextEpisode: true, isDate: false });
-    const upcoming = showCardFace({
-      ...show,
-      tracked: true,
-      place: { page: "upcoming", airDate: null, next: null },
-    });
+    const upcoming = faceOf(
+      showCardFace({
+        ...show,
+        tracked: true,
+        place: { page: "upcoming", airDate: null, next: null },
+      }),
+    );
     expect(upcoming).toMatchObject({ badge: null, pill: { text: "Date TBA" } });
     // Not placed (untracked, or its catalog read failed): the catalog card.
-    expect(showCardFace(show)).toBeNull();
+    expect(faceOf(showCardFace(show))).toBeNull();
   });
 });
 
@@ -225,31 +250,44 @@ describe("game card menu", () => {
       label: "IGDB community rating 81.0",
     };
     expect(
-      gameCardFace(
-        { status: "want_to_play", rating: null },
-        game(RELEASED),
-        TODAY,
+      faceOf(
+        gameCardFace(
+          { status: "want_to_play", rating: null },
+          game(RELEASED),
+          TODAY,
+        ),
       ),
     ).toEqual({ badge: igdb, pill: null });
-    const comingSoon = gameCardFace(
-      { status: "want_to_play", rating: null },
-      game(UNRELEASED),
-      TODAY,
+    const comingSoon = faceOf(
+      gameCardFace(
+        { status: "want_to_play", rating: null },
+        game(UNRELEASED),
+        TODAY,
+      ),
     );
     expect(comingSoon?.badge).toEqual(igdb);
     expect(comingSoon?.pill?.text).toBe("01.03.2027");
     expect(
-      gameCardFace({ status: "finished", rating: 9 }, game(RELEASED), TODAY),
+      faceOf(
+        gameCardFace({ status: "finished", rating: 9 }, game(RELEASED), TODAY),
+      ),
     ).toEqual({
       badge: { tone: "personal", text: "9", label: "Your score 9" },
       pill: null,
     });
     expect(
-      gameCardFace({ status: "playing", rating: null }, game(RELEASED), TODAY)
-        ?.badge,
+      faceOf(
+        gameCardFace(
+          { status: "playing", rating: null },
+          game(RELEASED),
+          TODAY,
+        ),
+      )?.badge,
     ).toEqual(igdb);
     expect(
-      gameCardFace({ status: null, rating: null }, game(UNRELEASED), TODAY),
+      faceOf(
+        gameCardFace({ status: null, rating: null }, game(UNRELEASED), TODAY),
+      ),
     ).toBeNull();
   });
 });

@@ -417,3 +417,42 @@ test("signed in, a card holds back its badge until its state arrives", async () 
     await card(/^The Matrix Reloaded, 1999, TMDB rating 8\.2$/),
   ).toBeTruthy();
 });
+
+/** covers: prompts/mobile-card-parity.md, follow-up (the library's buttons) */
+test("a placed card carries its library button, which runs the menu's write", async () => {
+  let planned = true;
+  mockApi.on("GET", MOVIES_PATH, () => ({
+    "movie:603": { planned, watchedAt: null, rating: null },
+    "movie:604": { planned: false, watchedAt: WATCHED_AT, rating: 8 },
+  }));
+  mockApi.on("GET", "/api/v1/me/titles?ids=movie:603", () => ({
+    "movie:603": { planned, watchedAt: null, rating: null },
+  }));
+  mockApi.on("PUT", "/api/v1/me/movies/603/watchlist", () => {
+    planned = false;
+    return { ok: true };
+  });
+  const user = userEvent.setup();
+  await openGrid("movie", MOVIES);
+
+  expect(
+    await screen.findByRole("button", {
+      name: "Unmark The Matrix Reloaded as watched",
+    }),
+  ).toBeOnTheScreen();
+  await user.press(
+    await screen.findByRole("button", {
+      name: "Remove The Matrix from Watchlist",
+    }),
+  );
+  expect(
+    mockApi.callsTo("PUT", "/api/v1/me/movies/603/watchlist")[0]?.body,
+  ).toEqual({ planned: false });
+  await waitFor(() =>
+    expect(
+      screen.queryByRole("button", {
+        name: "Remove The Matrix from Watchlist",
+      }),
+    ).toBeNull(),
+  );
+});
