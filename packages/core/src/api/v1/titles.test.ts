@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { MAX_TITLE_KEYS, pickTitleState, titleIdsParamSchema } from "./titles";
+import {
+  MAX_TITLE_KEYS,
+  pickTitleState,
+  titleIdsParamSchema,
+  v1ShowTitleStateSchema,
+} from "./titles";
 
 /**
  * covers: spec 0035, API surface (`/me/titles`); AGENTS.md section 8, a title
@@ -46,5 +51,32 @@ describe("pickTitleState", () => {
   it("answers null for a missing key or another type's shape", () => {
     expect(pickTitleState(titles, "movie", 1)).toBeNull();
     expect(pickTitleState({ "tv:12": titles["game:12"] }, "tv", 12)).toBeNull();
+  });
+});
+
+describe("v1ShowTitleStateSchema place", () => {
+  const show = {
+    tracked: true,
+    progress: null,
+    seasonRatings: [],
+    showRating: null,
+  };
+
+  it("reads a body from a server that predates place as no place", () => {
+    expect(v1ShowTitleStateSchema.parse(show).place).toBeNull();
+  });
+
+  it("keeps the page and next episode the server placed the show on", () => {
+    const place = { page: "watchlist", next: { season: 2, episode: 3 } };
+    expect(v1ShowTitleStateSchema.parse({ ...show, place }).place).toEqual(
+      place,
+    );
+  });
+
+  it("refuses a page the library does not have", () => {
+    expect(
+      v1ShowTitleStateSchema.safeParse({ ...show, place: { page: "paused" } })
+        .success,
+    ).toBe(false);
   });
 });

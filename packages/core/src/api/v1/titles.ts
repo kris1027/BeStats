@@ -106,8 +106,10 @@ const episodePlaceSchema = z.object({
 /**
  * Where a show sits and what its card says there, as core's `classifyShow`
  * places it, shared by `/me/library` and `/me/titles` so a catalog card and
- * a library card read one shape (prompts/mobile-card-parity.md, decision 6): Up next offers the next aired episode, Upcoming its air date
- * (null for Date TBA), Watched its Finished or Caught up label.
+ * a library card read one shape (prompts/mobile-card-parity.md, decision
+ * 6; AGENTS.md section 9, placement is worked out per request): Up next
+ * offers the next aired episode, Upcoming its air date (null for Date TBA),
+ * Watched its Finished or Caught up label.
  */
 export const showPlaceSchema = z.discriminatedUnion("page", [
   z.object({ page: z.literal("watchlist"), next: episodePlaceSchema }),
