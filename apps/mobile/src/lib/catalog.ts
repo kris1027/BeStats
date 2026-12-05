@@ -19,14 +19,7 @@ import { type SearchParams, searchHref } from "@bestats/core/search/params";
 import type { EpisodePlace } from "@bestats/core/tv/library-page";
 
 import { apiRequest } from "./api";
-
-/**
- * The first segment of every public catalog query key. It is never
- * `PRIVATE_QUERY_ROOT`, so `clearPrivateQueries()` keeps these on sign out
- * and a signed out visitor can keep browsing (prompts/mobile-app-shell-catalog.md at v0.0.105,
- * decision 9; spec 0033, AC-13).
- */
-export const CATALOG_QUERY_ROOT = "catalog";
+import { CATALOG_QUERY_ROOT } from "./query-client";
 
 /**
  * Query keys of the public catalog reads, all under `CATALOG_QUERY_ROOT` so

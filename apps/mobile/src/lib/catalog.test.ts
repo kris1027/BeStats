@@ -10,9 +10,7 @@ jest.mock("./api", () => ({
 }));
 
 import { emptySearchParams } from "@bestats/core/search/params";
-
 import {
-  CATALOG_QUERY_ROOT,
   catalogKeys,
   fetchGame,
   fetchGenres,
@@ -21,7 +19,7 @@ import {
   fetchSeason,
   fetchShow,
 } from "./catalog";
-import { PRIVATE_QUERY_ROOT } from "./query-client";
+import { CATALOG_QUERY_ROOT, PRIVATE_QUERY_ROOT } from "./query-client";
 
 beforeEach(() => {
   mockApiRequest.mockReset();

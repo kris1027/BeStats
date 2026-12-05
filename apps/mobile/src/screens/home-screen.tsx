@@ -10,8 +10,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LandingSection } from "@/components/landing-section";
 import { MediaSwitch } from "@/components/media-switch";
-import { CATALOG_QUERY_ROOT } from "@/lib/catalog";
 import { useMediaType } from "@/lib/media-type";
+import { CATALOG_QUERY_ROOT } from "@/lib/query-client";
 import { PinnedBar, usePinnedBar } from "@/ui/pinned-bar";
 import { tokenColor } from "@/ui/theme/token-vars";
 
