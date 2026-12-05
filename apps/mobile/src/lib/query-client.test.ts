@@ -8,9 +8,11 @@ import {
 import { catalogKeys } from "@/features/catalog/catalog";
 import { appVersion } from "./api";
 import {
+  CATALOG_QUERY_ROOT,
   cacheBuster,
   clearPrivateQueries,
   PERSIST_MAX_AGE_MS,
+  PRIVATE_QUERY_ROOT,
   persistOptions,
   QUERY_CACHE_STORAGE_KEY,
   queryClient,
@@ -182,4 +184,16 @@ test("the same build restores what it saved", async () => {
   expect(restored.getQueryData(catalogKeys.show(259909))).toEqual({
     id: 259909,
   });
+});
+
+/**
+ * covers: spec 0040, Allowed edits 1 and Security model. The catalog root
+ * moved into this file with its value, so a cache persisted before the move
+ * still reads, and public catalog queries stay outside the "me" root that
+ * sign out wipes.
+ */
+test('catalog queries keep the "catalog" root, apart from the private "me" root', () => {
+  expect(CATALOG_QUERY_ROOT).toBe("catalog");
+  expect(PRIVATE_QUERY_ROOT).toBe("me");
+  expect(catalogKeys.platforms()[0]).toBe(CATALOG_QUERY_ROOT);
 });

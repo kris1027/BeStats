@@ -110,3 +110,92 @@ test("no barrel files in features or ui, apart from ui/icons", () => {
   );
   expect(barrels).toEqual([]);
 });
+
+/** The eight areas spec 0040 names, each with its own context files. */
+const FEATURES = [
+  "account",
+  "auth",
+  "cards",
+  "catalog",
+  "library",
+  "search",
+  "titles",
+  "tracking",
+];
+
+/** A folder's entries, leaving out dotfiles Finder or an editor drops in. */
+const entries = (dir: string) =>
+  readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => !entry.name.startsWith("."))
+    .map((entry) => ({
+      name: entry.name,
+      isDirectory: entry.isDirectory(),
+    }));
+
+const subfolders = (dir: string) =>
+  entries(dir)
+    .filter((entry) => entry.isDirectory)
+    .map((entry) => entry.name)
+    .sort();
+
+// covers: spec 0040, AC-1. The old type folders cannot come back unnoticed.
+test("src holds only the layers, global.css and this test", () => {
+  expect(
+    entries(SRC)
+      .map((entry) => entry.name)
+      .sort(),
+  ).toEqual([
+    "app",
+    "features",
+    "global.css",
+    "layer-boundary.test.ts",
+    "lib",
+    "test-utils",
+    "ui",
+  ]);
+});
+
+// covers: spec 0040, Key invariants. One folder per area, flat, at most one `native/`.
+test("each feature folder is flat, apart from one native folder", () => {
+  const features = join(SRC, "features");
+  expect(subfolders(features)).toEqual(FEATURES);
+  const nested = FEATURES.flatMap((feature) => {
+    const dir = join(features, feature);
+    const extra = subfolders(dir)
+      .filter((name) => name !== "native")
+      .map((name) => `${feature}/${name}`);
+    const deeper = subfolders(dir).includes("native")
+      ? subfolders(join(dir, "native")).map(
+          (name) => `${feature}/native/${name}`,
+        )
+      : [];
+    return [...extra, ...deeper];
+  });
+  expect(nested).toEqual([]);
+});
+
+// covers: spec 0040, AC-9. An agent opening a feature finds its rules there.
+test.each(FEATURES)(
+  "features/%s has an AGENTS.md and a CLAUDE.md that imports it",
+  (feature) => {
+    const dir = join(SRC, "features", feature);
+    expect(readFileSync(join(dir, "AGENTS.md"), "utf8").trim()).not.toBe("");
+    expect(readFileSync(join(dir, "CLAUDE.md"), "utf8")).toMatch(
+      /^@AGENTS\.md$/m,
+    );
+  },
+);
+
+// covers: spec 0040, AC-9. The app's context file names no removed folder
+// and links every feature's own AGENTS.md.
+test("apps/mobile/AGENTS.md points at the feature folders, not the old ones", () => {
+  const agents = readFileSync(join(SRC, "..", "AGENTS.md"), "utf8");
+  expect(
+    agents.match(
+      /src\/(components|screens|theme|__tests__)\/|components\/native\//g,
+    ),
+  ).toBeNull();
+  for (const feature of FEATURES) {
+    expect(agents).toContain(`src/features/${feature}/AGENTS.md`);
+  }
+});
