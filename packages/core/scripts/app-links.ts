@@ -20,7 +20,7 @@ import {
  * checks that committed files still match the builders.
  */
 export const WELL_KNOWN_DIR = fileURLToPath(
-  new URL("../../../apps/web/public/.well-known", import.meta.url),
+  new URL("../../../apps/server/public/.well-known", import.meta.url),
 );
 
 /**

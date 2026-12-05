@@ -3,7 +3,7 @@ import Svg, { Circle, G, Path, Rect } from "react-native-svg";
 import { tokenColor } from "@/theme/token-vars";
 
 /**
- * The web's tracking marks (`apps/web/components/tracking/tracking-icons.tsx`),
+ * The web's tracking marks (`apps/server/components/tracking/tracking-icons.tsx`),
  * path for path in their own `viewBox`, so a bookmark or check reads the same
  * on both (prompts/mobile-web-parity-foundation.md, decision 9). Colours come
  * from the tokens. All are decorative: the control around each carries the

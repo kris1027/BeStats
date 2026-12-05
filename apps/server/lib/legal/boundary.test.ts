@@ -29,8 +29,8 @@ import {
  * until the day the constant changes. So this reads the source instead.
  */
 
-/** The web app's folder, relative to the workspace root. */
-const WEB = "apps/web";
+/** The server app's folder, relative to the workspace root. */
+const SERVER = "apps/server";
 
 /** The shared core's sources, where the legal facts live (spec 0034). */
 const CORE = "packages/core/src";
@@ -81,12 +81,14 @@ describe("one home for each legal fact", () => {
   });
 
   it("names no processor's country in /privacy itself", () => {
-    expect(read(`${WEB}/app/privacy/page.tsx`)).not.toContain("United States");
+    expect(read(`${SERVER}/app/privacy/page.tsx`)).not.toContain(
+      "United States",
+    );
   });
 
   /** covers: scope M4 */
   it("names the host and its function region only in core", () => {
-    const source = read(`${WEB}/app/privacy/page.tsx`);
+    const source = read(`${SERVER}/app/privacy/page.tsx`);
     expect(source).not.toContain(HOSTING_PROVIDER.name);
     expect(source).not.toContain(HOSTING_PROVIDER.functionLocation);
   });
@@ -103,7 +105,7 @@ describe("one home for each legal fact", () => {
     ]);
   });
 
-  it.each([`${WEB}/app/privacy/page.tsx`, `${WEB}/app/terms/page.tsx`])(
+  it.each([`${SERVER}/app/privacy/page.tsx`, `${SERVER}/app/terms/page.tsx`])(
     "%s hardcodes no operator value (AC-10)",
     (page) => {
       const source = read(page);
@@ -123,9 +125,9 @@ describe("one home for each legal fact", () => {
 
 describe("the legal pages stay static Server Components (AC-6)", () => {
   it.each([
-    `${WEB}/app/privacy/page.tsx`,
-    `${WEB}/app/terms/page.tsx`,
-    `${WEB}/components/legal/legal-document.tsx`,
+    `${SERVER}/app/privacy/page.tsx`,
+    `${SERVER}/app/terms/page.tsx`,
+    `${SERVER}/components/legal/legal-document.tsx`,
   ])("%s has no client boundary and reads no request state", (path) => {
     const source = read(path);
     expect(source).not.toMatch(/^\s*["']use client["']/m);

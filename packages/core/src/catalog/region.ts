@@ -22,7 +22,7 @@ const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
 
 /**
  * The visitor's region from the host's country header value, Netlify's
- * `x-country` (apps/web/app/AGENTS.md, Visitor region; spec 0022, AC-9): two
+ * `x-country` (apps/server/app/AGENTS.md, Visitor region; spec 0022, AC-9): two
  * capital letters that
  * `Intl.DisplayNames` can name, and not `XX` or `T1`, otherwise `US`.
  *

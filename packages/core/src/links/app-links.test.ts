@@ -153,9 +153,9 @@ describe("APP_LINK_FILE_PATHS", () => {
     );
   });
 
-  it("matches the folder the script writes to, which the web serves", () => {
+  it("matches the folder the script writes to, which the server serves", () => {
     expect(WELL_KNOWN_DIR.replaceAll("\\", "/")).toMatch(
-      /\/apps\/web\/public\/\.well-known$/,
+      /\/apps\/server\/public\/\.well-known$/,
     );
   });
 });

@@ -3,8 +3,8 @@
 
 [build]
   # The site's base directory is the repo root and its package directory is
-  # apps/web, so pnpm installs the whole workspace before this runs.
-  command = "pnpm --filter @bestats/web build"
+  # apps/server, so pnpm installs the whole workspace before this runs.
+  command = "pnpm --filter @bestats/server build"
 
 [build.environment]
   # CI builds on Node 22 too (docs/deploy.md, The facts).

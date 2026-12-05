@@ -19,7 +19,7 @@ import { compareSemver, semverSchema } from "../src/api/v1/version.ts";
  */
 export const VERSION_FILES = [
   "../../../package.json",
-  "../../../apps/web/package.json",
+  "../../../apps/server/package.json",
   "../package.json",
   "../../../apps/mobile/package.json",
   "../../../apps/mobile/app.json",

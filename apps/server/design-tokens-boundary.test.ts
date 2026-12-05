@@ -68,7 +68,7 @@ const SCANNED_EXTENSIONS = new Set([".ts", ".tsx", ".css", ".mjs", ".js"]);
  * as a variable.
  */
 const EXEMPT_FROM_COLOUR_RULE =
-  /^(apps\/web\/(design-tokens-boundary\.test\.ts|app\/tokens\.generated\.css)|packages\/core\/src\/(tokens\.ts|tokens-contrast\.test\.ts|color\/[a-z-]+(\.test)?\.ts))$/;
+  /^(apps\/server\/(design-tokens-boundary\.test\.ts|app\/tokens\.generated\.css)|packages\/core\/src\/(tokens\.ts|tokens-contrast\.test\.ts|color\/[a-z-]+(\.test)?\.ts))$/;
 
 const SOURCE_FILES = workspaceFiles({
   skipDirs: EXCLUDED_DIRS,
@@ -78,7 +78,7 @@ const SOURCE_FILES = workspaceFiles({
     !EXEMPT_FROM_COLOUR_RULE.test(path),
 });
 
-const GLOBALS_CSS = read("apps/web/app/globals.css");
+const GLOBALS_CSS = read("apps/server/app/globals.css");
 
 describe("typeface boundary (AC-2)", () => {
   it("finds no trace of the starter's typefaces in application code", () => {
@@ -92,7 +92,7 @@ describe("typeface boundary (AC-2)", () => {
   });
 
   it("keeps Inter as the one typeface the root layout loads", () => {
-    const layout = read("apps/web/app/layout.tsx");
+    const layout = read("apps/server/app/layout.tsx");
 
     expect(layout).toMatch(/from "next\/font\/google"/);
     expect(layout.match(/Inter\(/g)).toHaveLength(1);
@@ -152,7 +152,7 @@ describe("colour boundary (AC-3, AC-4)", () => {
  * without any error.
  */
 describe("generated token CSS (spec 0039, AC-2)", () => {
-  const GENERATED = read("apps/web/app/tokens.generated.css");
+  const GENERATED = read("apps/server/app/tokens.generated.css");
   const withoutComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
   const defined = (css: string) =>
     new Set(

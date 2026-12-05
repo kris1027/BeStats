@@ -6,7 +6,7 @@ import { DEFAULT_REGION, parseRegion } from "./region";
  * covers: spec 0022, AC-9
  *
  * The region rule. The request scope boundary around it reads the web app's
- * sources, so it lives beside them in `apps/web/lib/region-boundary.test.ts`.
+ * sources, so it lives beside them in `apps/server/lib/region-boundary.test.ts`.
  */
 
 describe("parseRegion", () => {

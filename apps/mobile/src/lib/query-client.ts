@@ -74,7 +74,7 @@ export const queryPersister = createAsyncStoragePersister({
  * know before it asks, so the key cannot carry it, and a page restored after
  * a trip would show the last country's Where to watch for a day. Kept in
  * memory only, a restart always reads the current country: the country is
- * never stored (apps/web/app/AGENTS.md, Visitor region) and time-sensitive
+ * never stored (apps/server/app/AGENTS.md, Visitor region) and time-sensitive
  * metadata refreshes rather than caching for a day (AGENTS.md section 12;
  * prompts/mobile-look-review-fixes.md, decision 7).
  */

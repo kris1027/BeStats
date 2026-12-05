@@ -3,7 +3,7 @@ import { mix, oklchToHex, rgbaCss } from "./color/oklch.ts";
 /**
  * The design tokens, written once for both apps (spec 0039). The mobile app
  * imports this file directly, and `pnpm tokens` writes the web's
- * `apps/web/app/tokens.generated.css` from it, so this is the only hand
+ * `apps/server/app/tokens.generated.css` from it, so this is the only hand
  * written file that may hold a colour value (`design-tokens-boundary.test.ts`).
  * `tokens.test.ts` fails while the web's copy is stale, and
  * `tokens-contrast.test.ts` fails when a change here costs text its 4.5:1.

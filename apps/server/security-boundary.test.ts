@@ -30,11 +30,11 @@ import {
  *
  * "The repository" is the whole workspace, found from this file rather than the
  * working directory, so `apps/mobile` and `packages/core` are scanned too and a
- * test run from `apps/web` still sees them (spec 0034, Tooling). Paths are
+ * test run from `apps/server` still sees them (spec 0034, Tooling). Paths are
  * reported relative to the workspace root.
  */
-/** The web app's folder, relative to the workspace root. */
-const WEB = "apps/web";
+/** The server app's folder, relative to the workspace root. */
+const SERVER = "apps/server";
 
 /** Built from fragments so this file does not match its own search. */
 const FORBIDDEN = ["service", "role"].join("_");
@@ -60,8 +60,8 @@ const EXCLUDED_DIRS = new Set([
   "__fixtures__",
 ]);
 
-/** The web app's committed example env file, the one IGDB must be listed in. */
-const ENV_EXAMPLE = `${WEB}/.env.example`;
+/** The server app's committed example env file, the one IGDB must be listed in. */
+const ENV_EXAMPLE = `${SERVER}/.env.example`;
 
 /**
  * Code, scripts and config. JSON is here because Expo sets build env in
@@ -124,7 +124,7 @@ describe("the service role boundary", () => {
   });
 
   it("scans the request-facing root files, next.config.ts above all", () => {
-    expect(scannedPaths()).toContain(`${WEB}/next.config.ts`);
+    expect(scannedPaths()).toContain(`${SERVER}/next.config.ts`);
   });
 
   it("scans the committed example env file", () => {
@@ -149,8 +149,8 @@ const TMDB_TOKEN_VARIABLE = "TMDB_READ_ACCESS_TOKEN";
  * live check that needs a real credential, and the committed example file.
  */
 const TMDB_TOKEN_READERS = new Set([
-  `${WEB}/lib/tmdb/env.ts`,
-  `${WEB}/lib/tmdb/tmdb.live.ts`,
+  `${SERVER}/lib/tmdb/env.ts`,
+  `${SERVER}/lib/tmdb/tmdb.live.ts`,
   ENV_EXAMPLE,
 ]);
 
@@ -177,7 +177,7 @@ describe("the TMDB token boundary", () => {
  * them through it, so it does not name them either).
  */
 const IGDB_VARIABLES = ["IGDB_CLIENT_ID", "IGDB_CLIENT_SECRET"];
-const IGDB_READERS = new Set([`${WEB}/lib/igdb/env.ts`, ENV_EXAMPLE]);
+const IGDB_READERS = new Set([`${SERVER}/lib/igdb/env.ts`, ENV_EXAMPLE]);
 
 describe("the IGDB credential boundary", () => {
   it.each(IGDB_VARIABLES)("%s is read only by its env reader", (variable) => {
@@ -223,7 +223,7 @@ describe("the removed games flag", () => {
         (path) =>
           path !== "" &&
           !path.startsWith("docs/") &&
-          path !== `${WEB}/security-boundary.test.ts` &&
+          path !== `${SERVER}/security-boundary.test.ts` &&
           statSync(join(WORKSPACE_ROOT, path), {
             throwIfNoEntry: false,
           })?.isFile(),

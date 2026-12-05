@@ -15,7 +15,7 @@ import { describe, expect, it } from "vitest";
  */
 
 /**
- * The web app's folder, found from this file rather than the working directory.
+ * The server app's folder, found from this file rather than the working directory.
  * `netlify.toml` and `.env.example` live here; `supabase/` sits at the
  * workspace root, one level above `apps/` (spec 0034).
  */
@@ -295,7 +295,7 @@ describe("netlify.toml", () => {
 
   it("builds the web package on Node 22, like CI", () => {
     expect(tables.get("build")?.get("command")).toBe(
-      "pnpm --filter @bestats/web build",
+      "pnpm --filter @bestats/server build",
     );
     expect(tables.get("build.environment")?.get("NODE_VERSION")).toBe("22");
   });

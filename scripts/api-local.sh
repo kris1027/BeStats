@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the opt in `/api/v1` cross user suite (apps/web/app/api/v1/*.local.ts)
+# Runs the opt in `/api/v1` cross user suite (apps/server/app/api/v1/*.local.ts)
 # against the local Supabase stack, the way `dev-docker.sh` points `next dev`
 # at it: the two public values are read from `supabase status` and exported,
 # so `.env.local` (the cloud project) is never read or edited, and the secret
@@ -31,4 +31,4 @@ if [[ -z "$NEXT_PUBLIC_SUPABASE_URL" || -z "$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KE
 fi
 
 export NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY NEXT_PUBLIC_SITE_URL API_LOCAL_JWT_SECRET
-exec pnpm --filter @bestats/web exec vitest run --config vitest.api-local.mts "$@"
+exec pnpm --filter @bestats/server exec vitest run --config vitest.api-local.mts "$@"

@@ -12,7 +12,7 @@ import { readWorkspaceFile, workspaceFiles } from "@/workspace-files";
  * the way every boundary test does (AGENTS.md, Commands and repo facts); paths
  * are reported relative to the web app.
  */
-const WEB = "apps/web/";
+const SERVER = "apps/server/";
 
 /**
  * Netlify's country header (app/AGENTS.md, Visitor region), spelled out rather
@@ -24,13 +24,13 @@ const COUNTRY_HEADER = '"x-country"';
 function sourcesUnder(...dirs: string[]): string[] {
   return workspaceFiles({
     skipDirs: new Set(["node_modules"]),
-    roots: dirs.map((dir) => WEB + dir),
+    roots: dirs.map((dir) => SERVER + dir),
     keep: (path) => /\.tsx?$/.test(path) && !/\.test\.tsx?$/.test(path),
   });
 }
 
 /** A web relative path as the assertions name it. */
-const webPath = (path: string) => path.slice(WEB.length);
+const webPath = (path: string) => path.slice(SERVER.length);
 
 describe("the request scope boundary (AC-8, AC-9)", () => {
   it("keeps request state out of the TMDB module, extras included", () => {

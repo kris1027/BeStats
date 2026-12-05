@@ -3,7 +3,7 @@
  * (spec 0037, feature design, Route map). Each entry is one call a baseline
  * screen of the app makes, read from the screen's queries in
  * `apps/mobile/src/`. `route` is the route file's folder under
- * `apps/web/app/api/v1/`. IDs are fixed so two runs measure the same thing.
+ * `apps/server/app/api/v1/`. IDs are fixed so two runs measure the same thing.
  *
  * It lived in `scripts/perf/` beside the timing scripts, which went with the
  * old website (spec 0038); the call ceilings stay as an API guard.
@@ -29,7 +29,7 @@ export type RouteEntry = {
   /** A short unique label for the terminal table and the raw JSON. */
   name: string;
   method: Method;
-  /** The route file's folder under `apps/web/app/api/v1/`. */
+  /** The route file's folder under `apps/server/app/api/v1/`. */
   route: string;
   /** The concrete path requested, query included. */
   path: string;
