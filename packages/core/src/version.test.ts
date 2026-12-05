@@ -7,6 +7,7 @@ import {
   latestTag,
   nextVersion,
   readVersion,
+  releaseCheck,
   VERSION_FILES,
   versionOf,
   withVersion,
@@ -14,8 +15,8 @@ import {
 import { semverSchema } from "./api/v1/version";
 
 /**
- * The product version lives in five files and moves on every merge
- * (AGENTS.md, Code conventions). CI runs this suite, so a PR that bumps one
+ * The product version lives in five files and moves when the owner asks for
+ * a release (AGENTS.md, Code conventions). CI runs this suite, so a PR that bumps one
  * file and forgets another fails here (run `pnpm version:bump` to fix it).
  */
 describe("product version", () => {
@@ -57,5 +58,12 @@ describe("product version", () => {
       "0.0.100",
     );
     expect(latestTag([""])).toBeUndefined();
+  });
+
+  it("lets a PR keep the released version or raise it, never lower it", () => {
+    expect(releaseCheck("0.0.111", "0.0.111")).toMatch(/no new version/);
+    expect(releaseCheck("0.0.112", "0.0.111")).toMatch(/above v0\.0\.111/);
+    expect(releaseCheck("0.0.1", undefined)).toMatch(/no release tag yet/);
+    expect(() => releaseCheck("0.0.110", "0.0.111")).toThrow(/below/);
   });
 });

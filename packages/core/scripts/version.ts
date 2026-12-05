@@ -6,10 +6,11 @@ import { compareSemver, semverSchema } from "../src/api/v1/version.ts";
 
 /**
  * `pnpm version:bump` and `pnpm version:check`: BeStats carries one product
- * version in every file that holds one, raised by one patch on every merge to
- * `main` (AGENTS.md, Code conventions; prompts/app-version.md at v0.0.105). The script
- * writes all of them at once so no PR moves one file and forgets another, and
- * the CI check compares that version with the latest release tag.
+ * version in every file that holds one, raised only when the owner says a PR
+ * ships a new version (AGENTS.md, Code conventions; prompts/app-version.md at
+ * v0.0.105). The script writes all of them at once so no PR moves one file and
+ * forgets another, and the CI check compares that version with the latest
+ * release tag.
  */
 
 /**
@@ -46,8 +47,8 @@ export function versionOf(text: string): string | undefined {
 }
 
 /**
- * The next version: a patch bump on every merge, minor or major only when
- * the owner asks (AGENTS.md, Code conventions).
+ * The next version, by the part the owner asks for: patch, minor or major
+ * (AGENTS.md, Code conventions).
  */
 export function nextVersion(version: string, part: BumpPart): string {
   const [major, minor, patch] = semverSchema
@@ -100,6 +101,28 @@ export function latestTag(tags: readonly string[]): string | undefined {
     .at(-1);
 }
 
+/**
+ * What `pnpm version:check` reports for a PR's version against the latest
+ * release tag. A bump is the owner's call (AGENTS.md, Code conventions), so a
+ * PR may keep the released version, which ships nothing new; it may never go
+ * below it. Throws on a version below the tag.
+ */
+export function releaseCheck(
+  version: string,
+  released: string | undefined,
+): string {
+  if (!released) return `Version ${version}, no release tag yet`;
+  const order = compareSemver(version, released);
+  if (order < 0) {
+    throw new Error(
+      `Version ${version} is below the released v${released}: rebase on main`,
+    );
+  }
+  return order === 0
+    ? `Version ${version}, already released: this PR ships no new version`
+    : `Version ${version}, above v${released}`;
+}
+
 function run(argv: readonly string[]): void {
   const [command, part = "patch"] = argv;
   if (command === "bump") {
@@ -118,15 +141,7 @@ function run(argv: readonly string[]): void {
     const tags = execFileSync("git", ["tag", "--list", "v*"], {
       encoding: "utf8",
     }).split("\n");
-    const released = latestTag(tags);
-    if (released && compareSemver(version, released) <= 0) {
-      throw new Error(
-        `Version ${version} is not above the released v${released}: run \`pnpm version:bump\``,
-      );
-    }
-    console.log(
-      `Version ${version}${released ? `, above v${released}` : ", no release tag yet"}`,
-    );
+    console.log(releaseCheck(version, latestTag(tags)));
     return;
   }
   throw new Error("Use `bump [patch|minor|major]` or `check`");
