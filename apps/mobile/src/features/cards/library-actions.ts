@@ -18,6 +18,7 @@ import {
 } from "@bestats/core/tracking/messages";
 import { isStartedGame } from "@bestats/core/tracking/types";
 import { type InfiniteData, useMutationState } from "@tanstack/react-query";
+import { libraryKeys } from "@/features/library/library";
 import { removeGame, restoreGame } from "@/features/tracking/games";
 import {
   putMovieWatched,
@@ -26,7 +27,6 @@ import {
 } from "@/features/tracking/movies";
 import { restoreShowTracking, untrackShow } from "@/features/tracking/shows";
 import { useTrackingWrite, useUndoToast } from "@/features/tracking/tracking";
-import { libraryKeys } from "@/lib/library";
 import { PRIVATE_QUERY_ROOT } from "@/lib/query-client";
 import { useToast } from "@/ui/toast";
 

@@ -18,9 +18,9 @@ import {
 import { renderRouter } from "expo-router/testing-library";
 import type { PropsWithChildren } from "react";
 import { MediaTypeProvider } from "@/features/catalog/media-type";
+import { libraryCardView } from "@/features/library/library-card-view";
+import { LibraryScreen } from "@/features/library/library-screen";
 import { ApiError } from "@/lib/api";
-import { libraryCardView } from "@/lib/library-card";
-import { LibraryScreen } from "@/screens/library-screen";
 import {
   createApiMock,
   testQueryClient,

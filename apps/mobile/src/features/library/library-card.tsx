@@ -23,7 +23,7 @@ import {
   fetchSeason,
   findEpisode,
 } from "@/features/catalog/catalog";
-import { libraryCardView } from "@/lib/library-card";
+import { libraryCardView } from "@/features/library/library-card-view";
 import { PlateSolid } from "@/ui/glass/plate";
 import { Text } from "@/ui/text";
 import { CARD_FONT_SCALE_CAP } from "@/ui/theme/font-scale";

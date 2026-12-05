@@ -11,8 +11,8 @@ import { renderRouter } from "expo-router/testing-library";
 import type { PropsWithChildren } from "react";
 import { Platform } from "react-native";
 import { MediaTypeProvider } from "@/features/catalog/media-type";
+import { LibraryScreen } from "@/features/library/library-screen";
 import { ApiError } from "@/lib/api";
-import { LibraryScreen } from "@/screens/library-screen";
 import {
   createApiMock,
   testQueryClient,

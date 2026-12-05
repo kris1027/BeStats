@@ -32,14 +32,14 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { LibraryCard } from "@/components/library-card";
 import {
   cardActionFor,
   useLibraryCardActions,
 } from "@/features/cards/library-actions";
 import { MediaSwitchView } from "@/features/catalog/media-switch";
 import { useMediaType } from "@/features/catalog/media-type";
-import { useLibraryPage } from "@/lib/library";
+import { useLibraryPage } from "@/features/library/library";
+import { LibraryCard } from "@/features/library/library-card";
 import { useSession } from "@/lib/session";
 import { LoadingState, StatePanel } from "@/ui/centered-state";
 import { GRID, gridCardWidth } from "@/ui/grid-layout";

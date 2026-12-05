@@ -4,8 +4,8 @@
  * AGENTS.md section 11 (a signed out tab sends no private request).
  */
 const mockApiRequest = jest.fn();
-jest.mock("./api", () => ({
-  ...jest.requireActual("./api"),
+jest.mock("@/lib/api", () => ({
+  ...jest.requireActual("@/lib/api"),
   apiRequest: (...args: unknown[]) => mockApiRequest(...args),
 }));
 
@@ -13,11 +13,9 @@ import { libraryPath } from "@bestats/core/catalog/library-list";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 import type { PropsWithChildren } from "react";
-
+import { PRIVATE_QUERY_ROOT } from "@/lib/query-client";
 import { testQueryClient } from "@/test-utils/title-harness";
-
 import { fetchLibraryPage, libraryKeys, useLibraryPage } from "./library";
-import { PRIVATE_QUERY_ROOT } from "./query-client";
 
 const MOVIE_WATCHLIST = libraryPath("watchlist", "movie");
 const UP_NEXT = libraryPath("watchlist", "tv");

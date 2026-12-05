@@ -3,8 +3,8 @@ import type { LibraryPath } from "@bestats/core/catalog/library-list";
 import type { LibraryType } from "@bestats/core/catalog/media-type";
 import { useInfiniteQuery } from "@tanstack/react-query";
 
-import { apiRequest } from "./api";
-import { PRIVATE_QUERY_ROOT } from "./query-client";
+import { apiRequest } from "@/lib/api";
+import { PRIVATE_QUERY_ROOT } from "@/lib/query-client";
 
 /**
  * Query keys of the library pages. They start with `PRIVATE_QUERY_ROOT`, so
