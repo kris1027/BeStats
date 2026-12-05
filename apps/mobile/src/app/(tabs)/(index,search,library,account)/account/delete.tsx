@@ -1,4 +1,4 @@
-import { DeleteAccountScreen } from "@/screens/delete-account-screen";
+import { DeleteAccountScreen } from "@/features/account/delete-account-screen";
 
 /**
  * `/account/delete`, pushed on the Account tab's stack from its Delete row; a

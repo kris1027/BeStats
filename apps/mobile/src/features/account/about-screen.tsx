@@ -13,8 +13,8 @@ import {
 } from "@bestats/core/legal/operator";
 import { Image } from "expo-image";
 import { Pressable, View } from "react-native";
-import { IconKey } from "@/components/icon-key";
-import { AboutForm } from "@/components/native/about-form";
+import { IconKey } from "@/features/account/icon-key";
+import { AboutForm } from "@/features/account/native/about-form";
 import { appVersion } from "@/lib/api";
 import { getPublicEnv } from "@/lib/env";
 import { useOpenLink } from "@/ui/open-link";
@@ -24,8 +24,8 @@ import { useOpenLink } from "@/ui/open-link";
  * (`lib/legal-logos.test.ts` checks the same hashes the web tests do), since
  * TMDB's and IGDB's terms forbid altering them.
  */
-const TMDB_LOGO = require("../../assets/legal/tmdb-logo.svg");
-const IGDB_LOGO = require("../../assets/legal/igdb-logo.svg");
+const TMDB_LOGO = require("../../../assets/legal/tmdb-logo.svg");
+const IGDB_LOGO = require("../../../assets/legal/igdb-logo.svg");
 
 /**
  * Logo heights: TMDB's smaller than the BeStats title, as TMDB's terms ask.
@@ -54,7 +54,7 @@ const IGDB_LOGO_SIZE = {
  * (prompts/mobile-about-legal-links.md at v0.0.105). The icon key sits under the version
  * and the credit line at the end, as in the web's footer
  * (prompts/mobile-look-account.md at v0.0.105, decision 9), all in the platform's own
- * grouped list (`components/native/about-form.tsx`;
+ * grouped list (`features/account/native/about-form.tsx`;
  * prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 11).
  * Public, like the catalog it credits, so it needs no session.
  */

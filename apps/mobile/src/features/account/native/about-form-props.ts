@@ -5,7 +5,7 @@ import type { GroupedRow } from "./grouped-rows-props";
 /** One catalog's credit: its logo link, drawn by React Native, and notice. */
 export type AboutCredit = { logo: ReactElement; text: string };
 
-/** What the native About screen draws, built in `screens/about-screen.tsx`. */
+/** What the native About screen draws, built in `features/account/about-screen.tsx`. */
 export type AboutFormProps = {
   version: string;
   /** The icon key, React Native's own (it draws the app's SVG marks). */

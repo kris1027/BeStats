@@ -10,7 +10,7 @@ import { PASSWORD_HINT_SENTENCE } from "@bestats/core/auth/schemas";
 import { Stack, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { BackHandler } from "react-native";
-import { changePassword } from "@/lib/password";
+import { changePassword } from "@/features/account/password";
 import { useSession } from "@/lib/session";
 import { LoadingState, SignedOutState } from "@/ui/centered-state";
 import { formAlert, refusalWords, useAnnounceRefusal } from "@/ui/form-alert";

@@ -18,9 +18,9 @@ import {
 import { useRouter } from "expo-router";
 import { type ReactNode, useEffect, useState } from "react";
 import { ScrollView } from "react-native";
-import { AccountForm } from "@/components/native/account-form";
-import type { UsernameSection } from "@/components/native/account-form-model";
-import { useProfile, useSaveUsername } from "@/lib/account";
+import { useProfile, useSaveUsername } from "@/features/account/account";
+import { AccountForm } from "@/features/account/native/account-form";
+import type { UsernameSection } from "@/features/account/native/account-form-model";
 import { ApiError } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { LoadingState, StatePanel } from "@/ui/centered-state";
@@ -38,7 +38,7 @@ const LOCK_FORMAT: Intl.DateTimeFormatOptions = {
  * decision 5; prompts/mobile-look-account.md at v0.0.105, decisions 3 and 7), private
  * state shown only once the server confirms it (AGENTS.md section 11).
  * Signed in or out it is the platform's own grouped list
- * (`components/native/account-form.tsx`; prompts/mobile-native-segmented-switch.md at v0.0.105,
+ * (`features/account/native/account-form.tsx`; prompts/mobile-native-segmented-switch.md at v0.0.105,
  * part 2, decision 11): who you are with Sign out, the username field and
  * Save, then the rows Change password (only for an account with an email
  * password), Delete account and About. While the username is unclaimed its

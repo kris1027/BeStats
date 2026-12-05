@@ -22,7 +22,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { profileKey, putUsername } from "@/lib/account";
+import { profileKey, putUsername } from "@/features/account/account";
 import { ApiError } from "@/lib/api";
 import { newPasswordFailure } from "@/lib/auth-errors";
 import { useSession } from "@/lib/session";

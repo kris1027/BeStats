@@ -1,4 +1,4 @@
-import { ChangePasswordScreen } from "@/screens/change-password-screen";
+import { ChangePasswordScreen } from "@/features/account/change-password-screen";
 
 /**
  * `/account/password`, pushed on the Account tab's stack from its Change

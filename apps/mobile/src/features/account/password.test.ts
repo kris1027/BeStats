@@ -33,7 +33,7 @@ const mockUpdateUser = jest.fn();
 const mockAppSignIn = jest.fn();
 const mockAppSignOut = jest.fn();
 let mockConfigMissing: "supabase" | "env" | null = null;
-jest.mock("./supabase", () => ({
+jest.mock("@/lib/supabase", () => ({
   getSupabase: () => {
     if (mockConfigMissing === "supabase") throw new Error("no config");
     return mockAppClient();
@@ -47,7 +47,7 @@ const mockAppClient = () => ({
     signOut: (options: unknown) => mockAppSignOut(options),
   },
 });
-jest.mock("./env", () => ({
+jest.mock("@/lib/env", () => ({
   getPublicEnv: () => {
     if (mockConfigMissing === "env") throw new Error("no config");
     return {

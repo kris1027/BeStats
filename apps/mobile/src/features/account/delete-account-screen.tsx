@@ -6,7 +6,7 @@ import {
 import { Stack, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { BackHandler } from "react-native";
-import { deleteOwnAccount } from "@/lib/account";
+import { deleteOwnAccount } from "@/features/account/account";
 import { ApiError } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { LoadingState, SignedOutState } from "@/ui/centered-state";

@@ -12,8 +12,8 @@ import {
   userEvent,
 } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
-import { AccountScreen } from "@/screens/account-screen";
-import { ChangePasswordScreen } from "@/screens/change-password-screen";
+import { AccountScreen } from "@/features/account/account-screen";
+import { ChangePasswordScreen } from "@/features/account/change-password-screen";
 import {
   createApiMock,
   testQueryClient,
@@ -46,7 +46,7 @@ jest.mock("@/lib/session", () => ({
 }));
 
 const mockChangePassword = jest.fn();
-jest.mock("@/lib/password", () => ({
+jest.mock("@/features/account/password", () => ({
   changePassword: (input: unknown) => mockChangePassword(input),
 }));
 

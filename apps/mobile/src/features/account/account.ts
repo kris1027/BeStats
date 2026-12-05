@@ -7,8 +7,8 @@ import { DELETE_ACCOUNT_CONFIRM_WORD } from "@bestats/core/auth/messages";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
-import { apiRequest } from "./api";
-import { PRIVATE_QUERY_ROOT } from "./query-client";
+import { apiRequest } from "@/lib/api";
+import { PRIVATE_QUERY_ROOT } from "@/lib/query-client";
 
 /**
  * The caller's profile key. It sits under the private root, so sign out, an

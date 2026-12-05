@@ -1,4 +1,4 @@
-import { AboutScreen } from "@/screens/about-screen";
+import { AboutScreen } from "@/features/account/about-screen";
 
 /**
  * `/account/about`, pushed on the Account tab's stack from its About row; a

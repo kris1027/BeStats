@@ -11,9 +11,9 @@ import { screen, userEvent, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 import { BackHandler } from "react-native";
 import SignUp from "@/app/sign-up";
+import { AccountScreen } from "@/features/account/account-screen";
+import { DeleteAccountScreen } from "@/features/account/delete-account-screen";
 import { ApiError } from "@/lib/api";
-import { AccountScreen } from "@/screens/account-screen";
-import { DeleteAccountScreen } from "@/screens/delete-account-screen";
 import {
   createApiMock,
   testQueryClient,
