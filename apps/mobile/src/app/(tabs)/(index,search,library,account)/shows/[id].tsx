@@ -5,8 +5,8 @@ import {
 } from "@bestats/core/catalog/lists";
 import { useLocalSearchParams } from "expo-router";
 
-import { CatalogListScreen } from "@/screens/catalog-list-screen";
-import { ShowScreen } from "@/screens/show-screen";
+import { CatalogListScreen } from "@/features/catalog/catalog-list-screen";
+import { ShowScreen } from "@/features/titles/show-screen";
 
 /** `/shows/{id}` and `/shows/{list}`, split as `movies/[id]` is. */
 export default function ShowRoute() {

@@ -1,4 +1,4 @@
-import { LibraryScreen } from "@/screens/library-screen";
+import { LibraryScreen } from "@/features/library/library-screen";
 
 /**
  * `/library`: the Library tab's root, every library page from core's

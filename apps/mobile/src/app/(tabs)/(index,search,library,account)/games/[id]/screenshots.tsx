@@ -1,4 +1,4 @@
-import { ScreenshotsScreen } from "@/screens/screenshots-screen";
+import { ScreenshotsScreen } from "@/features/titles/screenshots-screen";
 
 /**
  * `/games/{id}/screenshots?index=n`, a game's screenshots full screen,

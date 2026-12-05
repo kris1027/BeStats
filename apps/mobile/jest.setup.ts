@@ -22,7 +22,7 @@ jest.mock("react-native-reanimated", () =>
 // Gesture Handler's swipe runs on Reanimated, which is stubbed above, so the
 // root view is a plain view and the swipeable renders its row with its
 // actions beside it, letting a test press the revealed action
-// (src/components/swipe-row.tsx).
+// (src/features/titles/swipe-row.tsx).
 jest.mock("react-native-gesture-handler", () => {
   const { View } = require("react-native");
   return {

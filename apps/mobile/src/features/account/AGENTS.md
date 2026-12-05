@@ -1,0 +1,11 @@
+# features/account
+
+Account: the Account tab (`account-screen.tsx`), About, Change password and Delete account, the profile read and username write (`account.ts`) and the password change (`password.ts`). Its native views (`native/account-form`, `native/about-form`, `native/grouped-rows`) draw the grouped lists. Read `apps/mobile/AGENTS.md` first; its app wide rules apply here. Paths are under `apps/mobile/src/`.
+
+## Rules
+
+- `account.ts`: `profileKey` (under `PRIVATE_QUERY_ROOT`), `useProfile`, `useSaveUsername`, `putUsername` and `deleteOwnAccount` (`POST /api/v1/me/account/delete`, resolving only on its 204).
+- `password.ts`: `changePassword`, which checks the current password with `signInWithPassword` on a throwaway client (`persistSession: false`, its own `storageKey`), signs that client out with `scope: "local"` (never `global`, which would end the app's session too), then calls `updateUser` on the app's client, so the app's session is never replaced. The Change password row shows only when `hasPasswordIdentity(session.user.identities)`.
+- `icon-key.tsx`: core's `ICON_KEY_ENTRIES` with the app's icons, shown on About.
+- TMDB's notice and IGDB's credit show on About alone, never under a catalog screen (owner's choice, 2026-11-30). About (`account/about`, `features/account/about-screen.tsx`) shows TMDB's and IGDB's logos from `assets/legal/`, byte for byte the web's files (`lib/legal-logos.test.ts`), with core's attribution text and its `PRIVACY_LABEL` and `TERMS_LABEL` links, then the icon key and the credit line (`CREDIT_LINE_PREFIX`, the handle linking to `OPERATOR_GITHUB_URL` with a 44pt tap area).
+- Account and About are the platform's grouped lists: the screens keep every rule and hand `features/account/native/account-form.tsx` an `AccountFormModel` and `features/account/native/about-form.tsx` its props; a SwiftUI `Form` with hidden background (so `PageBackground` shows) on iOS, Material cards on Android, rows from `features/account/native/grouped-rows.tsx` (chevron, or an outward arrow and the link trait for a page in the browser); the logos and icon key stay React Native inside `RNHostView`; the username field is bound to `useNativeState`, since a ref's `setText` before the view mounts throws.

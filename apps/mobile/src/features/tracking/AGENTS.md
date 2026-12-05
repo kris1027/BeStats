@@ -1,0 +1,9 @@
+# features/tracking
+
+Tracking: every tracking write and restore per media type (`movies.ts`, `shows.ts`, `games.ts`), the shared write path (`tracking.ts`, `title-writes.ts`) and `haptics.ts`. No screens: titles, cards and library call it. Read `apps/mobile/AGENTS.md` first; its app wide rules apply here. Paths are under `apps/mobile/src/`.
+
+## Rules
+
+- `features/tracking/movies.ts`, `shows.ts`, `games.ts`: the writes and restores per media type (`movies.ts` also reads the movie detail, keyed by `catalogKeys.movie`); `writeMovieIntent` and `writeGameIntent` pick the request for one core intent. `features/tracking/tracking.ts`: `trackingKeys` (every private key starts with `PRIVATE_QUERY_ROOT`, `"me"`, defined in `query-client.ts` beside `clearPrivateQueries()`, so they are wiped together), the title and season state reads, `postRestore`, `useTrackingWrite` and `useUndoToast`.
+- An optimistic tracking state is computed by core's intent rules (`applyTrackingIntent` in `tracking/intent.ts`), mapped to and from the v1 title state; only the timestamp is the app's own.
+- Every tracking write goes through `useTrackingWrite`: optimistic by core's intent rule, put back with the server's message on refusal (not after a 401, whose sign out already wiped the cache), then refetched. An Undo goes through `useUndoToast` and `postRestore`, its body the earlier write's own `cleared` answer; that restore is itself a `useTrackingWrite` write. Only `useTrackingWrite` fires the haptics in `features/tracking/haptics.ts` (a medium impact on a confirmed write, the error buzz on a refused one, none after a 401), the only importer of `expo-haptics` (`ui-boundary.test.ts`). A failed haptic is swallowed in a store build and logged with `console.warn` in a development build, so a silent phone can be told apart from a missing native module.

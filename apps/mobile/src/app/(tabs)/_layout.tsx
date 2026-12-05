@@ -1,6 +1,6 @@
 import { NativeTabs } from "expo-router/native-tabs";
 
-import { tokenColor } from "@/theme/token-vars";
+import { tokenColor } from "@/ui/theme/token-vars";
 
 /**
  * The app's bottom tabs (AGENTS.md section 1, public catalog and private

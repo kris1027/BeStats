@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { PropsWithChildren } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { ToastProvider } from "@/components/toast";
+import { ToastProvider } from "@/ui/toast";
 
 /** One recorded `/api/v1` call: the method, path and body the app sent. */
 export type ApiCall = { method: string; path: string; body: unknown };

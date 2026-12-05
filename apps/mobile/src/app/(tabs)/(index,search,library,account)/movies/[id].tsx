@@ -5,8 +5,8 @@ import {
 } from "@bestats/core/catalog/lists";
 import { useLocalSearchParams } from "expo-router";
 
-import { CatalogListScreen } from "@/screens/catalog-list-screen";
-import { MovieScreen } from "@/screens/movie-screen";
+import { CatalogListScreen } from "@/features/catalog/catalog-list-screen";
+import { MovieScreen } from "@/features/titles/movie-screen";
 
 /**
  * `/movies/{id}` and `/movies/{list}`, the same paths as the web: a segment

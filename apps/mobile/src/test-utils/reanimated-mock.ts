@@ -1,5 +1,5 @@
 import { ScrollView, View } from "react-native";
-import { Text } from "@/components/text";
+import { Text } from "@/ui/text";
 
 /**
  * A stand in for the slice of Reanimated the app uses, for Jest. Reanimated
