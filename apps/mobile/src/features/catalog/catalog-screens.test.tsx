@@ -7,8 +7,8 @@ import { Profiler, type PropsWithChildren } from "react";
 import { CatalogListScreen } from "@/features/catalog/catalog-list-screen";
 import { HomeScreen } from "@/features/catalog/home-screen";
 import { MediaTypeProvider } from "@/features/catalog/media-type";
+import { SearchScreen } from "@/features/search/search-screen";
 import { ApiError } from "@/lib/api";
-import { SearchScreen } from "@/screens/search-screen";
 import { ToastProvider } from "@/ui/toast";
 
 /**

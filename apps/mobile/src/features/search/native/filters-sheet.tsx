@@ -45,7 +45,7 @@ const SECONDARY = { type: "hierarchical", style: "secondary" } as const;
  * (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 9). Genres
  * are toggles, Year and Rating are menu pickers, Platforms is a drill in
  * row to a second view with a search field and toggles. Every rule comes
- * from the `FiltersModel` `components/filters-sheet.tsx` builds.
+ * from the `FiltersModel` `features/search/filters-sheet.tsx` builds.
  *
  * Governed by apps/mobile/AGENTS.md, Styling.
  */

@@ -18,8 +18,8 @@ import {
   fetchPlatforms,
 } from "@/features/catalog/catalog";
 
-import { ANY, type FiltersModel } from "./native/filters-model";
-import { NativeFiltersSheet } from "./native/filters-sheet";
+import { ANY, type FiltersModel } from "@/features/search/native/filters-model";
+import { NativeFiltersSheet } from "@/features/search/native/filters-sheet";
 
 type Filters = Pick<
   SearchParams,

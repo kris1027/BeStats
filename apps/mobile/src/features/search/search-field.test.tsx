@@ -7,7 +7,7 @@ import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 import type { PropsWithChildren } from "react";
 import { MediaTypeProvider } from "@/features/catalog/media-type";
-import { SearchScreen } from "@/screens/search-screen";
+import { SearchScreen } from "@/features/search/search-screen";
 import { ToastProvider } from "@/ui/toast";
 
 /**
