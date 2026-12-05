@@ -9,7 +9,7 @@ import { z } from "zod";
  * build can be told to update instead of meeting a changed contract. Raising
  * the minimum is a core change plus a web deploy, shipped only after the store
  * build that meets it is live on both stores. It is not the product version:
- * that one rises on every merge (AGENTS.md, Code conventions), while this
+ * that one rises when the owner ships a release (AGENTS.md, Code conventions), while this
  * floor moves only when an API change breaks older apps.
  */
 

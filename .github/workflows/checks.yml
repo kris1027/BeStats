@@ -43,9 +43,10 @@ jobs:
 
       - run: pnpm build
 
-  # Every merge raises the product version (AGENTS.md, Code conventions), so a
-  # pull request must carry a version above the latest release tag. Tags come
-  # from release.yml after each merge; with none yet, any valid version passes.
+  # A PR raises the product version only when the owner asks (AGENTS.md, Code
+  # conventions), so its version may equal the latest release tag (no new
+  # release) but never fall below it. Tags come from release.yml after a merge
+  # that carries a new version; with none yet, any valid version passes.
   version:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest

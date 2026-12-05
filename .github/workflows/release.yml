@@ -1,8 +1,9 @@
 name: release
 
 # Tags and releases each product version once it reaches main (AGENTS.md, Code
-# conventions; prompts/app-version.md at v0.0.105). It never commits: the version itself
-# is bumped inside the pull request by `pnpm version:bump`.
+# conventions; prompts/app-version.md at v0.0.105). It never commits: the version
+# is bumped inside a pull request by `pnpm version:bump`, only when the owner
+# asks, and a merge that keeps the released version releases nothing.
 on:
   push:
     branches: [main]
