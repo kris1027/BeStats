@@ -5,7 +5,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
 import { cardDateLabel } from "@/components/dated-card";
-import { PosterGrid } from "@/components/poster-grid";
+import { PosterGrid } from "@/features/cards/poster-grid";
 import { ApiError } from "@/lib/api";
 import { catalogKeys, fetchList } from "@/lib/catalog";
 import { joinPageResults } from "@/lib/page-results";

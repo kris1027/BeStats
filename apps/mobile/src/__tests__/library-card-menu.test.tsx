@@ -32,8 +32,8 @@ import { CARD_FONT_SCALE_CAP } from "@/ui/theme/font-scale";
  */
 const mockApi = createApiMock();
 // Jest resolves the iOS files; the Android tests need the Android menu.
-jest.mock("@/components/native/card-menu", () =>
-  jest.requireActual("@/components/native/card-menu.android"),
+jest.mock("@/features/cards/native/card-menu", () =>
+  jest.requireActual("@/features/cards/native/card-menu.android"),
 );
 jest.mock("@/lib/api", () => ({
   ...jest.requireActual("@/lib/api"),

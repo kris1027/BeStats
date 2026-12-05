@@ -2,7 +2,7 @@ import type { V1CatalogItem } from "@bestats/core/api/v1/browse";
 import type { LibraryType } from "@bestats/core/catalog/media-type";
 import type { ReactElement } from "react";
 import { FlatList, useWindowDimensions, View } from "react-native";
-import { useCardStates } from "@/lib/card-states";
+import { useCardStates } from "@/features/cards/card-states";
 
 import { GRID, gridCardWidth } from "@/ui/grid-layout";
 import { PosterCard } from "./poster-card";

@@ -3,7 +3,8 @@ import { type CatalogList, listPath } from "@bestats/core/catalog/lists";
 import { useQuery } from "@tanstack/react-query";
 import { type Href, Link } from "expo-router";
 import { FlatList, Pressable, useWindowDimensions, View } from "react-native";
-import { useCardStates } from "@/lib/card-states";
+import { useCardStates } from "@/features/cards/card-states";
+import { cardHref, PosterCard } from "@/features/cards/poster-card";
 import { catalogKeys, fetchList } from "@/lib/catalog";
 import { communityRatingText } from "@/lib/community-rating";
 import { PlatformButton } from "@/ui/native/platform-button";
@@ -11,7 +12,6 @@ import { PosterRowSkeleton } from "@/ui/skeleton";
 import { Text } from "@/ui/text";
 import { isAccessibilityTextSize } from "@/ui/theme/font-scale";
 import { cardDateLabel } from "./dated-card";
-import { cardHref, PosterCard } from "./poster-card";
 
 /** Card widths in points: Trending is the large row, as on the web. */
 const LARGE_CARD = 150;

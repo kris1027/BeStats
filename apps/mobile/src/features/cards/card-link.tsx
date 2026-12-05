@@ -2,10 +2,9 @@ import { type Href, Link } from "expo-router";
 import { type ReactNode, useState } from "react";
 import { Platform, Pressable } from "react-native";
 
-import type { CardMenuItem } from "@/lib/catalog-card-actions";
+import type { CardMenuItem } from "@/features/cards/catalog-card-actions";
+import { CardMenu } from "@/features/cards/native/card-menu";
 import { HEADER_BACKGROUND } from "@/ui/theme/stack-options";
-
-import { CardMenu } from "./native/card-menu";
 
 /** One menu entry, ready to run: a card's menu item with its write bound. */
 export type MenuEntry = Omit<CardMenuItem<unknown>, "write"> & {

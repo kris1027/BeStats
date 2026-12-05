@@ -5,21 +5,24 @@ import { useQuery } from "@tanstack/react-query";
 import type { Href } from "expo-router";
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { catalogKeys, fetchSeason, findEpisode } from "@/lib/catalog";
-import type { CardAction } from "@/lib/library-actions";
-import { libraryCardView } from "@/lib/library-card";
-import { PlateSolid } from "@/ui/glass/plate";
-import { Text } from "@/ui/text";
-import { CARD_FONT_SCALE_CAP } from "@/ui/theme/font-scale";
-import { CARD_ACTION_SIZE, CardActionButton } from "./card-action-button";
-import { CardLink } from "./card-link";
+import {
+  CARD_ACTION_SIZE,
+  CardActionButton,
+} from "@/features/cards/card-action-button";
+import { CardLink } from "@/features/cards/card-link";
 import {
   useGameCardMenu,
   useMovieCardMenu,
   useShowCardMenu,
-} from "./card-menus";
-import { CARD_INSET, CardOverlay } from "./card-overlay";
-import { PosterFrame } from "./poster-card";
+} from "@/features/cards/card-menus";
+import { CARD_INSET, CardOverlay } from "@/features/cards/card-overlay";
+import type { CardAction } from "@/features/cards/library-actions";
+import { PosterFrame } from "@/features/cards/poster-card";
+import { catalogKeys, fetchSeason, findEpisode } from "@/lib/catalog";
+import { libraryCardView } from "@/lib/library-card";
+import { PlateSolid } from "@/ui/glass/plate";
+import { Text } from "@/ui/text";
+import { CARD_FONT_SCALE_CAP } from "@/ui/theme/font-scale";
 
 /** A card's quick action, wired by the library screen. */
 export type CardActionSlot = {

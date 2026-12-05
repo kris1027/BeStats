@@ -34,8 +34,11 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LibraryCard } from "@/components/library-card";
 import { MediaSwitchView } from "@/components/media-switch";
+import {
+  cardActionFor,
+  useLibraryCardActions,
+} from "@/features/cards/library-actions";
 import { useLibraryPage } from "@/lib/library";
-import { cardActionFor, useLibraryCardActions } from "@/lib/library-actions";
 import { useMediaType } from "@/lib/media-type";
 import { useSession } from "@/lib/session";
 import { LoadingState, StatePanel } from "@/ui/centered-state";

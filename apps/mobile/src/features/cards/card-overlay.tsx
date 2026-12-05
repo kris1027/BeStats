@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import type { CardFace } from "@/lib/card-face";
+import type { CardFace } from "@/features/cards/card-face";
 import { GlassPill, RatingStar } from "@/ui/glass-pill";
 import { CalendarIcon, NextEpisodeIcon } from "@/ui/icons";
 

@@ -12,8 +12,8 @@ import {
   fetchTitleStates,
   trackingKeys,
 } from "@/features/tracking/tracking";
-import { PRIVATE_QUERY_ROOT } from "./query-client";
-import { useSession } from "./session";
+import { PRIVATE_QUERY_ROOT } from "@/lib/query-client";
+import { useSession } from "@/lib/session";
 
 /**
  * How many cards one state read covers: a loaded grid page, so scrolling to

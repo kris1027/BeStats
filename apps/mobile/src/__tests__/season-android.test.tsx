@@ -35,8 +35,8 @@ jest.mock("@/lib/session", () => ({
   useSession: () => ({ session: { user: { email: "a@example.test" } } }),
 }));
 // Jest resolves the iOS files; this suite draws Android's.
-jest.mock("@/components/native/card-menu", () =>
-  jest.requireActual("@/components/native/card-menu.android"),
+jest.mock("@/features/cards/native/card-menu", () =>
+  jest.requireActual("@/features/cards/native/card-menu.android"),
 );
 jest.mock("@/components/native/episode-list", () =>
   jest.requireActual("@/components/native/episode-list.android"),

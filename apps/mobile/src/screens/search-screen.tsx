@@ -17,7 +17,7 @@ import { ActivityIndicator, Pressable, View } from "react-native";
 import type { SearchBarCommands } from "react-native-screens";
 import { FiltersSheet } from "@/components/filters-sheet";
 import { MediaSwitch } from "@/components/media-switch";
-import { PosterGrid } from "@/components/poster-grid";
+import { PosterGrid } from "@/features/cards/poster-grid";
 import { ApiError } from "@/lib/api";
 import { catalogKeys, fetchSearch } from "@/lib/catalog";
 import { useMediaType } from "@/lib/media-type";

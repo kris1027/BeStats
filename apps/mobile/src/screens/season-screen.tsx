@@ -44,8 +44,6 @@ import {
   type SeasonEpisodeDetail,
   SeasonSkeleton,
 } from "@/components/episode-row";
-import { CardMenu } from "@/components/native/card-menu";
-import type { CardMenuAction } from "@/components/native/card-menu-props";
 import {
   EpisodeList,
   EpisodeListSkeleton,
@@ -60,6 +58,8 @@ import { RatingLine, ratedCount } from "@/components/rating-line";
 import { SeasonNav } from "@/components/season-nav";
 import { SwipeRow } from "@/components/swipe-row";
 import { TrackingGate } from "@/components/tracking-gate";
+import { CardMenu } from "@/features/cards/native/card-menu";
+import type { CardMenuAction } from "@/features/cards/native/card-menu-props";
 import {
   putEpisodeRating,
   putEpisodeWatched,

@@ -21,7 +21,7 @@ import {
 import {
   communityRatingLabel,
   formatCommunityRating,
-} from "./community-rating";
+} from "@/lib/community-rating";
 
 /**
  * The badge in a card's top left corner: a community rating named by its

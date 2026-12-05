@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
-import type { CardActionLook } from "@/lib/library-actions";
+import type { CardActionLook } from "@/features/cards/library-actions";
 import { GlassPlate } from "@/ui/glass/plate";
 import { PlanIcon, PlannedIcon, WatchedIcon, XIcon } from "@/ui/icons";
 import { PILL_RADIUS } from "@/ui/theme/pill";

@@ -4,15 +4,15 @@ import type {
   V1ShowTitleState,
 } from "@bestats/core/api/v1/titles";
 import {
+  gameCardMenu,
+  movieCardMenu,
+  showCardMenu,
+} from "@/features/cards/catalog-card-actions";
+import {
   useGameWrite,
   useMovieWrite,
   useShowTrackingWrite,
 } from "@/features/tracking/title-writes";
-import {
-  gameCardMenu,
-  movieCardMenu,
-  showCardMenu,
-} from "@/lib/catalog-card-actions";
 
 import { type MenuEntry, wire } from "./card-link";
 

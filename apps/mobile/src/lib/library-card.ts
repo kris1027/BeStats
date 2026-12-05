@@ -15,7 +15,7 @@ import {
   gameFace,
   movieFace,
   showFace,
-} from "./card-face";
+} from "@/features/cards/card-face";
 
 /**
  * Everything a library card shows, worked out from the server's entry

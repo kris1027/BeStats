@@ -26,9 +26,9 @@ import {
 } from "@/features/tracking/movies";
 import { restoreShowTracking, untrackShow } from "@/features/tracking/shows";
 import { useTrackingWrite, useUndoToast } from "@/features/tracking/tracking";
+import { libraryKeys } from "@/lib/library";
+import { PRIVATE_QUERY_ROOT } from "@/lib/query-client";
 import { useToast } from "@/ui/toast";
-import { libraryKeys } from "./library";
-import { PRIVATE_QUERY_ROOT } from "./query-client";
 
 /**
  * What a card's one quick action does, as the web's library card for the

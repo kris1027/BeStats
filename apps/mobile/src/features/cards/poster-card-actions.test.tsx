@@ -17,7 +17,7 @@ import {
 import { renderRouter } from "expo-router/testing-library";
 import { Platform } from "react-native";
 
-import { PosterGrid } from "@/components/poster-grid";
+import { PosterGrid } from "@/features/cards/poster-grid";
 import { ApiError } from "@/lib/api";
 import {
   createApiMock,
@@ -34,8 +34,8 @@ import {
  */
 const mockApi = createApiMock();
 // Jest resolves the iOS files; the Android tests need the Android menu.
-jest.mock("@/components/native/card-menu", () =>
-  jest.requireActual("@/components/native/card-menu.android"),
+jest.mock("@/features/cards/native/card-menu", () =>
+  jest.requireActual("@/features/cards/native/card-menu.android"),
 );
 jest.mock("@/lib/api", () => ({
   ...jest.requireActual("@/lib/api"),

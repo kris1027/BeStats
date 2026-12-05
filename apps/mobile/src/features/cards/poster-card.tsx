@@ -18,22 +18,22 @@ import {
   catalogFace,
   EMPTY_FACE,
   faceWords,
-} from "@/lib/card-face";
-import { type CardStatus, useCardState } from "@/lib/card-states";
+} from "@/features/cards/card-face";
+import { type CardStatus, useCardState } from "@/features/cards/card-states";
 import {
   type CardPlace,
   gameCardFace,
   movieCardFace,
   showCardFace,
-} from "@/lib/catalog-card-actions";
-import { sizedImageUri } from "@/lib/images";
+} from "@/features/cards/catalog-card-actions";
 import {
   type CardAction,
   type CardActionKind,
   type CardActionLook,
   gameCardAction,
   movieCardAction,
-} from "@/lib/library-actions";
+} from "@/features/cards/library-actions";
+import { sizedImageUri } from "@/lib/images";
 import { GlassPlate, PlateSolid } from "@/ui/glass/plate";
 import { FilmIcon } from "@/ui/icons";
 import { Text } from "@/ui/text";
