@@ -93,9 +93,9 @@ export const v1MovieWriteOkSchema = z.object({
 });
 
 /**
- * How a refused movie write answers over HTTP. The action's own reason rides
+ * How a refused movie write answers over HTTP. The command's own reason rides
  * along as `reason`, so the app gets back exactly the `MovieTrackingResult`
- * the web's Server Action returns for the same input (spec 0033, AC-5).
+ * the command returns for the same input (spec 0033, AC-5).
  */
 export const MOVIE_ERROR_TO_V1: Record<MovieTrackingError, V1ErrorCode> = {
   invalid_input: "invalid_input",

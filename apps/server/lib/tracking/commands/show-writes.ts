@@ -41,8 +41,7 @@ import type { TrackingClient, TrackingDeps } from "./run";
 
 /**
  * The episode, season and show tracking commands (spec 0011 and spec 0020,
- * API surface), shared by the Server Actions in `app/shows/actions.ts` and the
- * `/api/v1/me` show routes (spec 0033, AC-5).
+ * API surface), run by the `/api/v1/me` show routes (spec 0033, AC-5).
  *
  * Each runs after its input is parsed and its user verified: for a write that
  * can create a row, the TMDB season read and the air status check, then the
@@ -70,8 +69,7 @@ type Outcome<T, E extends TrackingOutcome = EpisodeTrackingError> =
 /**
  * The shared shape of every show tracking command after its input is parsed:
  * the body (catalog check and write), the error mapping and the log line. The
- * caller's session is already verified, by the Server Action's cookie wrapper
- * or the v1 route's bearer check, and nothing here calls `refresh()` (spec
+ * caller's session is already verified by the v1 route's bearer check, and nothing here calls `refresh()` (spec
  * 0035, shared command layer).
  *
  * @param deps The verified user and how to open their RLS bound client.

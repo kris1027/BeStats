@@ -9,7 +9,7 @@
 --   1. Marking watched clears the plan. Marking an already watched movie again
 --      keeps its date, so a stale tab cannot move it.
 --   2. A score is written only on a watched movie; otherwise `rate_movie`
---      raises `BS001`, which the Server Action reports as `not_watched`.
+--      raises `BS001`, which the tracking command reports as `not_watched`.
 --   3. Planning a watched movie, or unmarking it, clears the watch mark and the
 --      score, and returns what it cleared, so the app can offer an Undo
 --      (`restore_movie_watched` below puts both back).
@@ -151,7 +151,7 @@ grant execute on function public.unmark_movie_watched(integer) to authenticated;
 -- Removing a card reuses the spec 0007 writes; these two put it back exactly
 -- as it was. Both are plpgsql rather than sql because a refused Undo must
 -- reach the user as a failure: a `language sql` update that matches nothing
--- returns null, not an error, and the Server Action only inspects `error`. So
+-- returns null, not an error, and the tracking command only inspects `error`. So
 -- when no row matches they raise `P0002` (`no_data_found`), which
 -- `classifyTrackingError` maps to `undo_expired`.
 --
@@ -245,7 +245,7 @@ grant execute on function public.restore_movie_watched(integer, timestamptz, sma
 -- `supabase/tests/080-episode-tracking-functions.test.sql` pins both.
 --
 -- `season_number` and `episode_number` are the TMDB season read's, passed in
--- by the Server Action (spec 0001). On conflict they are never rewritten: the
+-- by the tracking command (spec 0001). On conflict they are never rewritten: the
 -- row keeps the numbers it was created with, and only `watched_at` and
 -- `rating` ever change.
 
@@ -437,9 +437,9 @@ $$;
 
 -- Update only: a score never creates a row, and only a game being played or
 -- finished takes one (AC-6). Anything else raises `BS004`, the app's own code
--- beside `BS001` to `BS003`, which the Server Action reports as
+-- beside `BS001` to `BS003`, which the tracking command reports as
 -- `not_started`. A null score is refused the same way, so clearing goes only
--- through the action's plain update, which moves no date.
+-- through the command's plain update, which moves no date.
 create or replace function public.rate_game(p_game_id integer, p_rating smallint)
 returns void
 language plpgsql

@@ -48,7 +48,7 @@ export function classifyMovie(
  *
  * @param releaseDate `Movie.releaseDate`, TMDB's primary release date.
  * @param today The UTC day, read once: `requestTodayUtc()` in a render,
- * `todayUtc(new Date())` in a Server Action, as the episode actions do.
+ * `todayUtc(new Date())` in a tracking command, as the episode commands do.
  */
 export function isMovieReleased(
   releaseDate: string | null,

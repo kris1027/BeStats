@@ -98,10 +98,9 @@ export type LibraryTitle = {
 export type ShowTab = LibraryList;
 
 /**
- * Opens the RLS bound client a library read runs on: the cookie client on a
- * web page, the bearer client on `GET /api/v1/me/library` (spec 0035). A
- * function, as in `TrackingDeps`, so the reads never pick a session
- * themselves and both surfaces run the very same queries.
+ * Opens the RLS bound client a library read runs on: the bearer client of
+ * `GET /api/v1/me/library` (spec 0035). A function, as in `TrackingDeps`, so
+ * the reads never pick a session themselves.
  */
 export type LibraryClient = () => Promise<TrackingClient>;
 

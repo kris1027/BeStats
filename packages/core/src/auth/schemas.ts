@@ -8,7 +8,7 @@ import { usernameSchema } from "./username";
  * The minimum length lives here *and* in `supabase/config.toml`. Two layers is
  * not duplication for its own sake: the Zod check saves a network round trip for
  * the common mistake, and the Supabase setting is what actually enforces it,
- * since a Server Action is not the only thing that can reach the Auth API. The
+ * since the app is not the only thing that can reach the Auth API. The
  * two must be kept equal; the constant is exported so a test can assert it
  * against the config file rather than trusting a comment.
  */

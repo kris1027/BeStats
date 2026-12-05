@@ -10,7 +10,7 @@ import { type V1Outcome, v1Fail, v1Ok } from "./with-v1";
 /**
  * The command deps for a bearer request: the verified token's user and its
  * RLS bound client, never anything from the request body (AGENTS.md
- * section 5). The v1 twin of the Server Actions' `withCookieSession`.
+ * section 5). The only session source since spec 0038 removed the cookie one.
  */
 export function bearerDeps(user: BearerUser): TrackingDeps {
   return { userId: user.userId, getClient: async () => user.client };
@@ -18,10 +18,10 @@ export function bearerDeps(user: BearerUser): TrackingDeps {
 
 /**
  * Answers a command's result the one way every v1 write does (spec 0035,
- * Errors): the action's own result as JSON on success, so the app gets the
- * exact union the web gets (spec 0033, AC-5); on a refusal, the v1 code from
- * the resource's core table, the action's error word as `reason` and its
- * English copy as the message.
+ * Errors): the command's own result as JSON on success, so the app gets the
+ * exact union the command returned (spec 0033, AC-5); on a refusal, the v1
+ * code from the resource's core table, the command's error word as `reason`
+ * and its English copy as the message.
  */
 export function trackingAnswer<E extends string>(
   result: { ok: true } | { ok: false; error: E },

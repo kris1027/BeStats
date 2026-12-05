@@ -26,8 +26,8 @@ export const v1ErrorCodeSchema = z.enum(
 
 /**
  * The one error body every v1 route answers: `{ error: { code, message } }`.
- * A tracking write adds `reason`, the Server Action's own error word, so the
- * app can rebuild the exact result the web gets (spec 0033, AC-5).
+ * A tracking write adds `reason`, the command's own error word, so the app
+ * can rebuild the exact result the command returned (spec 0033, AC-5).
  */
 export const v1ErrorBodySchema = z.object({
   error: z.object({

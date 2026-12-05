@@ -8,10 +8,9 @@ import type { TrackingDeps } from "@/lib/tracking/commands/run";
 import { classifyProfileWriteError } from "../supabase-error";
 
 /**
- * The username reads and writes shared by the web's auth Server Actions and
- * `/api/v1/me/profile` (spec 0035, Mapping to actions), so a username written
- * from a phone passes exactly the steps one written on the web does (spec
- * 0033, AC-5). Each takes the caller's verified user and RLS bound client in
+ * The username reads and writes behind `/api/v1/me/profile` (spec 0035,
+ * Mapping to actions), kept as commands so the route holds no rules of its
+ * own (spec 0033, AC-5). Each takes the caller's verified user and RLS bound client in
  * `deps` (the cookie pair from an action, the bearer pair from a route) and
  * never reads cookies, headers or the session itself.
  *

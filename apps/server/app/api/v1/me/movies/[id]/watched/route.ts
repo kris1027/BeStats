@@ -14,9 +14,9 @@ import { setMovieWatchedCommand } from "@/lib/tracking/commands/movie-writes";
  * `PUT /api/v1/me/movies/{id}/watched` (spec 0033, child 0035): marks a movie
  * watched, or clears the mark, for the verified caller.
  *
- * It runs `setMovieWatchedCommand`, the very command behind the web's
- * `setMovieWatched` Server Action, so the same input gives the same result
- * (AC-5). The release gate runs inside it on a date read on the server: a mark
+ * It runs `setMovieWatchedCommand`, the shared tracking command (spec 0038
+ * removed the web's `setMovieWatched` Server Action), so the same input gives
+ * the same result (AC-5). The release gate runs inside it on a date read on the server: a mark
  * before release day (UTC) answers 409 `not_released` and writes nothing,
  * while clearing a mark is never gated (AC-6). A refusal carries the action's
  * own error word as `reason` and its English copy as the message. The user

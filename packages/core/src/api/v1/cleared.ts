@@ -15,11 +15,11 @@ import {
  * The one Undo contract of `/api/v1` (spec 0035, Undo): what a client posts
  * back to a `…/restore` route, discriminated by `kind`.
  *
- * Each member is exactly the input its restore Server Action already takes
+ * Each member is exactly the input its restore command already takes
  * (`restoreMovieWatchlist`, `restoreMovieWatched`, `undoEpisodeMark`,
  * `undoSeasonWatched`, `restoreShowTracking`, `restoreGameStatus`,
  * `restoreRemovedGame`) plus its `kind`, built from those very schemas, so the
- * route and the action cannot accept different shapes. The app builds it from
+ * route and the command cannot accept different shapes. The app builds it from
  * the write's own result (`cleared`, `markedAt` or `undo`) and the ids it
  * sent. Every member only ever names the caller's own rows, which RLS bounds
  * (AGENTS.md section 11).

@@ -7,9 +7,8 @@ import { readCleared, runMovieCommand } from "./movie";
 import type { TrackingDeps } from "./run";
 
 /**
- * Marks a movie watched, or clears the mark: the command behind both the
- * `setMovieWatched` Server Action and `PUT /api/v1/me/movies/{id}/watched`
- * (spec 0033, AC-5). Its input is already parsed and its user verified.
+ * Marks a movie watched, or clears the mark: the command behind
+ * `PUT /api/v1/me/movies/{id}/watched` (spec 0033, AC-5). Its input is already parsed and its user verified.
  *
  * A new mark waits for the TMDB release date (`not_released`); clearing
  * never does, so a mark stored before release can always be removed

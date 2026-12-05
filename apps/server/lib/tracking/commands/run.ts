@@ -11,7 +11,7 @@ import {
 
 /**
  * A Supabase client running as the signed in user under Row Level Security:
- * the cookie client for a Server Action, the bearer client for a v1 route.
+ * the bearer client a v1 route opens with the caller's token.
  * Never an elevated client (AGENTS.md section 5).
  */
 export type TrackingClient = SupabaseClient<Database>;

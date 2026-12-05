@@ -16,7 +16,7 @@ export type ApiErrorCode = V1ErrorCode | "network";
 
 /**
  * A refused or failed API call, carrying the v1 error code and, for a
- * tracking write, the Server Action's own `reason` (spec 0033, AC-5). The
+ * tracking write, the command's own `reason` (spec 0033, AC-5). The
  * message is always English copy the server or this app wrote, never a raw
  * upstream error (AGENTS.md section 11).
  */

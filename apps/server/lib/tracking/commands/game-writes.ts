@@ -26,8 +26,7 @@ import { runTrackingCommand, type TrackingDeps, type WriteStep } from "./run";
 
 /**
  * The game status, score and removal commands (spec 0026, API surface),
- * shared by the Server Actions in `app/games/actions.ts` and the
- * `/api/v1/me/games` routes (spec 0033, AC-5).
+ * run by the `/api/v1/me/games` routes (spec 0033, AC-5).
  *
  * Each runs after its input is parsed and its user verified: the IGDB check
  * where a write could move a game forward, then the SQL call through Row

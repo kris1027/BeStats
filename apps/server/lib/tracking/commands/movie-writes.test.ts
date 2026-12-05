@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 /**
  * covers: spec 0033, AC-5, AC-6 (movies)
  *
- * The command both the Server Action and the v1 route run. TMDB and the
+ * The command the v1 route runs. TMDB and the
  * database are replaced; the caller's verified user arrives in `deps`, so no
  * session or cookie is involved at all.
  */

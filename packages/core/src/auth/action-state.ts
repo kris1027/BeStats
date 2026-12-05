@@ -16,11 +16,11 @@ function isAuthField(value: unknown): value is AuthField {
 }
 
 /**
- * The one shape every auth Server Action returns (spec 0005, API surface).
+ * The one shape every auth form result takes (spec 0005, API surface), born
+ * with the web's Server Actions and kept for the app's forms after spec 0038.
  *
- * Actions return this rather than throwing, because a thrown error in a Server
- * Action reaches the browser as an opaque digest in production: the form could
- * then only say "something went wrong", which is not enough for AC-6 (offer a
+ * It is returned rather than thrown, because a thrown error loses its class
+ * on its way to the screen: the form could then only say "something went wrong", which is not enough for AC-6 (offer a
  * resend path) or AC-17 (offer a sign in link). A returned object carries the
  * classified outcome intact.
  *
