@@ -74,7 +74,7 @@ export function rimRadius(radius: number, width: number, height: number) {
  * The glass rim: the web's 1.5px gradient stroke (`glass-rim`, or the
  * personal score's cyan `glass-rim-score`), drawn as an SVG outline over its
  * parent because React Native has no gradient border (apps/mobile/AGENTS.md,
- * Styling; components/AGENTS.md, the plate rule). It is decorative,
+ * Styling; packages/core/AGENTS.md, Design rules). It is decorative,
  * takes no touches and is hidden from screen readers.
  */
 export function Rim({

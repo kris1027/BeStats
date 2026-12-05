@@ -10,11 +10,11 @@ Steps that change Netlify, GitHub or the Supabase project are marked **remote**.
 |---|---|---|
 | Production origin | `https://bestats-app.netlify.app` | Netlify site `bestats-app` (Free plan); repeated in `NEXT_PUBLIC_SITE_URL`, `[remotes.production.auth]` and `APP_LINK_HOST` (`packages/core/src/links/app-links.ts`, which `apps/mobile/app.json` follows) |
 | Supabase project | `kyatxtclyikcmkebjxan` (name `BeStats`, Free plan) | `[remotes.production]` in `supabase/config.toml` |
-| Supabase region | `eu-central-1`, Frankfurt | `SUPABASE_REGION` in `apps/web/lib/legal/operator.ts` |
+| Supabase region | `eu-central-1`, Frankfurt | `SUPABASE_REGION` in `packages/core/src/legal/operator.ts` |
 | Supabase CLI | `3.2.0`, run as `pnpm exec supabase` | the root `package.json`, and the `database` job in `.github/workflows/checks.yml` |
-| Node | 22 | `NODE_VERSION` in `apps/web/netlify.toml`, and CI |
+| Node | 22 | `NODE_VERSION` in `apps/server/netlify.toml`, and CI |
 | Netlify function region | Ohio (`us-east-2`) | Netlify's Free plan default; choosing one needs Pro |
-| Netlify base and package directory | repo root, and `apps/web` | the Netlify site settings |
+| Netlify base and package directory | repo root, and `apps/server` | `--filter @bestats/server` on a CLI deploy (the site has no Git link today), else the Netlify site settings |
 | Access token signing | ES256 (asymmetric) | Supabase dashboard, JWT Keys |
 
 ## 1. Link the CLI and check the project (remote, read only)
@@ -61,7 +61,7 @@ If a later push shows anything beyond these, cancel and investigate.
 
 ## 4. Netlify environment variables (remote)
 
-Set them in the Netlify site, under Project configuration, Environment variables, scoped to Builds and Functions, production context. `apps/web/.env.example` documents each one with a placeholder.
+Set them in the Netlify site, under Project configuration, Environment variables, scoped to Builds and Functions, production context. `apps/server/.env.example` documents each one with a placeholder.
 
 | Variable | Value |
 |---|---|
@@ -82,11 +82,11 @@ Never add a Supabase service role key, a secret key or a database password, and 
 
 **Branch protection on `main`** (GitHub, Settings, Branches): require the `checks` and `database` status checks, include administrators, require a pull request with 0 approving reviews, no force pushes, no deletion. Check it with `gh api repos/kris1027/BeStats/branches/main/protection`. Checked on 2026-10-04: all of that is on.
 
-**The API rate limit** (spec 0018 AC-20; spec 0035, Rate limits). `apps/web/netlify.toml` holds one code rule: every `/api/*` request, 300 per 60 seconds per IP and domain, answering `429`, which the app reads as `rate_limited`. Spec 0035 asks for three limits (search 60, lists and genres 120, the rest of `/api/v1` 300 per minute per IP); the Free plan allows two code rules, so this one shared limit is the form in use. `deploy-config.test.ts` pins it, and section 13 says how to check it after a deploy.
+**The API rate limit** (spec 0018 AC-20; spec 0035, Rate limits). `apps/server/netlify.toml` holds one code rule: every `/api/*` request, 300 per 60 seconds per IP and domain, answering `429`, which the app reads as `rate_limited`. Spec 0035 asks for three limits (search 60, lists and genres 120, the rest of `/api/v1` 300 per minute per IP); the Free plan allows two code rules, so this one shared limit is the form in use. `deploy-config.test.ts` pins it, and section 13 says how to check it after a deploy.
 
 **No bot ruleset.** Netlify's Free plan has no AI bot ruleset and no dashboard firewall rules. The site has only three prerendered pages, so a crawler costs little, and `robots.txt` steers search engines.
 
-**When the app link files ship (release step 6).** Universal Links and App Links only verify if Apple's and Google's fetchers can read the two files. Run `pnpm app-links --apple-team-id <TEAMID> --android-sha256 <FINGERPRINT>` and commit `apps/web/public/.well-known/`. Check that `curl -sI https://bestats-app.netlify.app/.well-known/apple-app-site-association` answers `200` with `Content-Type: application/json` and no `Set-Cookie`. A reset link opened in a browser without the app lands on the 404 page (spec 0038, Consequences).
+**When the app link files ship (release step 6).** Universal Links and App Links only verify if Apple's and Google's fetchers can read the two files. Run `pnpm app-links --apple-team-id <TEAMID> --android-sha256 <FINGERPRINT>` and commit `apps/server/public/.well-known/`. Check that `curl -sI https://bestats-app.netlify.app/.well-known/apple-app-site-association` answers `200` with `Content-Type: application/json` and no `Set-Cookie`. A reset link opened in a browser without the app lands on the 404 page (spec 0038, Consequences).
 
 The app's About links to `/privacy` and `/terms` on the API's origin, and the store listings will link to them too.
 
@@ -139,7 +139,7 @@ Moved on 2026-12-03 (scope M4): production is `https://bestats-app.netlify.app` 
 
 ## 10. The legal read through (release gate)
 
-Before you invite anyone, read `/privacy` and `/terms` in full on production and fix anything that isn't true of the app as it runs (spec 0017). Any legal fact you change lives in `apps/web/lib/legal/operator.ts`; bump `LEGAL_LAST_UPDATED` with it.
+Before you invite anyone, read `/privacy` and `/terms` in full on production and fix anything that isn't true of the app as it runs (spec 0017). Any legal fact you change lives in `packages/core/src/legal/operator.ts`; bump `LEGAL_LAST_UPDATED` with it.
 
 ## 11. Manual password help
 
@@ -163,7 +163,7 @@ console.log(error ? `failed: ${error.message}` : "password updated");
 unset SUPABASE_SECRET_KEY
 ```
 
-Run it from `apps/web`, where `@supabase/supabase-js` is installed; from the repo root the import fails. Send the temporary password, and ask them to change it at once on `/account`. If you created the secret key only for this, delete it in the dashboard afterwards.
+Run it from `apps/server`, where `@supabase/supabase-js` is installed; from the repo root the import fails. Send the temporary password, and ask them to change it at once on `/account`. If you created the secret key only for this, delete it in the dashboard afterwards.
 
 ## 12. Mobile release (remote)
 
@@ -186,7 +186,7 @@ The store release of the phone app (spec [0033](specs/0033-mobile-app-expo/index
 
 Netlify serves the app's API and the three web pages, and is the only host since scope M4 (2026-12-03). It was the backup host from 2026-11-25 and the primary one while the first host's account was blocked. On 2026-12-03 the auth URLs were pushed to name only this site, and you deleted the old host's project, so its address no longer serves the app.
 
-**What the repo holds.** `apps/web/netlify.toml` sets the build command and Node 22, and rate limits `/api/*` with its only rule. `deploy-config.test.ts` pins all of it. The website off deny rules and `public/403.html` went with the old pages (spec 0038).
+**What the repo holds.** `apps/server/netlify.toml` sets the build command and Node 22, and rate limits `/api/*` with its only rule. `deploy-config.test.ts` pins all of it. The website off deny rules and `public/403.html` went with the old pages (spec 0038).
 
 **The Free plan's limits** (read on 2026-11-25):
 - 300 credits a month as a hard cap. When they run out, the site pauses until the next cycle.
@@ -197,7 +197,7 @@ Netlify serves the app's API and the three web pages, and is the only host since
 ### Set up the site (once)
 
 1. In Netlify, Add new project, Import from Git, pick `kris1027/BeStats`.
-2. Base directory: leave empty (the repo root). Package directory: `apps/web`. Netlify reads `apps/web/netlify.toml` and uses its build command. Leave the publish directory to the Next.js adapter.
+2. Base directory: leave empty (the repo root). Package directory: `apps/server`. (It was `apps/web` until scope M5 renamed the folder on 2026-12-05.) Netlify reads `apps/server/netlify.toml` and uses its build command. Leave the publish directory to the Next.js adapter.
 3. Site name: `bestats-app`, giving `https://bestats-app.netlify.app`. If it is taken, pick another, then update the redirect URLs in `supabase/config.toml` (`deploy-config.test.ts` reads the origin from there) and this section.
 4. Project configuration, Build and deploy:
    - Continuous deployment, Build settings: set **Builds** to **Stopped**, so a merge to `main` costs no credits.
@@ -212,7 +212,7 @@ Netlify serves the app's API and the three web pages, and is the only host since
 
 Netlify builds only when you ask. Deploy when a fix the phone app or the pages need has merged:
 - In the dashboard: Deploys, Trigger deploy, Deploy project.
-- Or from the repo root: `npx netlify-cli@latest deploy --prod --filter @bestats/web` (it asks you to log in and link the site the first time). Run it from the root, not from `apps/web`: the project's publish directory is `apps/web/.next` relative to the root, so a run inside `apps/web` looks for `apps/web/apps/web/.next` and fails. A CLI deploy builds on your machine with `apps/web/.env.local` loaded; the Netlify variables win where both exist, so keep nothing in `.env.local` that production must not carry.
+- Or from the repo root: `npx netlify-cli@latest deploy --prod --filter @bestats/server` (it asks you to log in and link the site the first time). Run it from the root, not from `apps/server`: the project's publish directory is `apps/server/.next` relative to the root, so a run inside `apps/server` looks for `apps/server/apps/server/.next` and fails. A CLI deploy builds on your machine with `apps/server/.env.local` loaded; the Netlify variables win where both exist, so keep nothing in `.env.local` that production must not carry.
 
 A deploy that merged a migration still follows section 2: push the migration before you merge.
 

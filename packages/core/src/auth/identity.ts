@@ -7,7 +7,7 @@
  * them, which is the difference between covering the rule and covering a
  * restatement of it.
  *
- * The username is the one chosen value (prompts/account-username.md), read
+ * The username is the one chosen value (prompts/account-username.md at v0.0.105), read
  * from `profiles` by the caller and passed in. Everything else is derived from
  * the account and recomputed every render, so it cannot drift out of step.
  */

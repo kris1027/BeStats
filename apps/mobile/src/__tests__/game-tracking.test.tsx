@@ -15,7 +15,7 @@ import {
 } from "@/test-utils/title-harness";
 
 /**
- * covers: prompts/mobile-title-tracking.md decision 8; spec 0033, AC-6
+ * covers: prompts/mobile-title-tracking.md at v0.0.105 decision 8; spec 0033, AC-6
  * (before release Playing and Finished are off), AC-7 (removing a game and a
  * move to Want to play that cleared a score offer Undo, posting the
  * `game_removed` and `game_status` states), AC-14 (IGDB's rating labelled

@@ -20,7 +20,7 @@ export function formAlert(state: AuthActionState): string | null {
  * Says a form's refusal aloud when it appears. A native form has no alert
  * role, so VoiceOver and TalkBack hear the form level message, or the first
  * field's error when there is none, the moment it shows (AGENTS.md section
- * 11: a failed write is never silent; prompts/mobile-native-controls-part-3.md,
+ * 11: a failed write is never silent; prompts/mobile-native-controls-part-3.md at v0.0.105,
  * decision 8).
  */
 export function useAnnounceRefusal(message: string | null): void {

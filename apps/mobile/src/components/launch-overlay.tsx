@@ -78,7 +78,7 @@ interface WordLine {
 
 /**
  * The launch animation over the app on cold start (design option 3a,
- * prompts/mobile-app-icon-launch.md, decisions 6 to 9).
+ * prompts/mobile-app-icon-launch.md at v0.0.105, decisions 6 to 9).
  *
  * The native splash shows the bars at rest, centred; this overlay draws the
  * same frame, hides the native splash once it is measured, and then plays

@@ -31,7 +31,7 @@ export function authErrorMessage(error: AuthError | null): string {
  * The classified outcome behind `authErrorMessage`, for a form that marks a
  * field as well as saying why: a password rule refusal belongs to the
  * password field, a wrong current password to its field, and nothing else
- * marks one (core's `passwordFieldFor`; prompts/mobile-look-account.md,
+ * marks one (core's `passwordFieldFor`; prompts/mobile-look-account.md at v0.0.105,
  * decision 2). Like `authErrorMessage`, only the classified facts leave the
  * raw error (AGENTS.md section 11).
  */

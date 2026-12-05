@@ -23,7 +23,7 @@ export const OPERATOR_GITHUB_URL = "https://github.com/kris1027";
 
 /**
  * The words before the handle in the credit line, on the web's footer and the
- * app's About (prompts/mobile-look-account.md, decision 9). The handle that
+ * app's About (prompts/mobile-look-account.md at v0.0.105, decision 9). The handle that
  * follows always links to `OPERATOR_GITHUB_URL`.
  */
 export const CREDIT_LINE_PREFIX = "© BeStats · Crafted with love by";
@@ -91,7 +91,7 @@ export const IGDB_HOME_URL = "https://www.igdb.com";
 /**
  * The legal pages' paths on the deployment. The phone app's About links to
  * them on the same origin as `/api/v1`, since the three pages and the API ship
- * as one deployment (prompts/mobile-about-legal-links.md; spec 0038).
+ * as one deployment (prompts/mobile-about-legal-links.md at v0.0.105; spec 0038).
  */
 export const PRIVACY_PATH = "/privacy";
 
@@ -159,11 +159,11 @@ export const HOSTING_PROVIDER = {
  * email delivery and Google sign in work, in the PR that turns them on.
  * YouTube joined with the title page trailers (spec 0022, AC-19): its player
  * loads only after you press Trailer. TMDB joined when images moved off the
- * host's optimizer onto TMDB's own CDN (prompts/tmdb-image-loader.md).
+ * host's optimizer onto TMDB's own CDN (prompts/tmdb-image-loader.md at v0.0.105).
  * Expo joined with EAS Update in the phone app (spec 0033, AC-15): every store
  * build asks Expo's update service for a newer bundle when it starts. Its
  * transfer line claims no contract clauses, since none was checked
- * (prompts/mobile-release-prep.md, decision 5). Netlify became the only host
+ * (prompts/mobile-release-prep.md at v0.0.105, decision 5). Netlify became the only host
  * in scope M4; its transfer line claims no contract clauses until the operator
  * has completed Netlify's DPA.
  */

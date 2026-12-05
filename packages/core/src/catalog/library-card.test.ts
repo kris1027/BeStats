@@ -7,7 +7,7 @@ import {
   upcomingEpisodePill,
 } from "./library-card";
 
-/** covers: prompts/mobile-library-review-fixes.md, items 2, 4 and 8 */
+/** covers: prompts/mobile-library-review-fixes.md at v0.0.105, items 2, 4 and 8 */
 
 describe("libraryCardBadge", () => {
   it("gives movies the TMDB rating on Watchlist and the score on Watched", () => {

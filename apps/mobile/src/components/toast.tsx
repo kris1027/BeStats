@@ -63,7 +63,7 @@ type ToastApi = {
 const ToastContext = createContext<ToastApi | null>(null);
 
 /**
- * The app's toasts (prompts/mobile-title-tracking.md, decision 3): glass
+ * The app's toasts (prompts/mobile-title-tracking.md at v0.0.105, decision 3): glass
  * plates above the tab bar, each with one line and at most one action, Undo
  * after a write that removed something, or none for a failed write. Each
  * control keeps one toast of its own, replaced rather than stacked by its
@@ -178,7 +178,7 @@ function ToastView({
 }) {
   return (
     // Liquid Glass tinted the floating plate's dark, so its text keeps
-    // its contrast over artwork (prompts/mobile-native-segmented-switch.md,
+    // its contrast over artwork (prompts/mobile-native-segmented-switch.md at v0.0.105,
     // part 2, decision 13).
     <LiquidSurface
       plate="float"

@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
  * Spec 0033 AC-2 and spec 0034, Purity rule: core runs unchanged in the web's
  * server, the browser and the Expo app, so no file in it may lean on one of
  * them. A rule that needs a session, a catalog read or a framework stays in
- * `apps/web`; only its pure half lives here. This suite is what keeps a later
+ * `apps/server`; only its pure half lives here. This suite is what keeps a later
  * edit from quietly pulling a server module onto the phone.
  *
  * The file list is walked from this file's folder rather than the working

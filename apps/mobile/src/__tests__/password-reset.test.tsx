@@ -16,9 +16,9 @@ import { Text } from "@/components/text";
 
 /**
  * covers: spec 0033, AC-16 and child 0036 (Password reset and deep links);
- * prompts/mobile-deep-links.md decisions 6 to 8; spec 0018, AC-13 (no
+ * prompts/mobile-deep-links.md at v0.0.105 decisions 6 to 8; spec 0018, AC-13 (no
  * recovery while no email is sent); AGENTS.md section 11 (no false success);
- * prompts/mobile-look-account.md, decisions 4 and 5 (the web's heading and
+ * prompts/mobile-look-account.md at v0.0.105, decisions 4 and 5 (the web's heading and
  * line, the eye, the error under its field).
  */
 let mockDelivery: "on" | "off" = "on";

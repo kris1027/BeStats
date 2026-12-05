@@ -24,7 +24,7 @@ type Props = {
  * virtualized list, so a long list or search scrolls without rendering every
  * page at once (AGENTS.md section 3, phone width; section 10, pagination).
  * Signed in, it reads the cards' own state one page at a time
- * (prompts/mobile-look-card-actions.md, decision 5).
+ * (prompts/mobile-look-card-actions.md at v0.0.105, decision 5).
  */
 export function PosterGrid({
   items,

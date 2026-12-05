@@ -124,7 +124,7 @@ select is_empty(
 -- Functions: security definer runs as the owner and would step around the
 -- caller's policies. Every function here is security invoker by design, with
 -- two named exceptions: `username_available(text)`, which the signed out sign
--- up form asks before an account exists (prompts/account-username.md), and
+-- up form asks before an account exists (prompts/account-username.md at v0.0.105), and
 -- `delete_own_account()`, which takes no argument and deletes only the
 -- caller's auth row (spec 0033, child 0036). Each is excluded by its exact
 -- signature, so any other definer function still fails; only

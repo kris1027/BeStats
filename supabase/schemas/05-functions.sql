@@ -1,7 +1,7 @@
 -- Movie tracking writes whose outcome depends on the current row.
 --
 -- A movie is planned or watched, never both, and a score lives only on a
--- watched movie (prompts/movie-plan-watched-exclusive.md). The two checks on
+-- watched movie (prompts/movie-plan-watched-exclusive.md at v0.0.105). The two checks on
 -- `user_movie_state` enforce that; these functions are how the app moves
 -- between the states, clearing the other fields in the same statement so two
 -- tabs cannot race:
@@ -9,12 +9,12 @@
 --   1. Marking watched clears the plan. Marking an already watched movie again
 --      keeps its date, so a stale tab cannot move it.
 --   2. A score is written only on a watched movie; otherwise `rate_movie`
---      raises `BS001`, which the Server Action reports as `not_watched`.
+--      raises `BS001`, which the tracking command reports as `not_watched`.
 --   3. Planning a watched movie, or unmarking it, clears the watch mark and the
 --      score, and returns what it cleared, so the app can offer an Undo
 --      (`restore_movie_watched` below puts both back).
 --
--- `apps/web/lib/tracking/intent.ts` mirrors these rules for the optimistic UI, and
+-- `packages/core/src/tracking/intent.ts` mirrors these rules for the optimistic UI, and
 -- `supabase/tests/050-movie-tracking-functions.test.sql` pins them here.
 --
 -- Every function is SECURITY INVOKER with an empty `search_path`: it runs as
@@ -151,7 +151,7 @@ grant execute on function public.unmark_movie_watched(integer) to authenticated;
 -- Removing a card reuses the spec 0007 writes; these two put it back exactly
 -- as it was. Both are plpgsql rather than sql because a refused Undo must
 -- reach the user as a failure: a `language sql` update that matches nothing
--- returns null, not an error, and the Server Action only inspects `error`. So
+-- returns null, not an error, and the tracking command only inspects `error`. So
 -- when no row matches they raise `P0002` (`no_data_found`), which
 -- `classifyTrackingError` maps to `undo_expired`.
 --
@@ -241,11 +241,11 @@ grant execute on function public.restore_movie_watched(integer, timestamptz, sma
 -- The same shape as the movie functions above: SECURITY INVOKER with an empty
 -- `search_path`, so the row level security policies apply inside them, and
 -- `user_id` always `auth.uid()`. The TypeScript mirror is
--- `apps/web/lib/tracking/episode-intent.ts`, and
+-- `packages/core/src/tracking/episode-intent.ts`, and
 -- `supabase/tests/080-episode-tracking-functions.test.sql` pins both.
 --
 -- `season_number` and `episode_number` are the TMDB season read's, passed in
--- by the Server Action (spec 0001). On conflict they are never rewritten: the
+-- by the tracking command (spec 0001). On conflict they are never rewritten: the
 -- row keeps the numbers it was created with, and only `watched_at` and
 -- `rating` ever change.
 
@@ -383,8 +383,9 @@ grant execute on function public.restore_show_tracking(integer, timestamptz) to 
 -- The same shape as every function in this file: SECURITY INVOKER with an
 -- empty `search_path`, so the four row level security policies apply inside,
 -- and `user_id` always `auth.uid()`, never an argument. The release gate is
--- not here; only the Server Action in `apps/web/app/games/actions.ts` checks it
--- (spec 0024, security model). `apps/web/lib/tracking/game-intent.ts` mirrors these
+-- not here; only the game write command in
+-- `apps/server/lib/tracking/commands/game-writes.ts` checks it (spec 0024,
+-- security model). `packages/core/src/tracking/game-intent.ts` mirrors these
 -- rules for the optimistic UI, and
 -- `supabase/tests/190-game-tracking-functions.test.sql` pins them.
 
@@ -436,9 +437,9 @@ $$;
 
 -- Update only: a score never creates a row, and only a game being played or
 -- finished takes one (AC-6). Anything else raises `BS004`, the app's own code
--- beside `BS001` to `BS003`, which the Server Action reports as
+-- beside `BS001` to `BS003`, which the tracking command reports as
 -- `not_started`. A null score is refused the same way, so clearing goes only
--- through the action's plain update, which moves no date.
+-- through the command's plain update, which moves no date.
 create or replace function public.rate_game(p_game_id integer, p_rating smallint)
 returns void
 language plpgsql
@@ -896,7 +897,7 @@ grant execute on function public.unmark_episodes_watched(integer, integer[]) to 
 grant execute on function public.restore_episodes_watched(integer, jsonb) to authenticated;
 
 -- Whether a username is free, asked by the sign up form before the account
--- exists (prompts/account-username.md, Q16).
+-- exists (prompts/account-username.md at v0.0.105, Q16).
 --
 -- The one SECURITY DEFINER function, and the one `anon` can call, in `public`:
 -- a signed out visitor cannot read `profiles`, and asking after the account is

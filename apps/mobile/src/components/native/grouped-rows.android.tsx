@@ -12,7 +12,7 @@ import type { GroupedRow } from "./grouped-rows-props";
 /**
  * A group of rows that open a screen or a page on Android, Material list
  * items on one card with a trailing chevron or outward arrow
- * (prompts/mobile-native-segmented-switch.md, part 2, decision 11). Account
+ * (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 11). Account
  * and About share it.
  *
  * Governed by apps/mobile/AGENTS.md, Styling.

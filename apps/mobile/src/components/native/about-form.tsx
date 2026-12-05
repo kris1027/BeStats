@@ -28,7 +28,7 @@ const SECONDARY = { type: "hierarchical", style: "secondary" } as const;
 
 /**
  * About on iOS as SwiftUI's inset grouped `Form`
- * (prompts/mobile-native-segmented-switch.md, part 2, decision 11): the
+ * (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 11): the
  * name and version, the icon key, TMDB's and IGDB's logos and notices, the
  * legal pages as rows, and the credit line under them. The logos and the
  * icon key stay React Native views (the byte for byte logo files and the

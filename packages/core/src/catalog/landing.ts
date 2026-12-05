@@ -3,7 +3,7 @@ import type { LibraryType } from "./media-type";
 
 /**
  * Which list fills each part of a catalog landing, and the words only the
- * landing uses (prompts/home-parallax-landing.md, decisions 1 and 12).
+ * landing uses (prompts/home-parallax-landing.md at v0.0.105, decisions 1 and 12).
  *
  * The hero and the pinned row both read `trending`, the same cached page 1,
  * so the hero costs no extra list request. Pure and free of `server-only`, so

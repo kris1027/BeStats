@@ -136,9 +136,9 @@ export const v1GameWriteOkSchema = z.object({
 });
 
 /**
- * How a refused game write answers over HTTP. The action's own reason rides
+ * How a refused game write answers over HTTP. The command's own reason rides
  * along as `reason`, so the app gets back exactly the `GameTrackingResult`
- * the web's Server Action returns (spec 0033, AC-5). A forward move or a
+ * the command returns (spec 0033, AC-5). A forward move or a
  * score before release is 409 `not_released` (AC-6); a score on a game not
  * yet started is the database refusing it, so `conflict`.
  */

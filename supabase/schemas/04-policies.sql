@@ -56,7 +56,7 @@ grant select, insert, update, delete on table public.user_show_state to authenti
 grant select, insert, update, delete on table public.user_episode_state to authenticated;
 grant select, insert, update, delete on table public.user_game_state to authenticated;
 
--- No delete on `profiles`, deliberately (prompts/account-username.md).
+-- No delete on `profiles`, deliberately (prompts/account-username.md at v0.0.105).
 -- Deleting the row and inserting it again would restart the weekly lock, so
 -- the privilege layer refuses a delete before its policy is ever consulted.
 -- The policy below still exists so every table has the same shape, which

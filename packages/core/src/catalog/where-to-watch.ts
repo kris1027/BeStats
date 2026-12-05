@@ -1,7 +1,7 @@
 /**
  * The words of Where to watch and the age rating pill, shared by the web's
  * title pages and the app's title screens (spec 0022, AC-9, AC-12, AC-13;
- * prompts/mobile-look-title-extras.md, decision 7), so the two never drift.
+ * prompts/mobile-look-title-extras.md at v0.0.105, decision 7), so the two never drift.
  * The country is always named, because it is a guess from the connection.
  */
 
@@ -29,7 +29,7 @@ export const ALL_WATCH_OPTIONS_LABEL = "All options on TMDB";
 
 /**
  * The only watch link the web renders and the app opens (AGENTS.md section
- * 11: validate what crosses a boundary; prompts/mobile-look-title-extras.md,
+ * 11: validate what crosses a boundary; prompts/mobile-look-title-extras.md at v0.0.105,
  * "External URLs the app opens are built from validated values only"). TMDB
  * sends it as free text, so the normalizer drops anything that is not an
  * https page on TMDB's own host, and the v1 schema refuses it again, so a

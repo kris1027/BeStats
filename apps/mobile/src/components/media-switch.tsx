@@ -7,7 +7,7 @@ import { Segments } from "./native/segments";
 
 /**
  * The Shows, Movies, Games switch Home and Search share
- * (prompts/mobile-app-shell-catalog.md, decision 3), reading their shared
+ * (prompts/mobile-app-shell-catalog.md at v0.0.105, decision 3), reading their shared
  * choice from `useMediaType()`.
  */
 export function MediaSwitch() {
@@ -17,11 +17,11 @@ export function MediaSwitch() {
 
 /**
  * The switch itself, the platform's own segmented control
- * (prompts/mobile-native-segmented-switch.md): SwiftUI's segmented picker on
+ * (prompts/mobile-native-segmented-switch.md at v0.0.105): SwiftUI's segmented picker on
  * iOS, Material segmented buttons on Android (`native/segments.tsx` and its
  * `.android.tsx` twin), at the largest size. The system announces each segment and its
  * selected state. The Library tab drives it with its own type, which is not
- * Home's (prompts/mobile-library-tabs.md, decision 3).
+ * Home's (prompts/mobile-library-tabs.md at v0.0.105, decision 3).
  */
 export function MediaSwitchView({
   value,

@@ -54,8 +54,8 @@ const NAV_THEME = {
 /**
  * The root stack: the tabs, with Sign in and Create account as modals over
  * them, so a signed out visitor browses and signs in from where they are
- * (prompts/mobile-app-shell-catalog.md, decisions 1 and 3;
- * prompts/mobile-account-deletion.md, decision 8).
+ * (prompts/mobile-app-shell-catalog.md at v0.0.105, decisions 1 and 3;
+ * prompts/mobile-account-deletion.md at v0.0.105, decision 8).
  */
 function Navigator() {
   const { notice } = useSession();
@@ -94,7 +94,7 @@ function Navigator() {
 
 /**
  * The launch animation over the app until the session has loaded; it hides
- * the native splash itself (prompts/mobile-app-icon-launch.md, decision 9).
+ * the native splash itself (prompts/mobile-app-icon-launch.md at v0.0.105, decision 9).
  */
 function LaunchGate({ children }: { children: ReactNode }) {
   const { loading } = useSession();

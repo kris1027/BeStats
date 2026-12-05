@@ -11,7 +11,7 @@ import { ApiError } from "@/lib/api";
 import { testQueryClient, titleWrapper } from "@/test-utils/title-harness";
 
 /**
- * covers: prompts/mobile-app-shell-catalog.md decisions 7 and 8: a
+ * covers: prompts/mobile-app-shell-catalog.md at v0.0.105 decisions 7 and 8: a
  * `/shows/{x}` or `/games/{x}` path is a list when `x` is a list slug and a
  * title otherwise; an invalid id never calls the API; a missing title ends
  * there, any other failure offers Retry (AGENTS.md section 11).

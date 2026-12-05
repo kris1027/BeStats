@@ -6,7 +6,7 @@ import { LaunchOverlay } from "@/components/launch-overlay";
 import { Text } from "@/components/text";
 
 /**
- * prompts/mobile-app-icon-launch.md, decision 9: the overlay hides the
+ * prompts/mobile-app-icon-launch.md at v0.0.105, decision 9: the overlay hides the
  * native splash once its first frame is laid out, plays, holds the final
  * lockup until the session has loaded, skips on a tap, and with Reduce
  * Motion goes straight to the final lockup. It is hidden from screen readers.

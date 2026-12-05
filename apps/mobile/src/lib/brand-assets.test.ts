@@ -7,7 +7,7 @@ import { TOKENS } from "@bestats/core/tokens";
 import appJson from "../../app.json";
 
 /**
- * prompts/mobile-app-icon-launch.md, decisions 4 to 6: `pnpm brand-icons`
+ * prompts/mobile-app-icon-launch.md at v0.0.105, decisions 4 to 6: `pnpm brand-icons`
  * renders every icon and splash PNG `app.json` names, `app.json` (a file the
  * colour boundary does not scan) holds the black ground the tokens define,
  * and the splash's `imageWidth` is the size the launch overlay draws the

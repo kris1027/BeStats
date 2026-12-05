@@ -52,7 +52,7 @@ export type { LibraryPath };
 /**
  * The pages whose media type is their `type` parameter rather than their
  * path (feature 22): the eight library routes (`LIBRARY_PATHS`,
- * prompts/library-page-urls.md) and `/search`. On each, the navbar tabs
+ * prompts/library-page-urls.md at v0.0.105) and `/search`. On each, the navbar tabs
  * switch the tab in place instead of leaving for `/shows` or `/movies`.
  */
 export const TYPED_PATHS: readonly TypedPath[] = [...LIBRARY_PATHS, "/search"];
@@ -74,7 +74,7 @@ export function isTypedPath(pathname: string | null): pathname is TypedPath {
 
 /**
  * True for a library route, one of the eight in `LIBRARY_PATHS`
- * (spec 0027, AC-2; prompts/library-page-urls.md).
+ * (spec 0027, AC-2; prompts/library-page-urls.md at v0.0.105).
  */
 export function isLibraryPath(
   pathname: string | null,
@@ -124,7 +124,7 @@ export function parseLibraryTypeParam(
 /**
  * The tab a library route shows for its `type` parameter: the parameter when
  * it names a tab, and otherwise, absent or invalid, the route's default tab,
- * so a bare `/playing` is games (prompts/library-page-urls.md). Unlike
+ * so a bare `/playing` is games (prompts/library-page-urls.md at v0.0.105). Unlike
  * `parseLibraryPageType` it never returns null, for the chrome around a page
  * (the tabs, the title) that must name some tab while the page itself shows
  * the panel. A tab without a page at the route is still that tab.
@@ -140,7 +140,7 @@ export function shownLibraryType(
  * A library route's `type` parameter: `parseLibraryTypeParam`, except that an
  * absent value is the route's default tab rather than shows, so a bare
  * `/playing` lists games and a bare `/watchlist` movies
- * (prompts/library-page-urls.md). Null still means the value names no tab.
+ * (prompts/library-page-urls.md at v0.0.105). Null still means the value names no tab.
  */
 export function parseLibraryPageType(
   path: LibraryPath,
@@ -175,7 +175,7 @@ export function gameHref(id: number): string {
  * (an invalid one falls back to `tv` here: the page itself shows the error).
  * Any other page has no type, so the navbar shows no tabs, search or Library
  * links there, and the logo falls back to the catalog last viewed
- * (prompts/hide-tabs-without-type.md).
+ * (prompts/hide-tabs-without-type.md at v0.0.105).
  *
  * @returns The type, or null on a page that has none.
  */
@@ -235,7 +235,7 @@ type TypedHrefOptions = { current?: URLSearchParams; page?: number };
 /**
  * `/search`'s URL for one tab. `type` is always written, so a copied link
  * says which tab it opens. A library page's links come from `libraryHref`
- * and `libraryTabSwitchHref` instead (prompts/library-page-urls.md).
+ * and `libraryTabSwitchHref` instead (prompts/library-page-urls.md at v0.0.105).
  *
  * @param options.current The current query. It keeps the query, year and
  * rating: genre and platform ids differ between catalogs, and the page
@@ -268,7 +268,7 @@ export function typedHref(
  * Where a navbar tab leads from a library route: the matching page of that
  * tab, so Playing on games becomes Upcoming on shows, and games' Coming
  * soon, which no other tab has, becomes their first page (decision 5 of
- * prompts/library-page-urls.md). Page 1, since the other tab's list is
+ * prompts/library-page-urls.md at v0.0.105). Page 1, since the other tab's list is
  * another length.
  *
  * @param current The current query, whose `type` says which page the route
@@ -285,7 +285,7 @@ export function libraryTabSwitchHref(
 }
 
 /**
- * A library page's URL on one tab (prompts/library-page-urls.md): its route
+ * A library page's URL on one tab (prompts/library-page-urls.md at v0.0.105): its route
  * on that tab, from `libraryPath`, with `type` always written and `page` from
  * page 2. The one builder of a library link: the navbar, the pager, the
  * panels and every return and retry path use it.

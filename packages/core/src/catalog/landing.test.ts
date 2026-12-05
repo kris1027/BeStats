@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { LANDING_COUNTS, landingSlots, nowBlurb } from "./landing";
 
 /**
- * covers: prompts/home-parallax-landing.md, AC-1, AC-2 (decisions 1, 8, 12)
+ * covers: prompts/home-parallax-landing.md at v0.0.105, AC-1, AC-2 (decisions 1, 8, 12)
  *
  * Which list fills each landing slot, the counts, and the sidebar's words.
  */

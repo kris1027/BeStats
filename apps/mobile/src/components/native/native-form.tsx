@@ -66,7 +66,7 @@ const BUTTON_ROLE = { destructive: "destructive", cancel: "cancel" } as const;
 
 /**
  * Every auth and account form on iOS as SwiftUI's own inset grouped `Form`
- * (prompts/mobile-native-controls-part-3.md, decisions 4 to 10): the
+ * (prompts/mobile-native-controls-part-3.md at v0.0.105, decisions 4 to 10): the
  * heading and line, the form's refusal as its own first section, one
  * section per field with its hint and error in the footer, Show password,
  * then the prominent button and the plain links. The page background shows
@@ -248,7 +248,7 @@ function FieldSection({
   }, [text, field.value]);
   // Show password swaps the SwiftUI view, which drops its focus, so the
   // field that replaces a focused one focuses itself as it mounts
-  // (prompts/mobile-native-controls-part-3.md, decision 6).
+  // (prompts/mobile-native-controls-part-3.md at v0.0.105, decision 6).
   const [focused, setFocused] = useState(false);
 
   const secret = isPasswordField(field);

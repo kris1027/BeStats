@@ -20,7 +20,7 @@ import { GLASS, gradientCss, TOKENS } from "../src/tokens.ts";
  * Scope M5 (the web becoming `apps/server`) changes only this path.
  */
 export const TOKENS_CSS = fileURLToPath(
-  new URL("../../../apps/web/app/tokens.generated.css", import.meta.url),
+  new URL("../../../apps/server/app/tokens.generated.css", import.meta.url),
 );
 
 /**

@@ -150,7 +150,7 @@ export function movieFacts(movie: V1Movie): Array<Fact | null> {
 
 /**
  * A show's facts, as the web's `ShowFacts`. Networks are names only: the
- * web's logo tiles are left out (prompts/mobile-look-title-pages.md,
+ * web's logo tiles are left out (prompts/mobile-look-title-pages.md at v0.0.105,
  * decision 7). Same order as the web (AGENTS.md section 3); air dates are
  * UTC days (section 9).
  */

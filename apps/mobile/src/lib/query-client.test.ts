@@ -38,7 +38,7 @@ beforeEach(() => AsyncStorage.clear());
 
 /**
  * covers: spec 0033, AC-13 (sign out leaves no private data in the cache),
- * and prompts/mobile-sign-out-spinner.md (public catalog queries stay, so an
+ * and prompts/mobile-sign-out-spinner.md at v0.0.105 (public catalog queries stay, so an
  * open screen keeps what it shows)
  */
 test("wipes every me query and mutation, and keeps the catalog", async () => {
@@ -98,7 +98,7 @@ test("runs writes even offline, so they fail instead of waiting", () => {
   expect(queryClient.getDefaultOptions().mutations?.networkMode).toBe("always");
 });
 
-/** covers: prompts/mobile-look-review-fixes.md, decision 7 (extras stay in memory) */
+/** covers: prompts/mobile-look-review-fixes.md at v0.0.105, decision 7 (extras stay in memory) */
 test("a title's extras are never written to disk; other catalog answers are", async () => {
   const client = testClient();
   client.setQueryData(catalogKeys.extras("movie", 603), { region: "PL" });
@@ -117,7 +117,7 @@ test("a title's extras are never written to disk; other catalog answers are", as
 });
 
 /**
- * covers: prompts/mobile-cache-buster-build-id.md, AC-1 and AC-2
+ * covers: prompts/mobile-cache-buster-build-id.md at v0.0.105, AC-1 and AC-2
  *
  * Two builds of 1.1.0 shared one buster, so the newer build restored a show
  * saved without `networks` and crashed opening it.
@@ -164,7 +164,7 @@ async function restoreAcrossBuilds(restoredBy: string) {
 }
 
 /**
- * covers: prompts/mobile-cache-buster-guards.md, AC-1
+ * covers: prompts/mobile-cache-buster-guards.md at v0.0.105, AC-1
  *
  * A build of 1.1.0 restored a show an older 1.1.0 build had saved without
  * `networks`, and the show screen crashed on it.
@@ -176,7 +176,7 @@ test("a newer build of the same version restores nothing an older build saved", 
   expect(await AsyncStorage.getItem(QUERY_CACHE_STORAGE_KEY)).toBeNull();
 });
 
-/** covers: prompts/mobile-cache-buster-guards.md, AC-2 */
+/** covers: prompts/mobile-cache-buster-guards.md at v0.0.105, AC-2 */
 test("the same build restores what it saved", async () => {
   const restored = await restoreAcrossBuilds(cacheBuster("1.1.0", "aaaaaaa"));
 

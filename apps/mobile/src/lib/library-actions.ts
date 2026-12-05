@@ -30,7 +30,7 @@ import { useTrackingWrite, useUndoToast } from "./tracking";
 
 /**
  * What a card's one quick action does, as the web's library card for the
- * same page offers it (prompts/mobile-card-quick-actions.md, decision 1).
+ * same page offers it (prompts/mobile-card-quick-actions.md at v0.0.105, decision 1).
  */
 export type CardActionKind =
   | "unplan_movie"
@@ -200,7 +200,7 @@ function unchanged(data: LibraryData): LibraryData {
 }
 
 /**
- * The quick actions of one library page (prompts/mobile-card-quick-actions.md,
+ * The quick actions of one library page (prompts/mobile-card-quick-actions.md at v0.0.105,
  * decisions 4 to 6). Every write goes through `useTrackingWrite` with the
  * page's own cached query as its state, so a removal hides the card at once,
  * a refusal brings it back with the server's reason (and Retry offline), and
@@ -311,7 +311,7 @@ export function useLibraryCardActions(
           return;
         }
         // An unmark that removed nothing (another device got there first)
-        // has nothing to put back (prompts/movie-plan-watched-exclusive.md).
+        // has nothing to put back (prompts/movie-plan-watched-exclusive.md at v0.0.105).
         const cleared = result.cleared;
         if (!cleared) {
           toast.show({ id, message });

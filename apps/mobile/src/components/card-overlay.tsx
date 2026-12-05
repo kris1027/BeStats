@@ -10,7 +10,7 @@ const CARD_ICON_SIZE = 11;
 
 /**
  * The inset of every badge, pill and button from a poster's edge, the web's
- * 10px card corners (components/AGENTS.md, Card corners). Every card reads
+ * 10px card corners. Every card reads
  * it, so the catalog and library cards place their corners alike.
  */
 export const CARD_INSET = 10;

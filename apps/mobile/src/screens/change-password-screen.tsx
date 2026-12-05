@@ -23,7 +23,7 @@ import { useSession } from "@/lib/session";
 
 /**
  * Change password, pushed from the Account tab's row
- * (prompts/mobile-look-account.md, decision 3), the web's change password
+ * (prompts/mobile-look-account.md at v0.0.105, decision 3), the web's change password
  * section on the phone: Current password, New password and Confirm, through
  * `changePassword`, which checks the current one without touching this
  * phone's session.

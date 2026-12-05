@@ -21,7 +21,7 @@ export type LibraryCardBadge =
  * Which badge each library page's cards carry, per tab (spec 0020, AC-8,
  * AC-9, AC-12, AC-13; spec 0027, AC-8, AC-9). The one place a page decides
  * its badge, so the web and the app can never show different ones
- * (prompts/mobile-library-review-fixes.md, item 4). Want to play and Coming
+ * (prompts/mobile-library-review-fixes.md at v0.0.105, item 4). Want to play and Coming
  * soon games carry no score: their rows cannot hold one (spec 0024, AC-2).
  */
 const LIBRARY_CARD_BADGES = {
@@ -76,7 +76,7 @@ export type CardPillText =
 /**
  * An Upcoming show pill's words, with the date also on its own for a card too
  * narrow to print the episode beside it, so no caller formats the date again
- * (prompts/mobile-date-pill-visible.md, decision 1).
+ * (prompts/mobile-date-pill-visible.md at v0.0.105, decision 1).
  */
 export type EpisodePillText =
   | (Extract<CardPillText, { kind: "dated" }> & { date: string })
@@ -84,7 +84,7 @@ export type EpisodePillText =
 
 /**
  * The release pill on a movie's Coming soon card and a game's Coming soon
- * card (spec 0020, AC-13; prompts/game-coming-soon.md): the short date, or
+ * card (spec 0020, AC-13; prompts/game-coming-soon.md at v0.0.105): the short date, or
  * Date TBA. The date is `formatReleaseDate`'s, a UTC day (AGENTS.md section 9).
  */
 export function releasePillText(release: ReleaseDate): CardPillText {

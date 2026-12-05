@@ -5,8 +5,8 @@ import { tokenColor } from "@/theme/token-vars";
 import { PlatformButton } from "./platform-button";
 
 /**
- * covers: prompts/mobile-web-parity-foundation.md, AC-4, now drawn by the
- * system's button (prompts/mobile-native-segmented-switch.md, part 2,
+ * covers: prompts/mobile-web-parity-foundation.md at v0.0.105, AC-4, now drawn by the
+ * system's button (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2,
  * decision 12): the personal score trigger takes the personal cyan, so it
  * never reads as a community rating (AGENTS.md section 9); any other button
  * keeps the system's look, and a toggle that is on reads as selected.

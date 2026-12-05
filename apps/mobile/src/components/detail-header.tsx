@@ -34,7 +34,7 @@ type Props = {
   /**
    * The age rating for the connection's country, from the extras read; null
    * or absent while it loads, after it failed and when the country has none
-   * (prompts/mobile-look-title-extras.md, decision 8).
+   * (prompts/mobile-look-title-extras.md at v0.0.105, decision 8).
    */
   ageRating?: { rating: string; regionName: string } | null;
 };
@@ -44,7 +44,7 @@ type Props = {
  * 5 and 6): the poster hangs over the backdrop's lower edge while the title,
  * meta line, genre and status pills and the community rating with its vote
  * count sit below the artwork, on the page, so no text is drawn over
- * artwork (components/AGENTS.md, the plate rule). Kept short so the tracking
+ * artwork (packages/core/AGENTS.md, Design rules). Kept short so the tracking
  * actions under it stay within thumb reach. The community rating is the
  * amber `GlassPill` named by its catalog, never read as a personal score
  * (AGENTS.md section 9).
@@ -77,7 +77,7 @@ export function DetailHeader({
   ];
   // At the accessibility text sizes the text goes under the poster: beside
   // it, a column narrower than a word breaks the title mid word
-  // (prompts/mobile-large-text-titles.md, decision 1, applied to the hero).
+  // (prompts/mobile-large-text-titles.md at v0.0.105, decision 1, applied to the hero).
   const stacked = isAccessibilityTextSize(useWindowDimensions().fontScale);
 
   return (

@@ -6,7 +6,7 @@
 -- restore itself, every refusal (already restored, no old time, a future time,
 -- the 10 minute window, a missing row, another user's row, a watched movie's
 -- plan), and that the watched restore brings the score back and clears the
--- plan (prompts/movie-plan-watched-exclusive.md).
+-- plan (prompts/movie-plan-watched-exclusive.md at v0.0.105).
 --
 -- Rows are pinned as `postgres` with `session_replication_role = replica`, so
 -- `updated_at` can be set in the past. Movies 900201 to 900299 are free in this

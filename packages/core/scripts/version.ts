@@ -7,7 +7,7 @@ import { compareSemver, semverSchema } from "../src/api/v1/version.ts";
 /**
  * `pnpm version:bump` and `pnpm version:check`: BeStats carries one product
  * version in every file that holds one, raised by one patch on every merge to
- * `main` (AGENTS.md, Code conventions; prompts/app-version.md). The script
+ * `main` (AGENTS.md, Code conventions; prompts/app-version.md at v0.0.105). The script
  * writes all of them at once so no PR moves one file and forgets another, and
  * the CI check compares that version with the latest release tag.
  */
@@ -19,7 +19,7 @@ import { compareSemver, semverSchema } from "../src/api/v1/version.ts";
  */
 export const VERSION_FILES = [
   "../../../package.json",
-  "../../../apps/web/package.json",
+  "../../../apps/server/package.json",
   "../package.json",
   "../../../apps/mobile/package.json",
   "../../../apps/mobile/app.json",

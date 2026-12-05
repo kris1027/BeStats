@@ -37,7 +37,7 @@ afterEach(() => {
 });
 
 /**
- * covers: prompts/mobile-look-title-pages.md, decision 4 and AC-1 (a
+ * covers: prompts/mobile-look-title-pages.md at v0.0.105, decision 4 and AC-1 (a
  * backdrop runs full bleed under the header and fills the 16:9 artwork plus
  * the bar; with none, the screen keeps the solid header and shows no blank
  * artwork). The scroll fade and stretch run on the UI thread, which Jest
@@ -78,8 +78,8 @@ test("a title with a backdrop draws the artwork, hidden from screen readers", as
 });
 
 /**
- * covers: prompts/mobile-look-title-pages.md, AC-1, and
- * prompts/mobile-title-header-clear-bar.md: over a backdrop the bar itself
+ * covers: prompts/mobile-look-title-pages.md at v0.0.105, AC-1, and
+ * prompts/mobile-title-header-clear-bar.md at v0.0.105: over a backdrop the bar itself
  * is clear. The stack's solid `headerStyle` colour (STACK_SCREEN_OPTIONS)
  * still paints under a transparent native header, which hid the artwork's
  * top behind an opaque band; only `HeaderFade` may draw the solid colour.
@@ -113,7 +113,7 @@ test("a title with no backdrop draws no artwork", async () => {
 });
 
 /**
- * covers: prompts/mobile-look-title-pages.md, requirement 6 and AC-1:
+ * covers: prompts/mobile-look-title-pages.md at v0.0.105, requirement 6 and AC-1:
  * Reduce Motion stops the stretch and makes the header switch at once.
  */
 test("Reduce Motion: the backdrop never stretches when pulled", () => {
@@ -132,7 +132,7 @@ test("Reduce Motion: the header switches at once instead of fading", () => {
 });
 
 /**
- * covers: prompts/mobile-look-title-pages.md, requirement 6: Reduce
+ * covers: prompts/mobile-look-title-pages.md at v0.0.105, requirement 6: Reduce
  * Transparency keeps the solid header, so the artwork starts under it and
  * fills only its own 16:9, not the bar's height too.
  */
@@ -169,7 +169,7 @@ async function openWithInsets() {
 }
 
 /**
- * covers: prompts/mobile-backdrop-clear-top.md, "Backdrop height and layout
+ * covers: prompts/mobile-backdrop-clear-top.md at v0.0.105, "Backdrop height and layout
  * do not change": the `automatic` behaviour's insets are both taken back, so
  * the artwork starts at the screen's top and no gap grows at the bottom.
  */

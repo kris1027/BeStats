@@ -3,7 +3,7 @@ import { render, screen, userEvent } from "@testing-library/react-native";
 import { MediaSwitchView } from "./media-switch";
 
 /**
- * covers: prompts/mobile-native-segmented-switch.md, requirements 1 and 2
+ * covers: prompts/mobile-native-segmented-switch.md at v0.0.105, requirements 1 and 2
  * (the three types in order as the system picker's segments, the chosen one
  * selected, a pick handed back), through `jest.setup.ts`'s picker stand in.
  */

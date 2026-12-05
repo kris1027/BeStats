@@ -51,7 +51,7 @@ export const AUTH_OUTCOME = {
   emailUnavailable: "email_unavailable",
   /**
    * The username is in use, in any case, or reserved
-   * (prompts/account-username.md). One outcome for both, so the reserved list
+   * (prompts/account-username.md at v0.0.105). One outcome for both, so the reserved list
    * cannot be read off the form.
    */
   usernameTaken: "username_taken",
@@ -171,7 +171,7 @@ export function authMessage(outcome: AuthOutcome): string {
 /**
  * What `/account` shows when sign up created the account but lost its
  * username to someone who claimed it a moment earlier
- * (prompts/account-username.md, Q16). Looked up by key from the query string,
+ * (prompts/account-username.md at v0.0.105, Q16). Looked up by key from the query string,
  * like `SIGN_IN_NOTICES`, so the URL can never put its own text on the page.
  */
 export const ACCOUNT_NOTICE = {
@@ -211,7 +211,7 @@ export const USERNAME_UPDATED_MESSAGE = "Username updated.";
 export const USERNAME_UNCHANGED_MESSAGE = "That's already your username.";
 
 /**
- * The signed in line on the mobile home (prompts/mobile-tracer.md, decision
+ * The signed in line on the mobile home (prompts/mobile-tracer.md at v0.0.105, decision
  * 7). The address is the caller's own, read from their session, so naming it
  * leaks nothing (AGENTS.md section 11).
  */
@@ -229,7 +229,7 @@ export const DELETE_ACCOUNT_CONFIRM_WORD = "DELETE";
 
 /**
  * The copy of the Delete account section, written once so the web and the
- * app say the same thing (prompts/mobile-account-deletion.md, decision 4).
+ * app say the same thing (prompts/mobile-account-deletion.md at v0.0.105, decision 4).
  * The warning names what goes and that it cannot be undone, and the failure
  * says the account is still there, so nobody leaves believing a delete that
  * never happened (AGENTS.md section 11).
@@ -246,7 +246,7 @@ export const DELETE_ACCOUNT_COPY = {
 
 /**
  * The heading and line at the top of each auth screen, the web's `AuthPanel`
- * and the app's auth modals alike (prompts/mobile-look-account.md, decision
+ * and the app's auth modals alike (prompts/mobile-look-account.md at v0.0.105, decision
  * 6), so both apps greet you with the same words (AGENTS.md section 3, real
  * copy only). Forgot password's line is for a build that sends email; one
  * that does not shows `RECOVERY_UNAVAILABLE_MESSAGE` instead.
@@ -279,13 +279,13 @@ export const AUTH_PANEL_COPY = {
 
 /**
  * The change password section's words, on `/account` and on the app's
- * Change password screen (spec 0005, AC-16; prompts/mobile-look-account.md,
+ * Change password screen (spec 0005, AC-16; prompts/mobile-look-account.md at v0.0.105,
  * decisions 2 and 6). The success line is said only once Supabase has
  * accepted the new password (AGENTS.md section 11).
  */
 /**
  * The line the app adds under Forgot password's description: a reset link
- * opens the app only on the phone that asked (prompts/mobile-deep-links.md,
+ * opens the app only on the phone that asked (prompts/mobile-deep-links.md at v0.0.105,
  * decision 6), and the web has no such limit, so only the app shows it
  * (AGENTS.md section 5: copy lives in core).
  */

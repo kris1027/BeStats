@@ -6,7 +6,7 @@ import { Text } from "@/components/text";
  * 4's own mock and resolver load its native or web runtime, neither of which
  * runs here. Animations jump to their end value at once but report finishing
  * only after their duration, on Jest's timers, so a test can still check
- * when the launch overlay leaves (prompts/mobile-app-icon-launch.md).
+ * when the launch overlay leaves (prompts/mobile-app-icon-launch.md at v0.0.105).
  */
 
 const identity = (x: number) => x;

@@ -13,7 +13,7 @@
 
 -- One row per person per TMDB movie. A movie is planned or watched, never both,
 -- and a score lives only on a watched movie (AGENTS.md section 7,
--- prompts/movie-plan-watched-exclusive.md). The two checks below hold that
+-- prompts/movie-plan-watched-exclusive.md at v0.0.105). The two checks below hold that
 -- whatever a client sends; the functions in `05-functions.sql` clear the other
 -- fields in the same statement.
 create table public.user_movie_state (
@@ -111,14 +111,14 @@ create table public.user_episode_state (
 create index user_episode_state_show_order_idx
   on public.user_episode_state (user_id, show_id, season_number, episode_number);
 
--- One row per person who has chosen a username (prompts/account-username.md).
+-- One row per person who has chosen a username (prompts/account-username.md at v0.0.105).
 -- It is the only account field the auth account does not already hold, which
 -- is what AGENTS.md section 8 asks before a profile table exists. Never public:
 -- only its owner reads it, and no route shows one person's name to another.
 --
 -- The rules live on the table, not in the app, so a direct API write obeys
 -- them too: the two checks hold the format and the reserved names (both kept
--- equal to `apps/web/lib/auth/username.ts` by `apps/web/lib/auth/username.test.ts`), the index below
+-- equal to `packages/core/src/auth/username.ts` by `packages/core/src/auth/username.test.ts`), the index below
 -- holds uniqueness ignoring case, and `guard_username_change` in
 -- `03-triggers.sql` owns `username_changed_at` and the weekly lock.
 create table public.profiles (

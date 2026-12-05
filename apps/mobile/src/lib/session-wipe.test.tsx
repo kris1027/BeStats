@@ -7,7 +7,7 @@ import { Text } from "@/components/text";
 /**
  * covers: spec 0033, AC-13 and child 0036 (sign out, an expired session and
  * account deletion each leave no `"me"` entry in AsyncStorage;
- * prompts/mobile-offline-about.md: "Tests assert the AsyncStorage entry no
+ * prompts/mobile-offline-about.md at v0.0.105: "Tests assert the AsyncStorage entry no
  * longer holds any `"me"` key after each"). Unlike `session.test.tsx`, the
  * real query cache and persister run here, so the assertion is on disk.
  */

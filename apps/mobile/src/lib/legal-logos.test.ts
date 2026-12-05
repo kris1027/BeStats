@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
  *
  * TMDB's and IGDB's terms forbid altering their logos. The app's copies sit
  * in `assets/legal/` and must stay byte for byte the files the web serves;
- * these are the same hashes `apps/web/components/layout/tmdb-logo.test.ts`
+ * these are the same hashes `apps/server/components/layout/tmdb-logo.test.ts`
  * and `igdb-logo.test.ts` record, so a recolour or a reformat fails here.
  */
 const LOGOS = {

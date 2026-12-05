@@ -19,7 +19,7 @@ type CryptoLike = {
  * challenge, and without `crypto.getRandomValues` it draws the verifier from
  * `Math.random`. Either weakens the one proof that binds a reset link to this
  * phone, so both come from the platform's secure generator and SHA-256
- * (AGENTS.md section 11; prompts/mobile-deep-links.md, decision 7). Only the
+ * (AGENTS.md section 11; prompts/mobile-deep-links.md at v0.0.105, decision 7). Only the
  * missing pieces are added; a runtime that has real ones keeps them.
  *
  * @param target The global object; a parameter so a test can pass its own.

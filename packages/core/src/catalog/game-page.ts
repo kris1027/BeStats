@@ -18,7 +18,7 @@ import { isMovieReleased, movieReleaseNote } from "./movie-page";
  * @param releaseDate `Game.releaseDate`, the UTC day of IGDB's
  * `first_release_date` (spec 0023).
  * @param today The UTC day, read once: `requestTodayUtc()` in a render,
- * `todayUtc(new Date())` in a Server Action.
+ * `todayUtc(new Date())` in a tracking command.
  */
 export function isGameReleased(
   releaseDate: string | null,

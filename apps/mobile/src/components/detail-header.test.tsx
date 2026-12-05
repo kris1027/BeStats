@@ -4,7 +4,7 @@ import { Dimensions } from "react-native";
 import { DetailHeader } from "./detail-header";
 
 /**
- * covers: prompts/mobile-large-text-titles.md, decision 1, applied to the
+ * covers: prompts/mobile-large-text-titles.md at v0.0.105, decision 1, applied to the
  * title hero (at the accessibility text sizes the title goes under the
  * poster, so "Blade Runner 2099" wraps on whole words, never "Runne / r")
  */

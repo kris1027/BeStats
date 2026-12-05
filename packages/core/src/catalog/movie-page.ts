@@ -38,7 +38,7 @@ export function classifyMovie(
 
 /**
  * Whether a movie can be marked watched or scored yet
- * (prompts/movie-release-gate.md, `AGENTS.md` section 7).
+ * (prompts/movie-release-gate.md at v0.0.105, `AGENTS.md` section 7).
  *
  * The same test `classifyMovie` places a planned movie on Watchlist by, so a
  * movie is markable exactly when it sits there. Unlike an episode, a missing
@@ -48,7 +48,7 @@ export function classifyMovie(
  *
  * @param releaseDate `Movie.releaseDate`, TMDB's primary release date.
  * @param today The UTC day, read once: `requestTodayUtc()` in a render,
- * `todayUtc(new Date())` in a Server Action, as the episode actions do.
+ * `todayUtc(new Date())` in a tracking command, as the episode commands do.
  */
 export function isMovieReleased(
   releaseDate: string | null,
@@ -89,7 +89,7 @@ export function upcomingReleaseDate(
 
 /**
  * What a catalog poster card shows of the user's own state for one movie
- * (prompts/catalog-card-status.md): the library page the movie sits on, with
+ * (prompts/catalog-card-status.md at v0.0.105): the library page the movie sits on, with
  * what that page's card carries, or null when it sits on none.
  *
  * Placed by `classifyMovie` on the same request day, so a card on `/movies`

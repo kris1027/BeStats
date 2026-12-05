@@ -25,7 +25,7 @@ type Filters = Pick<
 /**
  * No filter beyond the title query: what the sheet's Clear filters sets.
  * Counts and clearing include platforms (AGENTS.md section 10;
- * prompts/mobile-look-search.md, decision 6).
+ * prompts/mobile-look-search.md at v0.0.105, decision 6).
  */
 const NO_FILTERS: Filters = {
   genreIds: [],
@@ -46,7 +46,7 @@ type Props = {
 /**
  * The web filter bar's Genres, Platforms (games only), Year and minimum
  * rating as the system's sheet (AGENTS.md section 10;
- * prompts/mobile-native-segmented-switch.md, part 2, decision 9): a native
+ * prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 9): a native
  * grouped list on iOS, Material on Android. This component owns the rules
  * (choices from core, `/api/v1/genres` and `/api/v1/platforms`, the caps,
  * Clear filters) and hands `components/native/` a `FiltersModel` to draw.

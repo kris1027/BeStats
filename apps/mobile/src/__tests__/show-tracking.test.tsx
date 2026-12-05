@@ -22,7 +22,7 @@ import {
 } from "@/test-utils/title-harness";
 
 /**
- * covers: prompts/mobile-title-tracking.md decisions 6 and 7; spec 0033, AC-7
+ * covers: prompts/mobile-title-tracking.md at v0.0.105 decisions 6 and 7; spec 0033, AC-7
  * (Stop tracking and season writes offer Undo, posting the `show_tracking`
  * and `season` states to their restore routes), AC-14 (personal ratings read
  * "Not rated", never 0, apart from TMDB's); `lib/tracking/AGENTS.md`
@@ -193,7 +193,7 @@ test("shows progress, an unrated show as Not rated, and Specials last", async ()
 });
 
 test("shows the tagline, italic, only when TMDB has one", async () => {
-  // prompts/mobile-look-verify-extras.md, decision 1
+  // prompts/mobile-look-verify-extras.md at v0.0.105, decision 1
   mockApi.on("GET", "/api/v1/shows/1399", () => ({
     ...SHOW,
     tagline: "Winter is coming.",

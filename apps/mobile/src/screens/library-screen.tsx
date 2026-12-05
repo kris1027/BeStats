@@ -54,7 +54,7 @@ const SKELETON_COLUMNS = Array.from({ length: COLUMNS }, (_, i) => i);
 /**
  * The type and page the params name, or the defaults: Shows, and the type's
  * first page (Up next, Watchlist, Coming soon on games) for a route the type
- * has no page at (prompts/mobile-library-tabs.md, decision 2). The page
+ * has no page at (prompts/mobile-library-tabs.md at v0.0.105, decision 2). The page
  * always comes from core's `libraryPageAt`, never from a key read off the
  * params (spec 0033, AC-10).
  */
@@ -72,8 +72,8 @@ export function resolveLibraryParams(params: {
 
 /**
  * Two rows of pulsing poster cards under the pills while the first page
- * loads (prompts/mobile-library-tabs.md, decision 7;
- * prompts/mobile-look-library.md, decision 9), at the grid's own size so
+ * loads (prompts/mobile-library-tabs.md at v0.0.105, decision 7;
+ * prompts/mobile-look-library.md at v0.0.105, decision 9), at the grid's own size so
  * nothing shifts when the cards arrive. The skeletons are hidden from screen
  * readers; this view announces the wait once by its label.
  */
@@ -103,8 +103,8 @@ function LibrarySkeleton({ width, label }: { width: number; label: string }) {
 /**
  * A state drawn before the list exists (the session load, signed out) inside
  * a scroll view, so UIKit insets it as it does the list
- * (prompts/mobile-look-library.md, decision 8), padded like the list so it
- * starts below the pinned switch (prompts/mobile-media-switch-glass.md,
+ * (prompts/mobile-look-library.md at v0.0.105, decision 8), padded like the list so it
+ * starts below the pinned switch (prompts/mobile-media-switch-glass.md at v0.0.105,
  * requirement 6).
  */
 function ScrollState({
@@ -126,7 +126,7 @@ function ScrollState({
 
 /**
  * The type's pages as the platform's segmented control, core's pages by
- * core's names (prompts/mobile-native-segmented-switch.md, part 2, decision
+ * core's names (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision
  * 6), at the default `regular` size (about 31pt) so it reads as a quiet
  * level below the `extraLarge` media switch: the owner's written exception
  * to the 44pt rule (AGENTS.md section 3) for this one control, 2026-11-29.
@@ -157,7 +157,7 @@ function PageSegments({
 }
 
 /**
- * The Library tab (prompts/mobile-library-tabs.md, decisions 2, 3 and 7):
+ * The Library tab (prompts/mobile-library-tabs.md at v0.0.105, decisions 2, 3 and 7):
  * the Shows, Movies, Games switch, the type's page pills from core, the
  * web's notes, and the page's cards with infinite scroll, read from
  * `/api/v1/me/library`. Placement is the server's (AGENTS.md section 9); the
@@ -178,23 +178,23 @@ export function LibraryScreen() {
   // The spinner shows only for a pull the user started. Tied to
   // `isRefetching`, every write's background reload switched it on, and
   // under the large title's translucent bar iOS then left the list pushed
-  // down by the spinner's height (prompts/mobile-look-library.md, build
+  // down by the spinner's height (prompts/mobile-look-library.md at v0.0.105, build
   // deviations).
   const [pulling, setPulling] = useState(false);
   // The switch floats over the list under the status bar, Library's header
   // hidden; the page pills scroll with the list
-  // (prompts/mobile-media-switch-glass.md, decisions 5 and 12).
+  // (prompts/mobile-media-switch-glass.md at v0.0.105, decisions 5 and 12).
   const pinned = usePinnedBar(useSafeAreaInsets().top);
 
   // Every state keeps the switch, since the hidden header leaves nothing
-  // else to name the tab (prompts/mobile-media-switch-glass.md, manual
+  // else to name the tab (prompts/mobile-media-switch-glass.md at v0.0.105, manual
   // step 5). The bar comes after the content so it draws over it.
   const bar = (
     <PinnedBar barTop={pinned.barTop} onLayout={pinned.onLayout}>
       <MediaSwitchView
         value={type}
         // The same page on the other tab, Playing to Upcoming, as the web's
-        // tabs switch (components/AGENTS.md, Selection comes from the URL).
+        // tabs switch.
         onChange={(next) =>
           router.setParams({ type: next, path: libraryPath(page, next) })
         }
@@ -345,7 +345,7 @@ export function LibraryScreen() {
         }
         renderItem={({ item }) => {
           // The web card's quick action for this page, if it has one
-          // (prompts/mobile-card-quick-actions.md, decision 1).
+          // (prompts/mobile-card-quick-actions.md at v0.0.105, decision 1).
           const action = cardActionFor(item, page);
           return (
             <View>

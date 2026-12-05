@@ -90,7 +90,7 @@ select is(
   'tracking the same show again through track_show is a no op'
 );
 
--- AC-10, as prompts/movie-plan-watched-exclusive.md amends it for movies: a
+-- AC-10, as prompts/movie-plan-watched-exclusive.md at v0.0.105 amends it for movies: a
 -- movie score needs a watch mark, so clearing the mark alone is refused (the
 -- app clears both through `unmark_movie_watched`). Clearing a score still
 -- leaves the rest of the row alone.

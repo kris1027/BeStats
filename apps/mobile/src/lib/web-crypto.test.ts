@@ -16,7 +16,7 @@ jest.mock("expo-crypto", () => ({
 
 /**
  * covers: spec 0033, child 0036 (a reset code redeemable only on the phone
- * that asked); prompts/mobile-deep-links.md, decision 7. supabase-js only
+ * that asked); prompts/mobile-deep-links.md at v0.0.105, decision 7. supabase-js only
  * sends an S256 challenge, from a secure verifier, when these two exist.
  */
 describe("installWebCrypto", () => {

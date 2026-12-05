@@ -30,7 +30,7 @@ const ROWS = [SCORES.slice(0, 5), SCORES.slice(5)];
 
 /**
  * The score sheet on Android, Material 3's modal bottom sheet
- * (prompts/mobile-native-segmented-switch.md, part 2, decision 8): the same
+ * (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 8): the same
  * words and grid as iOS, the current score a filled button in the personal
  * cyan, the others outlined, in the app's tokens. Compose mounts the sheet
  * while it is in the tree, so it renders only while visible.

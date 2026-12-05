@@ -15,7 +15,7 @@ import { testQueryClient, titleWrapper } from "@/test-utils/title-harness";
 import { OPEN_LINK_FAILED, useOpenLink } from "./open-link";
 
 /**
- * covers: prompts/mobile-look-review-fixes.md, R1 and decision 1 (a refused
+ * covers: prompts/mobile-look-review-fixes.md at v0.0.105, R1 and decision 1 (a refused
  * `openURL` shows the toast, on the title page's Trailer and "All options on
  * TMDB" links too, and leaves no unhandled rejection; a URL built from a
  * missing config fails into the same toast)

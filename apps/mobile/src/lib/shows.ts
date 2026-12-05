@@ -11,8 +11,8 @@ import { apiRequest } from "./api";
 import { postRestore } from "./tracking";
 
 /**
- * The show, season and episode writes (spec 0035, API surface). Each runs the
- * same command as the web's Server Action, so the air date gate, the "a mark
+ * The show, season and episode writes (spec 0035, API surface). Each runs a
+ * shared tracking command on the server, so the air date gate, the "a mark
  * tracks the show" rule and the season's aired set all stay on the server
  * (spec 0033, AC-5, AC-6; `lib/tracking/AGENTS.md`).
  */

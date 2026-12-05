@@ -8,7 +8,7 @@ import {
 } from "./glass-pill";
 
 /**
- * covers: prompts/mobile-web-parity-foundation.md, requirement 6 and AC-4
+ * covers: prompts/mobile-web-parity-foundation.md at v0.0.105, requirement 6 and AC-4
  * (a community rating names its source; absent is not zero; the personal
  * and calculated ratings read the web's own formatting)
  */
@@ -47,7 +47,7 @@ test("a calculated rating keeps one decimal and its label", async () => {
   expect(screen.getByText("7.0")).toBeOnTheScreen();
 });
 
-/** covers: prompts/mobile-date-pill-visible.md, decision 3 */
+/** covers: prompts/mobile-date-pill-visible.md at v0.0.105, decision 3 */
 test("only a date pill shrinks its text to fit", async () => {
   await render(
     <>

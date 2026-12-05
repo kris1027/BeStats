@@ -10,7 +10,7 @@ let client: SupabaseClient<Database> | null = null;
 
 /**
  * Where the session is stored. Set explicitly so `signOutLocally` can delete
- * it when the library refuses to (prompts/mobile-forced-sign-out.md).
+ * it when the library refuses to (prompts/mobile-forced-sign-out.md at v0.0.105).
  */
 export const SESSION_STORAGE_KEY = "bestats-auth";
 
@@ -24,7 +24,7 @@ export const SESSION_STORAGE_KEY = "bestats-auth";
 export function getSupabase(): SupabaseClient<Database> {
   if (client) return client;
   // Before the client exists, so its PKCE flow finds SHA-256 and a secure
-  // random source (prompts/mobile-deep-links.md, decision 7).
+  // random source (prompts/mobile-deep-links.md at v0.0.105, decision 7).
   installWebCrypto();
   const env = getPublicEnv();
   client = createClient<Database>(

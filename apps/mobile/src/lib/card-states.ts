@@ -15,7 +15,7 @@ import { fetchTitleState, fetchTitleStates, trackingKeys } from "./tracking";
 /**
  * How many cards one state read covers: a loaded grid page, so scrolling to
  * the next page adds one read and never changes an earlier one's key
- * (prompts/mobile-look-card-actions.md, R6; AGENTS.md section 12, rate
+ * (prompts/mobile-look-card-actions.md at v0.0.105, R6; AGENTS.md section 12, rate
  * limits). It stays within the API's `MAX_TITLE_KEYS`.
  */
 export const CARD_STATE_CHUNK = Math.min(V1_PAGE_SIZE, MAX_TITLE_KEYS);
@@ -36,7 +36,7 @@ export const cardStatesKey = (type: TitleType, ids: readonly number[]) =>
  * slice without repeats. Slicing before removing repeats keeps every earlier
  * slice's key the same when a later page brings a title already shown, so
  * loading a page never reads an earlier one again
- * (prompts/mobile-look-card-actions.md, R6; AGENTS.md section 12, rate
+ * (prompts/mobile-look-card-actions.md at v0.0.105, R6; AGENTS.md section 12, rate
  * limits). A title on two pages is read twice, which costs nothing extra.
  */
 export function cardStateChunks(ids: readonly number[]): number[][] {
@@ -52,7 +52,7 @@ export function cardStateChunks(ids: readonly number[]): number[][] {
  * its items to a new array on each render, so without this the chunks and
  * `useQueries`' input were rebuilt every render; the batch read is how the
  * cards stay within the catalog's request budget (AGENTS.md section 12,
- * rate limits; prompts/mobile-look-review-fixes.md, decision 4).
+ * rate limits; prompts/mobile-look-review-fixes.md at v0.0.105, decision 4).
  */
 export function useStableIds(ids: readonly number[]): readonly number[] {
   const kept = useRef(ids);
@@ -62,7 +62,7 @@ export function useStableIds(ids: readonly number[]): readonly number[] {
 
 /**
  * The signed in user's state for every card on a screen
- * (prompts/mobile-look-card-actions.md, decision 5): one `/me/titles` read
+ * (prompts/mobile-look-card-actions.md at v0.0.105, decision 5): one `/me/titles` read
  * per slice of cards, never one per card, each answer written into the
  * title's own key (`trackingKeys.title`), the key the title screens and the
  * card writes use, so a card and its title screen always agree.
@@ -77,7 +77,7 @@ export function useStableIds(ids: readonly number[]): readonly number[] {
  * alone (R6). A seed never overwrites a state with a write in flight, nor
  * one written after the read started, so an older batch answer cannot undo
  * an optimistic tap or a confirmed write
- * (prompts/mobile-look-review-fixes.md, decisions 3 and 8).
+ * (prompts/mobile-look-review-fixes.md at v0.0.105, decisions 3 and 8).
  */
 export function useCardStates(
   type: TitleType,
@@ -140,7 +140,7 @@ export type CardStatus = "plain" | "pending" | "known";
  * never goes stale for a card (`staleTime: Infinity`), so a card scrolling
  * back into view, a refocus or a reconnect never reads one title by itself:
  * the batch read keeps the seeds fresh, one request per page
- * (prompts/mobile-look-card-actions.md, R6). A write still invalidates the
+ * (prompts/mobile-look-card-actions.md at v0.0.105, R6). A write still invalidates the
  * key, and invalidation refetches a mounted card whatever its `staleTime`,
  * so the card then shows the confirmed state (AGENTS.md section 11, no false
  * success). Undefined while signed out or unreadable.

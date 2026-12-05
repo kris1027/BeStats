@@ -19,8 +19,8 @@ export function fetchMovie(id: number) {
 }
 
 /**
- * The movie writes (spec 0035, API surface): each runs the same command as
- * the web's Server Action, so the plan, mark and score rules and the release
+ * The movie writes (spec 0035, API surface): each runs a shared tracking
+ * command on the server, so the plan, mark and score rules and the release
  * gate stay on the server (spec 0033, AC-5, AC-6).
  */
 function putMovie(id: number, resource: string, body: unknown) {

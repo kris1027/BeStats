@@ -11,7 +11,7 @@ import { PersonalScoreBadge } from "../glass-pill";
 import { LiquidSurface } from "./liquid-surface";
 
 /**
- * covers: prompts/mobile-native-segmented-switch.md, part 2, decision 13:
+ * covers: prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 13:
  * floating surfaces draw real Liquid Glass where the phone has it and the
  * app's plate everywhere else, with the same children either way.
  */

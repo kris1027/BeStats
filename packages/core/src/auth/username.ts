@@ -3,7 +3,7 @@ import { z } from "zod";
 import { AUTH_OUTCOME, authMessage } from "./messages";
 
 /**
- * The username rules, defined once on the app side (prompts/account-username.md).
+ * The username rules, defined once on the app side (prompts/account-username.md at v0.0.105).
  *
  * The database enforces the same rules on `profiles` for every writer, so the
  * values below exist to give the forms a precise message before a round trip.

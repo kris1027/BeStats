@@ -9,7 +9,7 @@ jest.mock("expo-router", () => ({
 }));
 
 /**
- * covers: prompts/mobile-web-parity-foundation.md, AC-5 and requirement 11:
+ * covers: prompts/mobile-web-parity-foundation.md at v0.0.105, AC-5 and requirement 11:
  * the tracking controls load as skeletons, not a spinner, and the wait is
  * announced once.
  */

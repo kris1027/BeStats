@@ -26,7 +26,7 @@ import {
 } from "@/test-utils/title-harness";
 
 /**
- * covers: prompts/mobile-look-card-actions.md, R1 (the card shows the user's
+ * covers: prompts/mobile-look-card-actions.md at v0.0.105, R1 (the card shows the user's
  * own marks), R2 and R3 (the menu's actions reach screen readers and, on
  * Android, a long press alert), R4 (a removal offers Undo), R5 (a refused
  * write goes back with the server's message), R6 (one state read per page

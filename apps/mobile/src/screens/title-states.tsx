@@ -35,7 +35,7 @@ export function TitleReadError({
  * (`tabScreenLayout`), so every state here draws it and a pushed screen is
  * never see through (AGENTS.md section 3, every state). The loaded page stays
  * unwrapped: its `TitleScroll` must be the screen's first view and draws the
- * background itself (prompts/mobile-backdrop-clear-top.md).
+ * background itself (prompts/mobile-backdrop-clear-top.md at v0.0.105).
  */
 export function TitleRead<T>({
   valid,

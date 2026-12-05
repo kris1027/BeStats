@@ -48,14 +48,14 @@ import { fetchTitleState, trackingKeys } from "@/lib/tracking";
 import { TitleRead } from "./title-states";
 
 /**
- * A show's page (prompts/mobile-title-tracking.md, decision 6): the public
+ * A show's page (prompts/mobile-title-tracking.md at v0.0.105, decision 6): the public
  * detail from `/api/v1/shows/{id}`, the Plan to watch / Tracking toggle, the
  * progress line and the user's show rating, then the seasons, each with its
  * calculated rating and a link to its season screen. TMDB's rating stays
  * labelled TMDB, apart from every personal one (AGENTS.md section 9). Then
- * the cast row and Facts (prompts/mobile-look-title-pages.md), and the
+ * the cast row and Facts (prompts/mobile-look-title-pages.md at v0.0.105), and the
  * trailer, age pill, Where to watch and More like this from the extras read
- * (prompts/mobile-look-title-extras.md).
+ * (prompts/mobile-look-title-extras.md at v0.0.105).
  */
 export function ShowScreen() {
   const params = useLocalSearchParams<{ id: string }>();
@@ -73,7 +73,7 @@ export function ShowScreen() {
     enabled: parsed.success && session !== null,
   });
   // Its own query, so slow or failed extras never hold up the show
-  // (prompts/mobile-look-title-extras.md, decision 5).
+  // (prompts/mobile-look-title-extras.md at v0.0.105, decision 5).
   const extras = useQuery({
     queryKey: catalogKeys.extras("show", id),
     queryFn: () => fetchTitleExtras("show", id),

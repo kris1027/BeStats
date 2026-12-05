@@ -20,7 +20,7 @@ import type { SeasonRowItem } from "./season-rows-props";
 
 /**
  * A show's seasons on Android as Material list items in one card
- * (prompts/mobile-native-controls-part-3.md, decision 18): the poster as
+ * (prompts/mobile-native-controls-part-3.md at v0.0.105, decision 18): the poster as
  * the leading content, the name with its meta line, and your season rating
  * in the personal cyan as the trailing content.
  *

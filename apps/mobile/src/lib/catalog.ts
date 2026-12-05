@@ -23,7 +23,7 @@ import { apiRequest } from "./api";
 /**
  * The first segment of every public catalog query key. It is never
  * `PRIVATE_QUERY_ROOT`, so `clearPrivateQueries()` keeps these on sign out
- * and a signed out visitor can keep browsing (prompts/mobile-app-shell-catalog.md,
+ * and a signed out visitor can keep browsing (prompts/mobile-app-shell-catalog.md at v0.0.105,
  * decision 9; spec 0033, AC-13).
  */
 export const CATALOG_QUERY_ROOT = "catalog";
@@ -105,7 +105,7 @@ export function fetchGenres(type: LibraryType) {
  * `GET /api/v1/platforms`: IGDB's platforms for a games search's Platforms
  * filter, the same list the API's search parser checks ids against, read
  * through `/api/v1` because the phone holds no catalog key (AGENTS.md
- * section 5; prompts/mobile-look-search.md, decision 4).
+ * section 5; prompts/mobile-look-search.md at v0.0.105, decision 4).
  */
 export function fetchPlatforms() {
   return apiRequest("/api/v1/platforms", v1PlatformsSchema);
@@ -143,7 +143,7 @@ export function fetchSeason(showId: number, seasonNumber: number) {
  * The episode at `place` in a season read, or undefined when TMDB no longer
  * lists it. An Up next card's name and its Mark watched action both look the
  * next episode up this way, from the one cached season read, so the two can
- * never name different episodes (prompts/mobile-look-verify-extras.md,
+ * never name different episodes (prompts/mobile-look-verify-extras.md at v0.0.105,
  * decision 3; AGENTS.md section 14, never invent unavailable data).
  */
 export function findEpisode(season: V1Season, place: EpisodePlace) {

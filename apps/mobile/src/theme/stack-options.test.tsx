@@ -21,7 +21,7 @@ async function draw(name: string, id?: string) {
 }
 
 /**
- * covers: prompts/mobile-backdrop-clear-top.md, AC-3 (nothing else changes):
+ * covers: prompts/mobile-backdrop-clear-top.md at v0.0.105, AC-3 (nothing else changes):
  * the catalog lists share the title routes and keep the stack's background.
  */
 test.each([

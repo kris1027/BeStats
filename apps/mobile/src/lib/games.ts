@@ -7,8 +7,8 @@ import { apiRequest } from "./api";
 import { postRestore } from "./tracking";
 
 /**
- * The game writes (spec 0035, API surface). Each runs the same command as the
- * web's Server Action, so the release gate on Playing, Finished and a score
+ * The game writes (spec 0035, API surface). Each runs a shared tracking
+ * command on the server, so the release gate on Playing, Finished and a score
  * stays on the server (spec 0033, AC-5, AC-6). A status and a score are
  * separate requests because they do not commute.
  */

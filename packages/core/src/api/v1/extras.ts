@@ -5,7 +5,7 @@ import { TMDB_WATCH_LINK } from "../../catalog/where-to-watch";
 import { v1CatalogItemSchema } from "./browse";
 
 /**
- * The title extras contracts of `/api/v1` (prompts/mobile-look-title-extras.md):
+ * The title extras contracts of `/api/v1` (prompts/mobile-look-title-extras.md at v0.0.105):
  * a movie's or show's trailer, age rating, Where to watch and More like this,
  * and a game's similar games as cards. The app parses every answer with
  * these, and each route's test does too, so the two cannot drift.

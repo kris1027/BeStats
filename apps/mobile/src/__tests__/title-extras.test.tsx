@@ -13,7 +13,7 @@ import {
 } from "@/test-utils/title-harness";
 
 /**
- * covers: prompts/mobile-look-title-extras.md, AC-1 (Trailer opens YouTube,
+ * covers: prompts/mobile-look-title-extras.md at v0.0.105, AC-1 (Trailer opens YouTube,
  * none without a trailer), AC-2 (the age pill spoken with its country),
  * AC-3 (Where to watch names the country, its groups, TMDB's link and the
  * JustWatch credit, and the empty line), AC-4 (More like this cards, a

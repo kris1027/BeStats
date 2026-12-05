@@ -5,7 +5,7 @@ import { renderTokensCss, TOKENS_CSS, WEB_GRADIENTS } from "../scripts/tokens";
 import { GLASS, gradientCss, TOKENS, TOKENS_SRGB } from "./tokens";
 
 /**
- * spec 0039, AC-3: `apps/web/app/tokens.generated.css` is a copy of
+ * spec 0039, AC-3: `apps/server/app/tokens.generated.css` is a copy of
  * `tokens.ts`, so a value changed here without `pnpm tokens` would leave the
  * web a shade apart from the app. CI runs this suite, which makes that drift
  * a failed check rather than a quiet difference.
@@ -85,9 +85,9 @@ describe("gradientCss", () => {
 describe("renderTokensCss (covers: AC-3)", () => {
   const css = renderTokensCss();
 
-  it("writes to the web's app folder, wherever it runs from", () => {
+  it("writes to the server's app folder, wherever it runs from", () => {
     expect(TOKENS_CSS.replaceAll("\\", "/")).toMatch(
-      /\/apps\/web\/app\/tokens\.generated\.css$/,
+      /\/apps\/server\/app\/tokens\.generated\.css$/,
     );
   });
 

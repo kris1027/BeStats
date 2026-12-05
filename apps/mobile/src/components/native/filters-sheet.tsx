@@ -43,7 +43,7 @@ const SECONDARY = { type: "hierarchical", style: "secondary" } as const;
 
 /**
  * The filters sheet on iOS: the system's sheet holding a grouped `Form`
- * (prompts/mobile-native-segmented-switch.md, part 2, decision 9). Genres
+ * (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 9). Genres
  * are toggles, Year and Rating are menu pickers, Platforms is a drill in
  * row to a second view with a search field and toggles. Every rule comes
  * from the `FiltersModel` `components/filters-sheet.tsx` builds.

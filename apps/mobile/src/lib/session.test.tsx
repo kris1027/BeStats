@@ -6,7 +6,7 @@ import { Text } from "@/components/text";
  * covers: spec 0033, AC-13 and child 0036 (an expired session and a chosen
  * sign out always end signed out, with the private cache wiped, even when
  * supabase-js refuses the sign out and sends no event;
- * prompts/mobile-forced-sign-out.md)
+ * prompts/mobile-forced-sign-out.md at v0.0.105)
  */
 const mockSignOutLocally = jest.fn(async () => {});
 const mockSignOut = jest.fn();
@@ -242,7 +242,7 @@ test("useSession outside SessionProvider throws a clear error", async () => {
 
 /**
  * covers: spec 0033, AC-13 (a persisted cache restored with no stored
- * session is wiped at once, prompts/mobile-offline-about.md, decision 3)
+ * session is wiped at once, prompts/mobile-offline-about.md at v0.0.105, decision 3)
  */
 describe("after the persisted cache is restored", () => {
   afterEach(() => {

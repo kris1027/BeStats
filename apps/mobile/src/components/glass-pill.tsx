@@ -28,7 +28,7 @@ type PillProps = {
    * For a date, which must show whole on a three column card: tighter sides,
    * and the text shrinks only when it does not fit. It sets no
    * `minimumFontScale`: iOS ignores it, and where it applies it would cut a
-   * long date at large text (prompts/mobile-date-pill-visible.md, decision 3).
+   * long date at large text (prompts/mobile-date-pill-visible.md at v0.0.105, decision 3).
    */
   fitDate?: boolean;
   /**
@@ -48,7 +48,7 @@ type PillProps = {
 /**
  * The web's `GlassPill`: plate, glass and rim, fully rounded, bold 13pt text,
  * 28pt tall, with the web's shadow. One component, so the badges on every
- * screen keep the same shape (components/AGENTS.md, a new badge reuses
+ * screen keep the same shape (a new badge reuses
  * `GlassPill`).
  */
 export function GlassPill({

@@ -53,9 +53,9 @@ const STRIPE_WIDTH = 2;
 /**
  * The page background behind every screen: the web's warm gradient, three
  * soft blobs, the pinstripe, the wash, the vignette and the grain, in the
- * web's paint order and from its tokens (prompts/warm-page-background.md).
+ * web's paint order and from its tokens (prompts/warm-page-background.md at v0.0.105).
  * It is still: the web moves its layers with time and scroll, the app never
- * does (prompts/mobile-web-parity-foundation.md, decision 2). It is drawn
+ * does (prompts/mobile-web-parity-foundation.md at v0.0.105, decision 2). It is drawn
  * once per screen at the window's size, takes no touches and is hidden from
  * screen readers.
  */

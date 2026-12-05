@@ -120,7 +120,7 @@ describe("movieReleaseNote (release gate)", () => {
   });
 });
 
-describe("movieCardStatus (prompts/catalog-card-status.md)", () => {
+describe("movieCardStatus (prompts/catalog-card-status.md at v0.0.105)", () => {
   const none = { inWatchlist: false, watched: false, rating: null };
 
   it("is null with no row, or a row that is neither planned nor watched", () => {

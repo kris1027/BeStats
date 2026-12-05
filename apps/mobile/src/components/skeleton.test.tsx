@@ -9,7 +9,7 @@ jest.mock("expo-router", () => ({
 }));
 
 /**
- * covers: prompts/mobile-web-parity-foundation.md, requirement 11 and AC-5
+ * covers: prompts/mobile-web-parity-foundation.md at v0.0.105, requirement 11 and AC-5
  * (skeletons, not spinners; hidden from screen readers; the wait announced
  * once by its label)
  */
@@ -42,7 +42,7 @@ test("a title screen loads behind its hero shaped skeleton, not a spinner", asyn
 });
 
 test("Account loads behind its panel and rows, with no posters", async () => {
-  // prompts/mobile-look-verify-extras.md, decision 5
+  // prompts/mobile-look-verify-extras.md at v0.0.105, decision 5
   await render(<LoadingState layout="account" label="Loading your account" />);
   expect(screen.getByLabelText("Loading your account")).toBeOnTheScreen();
   const skeletons = screen.getAllByTestId("skeleton", {

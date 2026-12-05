@@ -13,10 +13,10 @@
       "!docs",
       "!design",
       "!supabase",
-      "!apps/web/public",
+      "!apps/server/public",
       "!apps/mobile/assets/legal",
       "!packages/core/src/supabase/database.types.ts",
-      "!apps/web/app/tokens.generated.css"
+      "!apps/server/app/tokens.generated.css"
     ]
   },
   "formatter": {

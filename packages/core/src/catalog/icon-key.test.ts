@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ICON_KEY_ENTRIES } from "./icon-key";
 
 /**
- * covers: prompts/mobile-look-account.md, decision 9 (one key for both apps).
+ * covers: prompts/mobile-look-account.md at v0.0.105, decision 9 (one key for both apps).
  */
 describe("the icon key", () => {
   it("lists nine marks once each, with a label for every one", () => {

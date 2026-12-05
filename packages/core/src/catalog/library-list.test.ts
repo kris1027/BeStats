@@ -15,7 +15,7 @@ import {
   shownLibraryPage,
 } from "./library-list";
 
-/** covers: prompts/library-page-names.md, AC-1 */
+/** covers: prompts/library-page-names.md at v0.0.105, AC-1 */
 describe("libraryPageName", () => {
   it.each([
     ["watchlist", "tv", "Up next"],
@@ -32,7 +32,7 @@ describe("libraryPageName", () => {
   });
 });
 
-/** covers: prompts/game-coming-soon.md, R4, R5 */
+/** covers: prompts/game-coming-soon.md at v0.0.105, R4, R5 */
 describe("the games Coming soon page", () => {
   it("is named Coming soon, on every tab that asks", () => {
     expect(libraryPageName("coming-soon", "game")).toBe("Coming soon");
@@ -63,7 +63,7 @@ describe("the games Coming soon page", () => {
   });
 });
 
-/** covers: prompts/library-page-urls.md, AC-1 */
+/** covers: prompts/library-page-urls.md at v0.0.105, AC-1 */
 describe("the library routes", () => {
   const ROUTES = [
     ["watchlist", "tv", "/up-next"],

@@ -7,7 +7,7 @@ import { LIBRARY_PATHS } from "../catalog/library-list";
  * routes features 9, 14 and 15 will add are guarded the day they exist instead
  * of each remembering to register itself. The library routes come straight from
  * `LIBRARY_PATHS` for exactly that reason: a route added to the table is
- * guarded the day it exists (prompts/library-page-urls.md). A path that 404s
+ * guarded the day it exists (prompts/library-page-urls.md at v0.0.105). A path that 404s
  * while guarded is harmless, a path that ships unguarded is a leak.
  *
  * This is the convenience layer only. `AGENTS.md` section 11 requires the real

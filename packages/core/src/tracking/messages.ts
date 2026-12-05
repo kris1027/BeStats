@@ -33,7 +33,7 @@ const SHARED_TRACKING_MESSAGES: Record<TrackingError, string> = {
 /**
  * Every toast a movie tracking control can show, written once (spec 0007,
  * toast copy): the shared copy plus the release gate, which episodes and
- * shows lack (prompts/movie-release-gate.md).
+ * shows lack (prompts/movie-release-gate.md at v0.0.105).
  *
  * Toasts appear only on failure; a success is shown by the control itself. An
  * invalid input shares the generic copy because it can only come from a bug or
@@ -44,14 +44,14 @@ export const TRACKING_MESSAGES: Record<MovieTrackingError, string> = {
   ...SHARED_TRACKING_MESSAGES,
   not_released: "This movie hasn't been released yet.",
   // Only a stale tab or a crafted call reaches it: the score pill shows only
-  // on a watched movie (prompts/movie-plan-watched-exclusive.md).
+  // on a watched movie (prompts/movie-plan-watched-exclusive.md at v0.0.105).
   not_watched: "Mark it watched before scoring.",
 };
 
 /**
  * The toasts a movie write shows when it removed a watch mark, each with an
  * Undo that puts the mark and the score back
- * (prompts/movie-plan-watched-exclusive.md). Unmarking a movie with no score
+ * (prompts/movie-plan-watched-exclusive.md at v0.0.105). Unmarking a movie with no score
  * removes nothing else, so it shows no toast.
  */
 export const MOVIE_CLEARED_MESSAGES = {
@@ -417,7 +417,7 @@ export const LIBRARY_COPY: Record<LibraryList, Record<LibraryType, ListCopy>> &
       browse: "Browse games",
     },
   },
-  // The one page only one tab has (prompts/game-coming-soon.md).
+  // The one page only one tab has (prompts/game-coming-soon.md at v0.0.105).
   "coming-soon": {
     game: {
       grid: "Unreleased games you want to play",
@@ -442,7 +442,7 @@ export function libraryCopy(page: LibraryPageKey, type: LibraryType): ListCopy {
 /**
  * The title of every failed library list. One for all three pages, because
  * the error boundary that also shows it cannot read the tab, and a page's
- * name differs per tab (prompts/library-page-names.md).
+ * name differs per tab (prompts/library-page-names.md at v0.0.105).
  */
 export const LIBRARY_LIST_FAILED_TITLE = "Couldn't load your list";
 
@@ -496,7 +496,7 @@ export const LIBRARY_CARD_MESSAGES = {
 /**
  * The accessible names of a library card's quick action buttons, so the web's
  * cards and the app's say the same thing to a screen reader (AGENTS.md
- * section 3; prompts/mobile-card-quick-actions.md, decision 3). A card with
+ * section 3; prompts/mobile-card-quick-actions.md at v0.0.105, decision 3). A card with
  * no title to name stands in with `missingTitle` or `missingGame`.
  */
 export const LIBRARY_CARD_ACTION_LABELS = {
@@ -510,7 +510,7 @@ export const LIBRARY_CARD_ACTION_LABELS = {
 
 /**
  * A catalog card's own actions, on the web's card buttons and the app's long
- * press menu (prompts/mobile-look-card-actions.md, decision 10), so both
+ * press menu (prompts/mobile-look-card-actions.md at v0.0.105, decision 10), so both
  * apps name them alike. The functions are the web buttons' accessible names,
  * word for word; `menu` holds the app's short menu titles, which sit under
  * the title's own name in the menu.

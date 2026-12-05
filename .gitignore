@@ -15,10 +15,10 @@ coverage/
 
 # next.js
 .next/
-/apps/web/out/
+/apps/server/out/
 
 # production
-/apps/web/build/
+/apps/server/build/
 
 # misc
 .DS_Store

@@ -8,7 +8,7 @@ import { render, screen, userEvent } from "@testing-library/react-native";
 import { FiltersSheet } from "./filters-sheet";
 
 /**
- * covers: prompts/mobile-look-search.md, decision 6 and requirements 3 and 4
+ * covers: prompts/mobile-look-search.md at v0.0.105, decision 6 and requirements 3 and 4
  * (the sheet's Clear filters drops platforms too; a failed platform list
  * leaves Genres, Year and Rating working and never reads as an empty list;
  * a movie search offers no Platforms)

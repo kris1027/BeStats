@@ -1,6 +1,6 @@
 /**
  * Every title of the pages loaded so far, in order, each once
- * (spec 0022, AC-21; prompts/mobile-app-shell-catalog.md, decision 6).
+ * (spec 0022, AC-21; prompts/mobile-app-shell-catalog.md at v0.0.105, decision 6).
  *
  * The web's grid pages may overlap: TMDB repeats titles across its own
  * pages, and a grid page that came back short is filled from the next page's

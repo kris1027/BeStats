@@ -356,7 +356,7 @@ describe("the games tabs' copy (spec 0027)", () => {
     });
   });
 
-  // covers: prompts/game-coming-soon.md
+  // covers: prompts/game-coming-soon.md at v0.0.105
   it("pins the games Coming soon copy", () => {
     expect(libraryCopy("coming-soon", "game")).toEqual({
       grid: "Unreleased games you want to play",

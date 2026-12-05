@@ -13,11 +13,11 @@ import { HomeScreen } from "@/screens/home-screen";
 import { SearchScreen } from "@/screens/search-screen";
 
 /**
- * covers: prompts/mobile-app-shell-catalog.md decisions 4, 6 and 7: Home's
+ * covers: prompts/mobile-app-shell-catalog.md at v0.0.105 decisions 4, 6 and 7: Home's
  * sections come from core's slots and one failed list stays in its section;
  * a list ends quietly at a 404; Search sends core's params and the media
  * switch moves Home and Search together; the catalog notice stays on About;
- * prompts/mobile-look-card-actions.md R1 and R6: signed in, Home's rows show
+ * prompts/mobile-look-card-actions.md at v0.0.105 R1 and R6: signed in, Home's rows show
  * each card's own state from one `/me/titles` read per row
  */
 // The catalog screens are public: signed out by default, so no card reads
@@ -211,7 +211,7 @@ test("Search sends core's params and follows the media switch", async () => {
   );
 });
 
-// The stale type fix in prompts/mobile-look-verify-extras.md's run (scope.md,
+// The stale type fix in prompts/mobile-look-verify-extras.md at v0.0.105's run (scope.md,
 // "Search keeps the old type's results after a switch"): no committed frame
 // may light the Games tab while the shows grid and caption are still drawn,
 // since a tap in that frame opened a show from the Movies or Games tab.
@@ -275,7 +275,7 @@ test("Search offers Try again when the catalog fails", async () => {
   );
 });
 
-// prompts/mobile-native-controls-review-fixes.md, decisions 7 and 8
+// prompts/mobile-native-controls-review-fixes.md at v0.0.105, decisions 7 and 8
 test("the filters sheet reopens on Filters with an empty platform filter", async () => {
   const user = userEvent.setup();
   await renderRouter(
@@ -305,7 +305,7 @@ test("the filters sheet reopens on Filters with an empty platform filter", async
   ).toBeOnTheScreen();
 });
 
-// prompts/mobile-look-search.md, AC-3 and AC-5
+// prompts/mobile-look-search.md at v0.0.105, AC-3 and AC-5
 test("a games search filters by platform, and other catalogs offer none", async () => {
   const user = userEvent.setup();
   await renderRouter(

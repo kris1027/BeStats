@@ -13,7 +13,7 @@ import {
  * `GET /api/v1/me/library` (spec 0035, `LibraryEntry`): one page of one
  * library page, in the web page's order, placed per request by the same
  * loaders the web uses (AGENTS.md section 9). Shapes settled for 4d in
- * prompts/mobile-api-v1.md: the web's 24 per page, the title's own route as
+ * prompts/mobile-api-v1.md at v0.0.105: the web's 24 per page, the title's own route as
  * `path`, the web's notes beside `nextPage`, and a missing card apart from a
  * failed read.
  */
@@ -57,7 +57,7 @@ const movieCardSchema = z.object({
  * What a game card shows; `communityRating` is IGDB's. `startedAt` and
  * `finishedAt` are the user's stored timestamps, for the Started and Finished
  * month line core's `gameDateLine` prints (spec 0027, AC-9;
- * prompts/mobile-library-review-fixes.md, item 8).
+ * prompts/mobile-library-review-fixes.md at v0.0.105, item 8).
  */
 const gameCardSchema = z.object({
   kind: z.literal("title"),

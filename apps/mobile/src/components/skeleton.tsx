@@ -28,9 +28,9 @@ const PULSE_MS = 1000;
 /**
  * A placeholder in the shape of what is loading: an opaque plate with the
  * rim and no gradient, the web's `plate-rim plate-solid`, so it reads as an
- * absence (components/AGENTS.md). It pulses unless the system asks for
+ * absence (root AGENTS.md section 3). It pulses unless the system asks for
  * reduced motion, and is hidden from screen readers: the screen around it
- * announces the wait once (prompts/mobile-web-parity-foundation.md,
+ * announces the wait once (prompts/mobile-web-parity-foundation.md at v0.0.105,
  * requirement 11).
  */
 export function Skeleton({
@@ -180,7 +180,7 @@ export function TitleSkeleton() {
 
 /**
  * Account's footprint while the session or profile loads
- * (prompts/mobile-look-verify-extras.md, decision 5): the header panel (your
+ * (prompts/mobile-look-verify-extras.md at v0.0.105, decision 5): the header panel (your
  * name, your email and Sign out) and the three rows under it, in the same
  * padding, gaps and radius as `AccountScreen`, so nothing jumps when they
  * arrive. No posters: Account has none (AGENTS.md section 3, a loading state

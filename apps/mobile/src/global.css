@@ -55,7 +55,7 @@
  * The radius scale (`--radius` 12pt, `rounded-panel` 24pt), turned into
  * points from core's tokens in `token-vars.ts`, and Inter, embedded in the
  * native build by the expo-font plugin in `app.json`
- * (prompts/mobile-web-parity-foundation.md, decisions 8 and 11).
+ * (prompts/mobile-web-parity-foundation.md at v0.0.105, decisions 8 and 11).
  */
 @theme {
   --radius: var(--bs-radius);

@@ -9,7 +9,7 @@ import { parsePageParam } from "../../catalog/pages";
  * `/platforms`, `/search` and `/lists/{type}/{list}`. They answer the same reads the web's
  * `/search` page and list pages make, so a page in the app holds what the
  * same page on the web holds. Pages are the web's 24 title grid pages, so app
- * page N is web page N (prompts/mobile-api-v1.md, decided for 4d).
+ * page N is web page N (prompts/mobile-api-v1.md at v0.0.105, decided for 4d).
  */
 
 /** The three catalogs, as `LibraryType` names them (lib/catalog/AGENTS.md). */
@@ -56,7 +56,7 @@ export type V1Genres = z.infer<typeof v1GenresSchema>;
  * `GET /api/v1/platforms`: IGDB's platforms, the ids a games search's
  * `platform` param takes (spec 0029, AC-10), from the same cached list the
  * web's filter bar and the search parser read, so an id the app sends is one
- * the parser accepts (AGENTS.md section 5; prompts/mobile-look-search.md,
+ * the parser accepts (AGENTS.md section 5; prompts/mobile-look-search.md at v0.0.105,
  * decision 4). Its own
  * route so the genres contract stays as the app already reads it.
  */

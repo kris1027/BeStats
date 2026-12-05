@@ -37,7 +37,7 @@ export function fetchLibraryPage(
 
 /**
  * A library page with infinite scroll, as the catalog lists page
- * (prompts/mobile-library-tabs.md, decision 3). Runs only with a session, so
+ * (prompts/mobile-library-tabs.md at v0.0.105, decision 3). Runs only with a session, so
  * a signed out Library tab sends no private request (AGENTS.md section 11).
  */
 export function useLibraryPage(

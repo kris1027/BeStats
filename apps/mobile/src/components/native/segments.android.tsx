@@ -12,7 +12,7 @@ import type { SegmentsProps } from "./segment-options";
 
 /**
  * The Android segmented control, Material 3's single choice segmented
- * buttons (prompts/mobile-native-segmented-switch.md, part 1 decisions 1, 2
+ * buttons (prompts/mobile-native-segmented-switch.md at v0.0.105, part 1 decisions 1, 2
  * and 5): text segments in the app's neutral tokens, never the primary
  * cyan. Compose keeps each button's touch area at least 48dp, above the
  * 44pt rule (AGENTS.md section 3). The row carries the group's name, as

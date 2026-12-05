@@ -9,7 +9,7 @@ import sharp from "sharp";
  * PNG `app.json` names from the one mark in `@bestats/core/brand/mark`, in
  * the `color-background` and `color-brand-mark` tokens, so the icon, the
  * splash and the launch animation share one geometry and no colour is
- * written here (prompts/mobile-app-icon-launch.md, decisions 4 and 5).
+ * written here (prompts/mobile-app-icon-launch.md at v0.0.105, decisions 4 and 5).
  * The PNGs are committed; rerun this after changing the mark or a token.
  */
 

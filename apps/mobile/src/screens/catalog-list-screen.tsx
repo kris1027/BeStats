@@ -21,7 +21,7 @@ function isPastEnd(error: unknown): boolean {
 /**
  * A catalog list's page (`/shows/popular`, `/games/coming-soon`), the web's
  * list page with infinite scroll in place of numbered pages
- * (prompts/mobile-app-shell-catalog.md, decision 6). A 404 past the end ends
+ * (prompts/mobile-app-shell-catalog.md at v0.0.105, decision 6). A 404 past the end ends
  * the list quietly; any other failure after the first page shows Try again
  * under what already loaded, so nothing loaded is lost.
  */

@@ -16,11 +16,11 @@ import {
  * child 0036). They are generated rather than hand written because their IDs
  * exist only after the Apple and Google accounts do (release step 6), and the
  * paths must stay the ones `isAppLinkPath` allows
- * (prompts/mobile-deep-links.md, decision 1). `src/links/app-links.test.ts`
+ * (prompts/mobile-deep-links.md at v0.0.105, decision 1). `src/links/app-links.test.ts`
  * checks that committed files still match the builders.
  */
 export const WELL_KNOWN_DIR = fileURLToPath(
-  new URL("../../../apps/web/public/.well-known", import.meta.url),
+  new URL("../../../apps/server/public/.well-known", import.meta.url),
 );
 
 /**

@@ -74,9 +74,9 @@ export const queryPersister = createAsyncStoragePersister({
  * know before it asks, so the key cannot carry it, and a page restored after
  * a trip would show the last country's Where to watch for a day. Kept in
  * memory only, a restart always reads the current country: the country is
- * never stored (apps/web/app/AGENTS.md, Visitor region) and time-sensitive
+ * never stored (apps/server/app/AGENTS.md, Visitor region) and time-sensitive
  * metadata refreshes rather than caching for a day (AGENTS.md section 12;
- * prompts/mobile-look-review-fixes.md, decision 7).
+ * prompts/mobile-look-review-fixes.md at v0.0.105, decision 7).
  */
 export function shouldPersistQuery(query: Query): boolean {
   const [root, kind] = query.queryKey;
@@ -89,7 +89,7 @@ export function shouldPersistQuery(query: Query): boolean {
  * when `app.config.ts` found one. The version alone let a rebuild of the same
  * version restore answers an older build had saved without the fields the
  * new screens read, and the show screen crashed on them; restored data never
- * passes `apiRequest`'s schema parse (prompts/mobile-cache-buster-build-id.md).
+ * passes `apiRequest`'s schema parse (prompts/mobile-cache-buster-build-id.md at v0.0.105).
  * Without a build ID it stays the version, as before.
  */
 export function cacheBuster(
@@ -132,7 +132,7 @@ export const persistOptions: PersistQueryClientProviderProps["persistOptions"] =
  *
  * Public catalog queries stay on purpose. `clear()` would also remove the
  * movie an open screen is showing and cancel its reload, which left that
- * screen on a spinner for good (prompts/mobile-sign-out-spinner.md).
+ * screen on a spinner for good (prompts/mobile-sign-out-spinner.md at v0.0.105).
  */
 export function clearPrivateQueries(
   client: QueryClient = queryClient,

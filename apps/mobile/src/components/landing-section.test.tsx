@@ -8,7 +8,7 @@ import { Dimensions } from "react-native";
 import { LandingSection } from "./landing-section";
 
 /**
- * covers: prompts/mobile-large-text-titles.md, decision 1 (at the
+ * covers: prompts/mobile-large-text-titles.md at v0.0.105, decision 1 (at the
  * accessibility text sizes See all moves under the section title, so the
  * title wraps on whole words; standard sizes keep the row)
  */
@@ -80,7 +80,7 @@ test("at an accessibility text size See all moves under the title", async () => 
 });
 
 /**
- * covers: prompts/mobile-look-verify-extras.md, the See all baseline fix
+ * covers: prompts/mobile-look-verify-extras.md at v0.0.105, the See all baseline fix
  * (the title and See all align by baseline, as the web's `SectionHeader`;
  * aligned by their bottoms, the 44pt link box lifted See all above the title)
  */

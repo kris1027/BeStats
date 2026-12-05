@@ -12,7 +12,7 @@ import {
   usernameUnlocksAt,
 } from "./username";
 
-/** covers: prompts/account-username.md, R1, R8 */
+/** covers: prompts/account-username.md at v0.0.105, R1, R8 */
 describe("usernameSchema", () => {
   it.each(["ab", "kris_01", "Kris.B-1", "a".repeat(30)])(
     "accepts %s",

@@ -102,7 +102,7 @@ describe("the recovery session gate (AC-24)", () => {
   });
 });
 
-/** covers: prompts/account-username.md, R7 */
+/** covers: prompts/account-username.md at v0.0.105, R7 */
 describe("with a username", () => {
   it("prefers the username to the email name", () => {
     expect(displayName("kris@example.com", "tester_one")).toBe("tester_one");

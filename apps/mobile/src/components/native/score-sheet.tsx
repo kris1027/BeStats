@@ -37,8 +37,8 @@ const ROWS = [SCORES.slice(0, 5), SCORES.slice(5)];
 
 /**
  * The web's score popover as the system's own sheet on iOS
- * (prompts/mobile-native-segmented-switch.md, part 2, decision 8; first
- * built in prompts/mobile-title-tracking.md, decision 4): "Your score", the
+ * (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 8; first
+ * built in prompts/mobile-title-tracking.md at v0.0.105, decision 4): "Your score", the
  * 1 to 10 grid of system buttons with the current score prominent in the
  * personal cyan, and Clear rating (core's `CLEAR_RATING_LABEL`). The sheet,
  * its drag to dismiss, dimming and Liquid Glass are the system's. Every

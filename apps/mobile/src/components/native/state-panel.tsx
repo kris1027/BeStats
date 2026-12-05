@@ -21,7 +21,7 @@ const SYMBOLS = {
 /**
  * Whether `NativeStatePanel` can draw here: `ContentUnavailableView` needs
  * iOS 17, and the app supports 16.4, where `StatePanel` keeps its glass
- * panel (prompts/mobile-native-state-panel.md). The Android twin always
+ * panel (prompts/mobile-native-state-panel.md at v0.0.105). The Android twin always
  * can, so the platform choice lives in the file suffix alone.
  *
  * Governed by apps/mobile/AGENTS.md, Styling.
@@ -32,7 +32,7 @@ export function nativeStatePanelAvailable(): boolean {
 
 /**
  * An empty, error or signed out state as Apple's own `ContentUnavailableView`
- * on iOS 17 and later (prompts/mobile-native-state-panel.md, decision 2): the
+ * on iOS 17 and later (prompts/mobile-native-state-panel.md at v0.0.105, decision 2): the
  * system symbol, title and description in the system's text styles, which
  * follow Dynamic Type, and the one way out as a native button, drawn as
  * `PlatformButton` draws its primary action (`controlSize("large")` for 44pt,

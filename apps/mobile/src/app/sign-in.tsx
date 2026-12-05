@@ -32,10 +32,10 @@ import { getSupabase } from "@/lib/supabase";
  * shows only while the build can send email
  * (`EXPO_PUBLIC_AUTH_EMAIL_DELIVERY`), and a finished reset arrives with
  * core's `?notice=` value, the notice the old web sign in page shared
- * (prompts/mobile-deep-links.md, decisions 6 and 8).
+ * (prompts/mobile-deep-links.md at v0.0.105, decisions 6 and 8).
  *
  * It opens as a modal over the tabs, so signing in closes it and leaves you
- * on the screen that asked (prompts/mobile-app-shell-catalog.md, decision 3).
+ * on the screen that asked (prompts/mobile-app-shell-catalog.md at v0.0.105, decision 3).
  */
 export default function SignIn() {
   const { session, notice, clearNotice } = useSession();
@@ -128,7 +128,7 @@ export default function SignIn() {
  * Only while Sign in is the screen in front: a reset link opened from the
  * mail app lands on top of an open Sign in, and its code exchange signs in,
  * so closing then would pop the reset screen instead of this one
- * (prompts/mobile-deep-links.md, simulator check).
+ * (prompts/mobile-deep-links.md at v0.0.105, simulator check).
  */
 function CloseSignIn() {
   const focused = useIsFocused();

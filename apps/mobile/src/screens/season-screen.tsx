@@ -91,11 +91,11 @@ import { TitleReadError } from "./title-states";
 
 /**
  * A season's page, the web's `/shows/{id}/season/{number}`
- * (prompts/mobile-title-tracking.md, decision 7): the header with Mark season
+ * (prompts/mobile-title-tracking.md at v0.0.105, decision 7): the header with Mark season
  * watched and the user's season rating, then every episode with its Watched
  * mark and score, and Previous and Next season.
  *
- * On iOS the page is one native list (prompts/mobile-native-controls-part-3.md,
+ * On iOS the page is one native list (prompts/mobile-native-controls-part-3.md at v0.0.105,
  * decisions 13 to 15), each episode a system row with swipe actions and a
  * long press menu; Android keeps the React Native list with its swipe and
  * adds Material's menu on a long press (decision 16). Both draw the same
@@ -319,7 +319,7 @@ function upcomingNoteFor(
 /**
  * An episode on Android: the React Native row with its Watched and score
  * buttons, the full swipe for Watched, and Material's menu on a long press
- * with the same three actions as iOS (prompts/mobile-native-controls-part-3.md,
+ * with the same three actions as iOS (prompts/mobile-native-controls-part-3.md at v0.0.105,
  * decision 16).
  */
 function TrackedEpisode({

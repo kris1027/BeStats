@@ -16,7 +16,7 @@ type SeasonLink = { seasonNumber: number; name: string };
  * On iOS they are chevrons in the native header, each named for the season
  * it opens: a bottom toolbar sat under iOS 27's floating tab bar and could
  * not be tapped, so the owner moved them up on 2026-11-30. Android keeps the
- * buttons at the end of the list (prompts/mobile-native-controls-part-3.md,
+ * buttons at the end of the list (prompts/mobile-native-controls-part-3.md at v0.0.105,
  * decisions 21 and 22).
  */
 export function SeasonNav({

@@ -4,7 +4,7 @@ import { applyTrackingIntent, movieTrackingAvailability } from "./intent";
 import { EMPTY_MOVIE_TRACKING, type MovieTrackingState } from "./types";
 
 /**
- * covers: spec 0007, AC-8, AC-9, AC-15; prompts/movie-plan-watched-exclusive.md
+ * covers: spec 0007, AC-8, AC-9, AC-15; prompts/movie-plan-watched-exclusive.md at v0.0.105
  *
  * The optimistic reducer must agree with `mark_movie_watched`, `rate_movie`,
  * `plan_movie` and `unmark_movie_watched` exactly, or a control flips twice.

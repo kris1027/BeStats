@@ -19,12 +19,12 @@ import type { PlatformButtonProps } from "./platform-button-props";
 
 /**
  * The app's button on Android, Material 3's own
- * (prompts/mobile-native-segmented-switch.md, part 2, decision 12): a filled
+ * (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 12): a filled
  * button in the neutral `color-secondary` for the primary call to action and
  * a toggle that is on, the personal cyan for a score, an outlined button
  * otherwise, the destructive token's text for a destructive one, and a text
  * button in the link colour with the outward arrow for a page in the
- * browser (prompts/mobile-native-controls-part-3.md, decision 20). Material
+ * browser (prompts/mobile-native-controls-part-3.md at v0.0.105, decision 20). Material
  * keeps the touch area at least 48dp.
  *
  * Governed by apps/mobile/AGENTS.md, Styling.

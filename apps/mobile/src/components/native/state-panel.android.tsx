@@ -35,7 +35,7 @@ export function nativeStatePanelAvailable(): boolean {
 
 /**
  * An empty, error or signed out state on Android as a Material card
- * (prompts/mobile-native-state-panel.md, decision 4): the tone's icon, the
+ * (prompts/mobile-native-state-panel.md at v0.0.105, decision 4): the tone's icon, the
  * title, one line and a filled button in the app's neutral tokens. Material
  * keeps the button's touch area at least 48dp.
  *

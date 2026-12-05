@@ -67,7 +67,7 @@ export type MovieSummary = {
   genreIds: number[];
   /**
    * The wide artwork at `BACKDROP_SIZE`, which list results carry too, so a
-   * landing's wide cards and hero cost no detail read (prompts/home-parallax-landing.md).
+   * landing's wide cards and hero cost no detail read (prompts/home-parallax-landing.md at v0.0.105).
    */
   backdropUrl: string | null;
 };

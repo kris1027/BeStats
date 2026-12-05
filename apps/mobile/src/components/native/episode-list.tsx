@@ -56,12 +56,12 @@ const DESTRUCTIVE_ROLE = "destructive" as const;
  * Whether this platform draws the season as the native list. The file
  * suffix makes the choice (`.android.tsx` says false), so the season screen
  * reads it here instead of checking `Platform.OS` a second time
- * (prompts/mobile-native-controls-part-3.md, decision 16).
+ * (prompts/mobile-native-controls-part-3.md at v0.0.105, decision 16).
  */
 export const NATIVE_EPISODE_LIST = true;
 
 /**
- * A season on iOS as one SwiftUI `List` (prompts/mobile-native-controls-part-3.md,
+ * A season on iOS as one SwiftUI `List` (prompts/mobile-native-controls-part-3.md at v0.0.105,
  * decisions 13 to 15): the header (React Native, so the poster, rating line
  * and Mark season watched stay the app's), then one native row per episode
  * with its still as a thumbnail. Signed in, a full

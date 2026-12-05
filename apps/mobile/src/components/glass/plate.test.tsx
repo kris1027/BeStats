@@ -6,7 +6,7 @@ import { GlassPlate, PlateSolid } from "./plate";
 import { gradientLine } from "./rim";
 
 /**
- * covers: prompts/mobile-web-parity-foundation.md, decision 3 and
+ * covers: prompts/mobile-web-parity-foundation.md at v0.0.105, decision 3 and
  * requirement 4 (frosted on iOS only; opaque on Android, under Reduce
  * Transparency and inside a solid slot, as the web's fallback)
  */

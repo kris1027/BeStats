@@ -10,7 +10,7 @@ jest.mock("expo-router", () => ({
 }));
 
 /**
- * covers: prompts/mobile-native-state-panel.md, decisions 2, 3, 5 and 7 (the
+ * covers: prompts/mobile-native-state-panel.md at v0.0.105, decisions 2, 3, 5 and 7 (the
  * system's view on iOS 17 and later with the words, one way out and the
  * alert role kept; the glass panel on iOS 16)
  */

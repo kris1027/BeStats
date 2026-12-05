@@ -1,4 +1,4 @@
--- Account username (prompts/account-username.md, R1 to R4).
+-- Account username (prompts/account-username.md at v0.0.105, R1 to R4).
 --
 -- Pins `profiles`: the format and reserved checks, uniqueness ignoring case,
 -- the trigger that owns `username_changed_at` and the weekly lock, the owner

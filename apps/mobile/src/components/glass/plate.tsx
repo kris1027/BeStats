@@ -132,7 +132,7 @@ export function GlassPlate({
 /**
  * Makes every plate inside opaque, for surfaces over artwork: a poster
  * card's badge slot, skeletons and the missing poster tile (the web's
- * `plate-solid`; components/AGENTS.md, the plate rule).
+ * `plate-solid`; packages/core/AGENTS.md, Design rules).
  */
 export function PlateSolid({ children }: { children: ReactNode }) {
   return <SolidPlates.Provider value>{children}</SolidPlates.Provider>;
