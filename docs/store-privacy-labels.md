@@ -49,4 +49,4 @@ Not collected: no analytics, no crash reporting, no advertising ID, no precise l
 - A new processor, analytics, crash reporting or push notifications (spec 0033, Follow up) changes both labels: update `PROCESSORS`, `/privacy`, `LEGAL_LAST_UPDATED` and this file in one PR, then the two consoles.
 - Google or Apple sign in adds the provider's account ID to the data types.
 - YouTube is in `PROCESSORS` for trailers, which the app opens on YouTube only after you press Trailer. The app has no trailer player of its own, so it adds no answer here; a player inside the app would.
-- `apps/web/lib/legal/boundary.test.ts` fails when a processor is missing from this file or the date in its second paragraph is not `LEGAL_LAST_UPDATED`, so a legal change makes you reread it.
+- `apps/server/lib/legal/boundary.test.ts` fails when a processor is missing from this file or the date in its second paragraph is not `LEGAL_LAST_UPDATED`, so a legal change makes you reread it.

@@ -21,7 +21,7 @@ Everything below already works and is the ground this scope stands on: the TMDB 
 | M2 | Web pages removed, simple home page | Cleanup | done |
 | M3 | Design tokens live in core | Cleanup | done |
 | M4 | One host: Netlify | Cleanup | done |
-| M5 | `apps/server` and a mobile first repo | Cleanup | planned |
+| M5 | `apps/server` and a mobile first repo | Cleanup | in-progress |
 | M6 | Feature folders in the mobile app | Mobile best practices | planned |
 | M7 | FlashList for lists and grids | Mobile best practices | planned |
 | M8 | Native Android sheets | Mobile best practices | planned |
@@ -41,7 +41,7 @@ This scope replaces the web scope; the old scope files, the plan history in `pro
 ### M2. Web pages removed, simple home page · done
 Every web page except `/privacy` and `/terms` goes, with its components, server actions, auth forms, web only libraries, tests, the `next-*` skills and `scripts/perf`. The website off system (flag, `403.html`, Netlify 403 rules) goes too, and `/` becomes a static page about the app. `/api/v1` and the `.well-known` link files keep working.
 **Done when:** the server has only `/`, `/privacy`, `/terms`, `/api/v1`, the link files, robots and a three page sitemap; any other path answers 404; the home page shows the logo, a one line pitch, "coming soon" store badges driven by one constant that is `null` until release, legal links and TMDB and IGDB attribution, with no client JavaScript; the mobile app works against it unchanged.
-spec [0038](../specs/0038-web-pages-removed-home-page/index.md) · code in `apps/web/app/`, `apps/web/components/`
+spec [0038](../specs/0038-web-pages-removed-home-page/index.md) · code in `apps/server/app/`, `apps/server/components/`
 - [x] Design it (spec): `/architect web pages removed, simple home page` (the home page layout has no precedent, so its plan shows it for your approval)
 - [x] Build it: `/develop web pages removed, simple home page`
   - [x] Home page, store links constant and cookie free API path (AC-2, AC-3, AC-9, AC-11)
@@ -54,7 +54,7 @@ spec [0038](../specs/0038-web-pages-removed-home-page/index.md) · code in `apps
 ### M3. Design tokens live in core · done
 The colour tokens move from the web's `globals.css` to a hand written source in `packages/core`. The mobile app reads them from there and the three web pages read a small CSS file made from them.
 **Done when:** one token source in `packages/core`; the app looks the same; the web pages look the same; the drift test fails when a generated copy is stale.
-spec [0039](../specs/0039-design-tokens-in-core/index.md) · code in `packages/core/src/`, `apps/web/app/`, `apps/mobile/src/theme/`
+spec [0039](../specs/0039-design-tokens-in-core/index.md) · code in `packages/core/src/`, `apps/server/app/`, `apps/mobile/src/theme/`
 - [x] Design it (spec): `/architect design tokens live in core`
 - [x] Build it: `/develop design tokens live in core`
   - [x] Baseline snapshot, colour maths and `tokens.ts` in core (AC-1, AC-5, AC-6)
@@ -68,15 +68,19 @@ spec [0039](../specs/0039-design-tokens-in-core/index.md) · code in `packages/c
 ### M4. One host: Netlify · done
 Vercel goes. Netlify becomes the only host and the domain behind app links, Supabase `site_url` and its redirect allow list.
 **Done when:** no `vercel.json` or Vercel reference is left; `associatedDomains`, the App Link host and the Supabase auth URLs name the Netlify domain; the Supabase config push and the Vercel project shutdown happen only with your approval.
-plan [prompts/one-host-netlify.md](../../prompts/one-host-netlify.md) · code in `supabase/config.toml`, `packages/core/src/links/`, `packages/core/src/legal/`, `apps/mobile/app.json`, `apps/web/`, `docs/deploy.md`
+plan [prompts/one-host-netlify.md](../../prompts/one-host-netlify.md) · code in `supabase/config.toml`, `packages/core/src/links/`, `packages/core/src/legal/`, `apps/mobile/app.json`, `apps/server/`, `docs/deploy.md`
 - [x] Build it: `/develop one host: Netlify`
   - [x] Repo: `vercel.json` gone, auth URLs, app link host, legal text, region and indexing on Netlify only, docs
   - [x] Remote, with your approval: `supabase config push`, a Netlify deploy, the Vercel project shut down (config push and Vercel project deleted on 2026-12-03; the Netlify deploy of `main` follows the merge)
 
-### M5. `apps/server` and a mobile first repo
+### M5. `apps/server` and a mobile first repo · in-progress
 `apps/web` becomes `apps/server` (`@bestats/server`). The root `AGENTS.md` keeps sections 1 to 14 but describes the app first and the server as its backend; the web only nested `AGENTS.md` files go; specs that no surviving code or doc cites go; the README leads with the app; `pnpm dev` starts Expo.
 **Done when:** CI, Netlify and the boundary tests pass with the new path; every link in the `AGENTS.md` files resolves; `docs/specs/` holds only cited specs; `pnpm dev` opens the Expo dev server and a separate script runs the server.
+plan [prompts/apps-server-mobile-first-repo.md](../../prompts/apps-server-mobile-first-repo.md) · code in `apps/server/`, `AGENTS.md`, `README.md`, `docs/deploy.md`
 - [ ] Build it: `/develop apps/server and a mobile first repo`
+  - [x] Repo: `apps/web` renamed to `apps/server` (`@bestats/server`), `pnpm dev` starts Expo, `pnpm dev:server` the server; boundary tests on the new path
+  - [x] Docs: root `AGENTS.md` app first, the components and seo `AGENTS.md` folded into `app/AGENTS.md` and core's Design rules, README and runbook lead with the app; every spec is still cited, so none went
+  - [ ] Remote, with your approval: the Netlify package directory set to `apps/server` and one production deploy
 
 ## Mobile best practices
 

@@ -13,8 +13,8 @@
 <p align="center">
   <a href="https://github.com/kris1027/BeStats/actions/workflows/checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/kris1027/BeStats/checks.yml?branch=main&style=flat-square&label=checks&labelColor=000000" alt="Checks"></a>
   <a href="https://github.com/kris1027/BeStats/releases/latest"><img src="https://img.shields.io/github/v/release/kris1027/BeStats?style=flat-square&label=release&labelColor=000000&color=333333" alt="Latest release"></a>
-  <img src="https://img.shields.io/badge/Next.js-16-333333?style=flat-square&logo=nextdotjs&logoColor=white&labelColor=000000" alt="Next.js 16">
   <img src="https://img.shields.io/badge/Expo-SDK%2058-333333?style=flat-square&logo=expo&logoColor=white&labelColor=000000" alt="Expo SDK 58">
+  <img src="https://img.shields.io/badge/Next.js-16-333333?style=flat-square&logo=nextdotjs&logoColor=white&labelColor=000000" alt="Next.js 16">
   <img src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20Auth-333333?style=flat-square&logo=supabase&logoColor=white&labelColor=000000" alt="Supabase">
   <img src="https://img.shields.io/badge/TypeScript-strict-333333?style=flat-square&logo=typescript&logoColor=white&labelColor=000000" alt="TypeScript strict">
   <img src="https://img.shields.io/badge/Platform-iOS-333333?style=flat-square&logo=apple&logoColor=white&labelColor=000000" alt="Platform: iOS">
@@ -28,13 +28,13 @@
 
 BeStats is a tracker for TV shows, movies and games, inspired by TV Time, as an iPhone app backed by a small server. Browse and search the catalog, keep a private list of what you plan to watch or play, mark movies and episodes watched, and rate what you finish. It tracks what you watch and play; it never streams anything.
 
-- **Server:** Next.js on Netlify, which serves the API the mobile app uses and three small web pages.
-- **Mobile:** an Expo app for iPhone that reads the catalog and your data through that API.
+- **The app** ([apps/mobile/](apps/mobile/)): an Expo app for iPhone (Android configured) that reads the catalog and your data through the server's API.
+- **The server** ([apps/server/](apps/server/)): Next.js on Netlify, which answers the app's API and serves three small web pages.
 
 TMDB supplies movie and TV metadata, IGDB supplies game metadata, and Supabase stores accounts and your private data. The stack and product rules live in [AGENTS.md](AGENTS.md); installed versions live in each `package.json`.
 
 > [!NOTE]
-> BeStats is a mobile app. The web app serves its API (`/api/v1`) plus three small pages: a home page about the app, `/privacy` and `/terms`.
+> BeStats is a mobile app. Its server answers the app's API (`/api/v1`) and serves three small pages: a home page about the app, `/privacy` and `/terms`.
 
 ## What it does
 
@@ -67,7 +67,7 @@ The mobile app, captured on 2026-11-27 in the iOS Simulator with live TMDB and I
 
 ## Development status
 
-BeStats is turning mobile first; what changes and in what order is the [mobile first scope](docs/scope/scope.md) (M1 to M11). The web pages are gone (M2), the colour tokens live in core (M3), and Netlify is now the only host (M4). The decisions behind each feature are in [docs/specs/](docs/specs/), and the plans for smaller changes in [prompts/](prompts/).
+BeStats is turning mobile first; what changes and in what order is the [mobile first scope](docs/scope/scope.md) (M1 to M11). The web pages are gone (M2), the colour tokens live in core (M3), Netlify is now the only host (M4), and the repo is laid out app first with the backend in `apps/server` (M5). The decisions behind each feature are in [docs/specs/](docs/specs/), and the plans for smaller changes in [prompts/](prompts/).
 
 ## How it fits together
 
@@ -75,7 +75,7 @@ BeStats is turning mobile first; what changes and in what order is the [mobile f
 flowchart LR
   phone["Mobile app<br/>Expo, iPhone"]
   browser["Browser"]
-  subgraph web["Next.js on Netlify"]
+  subgraph server["Server: Next.js on Netlify"]
     api["API<br/>/api/v1"]
     pages["Three web pages"]
   end
@@ -86,9 +86,9 @@ flowchart LR
   phone --> api
   phone -. sign in .-> supabase
   browser --> pages
-  web --> tmdb
-  web --> igdb
-  web --> supabase
+  server --> tmdb
+  server --> igdb
+  server --> supabase
 ```
 
 The mobile app signs in with Supabase Auth directly and reaches the catalog and your data only through `/api/v1`. The TMDB token and IGDB credentials stay on the server, and Postgres row level security keeps every user's data to its owner.
@@ -101,8 +101,8 @@ From a clone of this repository:
 
 ```sh
 pnpm install --frozen-lockfile
-cp apps/web/.env.example apps/web/.env.local
 cp apps/mobile/.env.example apps/mobile/.env.local
+cp apps/server/.env.example apps/server/.env.local
 ```
 
 If a `.env.local` already exists, update it from the example instead of overwriting it. Each example explains its settings. Keep real credentials in the ignored local files.
@@ -110,7 +110,7 @@ If a `.env.local` already exists, update it from the example instead of overwrit
 ### Credentials
 
 - **TMDB:** an API Read Access Token, for movies and shows.
-- **IGDB:** the Client ID and Client Secret of a Twitch application, for games. [apps/web/.env.example](apps/web/.env.example) walks you through creating one.
+- **IGDB:** the Client ID and Client Secret of a Twitch application, for games. [apps/server/.env.example](apps/server/.env.example) walks you through creating one.
 
 Both stay on the server and never reach the app or the browser. The app's `.env.local` holds only public values: the Supabase URL and publishable key, and the API address.
 
@@ -129,9 +129,9 @@ To rebuild the database from the migrations and seed, run `pnpm exec supabase db
 
 See the [Supabase local development guide](https://supabase.com/docs/guides/local-development/cli/getting-started) for container runtime setup. These commands start local services only; they never touch the cloud project.
 
-### Start the web app and API
+### Start the server
 
-The web app and the API run together, and the mobile app needs the API running:
+The app needs the server's API running. The API and the three web pages run together:
 
 ```sh
 pnpm dev:docker
@@ -143,7 +143,7 @@ Open [localhost:3000](http://localhost:3000) for the home page; `/privacy` and `
 
 ### Run the mobile app
 
-Three ways, from `apps/mobile`. The details are in [apps/mobile/AGENTS.md](apps/mobile/AGENTS.md).
+`pnpm dev` from the repository root starts Metro, the Expo dev server. The three ways below run from `apps/mobile`; the details are in [apps/mobile/AGENTS.md](apps/mobile/AGENTS.md).
 
 <details>
 <summary><strong>In the iOS Simulator</strong></summary>
@@ -206,9 +206,9 @@ From the repository root unless noted.
 
 | Command | Purpose |
 | --- | --- |
-| `pnpm dev:docker` | Start the web app and API against the local Supabase stack. |
-| `pnpm dev` | Start them with the settings in `apps/web/.env.local`. |
-| `npx expo start --dev-client` | Start Metro for the development app (in `apps/mobile`). |
+| `pnpm dev` | Start Metro, the Expo dev server for the app. |
+| `pnpm dev:docker` | Start the server (API and web pages) against the local Supabase stack. |
+| `pnpm dev:server` | Start the server with the settings in `apps/server/.env.local`. |
 | `pnpm typecheck` | Check TypeScript in every package. |
 | `pnpm lint` | Check formatting and lint rules with Biome, the app included. |
 | `pnpm lint:ci` | The same check as CI, failing on warnings too. |
@@ -222,27 +222,27 @@ From the repository root unless noted.
 | `pnpm db:types:check` | Check the generated database types still match local Supabase. |
 | `pnpm tmdb:live` | Run the opt in live TMDB checks; needs network access and a real token. |
 | `pnpm igdb:live` | Run the opt in live IGDB checks; needs network access and real Twitch credentials. |
-| `pnpm build` | Create a production build of the web project. |
+| `pnpm build` | Create a production build of the server. |
 
-The live checks read their credentials from the environment or `apps/web/.env.local` and skip when none are set. A placeholder is not a valid credential, and passing fixture tests does not prove a live integration works.
+The live checks read their credentials from the environment or `apps/server/.env.local` and skip when none are set. A placeholder is not a valid credential, and passing fixture tests does not prove a live integration works.
 
 [CI](.github/workflows/checks.yml) runs type checking, linting, the fixture tests and a production build on Node 22. The database tests run when files under `supabase/` change.
 
 ## Deployment
 
-Netlify is the only host for the server and its API, at [bestats-app.netlify.app](https://bestats-app.netlify.app), on the Free plan, with functions in Ohio. It builds only when you deploy by hand (each production deploy costs 15 of the 300 monthly credits), and `apps/web/netlify.toml` holds the build and the `/api` rate limit. The same origin is the app link host and the Supabase site URL. The phone app reads it from `EXPO_PUBLIC_API_BASE_URL`. Schema and auth settings reach the cloud only from this repo, through `supabase db push --remote` and `supabase config push` (Supabase CLI v3 needs `--remote` to target the cloud). The runbook, including the rate limit and the Netlify setup, is [docs/deploy.md](docs/deploy.md). The app is not in the App Store yet; EAS builds and store release are planned in [spec 0033](docs/specs/0033-mobile-app-expo/index.md).
+Netlify is the only host for the server and its API, at [bestats-app.netlify.app](https://bestats-app.netlify.app), on the Free plan, with functions in Ohio. It builds only when you deploy by hand (each production deploy costs 15 of the 300 monthly credits), and `apps/server/netlify.toml` holds the build and the `/api` rate limit. The same origin is the app link host and the Supabase site URL. The phone app reads it from `EXPO_PUBLIC_API_BASE_URL`. Schema and auth settings reach the cloud only from this repo, through `supabase db push --remote` and `supabase config push` (Supabase CLI v3 needs `--remote` to target the cloud). The runbook, including the rate limit and the Netlify setup, is [docs/deploy.md](docs/deploy.md). The app is not in the App Store yet; EAS builds and store release are planned in [spec 0033](docs/specs/0033-mobile-app-expo/index.md).
 
 ## Repository map
 
 | Path | Contents |
 | --- | --- |
 | [apps/mobile/](apps/mobile/) | The Expo app: Expo Router screens, components, the API client and the session store. |
-| [apps/web/app/](apps/web/app/) | Next.js routes: the app's API under `api/v1/`, the home page, `/privacy`, `/terms`, metadata routes and global styles. |
-| [apps/web/components/](apps/web/components/) | The three pages' UI: the slim header and footer, legal components and store pills, in the glass design system. |
-| [apps/web/lib/tmdb/](apps/web/lib/tmdb/) | Server only TMDB access, caching, normalization and fixtures. |
-| [apps/web/lib/igdb/](apps/web/lib/igdb/) | Server only IGDB access, token handling, catalog filter and fixtures. |
-| [apps/web/lib/supabase/](apps/web/lib/supabase/) | The Supabase client each `/api/v1` request creates with the caller's token. |
-| [apps/web/lib/](apps/web/lib/) | The API's auth, tracking and search commands, the visitor region, SEO and helpers. |
+| [apps/server/app/](apps/server/app/) | Next.js routes: the app's API under `api/v1/`, the home page, `/privacy`, `/terms`, metadata routes and global styles. |
+| [apps/server/components/](apps/server/components/) | The three pages' UI: the slim header and footer, legal components and store pills, in the glass design system. |
+| [apps/server/lib/tmdb/](apps/server/lib/tmdb/) | Server only TMDB access, caching, normalization and fixtures. |
+| [apps/server/lib/igdb/](apps/server/lib/igdb/) | Server only IGDB access, token handling, catalog filter and fixtures. |
+| [apps/server/lib/supabase/](apps/server/lib/supabase/) | The Supabase client each `/api/v1` request creates with the caller's token. |
+| [apps/server/lib/](apps/server/lib/) | The API's auth, tracking and search commands, the visitor region, SEO and helpers. |
 | [packages/core/](packages/core/) | `@bestats/core`: the pure rules, API shapes, messages, legal facts, generated database types and colour tokens both apps share. |
 | [supabase/](supabase/) | Local configuration, declarative schemas, migrations, seed and database tests. |
 | [scripts/](scripts/) | The local dev stack, the local API checks and the database type check. |
