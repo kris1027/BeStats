@@ -1,5 +1,5 @@
 -- The conditional movie writes: spec 0007 AC-4, AC-8, AC-15 and AC-18, as
--- amended by prompts/movie-plan-watched-exclusive.md (planned and watched are
+-- amended by prompts/movie-plan-watched-exclusive.md at v0.0.105 (planned and watched are
 -- exclusive, and a score needs a watch mark).
 --
 -- `mark_movie_watched`, `rate_movie`, `plan_movie` and `unmark_movie_watched`

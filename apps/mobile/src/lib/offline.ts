@@ -3,7 +3,7 @@ import { onlineManager } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
 
 /**
- * The offline banner's line (prompts/mobile-offline-about.md, decision 6).
+ * The offline banner's line (prompts/mobile-offline-about.md at v0.0.105, decision 6).
  * It stays in the app, not core's message files: the web has no offline
  * banner, so there is no second app to keep in step (apps/mobile/AGENTS.md,
  * BeStats rules).

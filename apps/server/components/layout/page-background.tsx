@@ -1,5 +1,5 @@
 /**
- * The background behind every page (prompts/warm-page-background.md): a
+ * The background behind every page (prompts/warm-page-background.md at v0.0.105): a
  * warm red gradient fading to near black, three soft blobs, a faint
  * pinstripe, a dark wash, a vignette and film grain.
  *

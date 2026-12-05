@@ -34,7 +34,7 @@ const ROW_CARD = 112;
 /**
  * The state of one extras read, as a section needs it: the screens pass
  * their TanStack query straight in, so loading, failure and Try again stay
- * per section and never touch the title (prompts/mobile-look-title-extras.md,
+ * per section and never touch the title (prompts/mobile-look-title-extras.md at v0.0.105,
  * decision 5).
  */
 type ReadState<T> = {
@@ -232,7 +232,7 @@ function ProviderLogo({ provider }: { provider: V1Provider }) {
  * up to 12 recommendations or similar games as Home row cards, with no See
  * all. Its own skeleton while loading and its own error line; with none,
  * the section is left out. Signed in, its cards carry the user's marks and
- * long press actions, as Home's do (prompts/mobile-look-card-actions.md).
+ * long press actions, as Home's do (prompts/mobile-look-card-actions.md at v0.0.105).
  */
 export function MoreLikeThis({
   type,

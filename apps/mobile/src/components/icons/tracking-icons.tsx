@@ -5,7 +5,7 @@ import { tokenColor } from "@/theme/token-vars";
 /**
  * The tracking marks the web drew before spec 0038 removed its pages, kept
  * path for path in their own `viewBox`, so a bookmark or check reads as it did
- * there (prompts/mobile-web-parity-foundation.md, decision 9). Colours come
+ * there (prompts/mobile-web-parity-foundation.md at v0.0.105, decision 9). Colours come
  * from the tokens. All are decorative: the control around each carries the
  * name, so each is hidden from screen readers.
  */

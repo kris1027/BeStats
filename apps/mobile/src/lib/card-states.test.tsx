@@ -16,9 +16,9 @@ import {
 import { trackingKeys } from "./tracking";
 
 /**
- * covers: prompts/mobile-look-card-actions.md, R6 (one `/me/titles` read per
+ * covers: prompts/mobile-look-card-actions.md at v0.0.105, R6 (one `/me/titles` read per
  * loaded page of cards, never one per card; AC-7) and R7 (signed out, no
- * read and no card known); prompts/mobile-look-review-fixes.md, decisions 3,
+ * read and no card known); prompts/mobile-look-review-fixes.md at v0.0.105, decisions 3,
  * 4 and 8 (a title the answer leaves out is not known, and a card for it
  * reads nothing alone, the same ids keep one array, a newer state is never
  * overwritten)

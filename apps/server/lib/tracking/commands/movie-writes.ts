@@ -19,7 +19,7 @@ import type { TrackingDeps } from "./run";
  * keeps an existing date. Unmarking goes through `unmark_movie_watched`,
  * which also removes the score, since a movie score needs a watch mark, and
  * returns both as `cleared` for the Undo
- * (prompts/movie-plan-watched-exclusive.md).
+ * (prompts/movie-plan-watched-exclusive.md at v0.0.105).
  */
 export function setMovieWatchedCommand(
   deps: TrackingDeps,
@@ -49,7 +49,7 @@ export function setMovieWatchedCommand(
  * `PUT /api/v1/me/movies/{id}/watchlist` (spec 0033, AC-5). A movie is planned
  * or watched, never both, so planning a watched movie also removes its watch
  * mark and score and returns them as `cleared` for the Undo
- * (prompts/movie-plan-watched-exclusive.md).
+ * (prompts/movie-plan-watched-exclusive.md at v0.0.105).
  *
  * Planning goes through `plan_movie`, which locks the row, reads what it is
  * about to clear and writes, in one transaction; it checks TMDB first because
@@ -154,7 +154,7 @@ export function restoreMovieWatchlistCommand(
  *
  * It waits for the release date like a new mark does: the database cannot
  * tell an Undo from a fresh mark, so without the gate a crafted call could
- * mark an unreleased movie watched (prompts/movie-release-gate.md, R6).
+ * mark an unreleased movie watched (prompts/movie-release-gate.md at v0.0.105, R6).
  */
 export function restoreMovieWatchedCommand(
   deps: TrackingDeps,

@@ -53,7 +53,7 @@ const COVER_CEILING_WIDTH =
 /**
  * The uploaded cover, only when IGDB says it is wider than the 528px
  * `t_cover_big_2x`; a smaller upload would come back smaller, since IGDB's
- * sized covers upscale it (prompts/detail-backdrop-hero-size.md, decision 14).
+ * sized covers upscale it (prompts/detail-backdrop-hero-size.md at v0.0.105, decision 14).
  */
 export function fullCoverUrl(
   cover: IgdbImage | null | undefined,
@@ -80,7 +80,7 @@ type ImageList = readonly (IgdbImage | null | undefined)[] | null | undefined;
  * Sharpest is the width an image keeps in the 16:9 box the heroes and wide
  * cards draw it in, `min(width, height × 16/9)`: IGDB's larger sizes only
  * upscale, so a 1200px artwork or a 1920×620 strip is soft at full screen
- * while a true 1920×1080 screenshot is not (prompts/detail-backdrop-hero-size.md,
+ * while a true 1920×1080 screenshot is not (prompts/detail-backdrop-hero-size.md at v0.0.105,
  * decision 14). A tie goes to an artwork, then to the lowest `image_id`, since
  * IGDB promises no array order; with no sizes at all that is the old pick,
  * the lowest artwork, else the lowest screenshot.

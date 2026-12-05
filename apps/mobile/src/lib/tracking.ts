@@ -43,7 +43,7 @@ export const trackingKeys = {
  * Many titles' stored states in one `/api/v1/me/titles` read (at most
  * `MAX_TITLE_KEYS`), the one place that request is built, so a title screen
  * and a page of catalog cards ask the same way and a page never costs one
- * request per card (prompts/mobile-look-card-actions.md, R6; AGENTS.md
+ * request per card (prompts/mobile-look-card-actions.md at v0.0.105, R6; AGENTS.md
  * section 12, rate limits).
  */
 export function fetchTitleStates(type: TitleType, ids: readonly number[]) {
@@ -131,7 +131,7 @@ type WriteOptions<TState, TVars, TResult> = {
   stateKey: QueryKey;
   /**
    * The control a failure toast speaks for, so it replaces only that
-   * control's earlier toast (prompts/mobile-title-tracking.md, decision 3).
+   * control's earlier toast (prompts/mobile-title-tracking.md at v0.0.105, decision 3).
    */
   control: string | ((vars: TVars) => string);
   /** The optimistic state: always one of core's intent rules, never a copy. */
@@ -157,7 +157,7 @@ type WriteOptions<TState, TVars, TResult> = {
 };
 
 /**
- * Every tracking control's write (prompts/mobile-title-tracking.md, decision
+ * Every tracking control's write (prompts/mobile-title-tracking.md at v0.0.105, decision
  * 2): the state moves at once by core's intent rule, a refusal puts it back
  * and shows the server's reason in a toast, and the confirmed state is
  * always refetched from the server afterwards, so the screen never keeps a

@@ -22,7 +22,7 @@ import {
 import { CARD_FONT_SCALE_CAP } from "@/theme/font-scale";
 
 /**
- * covers: prompts/mobile-look-library.md, AC-4 (the type's menu reaches
+ * covers: prompts/mobile-look-library.md at v0.0.105, AC-4 (the type's menu reaches
  * screen readers and, on Android, a long press alert), AC-5 (a menu write
  * sends the title screen's request and the page is read again, so the
  * server places the card), AC-6 (a failed card opens with no menu, a

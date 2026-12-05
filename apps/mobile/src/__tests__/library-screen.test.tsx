@@ -29,8 +29,8 @@ import {
 } from "@/test-utils/title-harness";
 
 /**
- * covers: prompts/mobile-library-tabs.md decisions 1 to 4 and 7;
- * prompts/mobile-library-review-fixes.md items 1, 4, 8, 9, 11 and 12; spec 0033,
+ * covers: prompts/mobile-library-tabs.md at v0.0.105 decisions 1 to 4 and 7;
+ * prompts/mobile-library-review-fixes.md at v0.0.105 items 1, 4, 8, 9, 11 and 12; spec 0033,
  * AC-10 (pages, routes and names from core, the route sent and never a page
  * key), AC-14 (a personal score stays apart from TMDB's); AGENTS.md section
  * 11 (signed out sends no private request; a failed read is never the empty
@@ -169,7 +169,7 @@ test("opens on Shows, Up next, with core's pages and names", async () => {
   ).toBeOnTheScreen();
   expect(screen.getByText("S02E03")).toBeOnTheScreen();
   // The pills in core's order, then the three media tabs of the switch
-  // pinned over the list (prompts/mobile-media-switch-glass.md).
+  // pinned over the list (prompts/mobile-media-switch-glass.md at v0.0.105).
   const names = libraryPages("tv").map((page) => libraryPageName(page, "tv"));
   expect(screen.getAllByRole("tab").slice(0, -3)).toEqual(
     names.map((name) => screen.getByRole("tab", { name })),
@@ -179,7 +179,7 @@ test("opens on Shows, Up next, with core's pages and names", async () => {
   ).toBeSelected();
 });
 
-// prompts/mobile-look-verify-extras.md, decisions 3 and 4
+// prompts/mobile-look-verify-extras.md at v0.0.105, decisions 3 and 4
 const SEASON_2 = {
   show: { id: 1399, name: "Game of Thrones" },
   seasonNumber: 2,
@@ -376,7 +376,7 @@ test("pulsing poster skeletons show while the first page loads", async () => {
   await openLibrary();
   expect(await screen.findByLabelText("Loading Up next")).toBeOnTheScreen();
   // Two rows of the grid's poster cards, each a poster and a line, hidden
-  // from screen readers (prompts/mobile-look-library.md, decision 9).
+  // from screen readers (prompts/mobile-look-library.md at v0.0.105, decision 9).
   expect(
     screen.getAllByTestId("skeleton", { includeHiddenElements: true }),
   ).toHaveLength(12);
@@ -421,14 +421,14 @@ test("signed out, the tab offers Sign in and sends no private request", async ()
   const panel = await screen.findByText("Sign in to see your library");
   expect(panel).toBeOnTheScreen();
   // Inside a scroll view the large title's bar insets, never under it
-  // (prompts/mobile-look-library.md, decision 8).
+  // (prompts/mobile-look-library.md at v0.0.105, decision 8).
   let scroll = panel.parent;
   while (scroll && scroll.props.contentInsetAdjustmentBehavior === undefined) {
     scroll = scroll.parent;
   }
   expect(scroll?.props.contentInsetAdjustmentBehavior).toBe("automatic");
   // The header is hidden, so the pinned switch still names the tab
-  // (prompts/mobile-media-switch-glass.md, manual step 5).
+  // (prompts/mobile-media-switch-glass.md at v0.0.105, manual step 5).
   expect(screen.getByRole("tab", { name: "Shows" })).toBeOnTheScreen();
   expect(mockApi.calls).toHaveLength(0);
 });

@@ -9,7 +9,7 @@ import { lengthToken } from "@/theme/token-vars";
 import { LiquidSurface } from "./native/liquid-surface";
 
 /**
- * The offline banner (spec 0033, AC-13; prompts/mobile-offline-about.md,
+ * The offline banner (spec 0033, AC-13; prompts/mobile-offline-about.md at v0.0.105,
  * decision 6): a slim glass strip under the status bar, shown only while
  * there is no connection, so cached pages are never mistaken for fresh ones.
  * It sits in the layout above the root stack rather than over it, so it
@@ -31,7 +31,7 @@ export function OfflineBanner() {
       style={{ paddingTop: insets.top + 4 }}
     >
       {/* Liquid Glass where the phone has it, the panel plate elsewhere
-          (prompts/mobile-native-segmented-switch.md, part 2, decision 13). */}
+          (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 13). */}
       <LiquidSurface
         plate="panel"
         radius={lengthToken("radius-panel")}

@@ -42,7 +42,7 @@ export const GET = withV1({
     // The cast read runs beside the show read even though a missing show
     // drops it: reading it after would add a TMDB round trip to every cold
     // show page to save one call on a bad id, and the cast has its own day
-    // long cache (prompts/mobile-look-review-fixes.md, decision 6).
+    // long cache (prompts/mobile-look-review-fixes.md at v0.0.105, decision 6).
     const [loaded, cast] = await Promise.all([
       loadShow(input.params.id),
       showCastOrNull(input.params.id),

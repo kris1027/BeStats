@@ -17,9 +17,9 @@ import { useSession } from "@/lib/session";
 
 /**
  * Delete account (spec 0033, child 0036; AC-12;
- * prompts/mobile-account-deletion.md, decision 6), restyled as the web's
+ * prompts/mobile-account-deletion.md at v0.0.105, decision 6), restyled as the web's
  * Delete section: the warning on a glass panel under the heading in the
- * destructive colour (prompts/mobile-look-account.md, decision 8).
+ * destructive colour (prompts/mobile-look-account.md at v0.0.105, decision 8).
  *
  * The button stays disabled until the field holds exactly `DELETE`, the rule
  * the server checks again. While the call runs the screen ignores Back: the

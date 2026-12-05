@@ -17,7 +17,7 @@ import { tokenColor } from "@/theme/token-vars";
 
 /**
  * Home: the web's catalog landing for the chosen media type, natively
- * (prompts/mobile-app-shell-catalog.md, decision 4). The sections, their
+ * (prompts/mobile-app-shell-catalog.md at v0.0.105, decision 4). The sections, their
  * lists, labels and counts all come from core's `landingSlots` and
  * `LANDING_COUNTS`, in the web's order: Trending, Popular, the "now"
  * section, the upcoming one, Top rated. The web's hero, parallax and moving
@@ -34,7 +34,7 @@ export function HomeScreen() {
   const queries = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
   // The switch floats over the landing under the status bar, Home's header
-  // hidden (prompts/mobile-media-switch-glass.md, decision 5).
+  // hidden (prompts/mobile-media-switch-glass.md at v0.0.105, decision 5).
   const pinned = usePinnedBar(useSafeAreaInsets().top);
 
   async function refresh() {

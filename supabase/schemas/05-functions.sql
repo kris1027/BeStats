@@ -1,7 +1,7 @@
 -- Movie tracking writes whose outcome depends on the current row.
 --
 -- A movie is planned or watched, never both, and a score lives only on a
--- watched movie (prompts/movie-plan-watched-exclusive.md). The two checks on
+-- watched movie (prompts/movie-plan-watched-exclusive.md at v0.0.105). The two checks on
 -- `user_movie_state` enforce that; these functions are how the app moves
 -- between the states, clearing the other fields in the same statement so two
 -- tabs cannot race:
@@ -897,7 +897,7 @@ grant execute on function public.unmark_episodes_watched(integer, integer[]) to 
 grant execute on function public.restore_episodes_watched(integer, jsonb) to authenticated;
 
 -- Whether a username is free, asked by the sign up form before the account
--- exists (prompts/account-username.md, Q16).
+-- exists (prompts/account-username.md at v0.0.105, Q16).
 --
 -- The one SECURITY DEFINER function, and the one `anon` can call, in `public`:
 -- a signed out visitor cannot read `profiles`, and asking after the account is

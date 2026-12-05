@@ -16,7 +16,7 @@ export const CAST_UNAVAILABLE =
   "TMDB's cast listing for this show couldn't be read.";
 
 /**
- * The web's cast row natively (prompts/mobile-title-tracking.md, decision 5):
+ * The web's cast row natively (prompts/mobile-title-tracking.md at v0.0.105, decision 5):
  * a horizontal list of photos with name and character, the initials plate
  * when TMDB has no photo, and the web's empty line when it lists no cast, so
  * nothing is invented (AGENTS.md section 3). A null cast is a failed cast

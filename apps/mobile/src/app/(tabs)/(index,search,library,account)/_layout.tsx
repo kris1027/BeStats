@@ -16,7 +16,7 @@ import {
  * Search, Library and Account have no background layer of their own: Account
  * for its large title, Search and Library because they once had one and the
  * shared layer behind them looks the same
- * (prompts/mobile-media-switch-glass.md, decision 5). `tabScreenLayout` also
+ * (prompts/mobile-media-switch-glass.md at v0.0.105, decision 5). `tabScreenLayout` also
  * leaves the layer off movie, show and game pages, which draw their own.
  */
 const TAB_SCREEN_LAYOUT = tabScreenLayout(["search", "library", "account"]);
@@ -35,7 +35,7 @@ export const unstable_settings = {
 };
 
 /**
- * The stack inside every tab (prompts/mobile-app-shell-catalog.md, decision
+ * The stack inside every tab (prompts/mobile-app-shell-catalog.md at v0.0.105, decision
  * 3). Each tab root sets its own title; title screens set theirs once their
  * data loads. The stack draws the still background once behind its screens
  * for Search, Library and Account, whose screens have none of their own

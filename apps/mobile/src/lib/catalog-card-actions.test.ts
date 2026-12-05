@@ -18,7 +18,7 @@ const UNRELEASED = "2027-03-01";
 const EMPTY_MOVIE = { planned: false, watchedAt: null, rating: null };
 const WATCHED = "2026-11-01T10:00:00.000Z";
 
-/** covers: prompts/mobile-look-card-actions.md, decisions 2, 8 and 9 */
+/** covers: prompts/mobile-look-card-actions.md at v0.0.105, decisions 2, 8 and 9 */
 describe("movie card menu", () => {
   it("offers Plan and Mark watched on a released movie with no state", () => {
     expect(movieCardMenu(EMPTY_MOVIE, RELEASED, TODAY)).toEqual([

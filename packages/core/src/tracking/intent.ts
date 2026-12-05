@@ -18,7 +18,7 @@ export type TrackingIntent =
  * control whose optimistic guess disagrees with the database would flip twice:
  * once on the click and again when `refresh()` delivers the truth. A movie is
  * planned or watched, never both, and a score needs a watch mark
- * (prompts/movie-plan-watched-exclusive.md): planning clears the mark and the
+ * (prompts/movie-plan-watched-exclusive.md at v0.0.105): planning clears the mark and the
  * score, marking clears the plan, unmarking clears the score, and a score on
  * an unwatched movie changes nothing, as `rate_movie` refuses it.
  *

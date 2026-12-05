@@ -29,7 +29,7 @@ const DESTRUCTIVE = tokenColor("color-destructive");
 
 /**
  * Every auth and account form on Android as Material cards in a lazy column
- * (prompts/mobile-native-controls-part-3.md, decision 11): the same sections
+ * (prompts/mobile-native-controls-part-3.md at v0.0.105, decision 11): the same sections
  * and words as iOS, outlined text fields with their error or hint as
  * supporting text, Show password as a switch, and Material's alert dialog
  * before a destructive write.

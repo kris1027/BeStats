@@ -31,7 +31,7 @@ import { getSupabase } from "@/lib/supabase";
  *
  * The link comes back to `/reset-password/app`, never the web's
  * `/auth/callback`, because the client runs PKCE: the proof that redeems the
- * code stays on this phone (prompts/mobile-deep-links.md, decisions 6 and 7).
+ * code stays on this phone (prompts/mobile-deep-links.md at v0.0.105, decisions 6 and 7).
  * Like the web, any answer but a rate limit reads as "on its way", so the
  * screen never tells whether an address has an account. While the build
  * sends no email it shows the same notice as the web and no form, never a

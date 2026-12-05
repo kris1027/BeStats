@@ -28,7 +28,7 @@ export type SearchResult = {
   year: number | null;
   /**
    * A movie's TMDB release date, which places a planned movie on Watchlist
-   * or Upcoming on its card (prompts/catalog-card-status.md). Null for a
+   * or Upcoming on its card (prompts/catalog-card-status.md at v0.0.105). Null for a
    * show: its card reads its own air dates.
    */
   releaseDate: string | null;

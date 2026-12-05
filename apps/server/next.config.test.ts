@@ -29,7 +29,7 @@ describe("next.config", () => {
     }
   });
 
-  /** covers: prompts/close-image-optimizer.md, AC-1, AC-4 */
+  /** covers: prompts/close-image-optimizer.md at v0.0.105, AC-1, AC-4 */
   it("gives the image optimizer no source it may fetch", () => {
     expect(nextConfig.images?.remotePatterns).toBeUndefined();
     expect(nextConfig.images?.domains).toBeUndefined();

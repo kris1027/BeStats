@@ -77,7 +77,7 @@ function refusal(error: { code?: string | null }): {
 /**
  * Claims a first username by inserting the `profiles` row: the step after
  * sign up on the web (`signUpAction`) and on the phone (`PUT /me/profile`
- * while the caller has no row; prompts/account-username.md). An insert, not
+ * while the caller has no row; prompts/account-username.md at v0.0.105). An insert, not
  * an upsert, so it can never rename an existing account. A name taken in
  * between is `username_taken`; the account itself already exists.
  */

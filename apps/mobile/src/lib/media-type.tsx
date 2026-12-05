@@ -16,7 +16,7 @@ const MediaTypeContext = createContext<MediaTypeState | null>(null);
 
 /**
  * The Shows, Movies or Games choice the Home and Search tabs share, kept for
- * the session (prompts/mobile-app-shell-catalog.md, decision 3). It starts on
+ * the session (prompts/mobile-app-shell-catalog.md at v0.0.105, decision 3). It starts on
  * Shows, as the web's `/` opens `/shows`.
  */
 export function MediaTypeProvider({ children }: PropsWithChildren) {

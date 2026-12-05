@@ -45,7 +45,7 @@ const ICONS: Record<IconKeyMark, ReactNode> = {
 
 /**
  * The key to the card marks on About, the web footer's `IconKey`
- * (prompts/mobile-look-account.md, decision 9), with core's words and order,
+ * (prompts/mobile-look-account.md at v0.0.105, decision 9), with core's words and order,
  * so the community and personal stars are named apart as on the web (AGENTS.md
  * section 9). Icons are decorative; each entry is read by its label alone,
  * and the header names the list (AGENTS.md section 3).

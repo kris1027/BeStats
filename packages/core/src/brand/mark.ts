@@ -1,11 +1,11 @@
 /**
  * The BeStats mark: three bars rising left to right, white on black
- * (Claude Design project c4d98c23, option 3a; prompts/mobile-app-icon-launch.md).
+ * (Claude Design project c4d98c23, option 3a; prompts/mobile-app-icon-launch.md at v0.0.105).
  *
  * Every size and time the app icon, the native splash and the launch
  * animation use lives here, as plain numbers, so the PNGs the icon script
  * renders and the lockup the app animates can never drift apart
- * (prompts/mobile-app-icon-launch.md, decisions 3, 4, 6 and 7). Colours are
+ * (prompts/mobile-app-icon-launch.md at v0.0.105, decisions 3, 4, 6 and 7). Colours are
  * not here: they are the `color-background` and `color-brand-mark` tokens.
  */
 

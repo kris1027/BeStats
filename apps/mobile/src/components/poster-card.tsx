@@ -68,7 +68,7 @@ type Props = {
   dateLabel?: string | null;
   /**
    * Where the user's state for this card stands, from the screen's
-   * `useCardStates` (prompts/mobile-look-card-actions.md, decision 5):
+   * `useCardStates` (prompts/mobile-look-card-actions.md at v0.0.105, decision 5):
    * `plain` (the default) is the catalog card with no menu (decision 6),
    * `pending` the same card with its badge held back.
    */
@@ -145,7 +145,7 @@ export function PosterFrame({
  * never shows and then gives way to the user's own (decision 9).
  *
  * Once the state is known the card carries the type's actions
- * (prompts/mobile-look-card-actions.md): a native long press menu with the
+ * (prompts/mobile-look-card-actions.md at v0.0.105): a native long press menu with the
  * title's preview on iOS, an alert on Android, and screen reader actions on
  * both. A tap always opens the title.
  */
@@ -317,7 +317,7 @@ function GameCard(props: Props) {
 /**
  * The card as drawn, with its face and, once known, its menu and the quick
  * action its library card carries, laid beside the link rather than inside
- * it, as on `LibraryCard` (prompts/mobile-card-quick-actions.md).
+ * it, as on `LibraryCard` (prompts/mobile-card-quick-actions.md at v0.0.105).
  */
 function PosterCardView({
   item,

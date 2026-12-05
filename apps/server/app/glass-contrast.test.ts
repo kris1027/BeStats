@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 /**
- * covers: prompts/frosted-glass.md, AC-3; spec 0039, AC-7
+ * covers: prompts/frosted-glass.md at v0.0.105, AC-3; spec 0039, AC-7
  *
  * The plates' contrast is proved from the token values in core
  * (`packages/core/src/tokens-contrast.test.ts`). What stays web specific is

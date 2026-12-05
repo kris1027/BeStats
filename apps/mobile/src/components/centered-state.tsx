@@ -38,7 +38,7 @@ const SKELETONS = {
  * A whole screen's loading state: skeletons in the shape of what is coming,
  * a grid of posters for a list or search, a title's hero, Account's panels,
  * or a generic page
- * (prompts/mobile-web-parity-foundation.md, AC-5). The skeletons are hidden
+ * (prompts/mobile-web-parity-foundation.md at v0.0.105, AC-5). The skeletons are hidden
  * from screen readers; this view announces the wait once by its label, so it
  * is never silent (AGENTS.md section 3).
  */
@@ -85,7 +85,7 @@ export const GO_HOME_LABEL = "Go to Home";
 
 /**
  * The web's `StatePanel` as the platform's own view
- * (prompts/mobile-native-state-panel.md): Apple's `ContentUnavailableView`
+ * (prompts/mobile-native-state-panel.md at v0.0.105): Apple's `ContentUnavailableView`
  * on iOS 17 and later, a Material card on Android, and the app's glass panel
  * on iOS 16, which has no such view. This component keeps the rules. An
  * error is announced as an alert, so a failed read is never silent

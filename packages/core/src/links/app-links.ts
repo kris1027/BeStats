@@ -61,7 +61,7 @@ const SHA256_FINGERPRINT = /^[0-9A-F]{2}(:[0-9A-F]{2}){31}$/;
  * Built from the Team ID rather than committed by hand, because that ID only
  * exists once the Apple Developer Program membership does, and a file with a
  * made up ID verifies nothing (AGENTS.md section 14). `pnpm app-links` writes
- * it into the web's `public/.well-known/` (prompts/mobile-deep-links.md).
+ * it into the web's `public/.well-known/` (prompts/mobile-deep-links.md at v0.0.105).
  *
  * @param teamId The 10 character Apple Team ID.
  */

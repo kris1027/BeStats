@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PageBackground } from "./page-background";
 
-/** covers: prompts/warm-page-background.md, AC-1, AC-2 */
+/** covers: prompts/warm-page-background.md at v0.0.105, AC-1, AC-2 */
 describe("PageBackground", () => {
   // Reduced motion, so the loop never starts: these check the still layer.
   beforeEach(() => {

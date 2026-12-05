@@ -6,7 +6,7 @@ import { searchView } from "./search-results";
 /**
  * covers: AGENTS.md section 10 (exact or partial count, a filtered search
  * says which TMDB range it checked) and the web's empty copy
- * (prompts/mobile-app-shell-catalog.md, decision 7)
+ * (prompts/mobile-app-shell-catalog.md at v0.0.105, decision 7)
  */
 function page(overrides: Partial<V1Search>): V1Search {
   return {

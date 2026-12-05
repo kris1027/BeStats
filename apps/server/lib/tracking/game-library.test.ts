@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
- * covers: spec 0027, AC-6, AC-7, AC-15; prompts/game-coming-soon.md, R1 to R3
+ * covers: spec 0027, AC-6, AC-7, AC-15; prompts/game-coming-soon.md at v0.0.105, R1 to R3
  *
  * The database and IGDB are the boundaries, so those are replaced. The query
  * builder records what it was asked, so each test asserts the status filter,

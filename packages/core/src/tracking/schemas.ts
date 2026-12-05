@@ -45,7 +45,7 @@ export const restoreWatchlistInputSchema = z.object({
  * time must be a full ISO timestamp with an offset, as PostgREST returned it,
  * so nothing is guessed about the time zone. `restore_movie_watched` still
  * bounds it to the past (spec 0008, AC-7), and the table bounds the score
- * (prompts/movie-plan-watched-exclusive.md).
+ * (prompts/movie-plan-watched-exclusive.md at v0.0.105).
  */
 export const restoreWatchedInputSchema = z.object({
   movieId: movieIdSchema,

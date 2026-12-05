@@ -12,8 +12,8 @@ import { MediaTypeProvider } from "@/lib/media-type";
 import { SearchScreen } from "@/screens/search-screen";
 
 /**
- * covers: prompts/mobile-look-search.md, AC-2, and
- * prompts/mobile-native-segmented-switch.md, part 2, decision 10 (the
+ * covers: prompts/mobile-look-search.md at v0.0.105, AC-2, and
+ * prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 10 (the
  * native search bar, drawn inline by `jest.setup.ts`, runs the title search
  * after the pause, cuts text past `MAX_QUERY_LENGTH`, and Clear search shows
  * browse results again).

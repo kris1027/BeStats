@@ -92,7 +92,7 @@ export type GameSummary = {
   /**
    * The uploaded cover at `t_original`, only when it is wider than
    * `coverUrl`'s 528px, else null: the landing hero's full screen phone art
-   * (prompts/detail-backdrop-hero-size.md, decision 14).
+   * (prompts/detail-backdrop-hero-size.md at v0.0.105, decision 14).
    */
   fullCoverUrl: string | null;
   /**

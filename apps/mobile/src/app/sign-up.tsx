@@ -36,7 +36,7 @@ import { getSupabase } from "@/lib/supabase";
 
 /**
  * Create an account on the phone (spec 0035, Sign up on mobile;
- * prompts/mobile-account-deletion.md, decision 8), the web action's steps
+ * prompts/mobile-account-deletion.md at v0.0.105, decision 8), the web action's steps
  * with the password going only to Supabase Auth, its rules and copy from core
  * (AGENTS.md sections 5 and 7):
  *

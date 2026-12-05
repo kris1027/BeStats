@@ -11,7 +11,7 @@ import { type GameSummary, getGamesByIds } from "@/lib/igdb";
 import { loadGame } from "@/lib/igdb/load-game";
 
 /**
- * `GET /api/v1/games/{id}/similar` (prompts/mobile-look-title-extras.md,
+ * `GET /api/v1/games/{id}/similar` (prompts/mobile-look-title-extras.md at v0.0.105,
  * decision 3): the game's More like this as cards, built exactly as the
  * web's section (spec 0031, AC-8): one cached batch read of IGDB's similar
  * ids, the game's own order kept (`found` has none), missing and hidden games

@@ -35,11 +35,11 @@ const LOCK_FORMAT: Intl.DateTimeFormatOptions = {
 };
 
 /**
- * The Account tab (spec 0035, Account screen; prompts/mobile-account-deletion.md,
- * decision 5; prompts/mobile-look-account.md, decisions 3 and 7), private
+ * The Account tab (spec 0035, Account screen; prompts/mobile-account-deletion.md at v0.0.105,
+ * decision 5; prompts/mobile-look-account.md at v0.0.105, decisions 3 and 7), private
  * state shown only once the server confirms it (AGENTS.md section 11).
  * Signed in or out it is the platform's own grouped list
- * (`components/native/account-form.tsx`; prompts/mobile-native-segmented-switch.md,
+ * (`components/native/account-form.tsx`; prompts/mobile-native-segmented-switch.md at v0.0.105,
  * part 2, decision 11): who you are with Sign out, the username field and
  * Save, then the rows Change password (only for an account with an email
  * password), Delete account and About. While the username is unclaimed its
@@ -139,7 +139,7 @@ export function AccountScreen({ notice }: { notice?: string }) {
 /**
  * The one scroll view Account's loading and failed states sit in, inset by
  * UIKit under the translucent large title bar, so nothing hides under it
- * (prompts/mobile-look-account.md, decision 7).
+ * (prompts/mobile-look-account.md at v0.0.105, decision 7).
  */
 function AccountScroll({ children }: { children: ReactNode }) {
   return (

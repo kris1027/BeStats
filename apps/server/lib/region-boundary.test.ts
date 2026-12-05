@@ -55,7 +55,7 @@ describe("the request scope boundary (AC-8, AC-9)", () => {
       )
       .map(webPath)
       .filter((path) => !path.startsWith("lib/tmdb/"));
-    // Only the app's extras routes (prompts/mobile-look-title-extras.md) read
+    // Only the app's extras routes (prompts/mobile-look-title-extras.md at v0.0.105) read
     // it, each for one title.
     expect(callers).toEqual([
       "app/api/v1/movies/[id]/extras/route.ts",

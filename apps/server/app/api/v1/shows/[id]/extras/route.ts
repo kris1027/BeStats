@@ -9,7 +9,7 @@ import { getTvExtras, TmdbError, type TvExtras } from "@/lib/tmdb";
 import { loadShow } from "@/lib/tmdb/load-show";
 
 /**
- * `GET /api/v1/shows/{id}/extras` (prompts/mobile-look-title-extras.md): the
+ * `GET /api/v1/shows/{id}/extras` (prompts/mobile-look-title-extras.md at v0.0.105): the
  * trailer, age rating, Where to watch and More like this of the app's show
  * screen, from the same cached `getTvExtras` the web page reads.
  *

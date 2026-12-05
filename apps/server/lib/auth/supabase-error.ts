@@ -35,7 +35,7 @@ export function classifyAuthError(error: AuthError): AuthOutcome {
 
 /**
  * Classifies a refused `profiles` write into one of our outcomes
- * (prompts/account-username.md).
+ * (prompts/account-username.md at v0.0.105).
  *
  * Lives beside `classifyAuthError` so this file stays the only code that reads
  * a raw Supabase error (`lib/auth/AGENTS.md`). Only the SQLSTATE is read:

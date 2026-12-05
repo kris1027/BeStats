@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 /**
- * covers: prompts/mobile-web-parity-foundation.md, requirement 2 (every
+ * covers: prompts/mobile-web-parity-foundation.md at v0.0.105, requirement 2 (every
  * glass surface goes through `GlassPlate`) and decision 8 (every text in
  * Inter). React Native has no style inheritance, so a screen that imports
  * `Text` straight from react-native draws in the system font, and one that
@@ -35,8 +35,8 @@ test("only components/glass imports expo-blur", () => {
 });
 
 /**
- * covers: prompts/mobile-media-switch-glass.md, decision 8, and
- * prompts/mobile-native-segmented-switch.md, part 2, decision 5. Liquid
+ * covers: prompts/mobile-media-switch-glass.md at v0.0.105, decision 8, and
+ * prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 5. Liquid
  * Glass enters only through `components/native/`, which keeps the
  * `GlassPlate` fallback for Android, older iOS and Reduce Transparency.
  */
@@ -87,7 +87,7 @@ test("only components/icons imports lucide-react-native", () => {
 });
 
 /**
- * covers: prompts/mobile-native-segmented-switch.md, part 2, decision 5.
+ * covers: prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 5.
  * The system controls from `@expo/ui` enter only through
  * `components/native/`, so screens never import SwiftUI or Compose views
  * and every native control is one reviewed wrapper.

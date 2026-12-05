@@ -47,7 +47,7 @@ export const IGDB_ART_SIZE = "t_1080p";
 /**
  * The uploaded cover, which the landing hero's phone art asks for when the
  * upload is wider than the 528px `t_cover_big_2x` (`fullCoverUrl`,
- * prompts/detail-backdrop-hero-size.md, decision 14): IGDB only upscales a
+ * prompts/detail-backdrop-hero-size.md at v0.0.105, decision 14): IGDB only upscales a
  * smaller one. The loader serves the cover ladder up to its top rung and this
  * file whole past it, as the TMDB loader does with `original`.
  */

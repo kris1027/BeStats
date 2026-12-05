@@ -23,7 +23,7 @@ import {
 } from "@/test-utils/title-harness";
 
 /**
- * covers: prompts/mobile-card-quick-actions.md decisions 1 to 5 and its
+ * covers: prompts/mobile-card-quick-actions.md at v0.0.105 decisions 1 to 5 and its
  * acceptance criteria 1 to 5: each page's web quick action and label, the
  * exact route and body each sends, the card hiding at once and coming back
  * on a refusal (AGENTS.md section 11, no false success), and every Undo

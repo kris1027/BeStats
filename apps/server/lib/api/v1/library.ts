@@ -73,7 +73,7 @@ const CATALOG_FAILED: PlacedPage = {
  * placement and order are the web's (AGENTS.md section 9). Nothing is
  * written (spec 0020, AC-21).
  *
- * Settled for 4d (prompts/mobile-api-v1.md): pages that place titles by
+ * Settled for 4d (prompts/mobile-api-v1.md at v0.0.105): pages that place titles by
  * catalog dates answer 502 when the catalog is down, as the web shows its
  * error panel; Watched movies, Playing and Finished come from stored rows,
  * so they answer with `card: null` and the history stays visible

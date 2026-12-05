@@ -93,7 +93,7 @@ export const resetPasswordSchema = z.object({
 /**
  * A password change on `/account`. The new password is typed twice, and a
  * mismatch is refused on the second field before Supabase is asked, so a typo
- * can never become the password nobody knows (prompts/account-username.md,
+ * can never become the password nobody knows (prompts/account-username.md at v0.0.105,
  * amendment).
  */
 export const changePasswordSchema = z

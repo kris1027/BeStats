@@ -51,7 +51,7 @@ describe("v1MovieWriteOkSchema", () => {
 });
 
 /**
- * covers: prompts/mobile-look-title-pages.md, decisions 2 and 3: the Facts,
+ * covers: prompts/mobile-look-title-pages.md at v0.0.105, decisions 2 and 3: the Facts,
  * crew and cast fields are part of the contract, a value the catalog lacks
  * travels as null rather than 0, and a failed show cast is null.
  */

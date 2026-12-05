@@ -111,7 +111,7 @@ const THUMB_WIDTH = 96;
 
 /**
  * An episode's still as the native list's leading thumbnail
- * (prompts/mobile-native-controls-part-3.md, decision 13), or the film tile
+ * (prompts/mobile-native-controls-part-3.md at v0.0.105, decision 13), or the film tile
  * when TMDB has none, so a row never shows an empty box (AGENTS.md section
  * 3). Hosted in a plain view, which `RNHostView` needs to draw it.
  */
@@ -144,7 +144,7 @@ export function EpisodeThumb({ episode }: { episode: SeasonEpisodeDetail }) {
 /**
  * The season screen while its read is in flight: the header and three rows
  * in the shape the page will take, so nothing jumps when it lands
- * (prompts/mobile-title-tracking.md, decision 7). Screen readers hear one
+ * (prompts/mobile-title-tracking.md at v0.0.105, decision 7). Screen readers hear one
  * label for the whole wait, never silence (AGENTS.md section 3).
  */
 export function SeasonSkeleton({ label }: { label: string }) {

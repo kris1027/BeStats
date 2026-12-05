@@ -11,7 +11,7 @@ import { itemFromMovie, itemFromShow } from "./browse";
 
 /**
  * A title's cached extras turned into the app's answer for one country
- * (prompts/mobile-look-title-extras.md, decisions 1 and 4). The cached read
+ * (prompts/mobile-look-title-extras.md at v0.0.105, decisions 1 and 4). The cached read
  * holds every country; only here, after it returns, is the connection's
  * country picked, exactly as the web's slots do (spec 0022, AC-9), so no
  * request state enters the cache. Missing stays missing: no rating or no

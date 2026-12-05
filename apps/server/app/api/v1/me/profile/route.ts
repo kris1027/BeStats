@@ -20,7 +20,7 @@ import {
 /**
  * `GET /api/v1/me/profile` (spec 0035): the caller's username, null while
  * unclaimed, and when the weekly lock lifts, null when there is none to wait
- * for, the same rule `/account` shows (prompts/account-username.md). A failed
+ * for, the same rule `/account` shows (prompts/account-username.md at v0.0.105). A failed
  * read answers 500 rather than a null username, so the app never mistakes an
  * outage for an unclaimed name (AGENTS.md section 11).
  */

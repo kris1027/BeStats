@@ -25,7 +25,7 @@ const CHECK_STORAGE_KEY = "bestats-password-check";
 
 /**
  * Changes the signed in account's password from the phone
- * (prompts/mobile-look-account.md, decisions 1 and 2), the web's
+ * (prompts/mobile-look-account.md at v0.0.105, decisions 1 and 2), the web's
  * `changePasswordAction` with the requests going straight to Supabase Auth.
  *
  * `updateUser` does not verify the old password, so the current one is
@@ -51,7 +51,7 @@ export async function changePassword(input: {
 
   // Both clients are made inside a try: `getSupabase` and `getPublicEnv` throw
   // on a missing config by design, and that must reach the form as the
-  // unexpected error, never a dead button (prompts/mobile-look-review-fixes.md,
+  // unexpected error, never a dead button (prompts/mobile-look-review-fixes.md at v0.0.105,
   // decision 2).
   let app: ReturnType<typeof getSupabase>;
   let email: string | undefined;

@@ -30,7 +30,7 @@ export function screenshotIndex(param: unknown, count: number): number {
 }
 
 /**
- * A game's screenshots full screen (prompts/mobile-native-controls-part-3.md,
+ * A game's screenshots full screen (prompts/mobile-native-controls-part-3.md at v0.0.105,
  * decision 19): a paging list in a full screen modal, with the system's
  * Done in the header and "n of m" as its title, following the page. The
  * URLs are the game read's, already cached by the game screen, so opening

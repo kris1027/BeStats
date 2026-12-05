@@ -5,7 +5,7 @@ import { useToast } from "@/components/toast";
 import { testQueryClient, titleWrapper } from "@/test-utils/title-harness";
 
 /**
- * covers: prompts/mobile-title-tracking.md decision 3: a new toast replaces
+ * covers: prompts/mobile-title-tracking.md at v0.0.105 decision 3: a new toast replaces
  * the earlier one of the same control and stacks beside another control's,
  * a toast with Undo stays `UNDO_TOAST_MS` (the web's 10 seconds), a finger
  * on Undo holds it past that deadline, and a running action keeps it up

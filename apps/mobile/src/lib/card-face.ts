@@ -39,9 +39,9 @@ export type CardBadge = {
  * A pill over the poster's foot: a date, Date TBA or the next episode.
  * `nextEpisode` marks the Up next pill, which leads with the TV icon as the
  * web's `NextEpisodePill` does; a flag rather than the icon itself, so this
- * file stays free of views (prompts/mobile-look-verify-extras.md, decision 4).
+ * file stays free of views (prompts/mobile-look-verify-extras.md at v0.0.105, decision 4).
  * `isDate` marks a date or Date TBA, which must always show whole
- * (prompts/mobile-date-pill-visible.md, decision 3).
+ * (prompts/mobile-date-pill-visible.md at v0.0.105, decision 3).
  */
 export type CardPill = {
   text: string;
@@ -88,7 +88,7 @@ export function cardPill(pill: CardPillText): CardPill {
  * The amber community badge: the amber star and the value, with the source
  * named in what a screen reader hears, so a game reads "IGDB community
  * rating" everywhere (AGENTS.md section 9). Printing the source too pushed
- * the value under a card's corner button (prompts/mobile-look-library.md,
+ * the value under a card's corner button (prompts/mobile-look-library.md at v0.0.105,
  * build deviations). Absent is not zero: no rating, no badge.
  */
 export function communityBadge(

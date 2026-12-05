@@ -32,13 +32,13 @@ export type LibraryCardView =
       meta: string | null;
       /**
        * Up next only: the episode whose name the card reads from its season,
-       * as the web's `NextEpisodeName` does (prompts/mobile-look-verify-extras.md,
+       * as the web's `NextEpisodeName` does (prompts/mobile-look-verify-extras.md at v0.0.105,
        * decision 3).
        */
       next?: EpisodePlace;
       /**
        * Upcoming shows only: the episode under the name, since its pill has
-       * room for the date alone (prompts/mobile-date-pill-visible.md,
+       * room for the date alone (prompts/mobile-date-pill-visible.md at v0.0.105,
        * decisions 1 and 2). The pill's label already speaks it.
        */
       episodeLine?: string;
@@ -58,7 +58,7 @@ export const FAILED_CARD_NAME = LIBRARY_CARD_MESSAGES.failed;
  * is core's `libraryCardBadge`, the date pills' words come from core's
  * `releasePillText` and `upcomingEpisodePill`, and a game's month line from
  * core's `gameDateLine`, the same rules the web reads
- * (prompts/mobile-library-review-fixes.md), so the app adds no data the server
+ * (prompts/mobile-library-review-fixes.md at v0.0.105), so the app adds no data the server
  * did not send (AGENTS.md section 14; apps/mobile/AGENTS.md, BeStats rules).
  * One layout differs: an Upcoming show splits core's pill into the date and
  * the episode:

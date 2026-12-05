@@ -69,7 +69,7 @@ export const TOKENS = {
 
   /*
    * The app icon's and launch lockup's bars and wordmark, white on the black
-   * background (prompts/mobile-app-icon-launch.md, decision 5). The design
+   * background (prompts/mobile-app-icon-launch.md at v0.0.105, decision 5). The design
    * is pure black and white, so this is not the near white foreground. Brand
    * mark only: no text or surface may borrow it.
    */
@@ -86,7 +86,7 @@ export const TOKENS = {
   "color-glass-plate-score": "#0c1419",
 
   /*
-   * The page background (prompts/warm-page-background.md): the warm
+   * The page background (prompts/warm-page-background.md at v0.0.105): the warm
    * gradient's three stops, the three blobs, the pinstripe, the wash and the
    * vignette's edge, all the design file's own values. Page background
    * only: no surface or text may use them, and the amber blob is not the
@@ -115,7 +115,7 @@ export const TOKENS = {
   "radius-panel": "1.5rem",
 
   /*
-   * The frosted plates' blur, by surface size (prompts/frosted-glass.md,
+   * The frosted plates' blur, by surface size (prompts/frosted-glass.md at v0.0.105,
    * decision 6): a small control needs less to soften what moves behind it
    * than a panel or an overlay floating over content. No saturation
    * adjustment, so the contrast suite's composite stays the real one.
@@ -125,7 +125,7 @@ export const TOKENS = {
   "blur-overlay": "24px",
 
   /*
-   * How opaque each frosted plate is (prompts/frosted-glass.md). Every text
+   * How opaque each frosted plate is (prompts/frosted-glass.md at v0.0.105). Every text
    * colour on that surface must keep 4.5:1 over the worst pixel that can sit
    * behind it: the page background's brightest stack for controls, panels
    * and the score, and bare white for a float, which can land on a poster.
@@ -138,7 +138,7 @@ export const TOKENS = {
   "frost-score": "65%",
 
   /*
-   * The page background's strengths (prompts/warm-page-background.md,
+   * The page background's strengths (prompts/warm-page-background.md at v0.0.105,
    * decision 6). The blobs and stripe are the design's; the wash is darker
    * than the design, so the brightest pixel the layers can stack to keeps
    * `color-muted-foreground` at 4.5:1 (`tokens-contrast.test.ts`).
@@ -216,7 +216,7 @@ const cyan = TOKENS["color-score-personal"];
  * The glass gradients and shadow. The web paints `glass` and `glass-rim`
  * (`WEB_GRADIENTS` in `scripts/tokens.ts`); the app redraws all five
  * natively. The sheen's top stop is 12% white, two thirds of the original
- * 18% (prompts/frosted-glass.md, decision 9): over a see-through plate the
+ * 18% (prompts/frosted-glass.md at v0.0.105, decision 9): over a see-through plate the
  * sheen costs more contrast than the plate does, so a softer sheen is what
  * lets the plates go frosted at all. The two cyan gradients are mixed from
  * the score cyan, so it is written once.

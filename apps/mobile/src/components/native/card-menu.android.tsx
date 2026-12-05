@@ -14,7 +14,7 @@ import type { CardMenuProps } from "./card-menu-props";
 /**
  * A card's long press menu on Android, Material 3's own dropdown menu
  * anchored to the card's top corner, in place of the alert Android used to
- * ask with (prompts/mobile-native-segmented-switch.md, part 2, decision 7).
+ * ask with (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 7).
  * It lists the same actions as the iOS menu, a disabled one greyed out and
  * a destructive one in the destructive token; picking one closes the menu
  * first, so a write's toast never sits under it.

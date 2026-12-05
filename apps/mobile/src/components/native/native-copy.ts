@@ -1,6 +1,6 @@
 /**
  * The words the iOS and Android native views both draw, kept once so the
- * two platforms never drift apart (prompts/mobile-native-controls-review-fixes.md,
+ * two platforms never drift apart (prompts/mobile-native-controls-review-fixes.md at v0.0.105,
  * decision 9). Screen state and the rules stay in each view's model; copy
  * shared with the web comes from `@bestats/core` instead.
  */

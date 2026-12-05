@@ -60,7 +60,7 @@ type Props = {
 
 /**
  * The stack header's options, left out inside a long press preview of the
- * title (prompts/mobile-look-card-actions.md): a preview has no header of
+ * title (prompts/mobile-look-card-actions.md at v0.0.105): a preview has no header of
  * its own, and Expo Router warns when a previewed screen sets one.
  */
 function HeaderOptions(props: ComponentProps<typeof Stack.Screen>) {
@@ -88,7 +88,7 @@ function HeaderOptions(props: ComponentProps<typeof Stack.Screen>) {
  * content's own padding already clears the bar. The header stays transparent
  * in every case, so that one rule holds. A long press preview has no header
  * or tab bar, but renders inside the screen it was opened from and would read
- * that screen's, so it takes neither (prompts/mobile-backdrop-clear-top.md).
+ * that screen's, so it takes neither (prompts/mobile-backdrop-clear-top.md at v0.0.105).
  *
  * The scroll handler and the styles run on the UI thread, so scrolling
  * renders no React frame. Reduce Motion and Reduce Transparency both keep
@@ -178,7 +178,7 @@ export function TitleScroll({ title, backdropUrl, children }: Props) {
  * The page background, inside the scroll view and moved with the offset so it
  * stays still on screen. It is the pushed screen's opaque backing, and it
  * cannot sit beside the scroll view: any view before that one hides it from
- * iOS (prompts/mobile-backdrop-clear-top.md).
+ * iOS (prompts/mobile-backdrop-clear-top.md at v0.0.105).
  */
 function StillBackground({ scrollY }: { scrollY: SharedValue<number> }) {
   const { height } = useWindowDimensions();
@@ -290,7 +290,7 @@ export function stretchTransform(
 
 /**
  * The full bleed artwork, washed into the page at its bottom and left clear
- * at its top (prompts/mobile-backdrop-clear-top.md). Pulled down past the top
+ * at its top (prompts/mobile-backdrop-clear-top.md at v0.0.105). Pulled down past the top
  * (iOS bounce), it grows from its bottom edge so its top stays at the
  * screen's top; it never moves at another speed than the content.
  */

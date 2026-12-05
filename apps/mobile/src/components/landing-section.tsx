@@ -30,7 +30,7 @@ type Props = {
 };
 
 /**
- * One section of a catalog landing (prompts/mobile-app-shell-catalog.md,
+ * One section of a catalog landing (prompts/mobile-app-shell-catalog.md at v0.0.105,
  * decision 4): its list's page 1 from `/api/v1/lists`, cut to the web's
  * count. Each section reads on its own query, so a failed list shows
  * "Couldn't load …" with Try again in that section only and the rest of the
@@ -50,7 +50,7 @@ export function LandingSection({ list, count, variant, label, blurb }: Props) {
   const line = query.isSuccess && blurb ? blurb(items.length) : null;
   // At the accessibility text sizes See all moves under the title, which
   // then wraps on whole words across the full width (decision 1 of
-  // prompts/mobile-large-text-titles.md).
+  // prompts/mobile-large-text-titles.md at v0.0.105).
   const stacked = isAccessibilityTextSize(useWindowDimensions().fontScale);
 
   return (

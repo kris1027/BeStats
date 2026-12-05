@@ -383,13 +383,13 @@ describe("every /api/v1 handler", () => {
     "shows/[id]": "public, s-maxage=60",
     "shows/[id]/seasons/[n]": "public, s-maxage=60",
     genres: "public, s-maxage=86400",
-    // prompts/mobile-look-search.md: IGDB's platform list, shared like genres.
+    // prompts/mobile-look-search.md at v0.0.105: IGDB's platform list, shared like genres.
     platforms: "public, s-maxage=86400",
     search: "public, s-maxage=300, stale-while-revalidate=600",
     "lists/[type]/[list]": "public, s-maxage=300, stale-while-revalidate=600",
     "movies/[id]": "public, s-maxage=300, stale-while-revalidate=600",
     "games/[id]": "public, s-maxage=300, stale-while-revalidate=600",
-    // prompts/mobile-look-title-extras.md: the extras pick the connection's
+    // prompts/mobile-look-title-extras.md at v0.0.105: the extras pick the connection's
     // country, so they never reach a shared cache (decision 1).
     "movies/[id]/extras": "private, max-age=300",
     "shows/[id]/extras": "private, max-age=300",

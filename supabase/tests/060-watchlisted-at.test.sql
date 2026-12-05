@@ -143,7 +143,7 @@ select is(
 );
 
 -- The first watch clears the plan but keeps its time, as an unplan does
--- (prompts/movie-plan-watched-exclusive.md).
+-- (prompts/movie-plan-watched-exclusive.md at v0.0.105).
 select public.mark_movie_watched(900104);
 select ok(
   (select not in_watchlist and watchlisted_at = '2020-01-01T00:00:00Z'::timestamptz

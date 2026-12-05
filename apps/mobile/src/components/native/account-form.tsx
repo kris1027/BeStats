@@ -37,7 +37,7 @@ const SECONDARY = { type: "hierarchical", style: "secondary" } as const;
 
 /**
  * Account on iOS as SwiftUI's own inset grouped `Form`, filling the screen
- * under the large title (prompts/mobile-native-segmented-switch.md, part 2,
+ * under the large title (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2,
  * decision 11): who you are with Sign out, the username field with its
  * hint, error and Save, and the rows to Change password, Delete account and
  * About. Signed out, Sign in, Create an account and About.

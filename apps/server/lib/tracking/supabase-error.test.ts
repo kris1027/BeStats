@@ -64,7 +64,7 @@ describe("classifyTrackingError", () => {
   });
 });
 
-/** covers: prompts/movie-plan-watched-exclusive.md, R5 */
+/** covers: prompts/movie-plan-watched-exclusive.md at v0.0.105, R5 */
 describe("classifyMovieTrackingError", () => {
   it("reports rate_movie's BS001 as not_watched", () => {
     expect(classifyMovieTrackingError({ code: "BS001" })).toEqual({

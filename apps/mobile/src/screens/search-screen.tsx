@@ -34,13 +34,13 @@ function isPastEnd(error: unknown): boolean {
 }
 
 /**
- * Search (prompts/mobile-app-shell-catalog.md, decision 7): the web's
+ * Search (prompts/mobile-app-shell-catalog.md at v0.0.105, decision 7): the web's
  * `/search` with the same params, sent through core's `searchHref`, and the
  * same count copy and states (AGENTS.md section 10). The title field is the
  * platform's own search bar (`Stack.SearchBar`), which on iOS 26 and later
  * joins the Search tab at the bottom, and Filters sits in the native header
  * toolbar; the media switch stays pinned under the header
- * (prompts/mobile-native-segmented-switch.md, part 2, decision 10). Titles load as you
+ * (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 10). Titles load as you
  * scroll; a filtered title search loads its next TMDB range on Load more,
  * since each range may keep none. The query and filters live in this
  * screen, which the tab's stack keeps mounted, so they survive opening a

@@ -16,7 +16,7 @@ import {
 } from "./mark";
 
 /**
- * prompts/mobile-app-icon-launch.md, decisions 3, 6 and 7: the icon, the
+ * prompts/mobile-app-icon-launch.md at v0.0.105, decisions 3, 6 and 7: the icon, the
  * splash image and the launch lockup share this geometry, so these pin it to
  * the design (option 3a) and to the platforms' icon rules.
  */

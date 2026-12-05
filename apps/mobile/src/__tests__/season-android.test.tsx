@@ -20,7 +20,7 @@ import {
 } from "@/test-utils/title-harness";
 
 /**
- * covers: prompts/mobile-native-controls-part-3.md, decision 26 ("Android's
+ * covers: prompts/mobile-native-controls-part-3.md at v0.0.105, decision 26 ("Android's
  * episode menu works"): on Android the season keeps React Native's list, and
  * a long press on an episode opens Material's menu with the same actions as
  * the iOS context menu, each calling the row's own write.

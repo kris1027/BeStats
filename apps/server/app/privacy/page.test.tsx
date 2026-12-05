@@ -110,7 +110,7 @@ describe("/privacy", () => {
     expect(text).not.toContain("stored and processed in the EU");
   });
 
-  /** covers: prompts/tmdb-image-loader.md, AC-6 */
+  /** covers: prompts/tmdb-image-loader.md at v0.0.105, AC-6 */
   it("says images load from TMDB, not from the host", () => {
     const { container } = render(<PrivacyPage />);
     const text = container.textContent ?? "";

@@ -1,5 +1,5 @@
 /**
- * covers: prompts/mobile-app-shell-catalog.md, decision 3. Home and Search
+ * covers: prompts/mobile-app-shell-catalog.md at v0.0.105, decision 3. Home and Search
  * share one media type that starts on Shows.
  */
 import { act, renderHook } from "@testing-library/react-native";

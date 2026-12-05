@@ -367,7 +367,7 @@ describe("normalizeCompanies", () => {
 });
 
 /**
- * covers: prompts/home-parallax-landing.md, decision 10
+ * covers: prompts/home-parallax-landing.md at v0.0.105, decision 10
  *
  * A list result's backdrop reaches the summary, so the landing's wide cards
  * and hero need no detail read, and a missing one stays null.

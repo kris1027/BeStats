@@ -33,7 +33,7 @@ const MENU = CATALOG_CARD_ACTION_LABELS.menu;
 
 /**
  * One action in a catalog card's long press menu
- * (prompts/mobile-look-card-actions.md, decision 2). `id` is stable per
+ * (prompts/mobile-look-card-actions.md at v0.0.105, decision 2). `id` is stable per
  * action, for the menu's keys and the screen reader's custom actions;
  * `disabled` keeps it visible but off (decision 8); `destructive` marks a
  * removal, which offers Undo.

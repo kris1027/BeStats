@@ -26,7 +26,7 @@ import type { PlatformButtonProps } from "./platform-button-props";
 import { buttonLook } from "./system-glass";
 
 /**
- * The app's button as SwiftUI's own (prompts/mobile-native-segmented-switch.md,
+ * The app's button as SwiftUI's own (prompts/mobile-native-segmented-switch.md at v0.0.105,
  * part 2, decision 12): `.glass` at rest, `.glassProminent` for the primary
  * call to action and a toggle that is on, `bordered` styles before iOS 26.
  * The prominent fill takes the neutral `color-secondary`, never the system
@@ -34,13 +34,13 @@ import { buttonLook } from "./system-glass";
  * label in the personal cyan, as the cyan rim marked it before; a
  * destructive button the destructive role; a link is borderless in the link
  * colour with the outward arrow and the link trait
- * (prompts/mobile-native-controls-part-3.md, decision 20). `large` keeps it at least 44pt
+ * (prompts/mobile-native-controls-part-3.md at v0.0.105, decision 20). `large` keeps it at least 44pt
  * tall (AGENTS.md section 3), and the label stops growing at
  * `accessibility1`, as the pill cap did. An icon stays React Native (the
  * app's SVG marks) inside `RNHostView`, hidden from screen readers since the
  * label names it. Named for what it is on both platforms (glass on iOS,
  * Material on Android), and imported from here directly, with no
- * pass-through component (prompts/mobile-native-controls-review-fixes.md,
+ * pass-through component (prompts/mobile-native-controls-review-fixes.md at v0.0.105,
  * decisions 12 and 13).
  */
 export function PlatformButton({

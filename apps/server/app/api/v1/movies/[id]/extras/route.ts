@@ -9,7 +9,7 @@ import { getMovieExtras, type MovieExtras, TmdbError } from "@/lib/tmdb";
 import { loadMovie } from "@/lib/tmdb/load-movie";
 
 /**
- * `GET /api/v1/movies/{id}/extras` (prompts/mobile-look-title-extras.md): the
+ * `GET /api/v1/movies/{id}/extras` (prompts/mobile-look-title-extras.md at v0.0.105): the
  * trailer, age rating, Where to watch and More like this of the app's movie
  * screen, from the same cached `getMovieExtras` the web page reads.
  *

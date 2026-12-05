@@ -25,7 +25,7 @@ const CARD = { containerColor: tokenColor("color-card") };
 
 /**
  * Account on Android as Material cards in a lazy column
- * (prompts/mobile-native-segmented-switch.md, part 2, decision 11): the same
+ * (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 11): the same
  * sections and words as iOS, in the app's neutral tokens.
  *
  * Governed by apps/mobile/AGENTS.md, Styling.

@@ -30,7 +30,7 @@ const SECONDARY = { type: "hierarchical", style: "secondary" } as const;
 
 /**
  * A show's seasons as one inset group of native rows
- * (prompts/mobile-native-controls-part-3.md, decision 18): the poster
+ * (prompts/mobile-native-controls-part-3.md at v0.0.105, decision 18): the poster
  * thumbnail (React Native, so the app's image cache and missing image plate
  * stay), the name with its air year and episode count, your season rating
  * in the personal cyan, and the system chevron. The show screen stays a

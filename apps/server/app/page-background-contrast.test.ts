@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 /**
- * covers: prompts/warm-page-background.md, AC-6; spec 0039, AC-7
+ * covers: prompts/warm-page-background.md at v0.0.105, AC-6; spec 0039, AC-7
  *
  * `packages/core/src/tokens-contrast.test.ts` holds muted text at 4.5:1 over
  * the brightest pixel the page background's layers can stack to, from the

@@ -15,7 +15,7 @@ export type MenuEntry = Omit<CardMenuItem<unknown>, "write"> & {
 /**
  * Binds each menu item's write to the card's mutation, so `CardLink` never
  * knows which write a type uses (apps/mobile/AGENTS.md, Catalog card
- * actions; prompts/mobile-look-card-actions.md).
+ * actions; prompts/mobile-look-card-actions.md at v0.0.105).
  */
 export function wire<TWrite>(
   menu: CardMenuItem<TWrite>[],
@@ -28,11 +28,11 @@ export function wire<TWrite>(
 }
 
 /**
- * The link every poster card is (prompts/mobile-look-library.md, decision
+ * The link every poster card is (prompts/mobile-look-library.md at v0.0.105, decision
  * 4): a tap opens the title, a long press peeks at it on iOS and, with a
  * `menu`, offers the card's actions as the native menu: Expo Router's link
  * menu on iOS, Material's dropdown menu on Android
- * (prompts/mobile-native-segmented-switch.md, part 2, decision 7), and
+ * (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 7), and
  * screen reader actions on both. The catalog and library cards share it
  * so their menus never drift apart (apps/mobile/AGENTS.md, Catalog card
  * actions). `children` is the card as drawn, one accessible element named by

@@ -42,14 +42,14 @@ export type TrackingError =
 /**
  * The shared refusals, plus the movie's own: a new watched mark or score for a
  * movie whose TMDB release date is still in the future, or missing
- * (prompts/movie-release-gate.md), and a score for a movie that is not watched
- * (prompts/movie-plan-watched-exclusive.md).
+ * (prompts/movie-release-gate.md at v0.0.105), and a score for a movie that is not watched
+ * (prompts/movie-plan-watched-exclusive.md at v0.0.105).
  */
 export type MovieTrackingError = TrackingError | "not_released" | "not_watched";
 
 /**
  * The watch mark and score a write removed: planning a watched movie, or
- * unmarking it, clears both (prompts/movie-plan-watched-exclusive.md). It is
+ * unmarking it, clears both (prompts/movie-plan-watched-exclusive.md at v0.0.105). It is
  * what an Undo hands back to `restoreMovieWatched`.
  */
 export type MovieClearedState = {

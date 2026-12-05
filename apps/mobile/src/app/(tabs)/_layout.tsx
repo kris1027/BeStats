@@ -4,7 +4,7 @@ import { tokenColor } from "@/theme/token-vars";
 
 /**
  * The app's bottom tabs (AGENTS.md section 1, public catalog and private
- * library; prompts/mobile-app-shell-catalog.md, decision 3):
+ * library; prompts/mobile-app-shell-catalog.md at v0.0.105, decision 3):
  * Home, Library, Account and Search, as the platform's own tab bar. Each tab
  * is a group of one shared folder, so every tab keeps its own stack and a
  * title opened from Search goes back to Search. The tabs are static, as
@@ -27,7 +27,7 @@ export default function TabsLayout() {
       </NativeTabs.Trigger>
       {/* Last, as the search role asks: on iOS 26 and later it becomes the
           separate glass search button that opens Search's search bar
-          (prompts/mobile-native-segmented-switch.md, part 2, decision 10). */}
+          (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 10). */}
       <NativeTabs.Trigger name="(search)" role="search">
         <NativeTabs.Trigger.Icon sf="magnifyingglass" md="search" />
         <NativeTabs.Trigger.Label>Search</NativeTabs.Trigger.Label>

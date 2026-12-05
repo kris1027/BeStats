@@ -27,7 +27,7 @@
 }
 
 /*
- * Glass made solid again (prompts/frosted-glass.md, decision 5): for anyone
+ * Glass made solid again (prompts/frosted-glass.md at v0.0.105, decision 5): for anyone
  * who asks the system for less transparency or more contrast, and for a
  * browser that cannot blur, where a see-through plate would show the moving
  * background sharp behind the text. The plate returns to its opaque token
@@ -99,7 +99,7 @@
 }
 
 /*
- * The plate (prompts/frosted-glass.md): its colour at the role's frost
+ * The plate (prompts/frosted-glass.md at v0.0.105): its colour at the role's frost
  * opacity and the blur that comes with it, so a see-through plate can never
  * ship without the blur that keeps the moving background soft behind its
  * text. The role sets only its colour, frost and blur; `glass-plate-frost`
@@ -127,7 +127,7 @@
 }
 
 /*
- * The page background's layers (prompts/warm-page-background.md), in paint
+ * The page background's layers (prompts/warm-page-background.md at v0.0.105), in paint
  * order: the warm gradient, three soft blobs, the pinstripe, the wash, the
  * vignette and the grain. All of them are in the prerendered HTML and none
  * of them moves (spec 0038, AC-5).

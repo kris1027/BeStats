@@ -87,7 +87,7 @@ end;
 $$;
 
 -- Owns `profiles.username_changed_at` and the weekly lock
--- (prompts/account-username.md). A username can change once per rolling 7
+-- (prompts/account-username.md at v0.0.105). A username can change once per rolling 7
 -- days; the first one, set at sign up or on `/account`, starts the clock.
 -- Saving the identical name is not a change and keeps the clock where it was,
 -- while a change of case is one. The client can never choose the timestamp,

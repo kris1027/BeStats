@@ -6,7 +6,7 @@ import { AUTH, ctx, errorOf, req, VERSION } from "../../test-kit";
 /**
  * covers: spec 0033, AC-10 (API half); spec 0035, `LibraryEntry`, Caching,
  * Critical test scenarios (Library); the 4d decisions in
- * prompts/mobile-api-v1.md (missing card, outage, 24 per page, notes)
+ * prompts/mobile-api-v1.md at v0.0.105 (missing card, outage, 24 per page, notes)
  *
  * The bearer check and the library loaders are the boundaries; the loaders
  * have their own tests, so these assert which loader each type and route

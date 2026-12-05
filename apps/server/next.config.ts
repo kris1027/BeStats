@@ -29,7 +29,7 @@ const nextConfig: NextConfig = {
    * so without this it would be served as `application/octet-stream` and the
    * app's Universal Links would never verify (spec 0033, child 0036). The
    * files themselves come from `pnpm app-links` once the Apple Team ID and
-   * the Android signing fingerprint exist (prompts/mobile-deep-links.md), and
+   * the Android signing fingerprint exist (prompts/mobile-deep-links.md at v0.0.105), and
    * both read their names from `APP_LINK_FILE_PATHS`.
    */
   async headers() {
@@ -44,7 +44,7 @@ const nextConfig: NextConfig = {
    * optimizer is still given no source of ours to fetch, so `/_next/image`
    * cannot be used to make the server fetch for anyone: no `remotePatterns`,
    * and an empty `localPatterns`, because an absent one allows every local
-   * path (prompts/close-image-optimizer.md).
+   * path (prompts/close-image-optimizer.md at v0.0.105).
    */
   images: {
     localPatterns: [],

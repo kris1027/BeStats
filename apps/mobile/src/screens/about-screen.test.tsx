@@ -60,7 +60,7 @@ test("links the Privacy Policy and Terms of Service on the API's origin", async 
 });
 
 /**
- * covers: prompts/mobile-about-legal-links.md, decision 4 (each link's hint
+ * covers: prompts/mobile-about-legal-links.md at v0.0.105, decision 4 (each link's hint
  * names its page, and says browser rather than one platform's)
  */
 test("hints name the page each legal link opens", async () => {
@@ -76,7 +76,7 @@ test("hints name the page each legal link opens", async () => {
 });
 
 /**
- * covers: prompts/mobile-look-account.md, decision 9 (the web footer's icon
+ * covers: prompts/mobile-look-account.md at v0.0.105, decision 9 (the web footer's icon
  * key, in core's words and order, and the credit with the handle linking to
  * the operator's GitHub profile)
  */
@@ -97,7 +97,7 @@ test("credits the operator, the handle opening their GitHub profile", async () =
   expect(Linking.openURL).toHaveBeenLastCalledWith(OPERATOR_GITHUB_URL);
 });
 
-/** covers: prompts/mobile-look-review-fixes.md, decision 1 (no silent link) */
+/** covers: prompts/mobile-look-review-fixes.md at v0.0.105, decision 1 (no silent link) */
 test("says so when the phone cannot open a link", async () => {
   jest.mocked(Linking.openURL).mockRejectedValueOnce(new Error("no handler"));
   await render(<AboutScreen />, { wrapper: titleWrapper(testQueryClient()) });

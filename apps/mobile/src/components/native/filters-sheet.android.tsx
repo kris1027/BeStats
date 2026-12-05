@@ -37,7 +37,7 @@ const CHIP_COLORS = {
 
 /**
  * The filters sheet on Android, Material 3's modal bottom sheet
- * (prompts/mobile-native-segmented-switch.md, part 2, decision 9): filter
+ * (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 9): filter
  * chips for genres, year and rating, a drill in row to the platforms list
  * of checkboxes with a search field, in the app's neutral tokens. Compose
  * mounts the sheet while it is in the tree, so it renders only while

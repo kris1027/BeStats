@@ -13,7 +13,7 @@ import {
  * core, the one source both apps share, so the app never holds a colour of
  * its own. React Native cannot draw oklch, so the page background's oklch
  * tokens arrive as their sRGB conversion, `TOKENS_SRGB`
- * (prompts/mobile-web-parity-foundation.md, decision 6);
+ * (prompts/mobile-web-parity-foundation.md at v0.0.105, decision 6);
  * `token-vars.test.ts` checks `global.css` names every one, and no more.
  */
 const COLOUR_VARS = Object.keys(TOKENS)

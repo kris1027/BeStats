@@ -1,6 +1,6 @@
 /**
  * Every mark a card can carry, in the order the key lists them on the app's
- * About (prompts/mobile-look-account.md, decision 9; the web footer's key went
+ * About (prompts/mobile-look-account.md at v0.0.105, decision 9; the web footer's key went
  * with spec 0038). The app draws its own icon per `mark`; the words live here
  * so they stay beside the rules that place each mark (AGENTS.md section 3). Each two state mark is listed as
  * a pair, action then done: Plan and Planned, Mark watched and Watched.

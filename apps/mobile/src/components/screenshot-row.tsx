@@ -8,10 +8,10 @@ import { sizedImageUri } from "@/lib/images";
 const THUMB_WIDTH = 240;
 
 /**
- * The web's screenshot gallery natively (prompts/mobile-title-tracking.md,
+ * The web's screenshot gallery natively (prompts/mobile-title-tracking.md at v0.0.105,
  * decision 8): a horizontal row of IGDB screenshots, each opening the full
  * screen pager at its own page (`/games/{id}/screenshots`,
- * prompts/mobile-native-controls-part-3.md, decision 19). Nothing renders when IGDB has none, so no empty heading
+ * prompts/mobile-native-controls-part-3.md at v0.0.105, decision 19). Nothing renders when IGDB has none, so no empty heading
  * shows (AGENTS.md section 3).
  */
 export function ScreenshotRow({

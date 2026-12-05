@@ -1,6 +1,6 @@
 import { CARD_FONT_SCALE_CAP, isAccessibilityTextSize } from "./font-scale";
 
-/** covers: prompts/mobile-large-text-titles.md, decisions 1 and 2 */
+/** covers: prompts/mobile-large-text-titles.md at v0.0.105, decisions 1 and 2 */
 
 test("standard text sizes, up to iOS's XXXL, keep the row layout", () => {
   expect(isAccessibilityTextSize(1)).toBe(false);

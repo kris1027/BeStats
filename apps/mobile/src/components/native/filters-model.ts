@@ -6,7 +6,7 @@ export type FilterOption<T> = { value: T; label: string; a11y?: string };
 /**
  * Everything the native filters sheet draws, worked out once in
  * `components/filters-sheet.tsx` so the iOS and Android views only lay it
- * out (prompts/mobile-native-segmented-switch.md, part 2, decision 9).
+ * out (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 9).
  */
 export type FiltersModel = {
   visible: boolean;

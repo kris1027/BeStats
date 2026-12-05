@@ -24,10 +24,10 @@ import {
 import { ACCOUNT_SCREEN_OPTIONS } from "@/theme/stack-options";
 
 /**
- * covers: prompts/mobile-account-deletion.md decisions 5, 6 and 8; spec 0033,
+ * covers: prompts/mobile-account-deletion.md at v0.0.105 decisions 5, 6 and 8; spec 0033,
  * AC-12 (delete behind typing DELETE, then signed out); spec 0035, Sign up on
  * mobile (availability, signUp, then the claim); AGENTS.md section 11 (a
- * failed delete keeps you signed in and says so); prompts/mobile-look-account.md,
+ * failed delete keeps you signed in and says so); prompts/mobile-look-account.md at v0.0.105,
  * decision 7 (the large title, the signed-out panel under it).
  */
 const mockApi = createApiMock();

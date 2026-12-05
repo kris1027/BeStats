@@ -24,7 +24,7 @@ const ACTION_ICON_SIZE = 11;
 
 /**
  * Icon and sheen per look, the web's tracking marks in place of text glyphs
- * (prompts/mobile-web-parity-foundation.md, decision 9). The green is only
+ * (prompts/mobile-web-parity-foundation.md at v0.0.105, decision 9). The green is only
  * ever the Planned bookmark (packages/core/AGENTS.md, Design
  * rules); the others stay neutral, never the personal cyan or the
  * community amber. Watched takes the brighter selected glass, as the web's
@@ -54,7 +54,7 @@ const LOOKS: Record<
 
 /**
  * A library card's round quick action button, the app's `CardRoundButton`
- * (prompts/mobile-card-quick-actions.md, decision 3). It is its own pressable
+ * (prompts/mobile-card-quick-actions.md at v0.0.105, decision 3). It is its own pressable
  * beside the card's link, never inside it, so a screen reader reads the link
  * and then the button with the web's label, and its tap area is never under
  * 44 points (AGENTS.md section 3).

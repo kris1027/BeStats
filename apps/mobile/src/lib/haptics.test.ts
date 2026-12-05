@@ -10,7 +10,7 @@ jest.mock("expo-haptics", () => ({
 const flushPromises = () => new Promise((resolve) => setImmediate(resolve));
 
 /**
- * covers: prompts/mobile-web-parity-foundation.md, decision 10 and AC-6 (a
+ * covers: prompts/mobile-web-parity-foundation.md at v0.0.105, decision 10 and AC-6 (a
  * medium tap on a confirmed write, since on a real iPhone the light one
  * could not be felt while the error buzz could, 2026-11-24; the error buzz
  * on a refused one; a failed haptic never breaks the write and is named in

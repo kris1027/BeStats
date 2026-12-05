@@ -419,7 +419,7 @@ function compareDesc(a: string, b: string): number {
  * response cap. The pages are read one at a time, also as that read does:
  * every library tab runs this on each request, so a long history must not
  * open a connection per thousand episodes at once. The catalog grids read it
- * too, for their tracked shows (prompts/catalog-card-status.md).
+ * too, for their tracked shows (prompts/catalog-card-status.md at v0.0.105).
  */
 export async function readWatchedRegular(
   supabase: TrackingClient,
@@ -568,7 +568,7 @@ export type WatchedMovieRow = {
  *
  * One ordered query on `user_movie_state` with an exact count, served by its
  * watched index: `watched_at` descending, then the movie id. A watched movie
- * cannot also be planned (prompts/movie-plan-watched-exclusive.md).
+ * cannot also be planned (prompts/movie-plan-watched-exclusive.md at v0.0.105).
  *
  * @param userId The verified session's user, never a client value.
  * @param page A page already parsed by `parsePageParam`.

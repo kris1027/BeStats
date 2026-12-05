@@ -6,11 +6,11 @@ import { ANY, type FiltersModel } from "./filters-model";
 import { NativeFiltersSheet } from "./filters-sheet";
 
 /**
- * covers: prompts/mobile-look-search.md, decision 3 and AC-4 (the web's
+ * covers: prompts/mobile-look-search.md at v0.0.105, decision 3 and AC-4 (the web's
  * platforms list: the filter box, hidden ticks kept, the cap, and the
  * `No platforms match` and `Platforms unavailable` copy), drawn by the
  * native sheet's platforms view
- * (prompts/mobile-native-segmented-switch.md, part 2, decision 9)
+ * (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 9)
  */
 const PLATFORMS = [
   { id: 6, name: "PC (Microsoft Windows)" },

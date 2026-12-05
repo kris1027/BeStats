@@ -10,7 +10,7 @@ import type { SegmentsProps } from "./segment-options";
 
 /**
  * The iOS segmented control, SwiftUI's own segmented `Picker`
- * (prompts/mobile-native-segmented-switch.md, part 1 decisions 1 to 6, part
+ * (prompts/mobile-native-segmented-switch.md at v0.0.105, part 1 decisions 1 to 6, part
  * 2 decision 6): text segments, the system's colours, motion, drag and
  * Liquid Glass. Dynamic Type stops at `accessibility1` so every label still
  * fits one line. The width is the parent's: a segmented picker collapses

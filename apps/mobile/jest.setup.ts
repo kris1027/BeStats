@@ -63,7 +63,7 @@ jest.mock("react-native-worklets", () => ({
 // have, and without them a `Link` with `Link.Menu` renders nothing. The
 // stand in draws the link's trigger and leaves the menu and preview out, so
 // a card's actions are tested through its screen reader actions
-// (prompts/mobile-look-card-actions.md).
+// (prompts/mobile-look-card-actions.md at v0.0.105).
 jest.mock("expo-router/build/link/preview/native", () => {
   const actual = jest.requireActual("expo-router/build/link/preview/native");
   const React = require("react");
@@ -77,7 +77,7 @@ jest.mock("expo-router/build/link/preview/native", () => {
 });
 // Liquid Glass is a native view. It reports itself unavailable, so plates
 // take the `GlassPlate` path unless a test says otherwise
-// (prompts/mobile-media-switch-glass.md).
+// (prompts/mobile-media-switch-glass.md at v0.0.105).
 jest.mock("expo-glass-effect", () => {
   const { View } = require("react-native");
   return {
@@ -93,7 +93,7 @@ jest.mock("expo-glass-effect", () => {
 // modifier or label, disabled and selected from its modifiers, and a
 // `BottomSheet`'s content only while it is presented, so a test drives each
 // as a user would (the system's own announcements are checked with
-// VoiceOver in the simulator; prompts/mobile-native-segmented-switch.md).
+// VoiceOver in the simulator; prompts/mobile-native-segmented-switch.md at v0.0.105).
 jest.mock("@expo/ui/swift-ui", () => {
   const React = require("react");
   const { Pressable, Text, View } = require("react-native");
@@ -386,7 +386,7 @@ jest.mock("@expo/ui/swift-ui", () => {
       );
     },
     // The system's empty and error view: its words as text and its actions
-    // beside them (prompts/mobile-native-state-panel.md, decision 7).
+    // beside them (prompts/mobile-native-state-panel.md at v0.0.105, decision 7).
     ContentUnavailableView: ({
       title,
       description,
@@ -489,7 +489,7 @@ jest.mock("@expo/ui/swift-ui/modifiers", () => ({
 // Material's dropdown menu (the Android card menu) is a native view. The
 // stand in draws its items only while it is expanded, each a pressable
 // `menuitem` with its disabled state, so a test opens and picks from it as a
-// user would (prompts/mobile-native-segmented-switch.md, part 2, decision 7).
+// user would (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 7).
 jest.mock("@expo/ui/jetpack-compose", () => {
   const React = require("react");
   const { Pressable, Text, View } = require("react-native");
@@ -551,7 +551,7 @@ jest.mock("@expo/ui/jetpack-compose/modifiers", () => ({
 // them inline: the search bar as a field named by its placeholder with a
 // Clear search button and the `setText` / `clearText` commands, the toolbar
 // buttons as pressables named by their label
-// (prompts/mobile-native-segmented-switch.md, part 2, decision 10).
+// (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 10).
 jest.mock("expo-router", () => {
   const React = require("react");
   const { Pressable, Text, TextInput, View } = require("react-native");

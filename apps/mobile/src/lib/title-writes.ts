@@ -66,7 +66,7 @@ export function applyMovieIntents(
  * own promise, never `mutate`'s per call `onSettled`, which TanStack skips
  * once the component that asked has unmounted: a library card leaves its
  * page as soon as the server moves it, and the toast's spinner then never
- * stopped (prompts/mobile-look-library.md, build deviations). A refused
+ * stopped (prompts/mobile-look-library.md at v0.0.105, build deviations). A refused
  * restore is already shown by `useTrackingWrite`'s own error toast
  * (AGENTS.md section 11), so the rejection is only swallowed here.
  */
@@ -76,11 +76,11 @@ function settleThen(restore: Promise<unknown>, done: () => void) {
 
 /**
  * Every movie write with its Undo, shared by the movie screen and the
- * catalog cards (prompts/mobile-look-card-actions.md, decision 11), so the
+ * catalog cards (prompts/mobile-look-card-actions.md at v0.0.105, decision 11), so the
  * same action says the same thing wherever it starts. A movie is planned or
  * watched, never both (AGENTS.md section 7): a write that removed a watch
  * mark offers Undo, which brings the mark back with its score
- * (prompts/movie-plan-watched-exclusive.md). Both write to the title's own
+ * (prompts/movie-plan-watched-exclusive.md at v0.0.105). Both write to the title's own
  * key, so a card and the movie screen never disagree.
  */
 export function useMovieWrite(id: number, onFailure?: () => void) {
@@ -177,7 +177,7 @@ export function useShowTrackingWrite(id: number, name: string) {
 /**
  * Every game write with its Undo, shared by the game screen and the catalog
  * cards (spec 0026), so a card action and the game page say the same thing
- * (prompts/mobile-look-card-actions.md, decision 11). A removal, and a status
+ * (prompts/mobile-look-card-actions.md at v0.0.105, decision 11). A removal, and a status
  * change that cleared a score, each offer Undo, which puts the earlier status
  * and score back (`lib/tracking/AGENTS.md`, games; AGENTS.md section 7).
  */

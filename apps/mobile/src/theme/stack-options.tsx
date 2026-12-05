@@ -36,8 +36,8 @@ export const STACK_SCREEN_OPTIONS = {
 } as const;
 
 /**
- * A clear header over a title's backdrop (prompts/mobile-look-title-pages.md,
- * decision 4; prompts/mobile-title-header-clear-bar.md). Kept beside
+ * A clear header over a title's backdrop (prompts/mobile-look-title-pages.md at v0.0.105,
+ * decision 4; prompts/mobile-title-header-clear-bar.md at v0.0.105). Kept beside
  * `STACK_SCREEN_OPTIONS` because it undoes that bar colour: a native header
  * still paints its `headerStyle` colour when transparent, which would cover
  * the artwork's top with an opaque band. The screen's own `headerBackground`
@@ -50,7 +50,7 @@ export const BACKDROP_HEADER_OPTIONS = {
 
 /**
  * A tab root's large title header (apps/mobile/AGENTS.md, Styling;
- * prompts/mobile-look-search.md, decisions 1 and 7; prompts/mobile-look-library.md,
+ * prompts/mobile-look-search.md at v0.0.105, decisions 1 and 7; prompts/mobile-look-library.md at v0.0.105,
  * decision 7): an iOS large title in Inter over the same seamless bar
  * colour, collapsing into the bar as the screen's list scrolls. Android has
  * no large title and shows the plain bar. The screen must be bare in
@@ -80,7 +80,7 @@ export function largeTitleScreenOptions(title: string) {
 
 /**
  * Home's and Library's header: none, since the pinned media
- * switch takes the top of the screen (prompts/mobile-media-switch-glass.md,
+ * switch takes the top of the screen (prompts/mobile-media-switch-glass.md at v0.0.105,
  * decision 5). The title still names the screen for the back label of a
  * pushed title.
  */
@@ -89,7 +89,7 @@ export function pinnedSwitchScreenOptions(title: string) {
 }
 
 /**
- * Search's header (prompts/mobile-native-segmented-switch.md, part 2,
+ * Search's header (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2,
  * decision 10): the platform's own bar, titled Search, holding the native
  * search bar (which on iOS 26 and later joins the Search tab) and the
  * Filters toolbar button. It is clear over the page background, as the
@@ -109,7 +109,7 @@ export const LIBRARY_SCREEN_OPTIONS = pinnedSwitchScreenOptions("Library");
 /** Home's screen options. */
 export const HOME_SCREEN_OPTIONS = pinnedSwitchScreenOptions("BeStats");
 
-/** Account's header (prompts/mobile-look-account.md, decision 7). */
+/** Account's header (prompts/mobile-look-account.md at v0.0.105, decision 7). */
 export const ACCOUNT_SCREEN_OPTIONS = largeTitleScreenOptions("Account");
 
 /**
@@ -150,10 +150,10 @@ function isTitlePage(route: { name: string; params?: object }): boolean {
  * A screen named in `bare` shows the still background its tab stack draws
  * behind every screen. A large title collapses only when its scroll view is
  * first in the screen's view chain, and the background layer sits before it
- * (prompts/mobile-look-search.md, decision 7). The background never moves,
+ * (prompts/mobile-look-search.md at v0.0.105, decision 7). The background never moves,
  * so the two look alike. A title page has its scroll view first too, so that
  * iOS finds it to hide the top edge effect, but it draws its own background,
- * in `TitleScroll` and `TitleRead` (prompts/mobile-backdrop-clear-top.md).
+ * in `TitleScroll` and `TitleRead` (prompts/mobile-backdrop-clear-top.md at v0.0.105).
  * The catalog lists share the title routes and keep the layer.
  */
 export function tabScreenLayout(bare: readonly string[]) {

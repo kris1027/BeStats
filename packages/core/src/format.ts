@@ -252,7 +252,7 @@ export type ReleaseDate = { shortDate: string; fullDate: string } | null;
 /**
  * A movie's Upcoming release date in both pill forms (spec 0020, AC-13). The
  * library Upcoming card and the catalog cards both format through it
- * (prompts/catalog-card-status.md), so the two pills never disagree.
+ * (prompts/catalog-card-status.md at v0.0.105), so the two pills never disagree.
  *
  * Governed by AGENTS.md section 9, air dates are UTC days.
  *

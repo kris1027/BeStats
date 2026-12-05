@@ -46,16 +46,16 @@ const IGDB_LOGO_SIZE = {
 };
 
 /**
- * About (spec 0033, AC-14; prompts/mobile-offline-about.md, decisions 7 to
+ * About (spec 0033, AC-14; prompts/mobile-offline-about.md at v0.0.105, decisions 7 to
  * 9): the app name and version, then TMDB's logo and the notice its API
  * terms require (worded for an application), then IGDB's logo and credit,
  * all from core. Each logo opens its site. Below them, the Privacy Policy and
  * Terms of Service open in the phone's browser
- * (prompts/mobile-about-legal-links.md). The icon key sits under the version
+ * (prompts/mobile-about-legal-links.md at v0.0.105). The icon key sits under the version
  * and the credit line at the end, as in the web's footer
- * (prompts/mobile-look-account.md, decision 9), all in the platform's own
+ * (prompts/mobile-look-account.md at v0.0.105, decision 9), all in the platform's own
  * grouped list (`components/native/about-form.tsx`;
- * prompts/mobile-native-segmented-switch.md, part 2, decision 11).
+ * prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 11).
  * Public, like the catalog it credits, so it needs no session.
  */
 export function AboutScreen() {

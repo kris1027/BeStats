@@ -1,5 +1,5 @@
 /**
- * covers: prompts/mobile-look-account.md, decisions 1 and 2 (the current
+ * covers: prompts/mobile-look-account.md at v0.0.105, decisions 1 and 2 (the current
  * password is checked on a throwaway client that is signed out locally, the
  * app's own session is never replaced, each refusal marks the web's field);
  * spec 0005, AC-16 (a wrong current password changes nothing); AGENTS.md

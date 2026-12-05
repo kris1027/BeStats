@@ -56,7 +56,7 @@ describe("mediaTypeForLocation", () => {
 });
 
 describe("libraryHref", () => {
-  // covers: prompts/library-page-urls.md, AC-2
+  // covers: prompts/library-page-urls.md at v0.0.105, AC-2
   it("opens each page at its own route on the tab, always writing the type", () => {
     expect(libraryHref("watchlist", "tv")).toBe("/up-next?type=tv");
     expect(libraryHref("watchlist", "movie")).toBe("/watchlist?type=movie");
@@ -66,7 +66,7 @@ describe("libraryHref", () => {
     expect(libraryHref("watched", "game")).toBe("/finished?type=game");
   });
 
-  // covers: prompts/game-coming-soon.md, R5
+  // covers: prompts/game-coming-soon.md at v0.0.105, R5
   it("sends a shows or movies link to Coming soon to that tab's first page", () => {
     expect(libraryHref("coming-soon", "game", { page: 2 })).toBe(
       "/coming-soon?type=game&page=2",
@@ -86,7 +86,7 @@ describe("libraryHref", () => {
 });
 
 describe("parseLibraryPageType", () => {
-  // covers: prompts/library-page-urls.md, decision 3
+  // covers: prompts/library-page-urls.md at v0.0.105, decision 3
   it("reads an absent type as the route's default tab", () => {
     expect(parseLibraryPageType("/up-next", undefined)).toBe("tv");
     expect(parseLibraryPageType("/watchlist", undefined)).toBe("movie");
@@ -102,7 +102,7 @@ describe("parseLibraryPageType", () => {
 });
 
 describe("shownLibraryType", () => {
-  // covers: prompts/library-page-urls.md, decision 3
+  // covers: prompts/library-page-urls.md at v0.0.105, decision 3
   it("falls back to the route's default tab, never null", () => {
     expect(shownLibraryType("/playing", undefined)).toBe("game");
     expect(shownLibraryType("/watched", "bogus")).toBe("tv");
@@ -122,7 +122,7 @@ describe("libraryTabSwitchHref", () => {
     ).toBe("/watched?type=movie");
   });
 
-  // covers: prompts/library-page-urls.md, AC-3
+  // covers: prompts/library-page-urls.md at v0.0.105, AC-3
   it("switches a library route to the matching page of the tab", () => {
     const from = (type: string) => new URLSearchParams({ type });
     expect(libraryTabSwitchHref("/playing", "tv", from("game"))).toBe(
@@ -213,7 +213,7 @@ describe("libraryTypeForLocation", () => {
     expect(libraryTypeForLocation("/gamesx", null)).toBeNull();
   });
 
-  // covers: prompts/library-page-urls.md, decision 3
+  // covers: prompts/library-page-urls.md at v0.0.105, decision 3
   it("is the route's default tab on a library route with no type", () => {
     expect(libraryTypeForLocation("/playing", null)).toBe("game");
     expect(libraryTypeForLocation("/coming-soon", null)).toBe("movie");

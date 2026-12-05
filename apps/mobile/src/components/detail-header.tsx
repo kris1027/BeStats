@@ -34,7 +34,7 @@ type Props = {
   /**
    * The age rating for the connection's country, from the extras read; null
    * or absent while it loads, after it failed and when the country has none
-   * (prompts/mobile-look-title-extras.md, decision 8).
+   * (prompts/mobile-look-title-extras.md at v0.0.105, decision 8).
    */
   ageRating?: { rating: string; regionName: string } | null;
 };
@@ -77,7 +77,7 @@ export function DetailHeader({
   ];
   // At the accessibility text sizes the text goes under the poster: beside
   // it, a column narrower than a word breaks the title mid word
-  // (prompts/mobile-large-text-titles.md, decision 1, applied to the hero).
+  // (prompts/mobile-large-text-titles.md at v0.0.105, decision 1, applied to the hero).
   const stacked = isAccessibilityTextSize(useWindowDimensions().fontScale);
 
   return (

@@ -13,21 +13,21 @@ export type LibraryList = "watchlist" | "upcoming" | "watched";
  * Each is a catalog read, cached but cold for a new heavy user, so the most
  * recently active are checked and every tab says so when there are more. In
  * core so the web loaders and both apps' "Checked your 500 most recent"
- * note read one number (prompts/mobile-library-tabs.md, decision 8).
+ * note read one number (prompts/mobile-library-tabs.md at v0.0.105, decision 8).
  */
 export const LIBRARY_CLASSIFY_LIMIT = 500;
 
 /**
  * Every library page, the three shared ones and `coming-soon`, which only
  * the games tab has: its Want to play games not out yet
- * (prompts/game-coming-soon.md). Kept apart from `LibraryList` so the show
+ * (prompts/game-coming-soon.md at v0.0.105). Kept apart from `LibraryList` so the show
  * and movie records keyed by it never need a page they don't have.
  */
 export type LibraryPageKey = LibraryList | "coming-soon";
 
 /**
  * What each library page is called on each navbar tab
- * (prompts/library-page-names.md). The routes are shared, but a page is named
+ * (prompts/library-page-names.md at v0.0.105). The routes are shared, but a page is named
  * for what it holds on that tab: a games tab lists the stored statuses, so it
  * reads Want to play, Playing and Finished, never Watchlist.
  */
@@ -40,7 +40,7 @@ const LIBRARY_PAGE_NAMES = {
   Record<"coming-soon", { game: string }>;
 
 /**
- * Where each library page lives on each tab (prompts/library-page-urls.md):
+ * Where each library page lives on each tab (prompts/library-page-urls.md at v0.0.105):
  * a page's URL says its name, so Want to play is `/want-to-play`. Two tabs
  * that name a page alike share its route, and `?type` picks the tab:
  * `/watched` (shows, movies) and `/coming-soon` (movies' `upcoming`, games'
@@ -72,7 +72,7 @@ export const LIBRARY_PATHS: readonly LibraryPath[] = [
 
 /**
  * Each tab's pages, in navbar order. Games follow a game's life: Coming soon
- * before Want to play (prompts/game-coming-soon.md).
+ * before Want to play (prompts/game-coming-soon.md at v0.0.105).
  */
 const TAB_PAGES = {
   tv: ["watchlist", "upcoming", "watched"],
@@ -103,7 +103,7 @@ export type LibraryTab =
  * A page's route on one tab. A tab without the page (only games have Coming
  * soon) gets its Watchlist slot instead, so a tab switch from games' Coming
  * soon lands on Up next or Watchlist, never on a page that doesn't exist
- * (prompts/game-coming-soon.md, prompts/library-page-urls.md).
+ * (prompts/game-coming-soon.md at v0.0.105, prompts/library-page-urls.md at v0.0.105).
  */
 export function libraryPath(
   page: LibraryPageKey,
@@ -132,7 +132,7 @@ export function libraryPageAt(
 /**
  * A library route read from a URL parameter, or null when it names none, so
  * a caller never casts an unchecked string to `LibraryPath`
- * (prompts/mobile-library-review-fixes.md, item 5).
+ * (prompts/mobile-library-review-fixes.md at v0.0.105, item 5).
  */
 export function parseLibraryPathParam(
   value: string | string[] | null | undefined,
@@ -146,7 +146,7 @@ export function parseLibraryPathParam(
 /**
  * The page and tab a route shows, or null when the tab lacks a page there,
  * which the route answers with the "doesn't exist" panel
- * (prompts/library-page-urls.md).
+ * (prompts/library-page-urls.md at v0.0.105).
  */
 export function libraryTab(
   path: LibraryPath,
@@ -178,7 +178,7 @@ export function defaultLibraryType(page: LibraryPageKey): LibraryType {
  * The tab a route falls back to when its `type` is absent, invalid or names a
  * tab without it: the first tab, in navbar order, with a page there. So a
  * bare `/watchlist` opens movies and a bare `/playing` games
- * (prompts/library-page-urls.md).
+ * (prompts/library-page-urls.md at v0.0.105).
  */
 export function defaultLibraryTypeAt(path: LibraryPath): LibraryType {
   return (
@@ -191,7 +191,7 @@ export function defaultLibraryTypeAt(path: LibraryPath): LibraryType {
  * tab without a page at the route (`/playing?type=tv`), the route's default
  * tab and its page. One fallback for the heading, the title, the "doesn't
  * exist" panel's link and a tab switch from that panel, so they all name
- * the same page (prompts/library-page-urls.md).
+ * the same page (prompts/library-page-urls.md at v0.0.105).
  */
 export function shownLibraryPage(
   path: LibraryPath,
@@ -237,7 +237,7 @@ export type LegacyLibraryRedirect = {
 };
 
 /**
- * Every old library URL whose page moved (prompts/library-page-urls.md).
+ * Every old library URL whose page moved (prompts/library-page-urls.md at v0.0.105).
  * Until then each page key was its own shared route, `/${page}`, on every
  * tab, so Want to play was `/watchlist?type=game`. Derived from the table
  * rather than listed, so the paths stay written once: a pair is here exactly

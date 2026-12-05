@@ -22,7 +22,7 @@ import {
 } from "@/test-utils/title-harness";
 
 /**
- * covers: prompts/mobile-look-account.md, decision 3 (Change password is a
+ * covers: prompts/mobile-look-account.md at v0.0.105, decision 3 (Change password is a
  * row on Account only for an account with an email password, pushing its own
  * screen; success goes back with the toast, a refusal stays under its
  * field), spec 0005, AC-16, and AGENTS.md section 11 (no false success).

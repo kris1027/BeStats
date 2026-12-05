@@ -60,7 +60,7 @@ describe("artUrl (spec 0028, AC-6)", () => {
     ).toBe(at("sca"));
   });
 
-  // prompts/detail-backdrop-hero-size.md, decision 14: IGDB's larger sizes
+  // prompts/detail-backdrop-hero-size.md at v0.0.105, decision 14: IGDB's larger sizes
   // only upscale, so the real pixels decide which image is sharp.
   it("picks the image that keeps the most width in a 16:9 box", () => {
     expect(

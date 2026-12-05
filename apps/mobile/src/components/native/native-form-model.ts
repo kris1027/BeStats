@@ -1,6 +1,6 @@
 /**
  * What a field asks for, which sets its keyboard, AutoFill hint and whether
- * it hides its text (prompts/mobile-native-controls-part-3.md, security).
+ * it hides its text (prompts/mobile-native-controls-part-3.md at v0.0.105, security).
  */
 export type NativeFieldKind =
   | "email"
@@ -41,7 +41,7 @@ export type NativeFormSubmit = {
 };
 
 /**
- * What a native form draws (prompts/mobile-native-controls-part-3.md,
+ * What a native form draws (prompts/mobile-native-controls-part-3.md at v0.0.105,
  * decisions 4 to 12): built by each auth or account screen, which keeps
  * every rule (the schema, the Supabase call, Back while saving). It carries
  * state and actions only.

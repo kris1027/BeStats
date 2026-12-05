@@ -5,7 +5,7 @@ import sharp from "sharp";
 /**
  * `pnpm --filter @bestats/mobile grain`: renders the film grain tile the page
  * background lays over everything at `--page-grain-alpha`
- * (prompts/mobile-web-parity-foundation.md, decision 7). The web draws it
+ * (prompts/mobile-web-parity-foundation.md at v0.0.105, decision 7). The web draws it
  * with an SVG `feTurbulence` filter, which React Native cannot run, so the
  * app ships this PNG instead. The noise is seeded, so a rerun writes the same
  * bytes; the tile is committed and never edited by hand.

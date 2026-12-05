@@ -19,7 +19,7 @@ import { runTrackingCommand, type TrackingDeps, type WriteStep } from "./run";
  * old watch mark and score, null when nothing was watched; only a removed
  * watch mark is worth an Undo, since planning a watched movie or removing its
  * mark drops mark and score with Undo (AGENTS.md section 7;
- * prompts/movie-plan-watched-exclusive.md).
+ * prompts/movie-plan-watched-exclusive.md at v0.0.105).
  *
  * The parameter is wider than the generated row on purpose: the generator
  * marks a `returns table` column not null, but both columns are null when
@@ -40,7 +40,7 @@ export function readCleared(
  * restore, which must keep working for a movie TMDB later drops, or during an
  * outage (spec 0007, AC-14). `exists` for a write that can insert a row.
  * `released` for a watched mark or score, new or restored, which also waits
- * for the release date (prompts/movie-release-gate.md, AGENTS.md section 7).
+ * for the release date (prompts/movie-release-gate.md at v0.0.105, AGENTS.md section 7).
  */
 export type TmdbCheck = "none" | "exists" | "released";
 

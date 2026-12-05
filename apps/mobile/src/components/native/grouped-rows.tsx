@@ -20,7 +20,7 @@ import type { GroupedRow } from "./grouped-rows-props";
 /**
  * A section of rows that open a screen or a page inside a SwiftUI `Form`,
  * with the system's chevron, or an outward arrow for a page in the browser
- * (prompts/mobile-native-segmented-switch.md, part 2, decision 11). Account
+ * (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 11). Account
  * and About share it, as they shared `ChevronRow`.
  *
  * Governed by apps/mobile/AGENTS.md, Styling.

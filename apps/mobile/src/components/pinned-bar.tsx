@@ -14,7 +14,7 @@ const FADE_TAIL = 16;
 
 /**
  * The room a screen's scroll view keeps under a bar pinned over its top
- * (prompts/mobile-media-switch-glass.md, decisions 5 and 10). `barTop` is
+ * (prompts/mobile-media-switch-glass.md at v0.0.105, decisions 5 and 10). `barTop` is
  * where the bar sits, the status bar's height on every screen.
  * The bar's measured height pads the top of the content, so every state the
  * list draws starts below the bar, and offsets the pull to refresh spinner
@@ -45,7 +45,7 @@ export function usePinnedBar(barTop: number) {
 /**
  * The bar pinned over the top of a tab root's content, with a fade in the
  * header colour behind it and the status bar, so content scrolling under
- * them never clashes with either (prompts/mobile-media-switch-glass.md,
+ * them never clashes with either (prompts/mobile-media-switch-glass.md at v0.0.105,
  * decision 6). It takes touches only on the bar itself.
  */
 export function PinnedBar({

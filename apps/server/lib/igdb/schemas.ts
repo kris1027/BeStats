@@ -53,7 +53,7 @@ const coverSchema = z
  * Artworks or screenshots, each `{ image_id, width, height }`. An entry of
  * another shape is dropped, an odd size reads as unknown rather than dropping
  * the image, and an absent or odd list reads as none (spec 0028, AC-6;
- * prompts/detail-backdrop-hero-size.md, decision 14).
+ * prompts/detail-backdrop-hero-size.md at v0.0.105, decision 14).
  */
 const imageListSchema = z
   .array(

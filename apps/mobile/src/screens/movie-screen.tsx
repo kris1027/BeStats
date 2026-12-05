@@ -49,12 +49,12 @@ import { fetchTitleState, trackingKeys } from "@/lib/tracking";
 import { TitleRead } from "./title-states";
 
 /**
- * A movie's page (prompts/mobile-title-tracking.md, decision 5): the catalog
+ * A movie's page (prompts/mobile-title-tracking.md at v0.0.105, decision 5): the catalog
  * detail from `/api/v1/movies/{id}` in the look of the shipped movie page,
  * the three tracking pills, the crew lines, the cast row and Facts, under
- * the stretchy backdrop header (prompts/mobile-look-title-pages.md). The trailer, age pill,
+ * the stretchy backdrop header (prompts/mobile-look-title-pages.md at v0.0.105). The trailer, age pill,
  * Where to watch and More like this come from the extras read
- * (prompts/mobile-look-title-extras.md). TMDB's score is
+ * (prompts/mobile-look-title-extras.md at v0.0.105). TMDB's score is
  * labelled TMDB, apart from the user's own score (AGENTS.md section 9).
  */
 export function MovieScreen() {
@@ -74,7 +74,7 @@ export function MovieScreen() {
     enabled: parsedId.success && session !== null,
   });
   // Its own query, so slow or failed extras never hold up the movie
-  // (prompts/mobile-look-title-extras.md, decision 5).
+  // (prompts/mobile-look-title-extras.md at v0.0.105, decision 5).
   const extras = useQuery({
     queryKey: catalogKeys.extras("movie", id),
     queryFn: () => fetchTitleExtras("movie", id),
@@ -148,10 +148,10 @@ export function MovieScreen() {
  * needs a watch mark, so the score pill shows only on a watched movie and
  * Mark watched opens its sheet at once. A write that removed a watch mark
  * offers Undo, which brings the mark back with its score
- * (prompts/movie-plan-watched-exclusive.md).
+ * (prompts/movie-plan-watched-exclusive.md at v0.0.105).
  *
  * Before release only Plan works unless a mark or score is stored, which can
- * then be removed but not added (prompts/movie-release-gate.md); the server's
+ * then be removed but not added (prompts/movie-release-gate.md at v0.0.105); the server's
  * gate stays the authority (spec 0033, AC-6). Every toggle reads its target
  * from the cached state, which already holds any pending tap, so a double tap
  * sends true then false.

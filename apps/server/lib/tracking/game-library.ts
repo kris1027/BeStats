@@ -24,7 +24,7 @@ import { logTrackingEvent, TRACKING_EVENT } from "./log";
 
 /**
  * The reads behind the games pages, `/want-to-play`, `/playing` and
- * `/finished` (spec 0027, AC-6, AC-7; prompts/library-page-urls.md).
+ * `/finished` (spec 0027, AC-6, AC-7; prompts/library-page-urls.md at v0.0.105).
  *
  * A game's status is stored, set by hand (`AGENTS.md`, Games), so unlike the
  * show and movie tabs nothing is classified: each tab is one ordered,
@@ -138,7 +138,7 @@ function toGameRow(row: GameRowRaw): GameLibraryRow {
 
 /**
  * The two pages Want to play games split across: released ones on Want to
- * play (`/want-to-play`), the rest on Coming soon (prompts/game-coming-soon.md).
+ * play (`/want-to-play`), the rest on Coming soon (prompts/game-coming-soon.md at v0.0.105).
  */
 export type WantToPlayPage = Extract<
   LibraryPageKey,
@@ -163,7 +163,7 @@ export type WantToPlayTab =
   | { kind: "igdb_failed" };
 
 /**
- * One page of Want to play or Coming soon (prompts/game-coming-soon.md).
+ * One page of Want to play or Coming soon (prompts/game-coming-soon.md at v0.0.105).
  *
  * Which of the two a Want to play game is on is worked out per request, as
  * the movie Watchlist and Coming soon are, never stored: the status is set

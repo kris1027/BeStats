@@ -92,7 +92,7 @@ function configForVariant(variant?: "personal"): ExpoConfig {
 }
 
 /**
- * covers: prompts/mobile-deep-links.md, AC-1
+ * covers: prompts/mobile-deep-links.md at v0.0.105, AC-1
  *
  * A free Apple team cannot sign the associated domains entitlement, so the
  * personal build must drop it while the store build keeps it.
@@ -105,7 +105,7 @@ describe("app.config.ts variants", () => {
   });
 
   it("carries the build's commit SHA in both variants", () => {
-    // prompts/mobile-cache-buster-build-id.md: the query cache buster reads it
+    // prompts/mobile-cache-buster-build-id.md at v0.0.105: the query cache buster reads it
     delete process.env.EAS_BUILD_GIT_COMMIT_HASH;
     expect(configForVariant().extra?.buildId).toMatch(/^[0-9a-f]{7}$/);
     expect(configForVariant("personal").extra?.buildId).toBe(
@@ -115,7 +115,7 @@ describe("app.config.ts variants", () => {
   });
 
   it("matches what EAS computes for the same commit", () => {
-    // prompts/mobile-build-id-seven-chars.md: `git rev-parse --short` can
+    // prompts/mobile-build-id-seven-chars.md at v0.0.105: `git rev-parse --short` can
     // print more than 7 characters, and the fingerprint includes buildId
     delete process.env.EAS_BUILD_GIT_COMMIT_HASH;
     const head = execFileSync("git", ["rev-parse", "HEAD"], {
@@ -125,7 +125,7 @@ describe("app.config.ts variants", () => {
   });
 
   it("takes the commit EAS built, so a cloud build needs no git", () => {
-    // prompts/mobile-cache-buster-guards.md, AC-3
+    // prompts/mobile-cache-buster-guards.md at v0.0.105, AC-3
     process.env.EAS_BUILD_GIT_COMMIT_HASH =
       "88f28ab5ea39108ade978de2d0d1adeedf0ece76";
     expect(configForVariant().extra?.buildId).toBe("88f28ab");
@@ -140,7 +140,7 @@ describe("app.config.ts variants", () => {
 });
 
 /**
- * covers: prompts/mobile-release-prep.md, AC-1 and AC-2
+ * covers: prompts/mobile-release-prep.md at v0.0.105, AC-1 and AC-2
  *
  * An update reaches a build only through its channel, and only the store build
  * may call Expo, since the personal build has no channel and no EAS project.

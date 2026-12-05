@@ -44,13 +44,13 @@ import { fetchTitleState, trackingKeys } from "@/lib/tracking";
 import { TitleRead } from "./title-states";
 
 /**
- * A game's page (prompts/mobile-title-tracking.md, decision 8): the public
+ * A game's page (prompts/mobile-title-tracking.md at v0.0.105, decision 8): the public
  * detail from `/api/v1/games/{id}`, the three status pills with the score,
  * IGDB's summary and story, screenshots and Facts. Every part IGDB has no
  * value for is left out rather than invented (spec 0031, AC-11), and IGDB's
  * community rating stays labelled IGDB, apart from the user's score
  * (AGENTS.md section 9). The trailer opens YouTube and More like this reads
- * `/api/v1/games/{id}/similar` (prompts/mobile-look-title-extras.md).
+ * `/api/v1/games/{id}/similar` (prompts/mobile-look-title-extras.md at v0.0.105).
  */
 export function GameScreen() {
   const params = useLocalSearchParams<{ id: string }>();
@@ -68,7 +68,7 @@ export function GameScreen() {
     enabled: parsed.success && session !== null,
   });
   // Its own query, so slow or failed cards never hold up the game
-  // (prompts/mobile-look-title-extras.md, decisions 3 and 5).
+  // (prompts/mobile-look-title-extras.md at v0.0.105, decisions 3 and 5).
   const similar = useQuery({
     queryKey: catalogKeys.similarGames(id),
     queryFn: () => fetchSimilarGames(id),

@@ -1,5 +1,5 @@
 /**
- * covers: prompts/mobile-native-controls-part-3.md, decisions 4 to 10 (the
+ * covers: prompts/mobile-native-controls-part-3.md at v0.0.105, decisions 4 to 10 (the
  * form's refusal first, each field's error and hint with it, Show password
  * swapping the hidden field and keeping the text, Return submitting, and a
  * destructive button asking once more).

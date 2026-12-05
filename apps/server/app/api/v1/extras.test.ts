@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ctx, errorOf, req, VERSION } from "./test-kit";
 
 /**
- * covers: prompts/mobile-look-title-extras.md, AC-1 to AC-4 (the answers the
+ * covers: prompts/mobile-look-title-extras.md at v0.0.105, AC-1 to AC-4 (the answers the
  * app's sections are drawn from) and AC-6 (status and cache headers), plus
  * decision 1 (the connection's country picks the age rating and providers).
  *

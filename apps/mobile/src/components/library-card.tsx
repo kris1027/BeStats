@@ -64,7 +64,7 @@ type EntryOf<T extends V1LibraryEntry["type"]> = Extract<
 
 /**
  * The library card's link with the catalog card's menu for its type
- * (prompts/mobile-look-library.md, decisions 1 and 3), built from the state
+ * (prompts/mobile-look-library.md at v0.0.105, decisions 1 and 3), built from the state
  * the library page already returned (`entry.user`), so the menu costs no
  * read. Its writes are the title screen's, whose invalidation of every
  * library page lets the server move the card (AGENTS.md section 9).
@@ -126,19 +126,19 @@ function GameMenuLink({
 }
 
 /**
- * One title on a library page (prompts/mobile-library-tabs.md, decision 4):
+ * One title on a library page (prompts/mobile-library-tabs.md at v0.0.105, decision 4):
  * the poster, or a tile with the name at the same footprint, the badge and
  * pill its page carries, and the name. It opens the title screen, where
  * every tracking control lives (5b). A title the catalog no longer has
  * cannot open; one whose catalog read failed still opens, so the user can
  * retry there and their history is never hidden (AGENTS.md section 12).
  *
- * `quick` adds the page's quick action (prompts/mobile-card-quick-actions.md):
+ * `quick` adds the page's quick action (prompts/mobile-card-quick-actions.md at v0.0.105):
  * a button over the poster's bottom right corner, laid beside the link
  * rather than inside it.
  *
  * A long press peeks at the title on iOS and offers the type's menu
- * (prompts/mobile-look-library.md, decisions 1 and 5): a card the catalog
+ * (prompts/mobile-look-library.md at v0.0.105, decisions 1 and 5): a card the catalog
  * answered gets both, a failed one only the preview, since its release date
  * is unknown and the gate could not be shown honestly, and a missing one
  * neither, since it cannot open.
@@ -191,7 +191,7 @@ export function LibraryCard({
       {isTitle ? (
         // Its own width, as on `PosterCard`: inside `Link asChild` the
         // Pressable's function style may not reach layout, and a long title
-        // would widen the card past its column (prompts/mobile-look-search.md).
+        // would widen the card past its column (prompts/mobile-look-search.md at v0.0.105).
         <View className="gap-0.5" style={{ width }}>
           <Text
             numberOfLines={2}
@@ -270,7 +270,7 @@ export function LibraryCard({
 /**
  * An Up next card's episode name, read from the public season the card's
  * Mark watched action reads too (`catalogKeys.season`), so the two share one
- * cached request (prompts/mobile-look-verify-extras.md, decision 3). Null
+ * cached request (prompts/mobile-look-verify-extras.md at v0.0.105, decision 3). Null
  * while it loads, when TMDB has no name and after a failed read: the pill
  * and the action already speak for those, as on the web's `NextEpisodeName`.
  */

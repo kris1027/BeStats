@@ -55,7 +55,7 @@ export function classifyTrackingError(error: { code?: string | null }): {
  * `classifyTrackingError` plus the one SQLSTATE only a movie write raises:
  * `BS001`, which `rate_movie` raises for a score on a movie that is not
  * watched, since a movie score needs a watch mark (`AGENTS.md` section 7,
- * prompts/movie-plan-watched-exclusive.md). Kept beside the shared mapping so
+ * prompts/movie-plan-watched-exclusive.md at v0.0.105). Kept beside the shared mapping so
  * every code the app reads is listed in one file, and separate from it so the
  * episode and show writes can never return a movie refusal.
  *
