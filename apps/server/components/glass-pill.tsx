@@ -3,7 +3,7 @@ import type * as React from "react";
 
 /**
  * The pill shell: plate, then glass, then rim, fully rounded, bold 13px text
- * (spec 0004, AC-10; `components/AGENTS.md`, The plate rule).
+ * (spec 0004, AC-10; `app/AGENTS.md`, The three pages).
  *
  * The opaque plate is applied here rather than left to the caller, so a
  * caller class can extend the pill but never drop the plate that keeps its

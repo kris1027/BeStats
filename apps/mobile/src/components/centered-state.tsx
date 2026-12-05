@@ -89,8 +89,8 @@ export const GO_HOME_LABEL = "Go to Home";
  * on iOS 17 and later, a Material card on Android, and the app's glass panel
  * on iOS 16, which has no such view. This component keeps the rules. An
  * error is announced as an alert, so a failed read is never silent
- * (AGENTS.md section 11), and it is never a dead end (components/AGENTS.md,
- * a dead end is a bug): with no action of its own it offers Go back, or Go
+ * (AGENTS.md section 11), and it is never a dead end (a dead end
+ * is a bug): with no action of its own it offers Go back, or Go
  * to Home when it was opened with nothing under it, such as from a deep link.
  */
 export function StatePanel({

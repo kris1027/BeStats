@@ -9,8 +9,8 @@ import { SITE_NAME } from "@/lib/seo/metadata";
  * AC-4): the app icon and the wordmark, linking home. Nothing else, since the
  * site has no other page to reach and no account to show.
  *
- * Flat on the page background like the old navbar (components/AGENTS.md,
- * backdrop blur), and a Server Component that reads no request state, so every
+ * Flat on the page background like the old navbar (app/AGENTS.md,
+ * The three pages), and a Server Component that reads no request state, so every
  * page that wears it stays prerendered (AC-5, AC-6). The wordmark beside the
  * icon names the link.
  * The link is 44px tall, the mobile touch height.

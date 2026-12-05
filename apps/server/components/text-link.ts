@@ -1,6 +1,6 @@
 /**
  * The quiet link look of the footer and the 404: the `link` button variant's
- * colours, underlined on hover (`components/AGENTS.md`, Conventions). One
+ * colours, underlined on hover (`app/AGENTS.md`, The three pages). One
  * string, so the two cannot drift apart. Legal text uses `LEGAL_LINK_CLASS`
  * instead, which is always underlined so a link reads as one inside prose.
  */

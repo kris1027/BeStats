@@ -28,7 +28,7 @@ const PULSE_MS = 1000;
 /**
  * A placeholder in the shape of what is loading: an opaque plate with the
  * rim and no gradient, the web's `plate-rim plate-solid`, so it reads as an
- * absence (components/AGENTS.md). It pulses unless the system asks for
+ * absence (root AGENTS.md section 3). It pulses unless the system asks for
  * reduced motion, and is hidden from screen readers: the screen around it
  * announces the wait once (prompts/mobile-web-parity-foundation.md,
  * requirement 11).

@@ -94,7 +94,7 @@ export function relativeLuminance([r, g, b]: Rgb): number {
  * WCAG 2 contrast ratio between two colours, whichever is lighter. The
  * token suite holds every text colour to `TEXT_CONTRAST` with it, so a token
  * change that costs legibility fails in core before either app draws it
- * (AGENTS.md section 3; components/AGENTS.md, the plate rule).
+ * (AGENTS.md section 3; packages/core/AGENTS.md, Design rules).
  */
 export function contrastRatio(a: Rgb, b: Rgb): number {
   const [hi, lo] = [relativeLuminance(a), relativeLuminance(b)].sort(

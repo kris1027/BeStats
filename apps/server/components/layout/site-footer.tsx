@@ -28,7 +28,7 @@ import { TEXT_LINK_CLASS } from "@/components/text-link";
  * only on `/privacy` and `/terms`, off the pages scrapers crawl most.
  *
  * Flat, with no glass, blur, background or border: it sits straight on the
- * page background (`components/AGENTS.md`, backdrop blur). The logos are
+ * page background (`app/AGENTS.md`, The three pages). The logos are
  * plain `<img>` tags, since the site has no image optimizer to route them
  * through.
  */
@@ -101,8 +101,8 @@ export function SiteFooter() {
            * `inline-block` makes the link's box the full 16px line, so the
            * insets measure from a known edge.
            *
-           * 36px, not the 44px mobile target (`components/AGENTS.md`, touch
-           * targets): a deliberate exception that keeps the credit line where
+           * 36px, not the 44px mobile target (`app/AGENTS.md`, The three
+           * pages): a deliberate exception that keeps the credit line where
            * it sits. Mobile: 4px up fills the `gap-1` to the bottom edge of
            * the 44px Privacy and Terms links without overlapping them, and
            * 16px down fills the footer's `py-4` to its bottom edge without
@@ -135,7 +135,7 @@ export function SiteFooter() {
 
 /**
  * A footer link in the `link` button variant's colours, at the 44px mobile and
- * 36px desktop touch heights (`components/AGENTS.md`, touch targets). A plain
+ * 36px desktop touch heights (`app/AGENTS.md`, The three pages). A plain
  * `next/link`, not `ButtonLink`, because the button base adds padding and
  * weight a line of small print should not carry.
  */

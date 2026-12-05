@@ -44,7 +44,7 @@ type Props = {
  * 5 and 6): the poster hangs over the backdrop's lower edge while the title,
  * meta line, genre and status pills and the community rating with its vote
  * count sit below the artwork, on the page, so no text is drawn over
- * artwork (components/AGENTS.md, the plate rule). Kept short so the tracking
+ * artwork (packages/core/AGENTS.md, Design rules). Kept short so the tracking
  * actions under it stay within thumb reach. The community rating is the
  * amber `GlassPill` named by its catalog, never read as a personal score
  * (AGENTS.md section 9).

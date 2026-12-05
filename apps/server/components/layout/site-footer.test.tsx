@@ -97,7 +97,7 @@ describe("SiteFooter", () => {
 
     // 4px into the column's gap-1, the 16px line, 16px into the footer's
     // py-4: 36px, drawn by the pseudo element, not the line box. The old
-    // spacing has no room for 44px; components/AGENTS.md records the
+    // spacing has no room for 44px; app/AGENTS.md records the
     // exception.
     expect(credit).toHaveClass(
       "relative",

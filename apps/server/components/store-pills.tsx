@@ -8,7 +8,7 @@ const STORES = [
   { key: "googlePlay", name: "Google Play" },
 ] as const;
 
-// The 44px touch height (components/AGENTS.md, touch targets), taller than the
+// The 44px touch height (app/AGENTS.md, The three pages), taller than the
 // 28px badge `GlassPill` draws by default.
 const STORE_PILL = "h-11 px-4 text-sm";
 

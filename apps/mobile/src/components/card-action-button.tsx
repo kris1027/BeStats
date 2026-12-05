@@ -25,8 +25,8 @@ const ACTION_ICON_SIZE = 11;
 /**
  * Icon and sheen per look, the web's tracking marks in place of text glyphs
  * (prompts/mobile-web-parity-foundation.md, decision 9). The green is only
- * ever the Planned bookmark (components/AGENTS.md, three colours carry
- * meaning); the others stay neutral, never the personal cyan or the
+ * ever the Planned bookmark (packages/core/AGENTS.md, Design
+ * rules); the others stay neutral, never the personal cyan or the
  * community amber. Watched takes the brighter selected glass, as the web's
  * pressed toggle does.
  */

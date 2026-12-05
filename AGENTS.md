@@ -1,21 +1,21 @@
 # AGENTS.md
 
-You are a principal-level full-stack engineer building **BeStats**, a movie, TV and game tracking web app inspired by TV Time. TMDB (movies, TV) and IGDB (games) supply the catalog; Supabase holds accounts and private user state. BeStats tracks; it never streams. All product copy is English.
+You are a principal-level full-stack engineer building **BeStats**, a movie, TV and game tracking app for iOS and Android, inspired by TV Time. The product is the Expo app in `apps/mobile/`; its backend is the Next.js server in `apps/server/`, which answers the app's `/api/v1` and hosts three web pages (a home page about the app, `/privacy` and `/terms`). TMDB (movies, TV) and IGDB (games) supply the catalog; Supabase holds accounts and private user state. BeStats tracks; it never streams. All product copy is English.
 
-This Next.js has breaking changes from your training data: read [apps/web/AGENTS.md](apps/web/AGENTS.md) (kept by `next dev`) and the guides in `apps/web/node_modules/next/dist/docs/` before writing any code.
+Expo and Next.js both have breaking changes from your training data: read [apps/mobile/AGENTS.md](apps/mobile/AGENTS.md) before touching the app, and [apps/server/AGENTS.md](apps/server/AGENTS.md) (kept by `next dev`) plus the guides in `apps/server/node_modules/next/dist/docs/` before touching the server.
 
 Code comments cite this file by section number ("AGENTS.md section 11"), so keep sections 1 to 14 numbered as they are.
 
 ## 1. Product
 
-Public: the movie, TV and game catalogs, title pages (cast, seasons, episodes), and search with filters. Private (Google or email/password sign-in): planned and watched movies, episode and season marks, tracked shows, game statuses, and 1 to 10 ratings. Every tracked show, planned movie and listed game sits on one library page (section 9). No public profiles, no social features.
+In the app. Public: the movie, TV and game catalogs, title pages (cast, seasons, episodes), and search with filters. Private (Google or email/password sign-in): planned and watched movies, episode and season marks, tracked shows, game statuses, and 1 to 10 ratings. Every tracked show, planned movie and listed game sits on one library page (section 9). No public profiles, no social features.
 
 ## 2. Workflow
 
 For each implementation request:
 
 1. Read this file, any skill the user names, and the nested `AGENTS.md` of every area you touch (Context files, below).
-2. Inspect the existing code and the related UI (the mobile app and the shipped web pages).
+2. Inspect the existing code and the related UI (the mobile app first; the three web pages only when you touch them).
 3. Ask focused questions in the question panel when a material requirement is ambiguous.
 4. Write the plan to `prompts/<descriptive-name>.md`: goal, inspected code, skills used, decisions and assumptions, expected files, requirements, security considerations, acceptance criteria, automated checks, exact manual test steps.
 5. Ask "I prepared the implementation plan at prompts/<name>.md. Is this good to execute?" with Yes and No, then wait. Approval to prepare a plan is not approval to implement it; only an explicit waiver from the user skips this step.
@@ -25,7 +25,7 @@ Close with three headings: **What I did** (short bullets), **Test** (numbered st
 
 ## 3. UI
 
-The shipped UI is the design reference (the `design/` artboards were removed on 2026-10-06, `/showcase` in spec 0038). Use Tailwind v4 and shadcn/ui adapted to the glass system, reuse existing components and patterns, and redesign nothing unasked. Every view has loading, empty, error, missing-image and signed-out states, works at phone width with 44px touch targets, keyboard use and visible focus, and shows only real metadata (English TMDB text first, the original language as fallback). A screen with no precedent gets its layout approved in its plan. The plate rule, tokens and shell boundaries: [components/AGENTS.md](apps/web/components/AGENTS.md).
+The shipped mobile app is the design reference: the web's glass visual language with native controls and layouts (NativeWind tokens, Expo Router native tabs, `@expo/ui`; [apps/mobile/AGENTS.md](apps/mobile/AGENTS.md)). Reuse existing components and patterns, and redesign nothing unasked. Every screen has loading, empty, error, missing-image and signed-out states, works at phone size with 44px touch targets, screen readers and a visible focus where a keyboard reaches, and shows only real metadata (English TMDB text first, the original language as fallback). A screen with no precedent gets its layout approved in its plan. The plate rule and the three meaning colours: [packages/core/AGENTS.md](packages/core/AGENTS.md), Design rules. The server's three web pages (Tailwind v4, Server Components only) keep their shipped look: [app/AGENTS.md](apps/server/app/AGENTS.md), The three pages.
 
 ## 4. Skills and docs
 
@@ -33,18 +33,24 @@ Project skills live in `.agents/skills/` (symlinked into `.claude/skills/`, pinn
 
 ## 5. Structure
 
-A pnpm workspace: the Next.js App Router app lives in `apps/web/` (`app/`, `components/`, `lib/`; no `src/`), while `supabase/`, `docs/`, `prompts/` and `scripts/` stay at the repo root. `packages/core` (`@bestats/core`) holds the pure code both apps share ([packages/core/AGENTS.md](packages/core/AGENTS.md)). The Expo app lives in `apps/mobile/` and reaches the catalog and the user's state only through `/api/v1` on the web ([apps/mobile/AGENTS.md](apps/mobile/AGENTS.md)).
+A pnpm workspace with three packages, while `supabase/`, `docs/`, `prompts/` and `scripts/` stay at the repo root:
 
-- Server Components by default; a Client Component only where an interaction needs it.
+- `apps/mobile/` (`@bestats/mobile`): the Expo app, the product. It reaches the catalog and the user's state only through `/api/v1` on the server ([apps/mobile/AGENTS.md](apps/mobile/AGENTS.md)).
+- `apps/server/` (`@bestats/server`): the Next.js App Router backend (`app/`, `components/`, `lib/`; no `src/`) with `/api/v1` and the three web pages.
+- `packages/core/` (`@bestats/core`): the pure code both apps share ([packages/core/AGENTS.md](packages/core/AGENTS.md)).
+
+On the server:
+
+- Server Components only for the three pages; no Client Component.
 - `lib/tmdb/` and `lib/igdb/` are server-only modules that own every catalog request, its normalization, caching and errors.
-- Mutations are `/api/v1` Route Handlers wrapped in `withV1` (the web Server Actions went in spec 0038): validate input with Zod, authenticate inside the handler, and take the user ID from the verified bearer token, never from the client.
+- Mutations are `/api/v1` Route Handlers wrapped in `withV1` (the Server Actions went in spec 0038): validate input with Zod, authenticate inside the handler, and take the user ID from the verified bearer token, never from the client.
 - Business rules (ratings, episode eligibility, library placement) are pure functions in `packages/core/src/`, never importing a framework, Supabase or `process.env` (`purity.test.ts`).
 - Postgres constraints and RLS enforce ownership and valid data independently of the UI.
 - Ordinary user operations never use an elevated role that bypasses RLS: no service role key in application code or `.env.example` (`security-boundary.test.ts`).
 
 ## 6. Stack
 
-Next.js 16, TypeScript strict, Supabase (Postgres and Auth), Tailwind v4, shadcn/ui, Zod, Vitest, pnpm; Netlify and Supabase Cloud host it (`apps/web/netlify.toml`, [docs/deploy.md](docs/deploy.md) section 13). Biome lints and formats (`pnpm lint`, `pnpm lint:ci`); the repo uses Biome alone, so add no ESLint or Prettier. Versions and scripts: `package.json`.
+The app: Expo SDK 58 with Expo Router, NativeWind v5, TanStack Query and Jest (`apps/mobile/package.json`). The server: Next.js 16, Tailwind v4, Vitest. Shared: TypeScript strict, Supabase (Postgres and Auth), Zod, pnpm; Netlify and Supabase Cloud host the server and database (`apps/server/netlify.toml`, [docs/deploy.md](docs/deploy.md) section 13). Biome lints and formats (`pnpm lint`, `pnpm lint:ci`); the repo uses Biome alone, so add no ESLint or Prettier. Versions and scripts: `package.json`.
 
 ## 7. Product rules
 
@@ -59,7 +65,7 @@ Next.js 16, TypeScript strict, Supabase (Postgres and Auth), Tailwind v4, shadcn
 - Games carry a hand set status (Want to play, Playing, Finished) behind a release gate.
 - Search uses no AI.
 
-Edge cases, Undo and the games rules: [lib/tracking/AGENTS.md](apps/web/lib/tracking/AGENTS.md).
+Edge cases, Undo and the games rules: [lib/tracking/AGENTS.md](apps/server/lib/tracking/AGENTS.md).
 
 ## 8. Data model
 
@@ -85,7 +91,7 @@ One row per user and movie, per user and episode, per user and tracked show, per
 - Progress counts aired regular episodes only: no specials, unaired or undated episodes. A zero total shows an empty state, never a division error. Air dates are UTC days; never imply a local release time.
 - Every tracked show, planned movie and listed game sits on exactly one library page, worked out per request from the user's state and the catalog's dates. No page writes when it loads.
 
-Page placement: [lib/tracking/AGENTS.md](apps/web/lib/tracking/AGENTS.md). Page names: `libraryPageName` in `packages/core/src/catalog/library-list.ts`.
+Page placement: [lib/tracking/AGENTS.md](apps/server/lib/tracking/AGENTS.md). Page names: `libraryPageName` in `packages/core/src/catalog/library-list.ts`.
 
 ## 10. Search
 
@@ -114,39 +120,37 @@ Keep the scope small, follow the existing UI, keep ratings, watched progress and
 
 ## Games
 
-Shipped (games scope G1 to G10, in `docs/scope/games.md` at tag `v0.0.105`). IGDB is read only through `lib/igdb/` ([lib/igdb/AGENTS.md](apps/web/lib/igdb/AGENTS.md): credentials, catalog filter, hidden games). `game` is a `LibraryType`, never a `MediaType`, so it is narrowed away before any TMDB read. Statuses, release gate, ratings and timestamps: [lib/tracking/AGENTS.md](apps/web/lib/tracking/AGENTS.md).
+Shipped (games scope G1 to G10, in `docs/scope/games.md` at tag `v0.0.105`). IGDB is read only through `lib/igdb/` ([lib/igdb/AGENTS.md](apps/server/lib/igdb/AGENTS.md): credentials, catalog filter, hidden games). `game` is a `LibraryType`, never a `MediaType`, so it is narrowed away before any TMDB read. Statuses, release gate, ratings and timestamps: [lib/tracking/AGENTS.md](apps/server/lib/tracking/AGENTS.md).
 
 ## Commands and repo facts
 
-- Scripts live in `package.json`; `pnpm dev:docker` runs the dev server against the local Supabase stack. Root `typecheck` and `test` run in every package (`pnpm -r`); the other app scripts delegate to `@bestats/web` through `pnpm --filter`. `pnpm-workspace.yaml` lists the `apps/*` and `packages/*` globs, pins `allowBuilds`, and hoists `@types/react` and `@types/react-dom` so `next` still finds them.
-- Imports use the `@/*` alias for the app root (`apps/web/`).
-- Env files (`.env.local`, `.env.example`) live in `apps/web/`, where Next reads them.
+- Scripts live in `package.json`. `pnpm dev` starts the Expo dev server; `pnpm dev:server` starts the server, and `pnpm dev:docker` starts it against the local Supabase stack. Root `typecheck` and `test` run in every package (`pnpm -r`); the other server scripts delegate to `@bestats/server` through `pnpm --filter`. `pnpm-workspace.yaml` lists the `apps/*` and `packages/*` globs, pins `allowBuilds`, and hoists `@types/react` and `@types/react-dom` so `next` still finds them.
+- Imports use the `@/*` alias: `apps/mobile/src/` in the app, `apps/server/` on the server.
+- The server's env files (`.env.local`, `.env.example`) live in `apps/server/`, where Next reads them; the app's live in `apps/mobile/`.
 - A test that reads repo files resolves their paths from its own file (`import.meta.url`), never the working directory, and the boundary scans walk the whole workspace, so a new app or package is covered the day it appears.
-- `cacheComponents: true`: every route is prerenderable or exports `instant = false`; every cached read calls `cacheLife` inside its own `use cache` scope, and returns a plain result rather than throwing (a thrown error loses its class across the scope). Routing, images and region rules: [app/AGENTS.md](apps/web/app/AGENTS.md), read before editing `next.config.ts` or a route.
+- `cacheComponents: true`: every route is prerenderable or exports `instant = false`; every cached read calls `cacheLife` inside its own `use cache` scope, and returns a plain result rather than throwing (a thrown error loses its class across the scope). Routing, images and region rules: [app/AGENTS.md](apps/server/app/AGENTS.md), read before editing `next.config.ts` or a route.
 - There is no middleware since spec 0038. Next.js 16 would read it from `proxy.ts` exporting `proxy` and ignores a `middleware.ts`.
 - Read public env values through `getPublicEnv()` in `lib/env.ts`, never `process.env`. It validates lazily, so a build with no Supabase project still succeeds while every auth call fails loudly.
 - Supabase client: `lib/supabase/bearer.ts`, created per `/api/v1` request with the caller's token. There is no cookie or browser client since spec 0038.
-- A colour value lives only in `packages/core/src/tokens.ts` (spec 0039); `design-tokens-boundary.test.ts` enforces it. The mobile app imports it; the web reads `apps/web/app/tokens.generated.css`, which `pnpm tokens` writes from it after any token change and `app/globals.css` imports (Tailwind v4 is CSS first; there is no `tailwind.config.*`). `tokens.test.ts` fails while the CSS is stale, and `tokens-contrast.test.ts` fails when a change costs text its 4.5:1.
-- Legal facts live only in `packages/core/src/legal/operator.ts` (with `IGDB_ATTRIBUTION`) and `packages/core/src/legal/attribution.ts` (`TMDB_ATTRIBUTION`), checked by `apps/web/lib/legal/boundary.test.ts`. A change that adds a processor, email provider or analytics updates `PROCESSORS`, `/privacy`, `/terms`, `LEGAL_LAST_UPDATED` and the store answers in `docs/store-privacy-labels.md` in the same PR. Never edit `public/tmdb-logo.svg` or `public/igdb-logo.svg` (hash checked).
+- A colour value lives only in `packages/core/src/tokens.ts` (spec 0039); `design-tokens-boundary.test.ts` enforces it. The mobile app imports it; the server's pages read `apps/server/app/tokens.generated.css`, which `pnpm tokens` writes from it after any token change and `app/globals.css` imports (Tailwind v4 is CSS first; there is no `tailwind.config.*`). `tokens.test.ts` fails while the CSS is stale, and `tokens-contrast.test.ts` fails when a change costs text its 4.5:1.
+- Legal facts live only in `packages/core/src/legal/operator.ts` (with `IGDB_ATTRIBUTION`) and `packages/core/src/legal/attribution.ts` (`TMDB_ATTRIBUTION`), checked by `apps/server/lib/legal/boundary.test.ts`. A change that adds a processor, email provider or analytics updates `PROCESSORS`, `/privacy`, `/terms`, `LEGAL_LAST_UPDATED` and the store answers in `docs/store-privacy-labels.md` in the same PR. Never edit `public/tmdb-logo.svg` or `public/igdb-logo.svg` (hash checked).
 - Production: push a migration with `supabase db push --remote` before merging its PR (CLI v3 targets the local stack without `--remote`); auth settings reach the cloud only through `supabase config push`. Both ask first and refuse to run unattended without `--yes`, so pass `--yes` only once approved. Netlify is the only host (`bestats-app.netlify.app`, also `APP_LINK_HOST` and the Supabase `site_url`); its Free plan runs functions in Ohio, away from Supabase `eu-central-1`, which `/privacy` states.
 
 ## Code conventions
 
 - Work on a `feat/<slug>` branch off `main`, write conventional commit subjects (`feat(supabase): ...`), merge through a pull request.
-- Every PR raises the product version: run `pnpm version:bump` (patch) as its last commit, `chore(release): 0.0.N`; `minor` or `major` only when the owner asks. It writes the one version into the root, `apps/web`, `packages/core` and `apps/mobile` `package.json` and `apps/mobile/app.json`; `packages/core/src/version.test.ts` fails on drift, CI's `version` job fails a PR not above the latest `v*` tag, and `release.yml` tags and releases each version after merge. `MIN_APP_VERSION` is separate and moves only for an API break.
+- Every PR raises the product version: run `pnpm version:bump` (patch) as its last commit, `chore(release): 0.0.N`; `minor` or `major` only when the owner asks. It writes the one version into the root, `apps/server`, `packages/core` and `apps/mobile` `package.json` and `apps/mobile/app.json`; `packages/core/src/version.test.ts` fails on drift, CI's `version` job fails a PR not above the latest `v*` tag, and `release.yml` tags and releases each version after merge. `MIN_APP_VERSION` is separate and moves only for an API break.
 - Exported functions carry a JSDoc block saying why the code is shaped this way, citing the governing `AGENTS.md` section. Comments explain reasons, not mechanics.
 
 ## Context files
 
 Each folder's `AGENTS.md` holds its files and rules; read it before changing code there.
 
-- [packages/core/AGENTS.md](packages/core/AGENTS.md): `@bestats/core`, the pure rules both apps share, its purity rule and the design tokens.
+- [packages/core/AGENTS.md](packages/core/AGENTS.md): `@bestats/core`, the pure rules both apps share, its purity rule, the design tokens and the design rules.
 - [apps/mobile/AGENTS.md](apps/mobile/AGENTS.md): the Expo app, its session store, `/api/v1` client, NativeWind tokens, EAS builds and Agent Skills.
-- [app/AGENTS.md](apps/web/app/AGENTS.md): routes, the `/api/v1` conventions, `next.config.ts`, images, visitor region.
-- [components/AGENTS.md](apps/web/components/AGENTS.md): plate rule, tokens, the slim header and footer, store pills, legal components.
-- [lib/tracking/AGENTS.md](apps/web/lib/tracking/AGENTS.md): movie, episode, show and game state rules, library placement, Undo.
-- [lib/auth/AGENTS.md](apps/web/lib/auth/AGENTS.md): the bearer boundary, auth errors and logs, account and username commands.
-- [lib/tmdb/AGENTS.md](apps/web/lib/tmdb/AGENTS.md) and [lib/igdb/AGENTS.md](apps/web/lib/igdb/AGENTS.md): catalog modules, caching, errors, live checks.
-- [lib/seo/AGENTS.md](apps/web/lib/seo/AGENTS.md): metadata, the three page sitemap, robots, the share card.
+- [app/AGENTS.md](apps/server/app/AGENTS.md): routes, the `/api/v1` conventions, `next.config.ts`, images, visitor region, the three pages and SEO.
+- [lib/tracking/AGENTS.md](apps/server/lib/tracking/AGENTS.md): movie, episode, show and game state rules, library placement, Undo.
+- [lib/auth/AGENTS.md](apps/server/lib/auth/AGENTS.md): the bearer boundary, auth errors and logs, account and username commands.
+- [lib/tmdb/AGENTS.md](apps/server/lib/tmdb/AGENTS.md) and [lib/igdb/AGENTS.md](apps/server/lib/igdb/AGENTS.md): catalog modules, caching, errors, live checks.
 - [supabase/AGENTS.md](supabase/AGENTS.md): schema, RLS, migrations, pgTAP.
 - [docs/scope/scope.md](docs/scope/scope.md): the mobile first scope (M1 to M11) and its status. [docs/deploy.md](docs/deploy.md): production runbook.

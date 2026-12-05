@@ -194,7 +194,7 @@ export function LibraryScreen() {
       <MediaSwitchView
         value={type}
         // The same page on the other tab, Playing to Upcoming, as the web's
-        // tabs switch (components/AGENTS.md, Selection comes from the URL).
+        // tabs switch.
         onChange={(next) =>
           router.setParams({ type: next, path: libraryPath(page, next) })
         }

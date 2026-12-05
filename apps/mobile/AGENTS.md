@@ -1,6 +1,6 @@
 # apps/mobile
 
-The BeStats iOS and Android app (`@bestats/mobile`): Expo SDK 58, Expo Router, NativeWind v5 and TanStack Query. It shares its rules with the web through `@bestats/core` and reads the catalog and the user's state only through `/api/v1` on the web project. Governed by spec [0033](../../docs/specs/0033-mobile-app-expo/index.md) (children 0035 and 0036); the root `AGENTS.md` sections 1 to 14 apply here too.
+The BeStats iOS and Android app (`@bestats/mobile`): Expo SDK 58, Expo Router, NativeWind v5 and TanStack Query. It is the product: it shares its rules with the server through `@bestats/core` and reads the catalog and the user's state only through `/api/v1` on the server (`apps/server`). Governed by spec [0033](../../docs/specs/0033-mobile-app-expo/index.md) (children 0035 and 0036); the root `AGENTS.md` sections 1 to 14 apply here too.
 
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 

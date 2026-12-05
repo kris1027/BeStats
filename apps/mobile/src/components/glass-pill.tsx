@@ -48,7 +48,7 @@ type PillProps = {
 /**
  * The web's `GlassPill`: plate, glass and rim, fully rounded, bold 13pt text,
  * 28pt tall, with the web's shadow. One component, so the badges on every
- * screen keep the same shape (components/AGENTS.md, a new badge reuses
+ * screen keep the same shape (a new badge reuses
  * `GlassPill`).
  */
 export function GlassPill({

@@ -30,7 +30,7 @@ export type PageMetadataInput = {
 /**
  * The absolute site card URL, or null without a site URL, so a page with no
  * site URL simply carries no `og:image` (spec 0016, AC-11;
- * `lib/seo/AGENTS.md`, Rules).
+ * `app/AGENTS.md`, SEO).
  */
 export function siteCardUrl(): string | null {
   return absoluteUrl(SITE_CARD_PATH);
@@ -43,7 +43,7 @@ export function siteCardUrl(): string | null {
  *
  * `images` is always set to the site card, because Next merges metadata
  * shallowly and a page that sets `openGraph` would otherwise lose the root
- * layout's site card (`lib/seo/AGENTS.md`, Rules). Without a site URL it is
+ * layout's site card (`app/AGENTS.md`, SEO). Without a site URL it is
  * undefined, so no `og:image` is emitted rather than a relative one (AC-3).
  * Every page is a plain `website`: the catalog pages and their artwork went
  * with spec 0038.
@@ -83,7 +83,7 @@ export function shareMetadata({
 /**
  * The metadata of `/privacy` and `/terms`: title, canonical, Open Graph and X
  * card, built in one place (spec 0016, AC-10; spec 0038, AC-12;
- * `lib/seo/AGENTS.md`, Rules). The home page sets only its own title, since
+ * `app/AGENTS.md`, SEO). The home page sets only its own title, since
  * the root layout's share fields already describe it.
  *
  * Every URL is written out absolute here rather than left relative for

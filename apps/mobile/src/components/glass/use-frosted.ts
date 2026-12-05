@@ -6,7 +6,7 @@ import { useReduceTransparency } from "@/lib/reduce-transparency";
 /**
  * Plates inside a `PlateSolid` are opaque, as the web's `plate-solid` makes
  * every plate inside a poster card's badge slot opaque (the plate rule,
- * components/AGENTS.md): artwork of any colour sits behind them.
+ * packages/core/AGENTS.md, Design rules): artwork of any colour sits behind them.
  */
 export const SolidPlates = createContext(false);
 

@@ -35,3 +35,22 @@ The title extras routes (`/api/v1/{movies,shows}/[id]/extras`) read the country 
 ## Rate limit
 
 On Netlify, the only host, one code rule in `netlify.toml` limits all of `/api/*` ([docs/deploy.md](../../../docs/deploy.md), section 5).
+
+## The three pages
+
+`/`, `/privacy`, `/terms` and the 404 point people at the app. They follow the design rules in [packages/core/AGENTS.md](../../../packages/core/AGENTS.md) and the shipped look; they are not where new UI happens.
+
+- Every component in `components/` is a Server Component (`no-client-components.test.ts`); adding a Client Component is a decision, not a convenience.
+- The web paints one plate, `glass-plate`, through its one glass surface `GlassPill` (`components/glass-pill.tsx`). A new surface over artwork brings back a `plate-solid` utility and lists any gradient it needs in `WEB_GRADIENTS` (`packages/core/scripts/tokens.ts`). `app/globals.css` keeps only web behaviour (the font, transparency fallbacks, `@utility` definitions, the base layer); the values come from `tokens.generated.css`.
+- Focus is a 2px outline at 2px offset on `:focus-visible`, from `--color-ring` in the base layer. Touch targets are 44px; the one accepted exception is the footer's credit link at 36px, so it does not take taps from the legal links above it.
+- `layout/site-footer.tsx` is flat, reads no request state and carries no email address: the legal links, the TMDB logo with `TMDB_ATTRIBUTION`, the IGDB credit with `IGDB_ATTRIBUTION` and the credit line, all from `packages/core/src/legal/`. `layout/page-background.tsx` is the static background; `page-background-contrast.test.ts` holds muted text at 4.5:1 over its brightest pixel.
+- `store-pills.tsx` reads `STORE_LINKS` from `@bestats/core/store-links`: "Coming soon" while it is `null`, links once it holds both URLs. It is the only switch.
+- Images are plain `<img>` tags with explicit width and height; never a placeholder image or placeholder metadata. Legal text links use `LEGAL_LINK_CLASS` from `components/legal/`.
+
+## SEO
+
+`lib/seo/site.ts` (`siteUrl()`, `absoluteUrl()`, `isIndexableDeployment()`) and `lib/seo/metadata.ts` (`SITE_NAME`, `APP_PITCH`, `shareMetadata()`, `pageMetadata()`) feed `robots.ts`, `sitemap.ts` and `opengraph-image.tsx` (specs [0016](../../../docs/specs/0016-seo-metadata-and-sitemap/index.md) and [0038](../../../docs/specs/0038-web-pages-removed-home-page/index.md)).
+
+- `lib/seo/` is pure: no `server-only`, no catalog import, no cookies, headers, session or `lib/supabase/` (`request-scope.test.ts`). `siteUrl()` reads only `NEXT_PUBLIC_SITE_URL`, never throws, and is null when unset.
+- Build every URL (canonical, `og:url`, share image, sitemap entry) as an absolute string from `siteUrl()`, and leave the field out when it is null; never rely on `metadataBase`. A page that sets `openGraph` sets `openGraph.images` too, since Next merges metadata shallowly.
+- Robots, the sitemap and the share card are prerendered, so `CONTEXT` and `NEXT_PUBLIC_SITE_URL` are read at build time. On production (`CONTEXT=production`) robots allows `/`, disallows `/api/` and names a sitemap of exactly `/`, `/privacy` and `/terms`; anywhere else robots disallows everything and the sitemap is empty. The share card reads its colours from `TOKENS`.

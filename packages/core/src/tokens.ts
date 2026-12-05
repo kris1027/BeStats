@@ -46,7 +46,7 @@ export const TOKENS = {
   "color-ring": "#f6f7f8",
 
   /*
-   * The three colours that carry meaning (components/AGENTS.md): amber for
+   * The three colours that carry meaning (packages/core/AGENTS.md, Design rules): amber for
    * the community rating, cyan for the personal score, green for Planned.
    * Nothing else may borrow them.
    */
@@ -287,7 +287,7 @@ export const GLASS = {
 };
 
 /**
- * The plates (components/AGENTS.md, the plate rule): each role's colour, the
+ * The plates (packages/core/AGENTS.md, Design rules): each role's colour, the
  * opacity it frosts at and the blur that comes with it. The app draws from
  * this table and `tokens-contrast.test.ts` proves each role from it, so the
  * two read one list.
