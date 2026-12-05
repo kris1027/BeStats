@@ -11,8 +11,6 @@ import { screen, userEvent, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 import { BackHandler } from "react-native";
 import SignUp from "@/app/sign-up";
-import { NATIVE_COPY } from "@/components/native/native-copy";
-import { Text } from "@/components/text";
 import { ApiError } from "@/lib/api";
 import { AccountScreen } from "@/screens/account-screen";
 import { DeleteAccountScreen } from "@/screens/delete-account-screen";
@@ -21,7 +19,9 @@ import {
   testQueryClient,
   titleWrapper,
 } from "@/test-utils/title-harness";
-import { ACCOUNT_SCREEN_OPTIONS } from "@/theme/stack-options";
+import { NATIVE_COPY } from "@/ui/native/native-copy";
+import { Text } from "@/ui/text";
+import { ACCOUNT_SCREEN_OPTIONS } from "@/ui/theme/stack-options";
 
 /**
  * covers: prompts/mobile-account-deletion.md at v0.0.105 decisions 5, 6 and 8; spec 0033,

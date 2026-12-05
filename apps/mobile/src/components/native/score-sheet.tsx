@@ -22,16 +22,15 @@ import {
   padding,
   tint,
 } from "@expo/ui/swift-ui/modifiers";
-
-import { tokenColor } from "@/theme/token-vars";
-import { NATIVE_COPY } from "./native-copy";
+import { NATIVE_COPY } from "@/ui/native/native-copy";
+import { buttonLook } from "@/ui/native/system-glass";
+import { tokenColor } from "@/ui/theme/token-vars";
 import {
   clearRatingLabel,
   SCORES,
   type ScoreSheetProps,
   scoreLabel,
 } from "./score-sheet-props";
-import { buttonLook } from "./system-glass";
 
 const ROWS = [SCORES.slice(0, 5), SCORES.slice(5)];
 

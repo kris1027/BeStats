@@ -3,7 +3,7 @@ import { type ReactNode, useState } from "react";
 import { Platform, Pressable } from "react-native";
 
 import type { CardMenuItem } from "@/lib/catalog-card-actions";
-import { HEADER_BACKGROUND } from "@/theme/stack-options";
+import { HEADER_BACKGROUND } from "@/ui/theme/stack-options";
 
 import { CardMenu } from "./native/card-menu";
 

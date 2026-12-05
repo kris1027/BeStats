@@ -18,13 +18,12 @@ import {
 import { useRouter } from "expo-router";
 import { type ReactNode, useEffect, useState } from "react";
 import { ScrollView } from "react-native";
-
-import { LoadingState, StatePanel } from "@/components/centered-state";
 import { AccountForm } from "@/components/native/account-form";
 import type { UsernameSection } from "@/components/native/account-form-model";
 import { useProfile, useSaveUsername } from "@/lib/account";
 import { ApiError } from "@/lib/api";
 import { useSession } from "@/lib/session";
+import { LoadingState, StatePanel } from "@/ui/centered-state";
 
 /** Month, day and time, as `/account` shows when the weekly lock ends. */
 const LOCK_FORMAT: Intl.DateTimeFormatOptions = {

@@ -15,18 +15,18 @@ import { HeaderHeightContext } from "expo-router/react-navigation";
 import { type ReactNode, use, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, View } from "react-native";
 import type { SearchBarCommands } from "react-native-screens";
-import { LoadingState, StatePanel } from "@/components/centered-state";
 import { FiltersSheet } from "@/components/filters-sheet";
 import { MediaSwitch } from "@/components/media-switch";
-import { PlatformButton } from "@/components/native/platform-button";
-import { PinnedBar, usePinnedBar } from "@/components/pinned-bar";
 import { PosterGrid } from "@/components/poster-grid";
-import { Text } from "@/components/text";
 import { ApiError } from "@/lib/api";
 import { catalogKeys, fetchSearch } from "@/lib/catalog";
 import { useMediaType } from "@/lib/media-type";
 import { joinPageResults } from "@/lib/page-results";
 import { searchView } from "@/lib/search-results";
+import { LoadingState, StatePanel } from "@/ui/centered-state";
+import { PlatformButton } from "@/ui/native/platform-button";
+import { PinnedBar, usePinnedBar } from "@/ui/pinned-bar";
+import { Text } from "@/ui/text";
 
 /** True for the 404 a page past the last one answers: the results' end. */
 function isPastEnd(error: unknown): boolean {

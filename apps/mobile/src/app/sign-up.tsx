@@ -22,17 +22,13 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import {
-  formAlert,
-  refusalWords,
-  useAnnounceRefusal,
-} from "@/components/form-alert";
-import { NativeForm } from "@/components/native/native-form";
 import { profileKey, putUsername } from "@/lib/account";
 import { ApiError } from "@/lib/api";
 import { newPasswordFailure } from "@/lib/auth-errors";
 import { useSession } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase";
+import { formAlert, refusalWords, useAnnounceRefusal } from "@/ui/form-alert";
+import { NativeForm } from "@/ui/native/native-form";
 
 /**
  * Create an account on the phone (spec 0035, Sign up on mobile;

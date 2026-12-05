@@ -5,8 +5,8 @@ import { renderRouter } from "expo-router/testing-library";
 import { Dimensions } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
-import { Text } from "@/components/text";
-import { BACKDROP_HEADER_OPTIONS } from "@/theme/stack-options";
+import { Text } from "@/ui/text";
+import { BACKDROP_HEADER_OPTIONS } from "@/ui/theme/stack-options";
 
 import {
   backdropHeight,

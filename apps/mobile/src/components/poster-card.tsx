@@ -12,9 +12,6 @@ import { Image } from "expo-image";
 import type { Href } from "expo-router";
 import type { ReactNode } from "react";
 import { View } from "react-native";
-
-import { FilmIcon } from "@/components/icons";
-import { Text } from "@/components/text";
 import {
   type CardFace,
   type CardPill,
@@ -37,9 +34,11 @@ import {
   gameCardAction,
   movieCardAction,
 } from "@/lib/library-actions";
-import { CARD_FONT_SCALE_CAP } from "@/theme/font-scale";
-import { lengthToken, tokenColor } from "@/theme/token-vars";
-
+import { GlassPlate, PlateSolid } from "@/ui/glass/plate";
+import { FilmIcon } from "@/ui/icons";
+import { Text } from "@/ui/text";
+import { CARD_FONT_SCALE_CAP } from "@/ui/theme/font-scale";
+import { lengthToken, tokenColor } from "@/ui/theme/token-vars";
 import { CARD_ACTION_SIZE, CardActionButton } from "./card-action-button";
 import { CardLink, type MenuEntry } from "./card-link";
 import {
@@ -48,7 +47,6 @@ import {
   useShowCardMenu,
 } from "./card-menus";
 import { CARD_INSET, CardOverlay } from "./card-overlay";
-import { GlassPlate, PlateSolid } from "./glass/plate";
 
 /**
  * The href of a catalog card's own page, from core's builders, keyed by media

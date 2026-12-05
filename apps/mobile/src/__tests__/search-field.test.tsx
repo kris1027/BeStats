@@ -6,10 +6,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 import type { PropsWithChildren } from "react";
-
-import { ToastProvider } from "@/components/toast";
 import { MediaTypeProvider } from "@/lib/media-type";
 import { SearchScreen } from "@/screens/search-screen";
+import { ToastProvider } from "@/ui/toast";
 
 /**
  * covers: prompts/mobile-look-search.md at v0.0.105, AC-2, and

@@ -1,0 +1,228 @@
+import {
+  AlertDialog,
+  Button,
+  Card,
+  Column,
+  Host,
+  LazyColumn,
+  LoadingIndicator,
+  OutlinedTextField,
+  Row,
+  Switch,
+  Text,
+  TextButton,
+  useNativeState,
+} from "@expo/ui/jetpack-compose";
+import { fillMaxWidth, padding } from "@expo/ui/jetpack-compose/modifiers";
+import { useEffect, useState } from "react";
+
+import { tokenColor } from "@/ui/theme/token-vars";
+import { NATIVE_COPY } from "./native-copy";
+import {
+  isPasswordField,
+  type NativeFormField,
+  type NativeFormModel,
+} from "./native-form-model";
+
+const CARD = { containerColor: tokenColor("color-card") };
+const DESTRUCTIVE = tokenColor("color-destructive");
+
+/**
+ * Every auth and account form on Android as Material cards in a lazy column
+ * (prompts/mobile-native-controls-part-3.md at v0.0.105, decision 11): the same sections
+ * and words as iOS, outlined text fields with their error or hint as
+ * supporting text, Show password as a switch, and Material's alert dialog
+ * before a destructive write.
+ *
+ * Governed by apps/mobile/AGENTS.md, Files.
+ */
+export function NativeForm({ model }: { model: NativeFormModel }) {
+  const [revealed, setRevealed] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const hasPassword = model.fields.some(isPasswordField);
+  const submit = model.submit;
+
+  return (
+    <Host colorScheme="dark" style={{ flex: 1 }}>
+      <LazyColumn
+        verticalArrangement={{ spacedBy: 16 }}
+        contentPadding={{ start: 16, top: 16, end: 16, bottom: 32 }}
+      >
+        {model.intro ? (
+          <Column verticalArrangement={{ spacedBy: 8 }}>
+            {model.intro.title ? (
+              <Text
+                style={{ typography: "headlineMedium", fontWeight: "bold" }}
+                color={
+                  model.intro.tone === "destructive" ? DESTRUCTIVE : undefined
+                }
+              >
+                {model.intro.title}
+              </Text>
+            ) : null}
+            <Text color={tokenColor("color-text-secondary")}>
+              {model.intro.description}
+            </Text>
+          </Column>
+        ) : null}
+        {model.alert ? (
+          <Card colors={CARD} modifiers={[fillMaxWidth()]}>
+            <Column modifiers={[padding(16, 16, 16, 16)]}>
+              <Text color={DESTRUCTIVE}>{model.alert}</Text>
+            </Column>
+          </Card>
+        ) : null}
+        {[...model.notices, ...(model.done ? [model.done] : [])].map(
+          (notice) => (
+            <Card key={notice} colors={CARD} modifiers={[fillMaxWidth()]}>
+              <Column modifiers={[padding(16, 16, 16, 16)]}>
+                <Text>{notice}</Text>
+              </Column>
+            </Card>
+          ),
+        )}
+        {model.fields.length > 0 ? (
+          <Card colors={CARD} modifiers={[fillMaxWidth()]}>
+            <Column
+              verticalArrangement={{ spacedBy: 12 }}
+              modifiers={[padding(20, 20, 20, 20)]}
+            >
+              {model.fields.map((field) => (
+                <Field
+                  key={field.id}
+                  field={field}
+                  locked={model.locked}
+                  revealed={revealed}
+                  onSubmit={
+                    field.submits && submit && !submit.confirm
+                      ? submit.onPress
+                      : undefined
+                  }
+                />
+              ))}
+              {hasPassword ? (
+                <Row
+                  horizontalArrangement="spaceBetween"
+                  verticalAlignment="center"
+                  modifiers={[fillMaxWidth()]}
+                >
+                  <Text>{NATIVE_COPY.showPassword}</Text>
+                  <Switch value={revealed} onCheckedChange={setRevealed} />
+                </Row>
+              ) : null}
+            </Column>
+          </Card>
+        ) : null}
+        {submit ? (
+          <Column verticalArrangement={{ spacedBy: 8 }}>
+            {submit.busy ? <LoadingIndicator /> : null}
+            <Button
+              enabled={!submit.disabled && !submit.busy}
+              onClick={() =>
+                submit.confirm ? setAsking(true) : submit.onPress()
+              }
+              colors={{
+                containerColor: submit.destructive
+                  ? DESTRUCTIVE
+                  : tokenColor("color-secondary"),
+                contentColor: tokenColor("color-foreground"),
+              }}
+              modifiers={[fillMaxWidth()]}
+            >
+              <Text>{submit.label}</Text>
+            </Button>
+          </Column>
+        ) : null}
+        {model.links.map((link) => (
+          <TextButton
+            key={link.label}
+            enabled={!model.locked}
+            onClick={link.onPress}
+            modifiers={[fillMaxWidth()]}
+          >
+            <Text>{link.label}</Text>
+          </TextButton>
+        ))}
+      </LazyColumn>
+      {submit?.confirm && asking ? (
+        <AlertDialog onDismissRequest={() => setAsking(false)}>
+          <AlertDialog.Title>
+            <Text>{submit.confirm.title}</Text>
+          </AlertDialog.Title>
+          <AlertDialog.Text>
+            <Text>{submit.confirm.message}</Text>
+          </AlertDialog.Text>
+          <AlertDialog.ConfirmButton>
+            <TextButton
+              onClick={() => {
+                setAsking(false);
+                submit.onPress();
+              }}
+            >
+              <Text color={DESTRUCTIVE}>{submit.confirm.action}</Text>
+            </TextButton>
+          </AlertDialog.ConfirmButton>
+          <AlertDialog.DismissButton>
+            <TextButton onClick={() => setAsking(false)}>
+              <Text>{NATIVE_COPY.cancel}</Text>
+            </TextButton>
+          </AlertDialog.DismissButton>
+        </AlertDialog>
+      ) : null}
+    </Host>
+  );
+}
+
+function Field({
+  field,
+  locked,
+  revealed,
+  onSubmit,
+}: {
+  field: NativeFormField;
+  locked: boolean;
+  revealed: boolean;
+  onSubmit?: () => void;
+}) {
+  // The screen's value is written back when it resets (a saved password
+  // cleared), as the iOS field does.
+  const text = useNativeState(field.value);
+  useEffect(() => {
+    if (text.get() !== field.value) text.set(field.value);
+  }, [text, field.value]);
+  const secret = isPasswordField(field);
+  return (
+    <OutlinedTextField
+      value={text}
+      singleLine
+      enabled={!locked}
+      maxLength={field.maxLength}
+      isError={Boolean(field.error)}
+      onValueChange={field.onChange}
+      visualTransformation={secret && !revealed ? "password" : "none"}
+      keyboardOptions={{
+        capitalization: field.kind === "confirm-word" ? "characters" : "none",
+        autoCorrectEnabled: false,
+        keyboardType:
+          field.kind === "email" ? "email" : secret ? "password" : "text",
+        imeAction: onSubmit ? "go" : "next",
+      }}
+      keyboardActions={onSubmit ? { onGo: () => onSubmit() } : undefined}
+      modifiers={[fillMaxWidth()]}
+    >
+      <OutlinedTextField.Label>
+        <Text>{field.label}</Text>
+      </OutlinedTextField.Label>
+      {field.placeholder ? (
+        <OutlinedTextField.Placeholder>
+          <Text>{field.placeholder}</Text>
+        </OutlinedTextField.Placeholder>
+      ) : null}
+      {field.error || field.hint ? (
+        <OutlinedTextField.SupportingText>
+          <Text>{field.error ?? field.hint}</Text>
+        </OutlinedTextField.SupportingText>
+      ) : null}
+    </OutlinedTextField>
+  );
+}

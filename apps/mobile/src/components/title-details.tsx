@@ -7,9 +7,9 @@ import {
 } from "@bestats/core/format";
 import { View } from "react-native";
 
-import { GlassPlate } from "@/components/glass/plate";
-import { Text } from "@/components/text";
-import { lengthToken } from "@/theme/token-vars";
+import { GlassPlate } from "@/ui/glass/plate";
+import { Text } from "@/ui/text";
+import { lengthToken } from "@/ui/theme/token-vars";
 
 type CrewLine = { label: string; names: readonly string[] };
 

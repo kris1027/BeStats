@@ -7,7 +7,7 @@ import {
 } from "@expo/ui/jetpack-compose";
 import { size } from "@expo/ui/jetpack-compose/modifiers";
 
-import { tokenColor } from "@/theme/token-vars";
+import { tokenColor } from "@/ui/theme/token-vars";
 
 import type { CardMenuProps } from "./card-menu-props";
 

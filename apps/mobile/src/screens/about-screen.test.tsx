@@ -17,8 +17,8 @@ import { render, screen, userEvent } from "@testing-library/react-native";
 import * as Linking from "expo-linking";
 
 import { appVersion } from "@/lib/api";
-import { OPEN_LINK_FAILED } from "@/lib/open-link";
 import { testQueryClient, titleWrapper } from "@/test-utils/title-harness";
+import { OPEN_LINK_FAILED } from "@/ui/open-link";
 
 import { AboutScreen } from "./about-screen";
 

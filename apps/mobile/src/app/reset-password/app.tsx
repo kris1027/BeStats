@@ -18,17 +18,13 @@ import {
 } from "@bestats/core/auth/schemas";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { LoadingState } from "@/components/centered-state";
-import {
-  formAlert,
-  refusalWords,
-  useAnnounceRefusal,
-} from "@/components/form-alert";
-import { NativeForm } from "@/components/native/native-form";
 import { newPasswordFailure } from "@/lib/auth-errors";
 import { getPublicEnv } from "@/lib/env";
 import { useSession } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase";
+import { LoadingState } from "@/ui/centered-state";
+import { formAlert, refusalWords, useAnnounceRefusal } from "@/ui/form-alert";
+import { NativeForm } from "@/ui/native/native-form";
 
 type LinkState = "checking" | "ready" | "invalid";
 

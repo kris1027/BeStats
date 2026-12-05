@@ -1,10 +1,9 @@
 import { V1_ERROR_MESSAGES } from "@bestats/core/api/v1/errors";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-
-import { LoadingState, StatePanel } from "@/components/centered-state";
 import { ApiError } from "@/lib/api";
-import { screenLayout } from "@/theme/stack-options";
+import { LoadingState, StatePanel } from "@/ui/centered-state";
+import { screenLayout } from "@/ui/theme/stack-options";
 
 /**
  * A title read that failed: not found ends there, anything else offers

@@ -6,9 +6,9 @@ import { renderRouter } from "expo-router/testing-library";
 
 import GameRoute from "@/app/(tabs)/(index,search,library,account)/games/[id]";
 import ShowRoute from "@/app/(tabs)/(index,search,library,account)/shows/[id]";
-import { GO_HOME_LABEL } from "@/components/centered-state";
 import { ApiError } from "@/lib/api";
 import { testQueryClient, titleWrapper } from "@/test-utils/title-harness";
+import { GO_HOME_LABEL } from "@/ui/centered-state";
 
 /**
  * covers: prompts/mobile-app-shell-catalog.md at v0.0.105 decisions 7 and 8: a

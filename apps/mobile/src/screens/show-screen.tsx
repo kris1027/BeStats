@@ -20,10 +20,8 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { View } from "react-native";
 import { CastRow } from "@/components/cast-row";
 import { DetailHeader } from "@/components/detail-header";
-import { PlatformButton } from "@/components/native/platform-button";
 import { SeasonRows } from "@/components/native/season-rows";
 import { RatingLine, ratedCount } from "@/components/rating-line";
-import { Text } from "@/components/text";
 import {
   CrewLines,
   FactsPanel,
@@ -44,6 +42,8 @@ import { SEASON_ROW_POSTER_WIDTH, sizedImageUri } from "@/lib/images";
 import { useSession } from "@/lib/session";
 import { useShowTrackingWrite } from "@/lib/title-writes";
 import { fetchTitleState, trackingKeys } from "@/lib/tracking";
+import { PlatformButton } from "@/ui/native/platform-button";
+import { Text } from "@/ui/text";
 
 import { TitleRead } from "./title-states";
 

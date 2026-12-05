@@ -10,16 +10,12 @@ import { PASSWORD_HINT_SENTENCE } from "@bestats/core/auth/schemas";
 import { Stack, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { BackHandler } from "react-native";
-import { LoadingState, SignedOutState } from "@/components/centered-state";
-import {
-  formAlert,
-  refusalWords,
-  useAnnounceRefusal,
-} from "@/components/form-alert";
-import { NativeForm } from "@/components/native/native-form";
-import { useToast } from "@/components/toast";
 import { changePassword } from "@/lib/password";
 import { useSession } from "@/lib/session";
+import { LoadingState, SignedOutState } from "@/ui/centered-state";
+import { formAlert, refusalWords, useAnnounceRefusal } from "@/ui/form-alert";
+import { NativeForm } from "@/ui/native/native-form";
+import { useToast } from "@/ui/toast";
 
 /**
  * Change password, pushed from the Account tab's row

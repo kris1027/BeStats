@@ -7,7 +7,7 @@
 /*
  * The colour tokens, by name only. The values live in
  * packages/core/src/tokens.ts and reach the app through
- * `@bestats/core/tokens` at runtime (src/theme/token-vars.ts), so this file
+ * `@bestats/core/tokens` at runtime (src/ui/theme/token-vars.ts), so this file
  * holds no colour (design-tokens-boundary.test.ts; spec 0039). The oklch
  * page tokens arrive as their sRGB conversion, since React Native cannot
  * draw oklch. `token-vars.test.ts` fails when a line here is missing or

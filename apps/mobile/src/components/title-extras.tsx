@@ -15,16 +15,16 @@ import { JUSTWATCH_ATTRIBUTION } from "@bestats/core/legal/operator";
 import { Image } from "expo-image";
 import type { ReactNode } from "react";
 import { FlatList, View } from "react-native";
-import { GlassPill } from "@/components/glass-pill";
-import { PlayIcon } from "@/components/icons";
-import { PlatformButton } from "@/components/native/platform-button";
 import { PosterCard } from "@/components/poster-card";
-import { PosterRowSkeleton, Skeleton } from "@/components/skeleton";
-import { Text } from "@/components/text";
 import { useCardStates } from "@/lib/card-states";
 import { sizedImageUri } from "@/lib/images";
-import { useOpenLink } from "@/lib/open-link";
-import { lengthToken, tokenColor } from "@/theme/token-vars";
+import { GlassPill } from "@/ui/glass-pill";
+import { PlayIcon } from "@/ui/icons";
+import { PlatformButton } from "@/ui/native/platform-button";
+import { useOpenLink } from "@/ui/open-link";
+import { PosterRowSkeleton, Skeleton } from "@/ui/skeleton";
+import { Text } from "@/ui/text";
+import { lengthToken, tokenColor } from "@/ui/theme/token-vars";
 
 /** The web's provider logo size, in points (spec 0022, AC-12). */
 const LOGO_SIZE = 48;

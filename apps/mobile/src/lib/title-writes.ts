@@ -21,7 +21,7 @@ import {
 } from "@bestats/core/tracking/messages";
 import type { GameUndo } from "@bestats/core/tracking/types";
 
-import { useToast } from "@/components/toast";
+import { useToast } from "@/ui/toast";
 
 import { restoreGame, writeGameIntent } from "./games";
 import { restoreMovie, writeMovieIntent } from "./movies";

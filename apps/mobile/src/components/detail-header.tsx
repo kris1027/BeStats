@@ -7,14 +7,13 @@ import { formatVoteCount } from "@bestats/core/format";
 import { Image } from "expo-image";
 import { use } from "react";
 import { useWindowDimensions, View } from "react-native";
-
-import { GlassPlate, PlateSolid } from "@/components/glass/plate";
-import { CommunityRatingBadge, GlassPill } from "@/components/glass-pill";
-import { Text } from "@/components/text";
 import { OverBackdrop, POSTER_OVERLAP } from "@/components/title-header";
 import { DETAIL_POSTER_WIDTH, sizedImageUri } from "@/lib/images";
-import { isAccessibilityTextSize } from "@/theme/font-scale";
-import { lengthToken } from "@/theme/token-vars";
+import { GlassPlate, PlateSolid } from "@/ui/glass/plate";
+import { CommunityRatingBadge, GlassPill } from "@/ui/glass-pill";
+import { Text } from "@/ui/text";
+import { isAccessibilityTextSize } from "@/ui/theme/font-scale";
+import { lengthToken } from "@/ui/theme/token-vars";
 
 type Props = {
   title: string;

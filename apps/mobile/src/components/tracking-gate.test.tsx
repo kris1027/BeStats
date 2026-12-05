@@ -1,6 +1,6 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react-native";
-import { Text } from "@/components/text";
+import { Text } from "@/ui/text";
 
 import { TrackingGate } from "./tracking-gate";
 

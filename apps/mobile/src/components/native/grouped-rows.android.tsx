@@ -5,7 +5,7 @@ import {
   semantics,
 } from "@expo/ui/jetpack-compose/modifiers";
 
-import { tokenColor } from "@/theme/token-vars";
+import { tokenColor } from "@/ui/theme/token-vars";
 
 import type { GroupedRow } from "./grouped-rows-props";
 

@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 import type { PropsWithChildren } from "react";
 import RootLayout from "@/app/_layout";
-import { Text } from "@/components/text";
+import { Text } from "@/ui/text";
 
 /**
  * covers: AGENTS.md section 11 (an expired session is never silent): a
@@ -12,7 +12,7 @@ import { Text } from "@/components/text";
 jest.mock("../global.css", () => ({}));
 // expo-router's test helper swaps in its own Reanimated mock, which the
 // launch animation cannot run on; this test is about the notice, not it.
-jest.mock("@/components/launch-overlay", () => ({
+jest.mock("@/ui/launch-overlay", () => ({
   LaunchOverlay: ({ children }: PropsWithChildren) => children,
 }));
 jest.mock("@/lib/session", () => ({

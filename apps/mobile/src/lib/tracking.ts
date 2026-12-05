@@ -20,7 +20,7 @@ import {
 import { useEffect, useRef } from "react";
 import type { z } from "zod";
 
-import { useToast } from "@/components/toast";
+import { useToast } from "@/ui/toast";
 
 import { ApiError, apiRequest } from "./api";
 import { confirmedWriteHaptic, refusedWriteHaptic } from "./haptics";

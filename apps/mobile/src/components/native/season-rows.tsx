@@ -22,7 +22,7 @@ import {
 } from "@expo/ui/swift-ui/modifiers";
 import { Fragment } from "react";
 
-import { tokenColor } from "@/theme/token-vars";
+import { tokenColor } from "@/ui/theme/token-vars";
 
 import type { SeasonRowItem } from "./season-rows-props";
 

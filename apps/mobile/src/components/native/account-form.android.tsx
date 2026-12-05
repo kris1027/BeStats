@@ -14,12 +14,10 @@ import {
 } from "@expo/ui/jetpack-compose";
 import { fillMaxWidth, padding } from "@expo/ui/jetpack-compose/modifiers";
 import { useEffect } from "react";
-
-import { tokenColor } from "@/theme/token-vars";
-
+import { NATIVE_COPY } from "@/ui/native/native-copy";
+import { tokenColor } from "@/ui/theme/token-vars";
 import type { AccountFormModel, UsernameSection } from "./account-form-model";
 import { Rows } from "./grouped-rows";
-import { NATIVE_COPY } from "./native-copy";
 
 const CARD = { containerColor: tokenColor("color-card") };
 

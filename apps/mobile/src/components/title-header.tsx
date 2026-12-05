@@ -18,17 +18,16 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
-
-import { PageBackground } from "@/components/page-background";
-import { Text } from "@/components/text";
 import { artworkHeight, sizedImageUri } from "@/lib/images";
 import { useReduceMotion } from "@/lib/reduce-motion";
 import { useReduceTransparency } from "@/lib/reduce-transparency";
+import { PageBackground } from "@/ui/page-background";
+import { Text } from "@/ui/text";
 import {
   BACKDROP_HEADER_OPTIONS,
   HEADER_BACKGROUND,
-} from "@/theme/stack-options";
-import { fractionToken, tokenColorAlpha } from "@/theme/token-vars";
+} from "@/ui/theme/stack-options";
+import { fractionToken, tokenColorAlpha } from "@/ui/theme/token-vars";
 
 /** The scroll distance over which the header turns solid. */
 const FADE_DISTANCE = 48;

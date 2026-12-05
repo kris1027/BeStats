@@ -6,14 +6,14 @@ import {
 import { Stack, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { BackHandler } from "react-native";
-import { LoadingState, SignedOutState } from "@/components/centered-state";
-import { useAnnounceRefusal } from "@/components/form-alert";
-import { NATIVE_COPY } from "@/components/native/native-copy";
-import { NativeForm } from "@/components/native/native-form";
-import { useToast } from "@/components/toast";
 import { deleteOwnAccount } from "@/lib/account";
 import { ApiError } from "@/lib/api";
 import { useSession } from "@/lib/session";
+import { LoadingState, SignedOutState } from "@/ui/centered-state";
+import { useAnnounceRefusal } from "@/ui/form-alert";
+import { NATIVE_COPY } from "@/ui/native/native-copy";
+import { NativeForm } from "@/ui/native/native-form";
+import { useToast } from "@/ui/toast";
 
 /**
  * Delete account (spec 0033, child 0036; AC-12;

@@ -5,7 +5,7 @@ import {
 } from "@bestats/core/catalog/icon-key";
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { RatingStar } from "@/components/glass-pill";
+import { RatingStar } from "@/ui/glass-pill";
 import {
   CalendarIcon,
   NextEpisodeIcon,
@@ -13,9 +13,9 @@ import {
   PlannedIcon,
   WatchedIcon,
   XIcon,
-} from "@/components/icons";
-import { Text } from "@/components/text";
-import { tokenColor } from "@/theme/token-vars";
+} from "@/ui/icons";
+import { Text } from "@/ui/text";
+import { tokenColor } from "@/ui/theme/token-vars";
 
 /** The size the key draws every mark at, the web key's `size-4`. */
 const SIZE = 16;

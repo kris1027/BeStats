@@ -1,9 +1,8 @@
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { FlatList, Pressable, View } from "react-native";
-
-import { Text } from "@/components/text";
 import { sizedImageUri } from "@/lib/images";
+import { Text } from "@/ui/text";
 
 const THUMB_WIDTH = 240;
 

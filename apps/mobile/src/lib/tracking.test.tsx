@@ -5,8 +5,8 @@ import {
 } from "@tanstack/react-query";
 import { act, render, waitFor } from "@testing-library/react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { Text } from "@/components/text";
-import { ToastProvider } from "@/components/toast";
+import { Text } from "@/ui/text";
+import { ToastProvider } from "@/ui/toast";
 
 import { ApiError } from "./api";
 import { libraryKeys } from "./library";

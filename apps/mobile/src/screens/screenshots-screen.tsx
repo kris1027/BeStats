@@ -10,10 +10,9 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-
-import { NATIVE_COPY } from "@/components/native/native-copy";
 import { catalogKeys, fetchGame } from "@/lib/catalog";
 import { sizedImageUri } from "@/lib/images";
+import { NATIVE_COPY } from "@/ui/native/native-copy";
 
 import { TitleRead } from "./title-states";
 

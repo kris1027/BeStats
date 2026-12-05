@@ -12,7 +12,6 @@ import {
   userEvent,
 } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
-import { Text } from "@/components/text";
 import { AccountScreen } from "@/screens/account-screen";
 import { ChangePasswordScreen } from "@/screens/change-password-screen";
 import {
@@ -20,6 +19,7 @@ import {
   testQueryClient,
   titleWrapper,
 } from "@/test-utils/title-harness";
+import { Text } from "@/ui/text";
 
 /**
  * covers: prompts/mobile-look-account.md at v0.0.105, decision 3 (Change password is a

@@ -4,16 +4,14 @@ import { SEASON_PAGE_COPY } from "@bestats/core/tracking/messages";
 import { Image } from "expo-image";
 import type { ReactNode } from "react";
 import { useWindowDimensions, View } from "react-native";
-
-import { FilmIcon } from "@/components/icons";
-import { Kicker, Text } from "@/components/text";
 import { SEASON_HEADER_POSTER_WIDTH, sizedImageUri } from "@/lib/images";
-import { lengthToken, tokenColor } from "@/theme/token-vars";
-
-import { GlassPlate, PlateSolid } from "./glass/plate";
-import { Rim } from "./glass/rim";
-import { CommunityRatingBadge } from "./glass-pill";
-import { Skeleton } from "./skeleton";
+import { GlassPlate, PlateSolid } from "@/ui/glass/plate";
+import { Rim } from "@/ui/glass/rim";
+import { CommunityRatingBadge } from "@/ui/glass-pill";
+import { FilmIcon } from "@/ui/icons";
+import { Skeleton } from "@/ui/skeleton";
+import { Kicker, Text } from "@/ui/text";
+import { lengthToken, tokenColor } from "@/ui/theme/token-vars";
 
 /** Stills are drawn full width, so they are requested at the window's width. */
 const STILL_RATIO = 16 / 9;

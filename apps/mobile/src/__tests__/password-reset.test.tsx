@@ -12,7 +12,7 @@ import { renderRouter } from "expo-router/testing-library";
 import ForgotPassword from "@/app/forgot-password";
 import AppResetPassword from "@/app/reset-password/app";
 import SignIn from "@/app/sign-in";
-import { Text } from "@/components/text";
+import { Text } from "@/ui/text";
 
 /**
  * covers: spec 0033, AC-16 and child 0036 (Password reset and deep links);

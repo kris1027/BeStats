@@ -1,9 +1,8 @@
 import type { LibraryType } from "@bestats/core/catalog/media-type";
 
 import { useMediaType } from "@/lib/media-type";
-
+import { Segments } from "@/ui/native/segments";
 import { MEDIA_OPTIONS } from "./media-options";
-import { Segments } from "./native/segments";
 
 /**
  * The Shows, Movies, Games switch Home and Search share

@@ -1,9 +1,7 @@
 import { View } from "react-native";
-
-import { CalendarIcon, NextEpisodeIcon } from "@/components/icons";
 import type { CardFace } from "@/lib/card-face";
-
-import { GlassPill, RatingStar } from "./glass-pill";
+import { GlassPill, RatingStar } from "@/ui/glass-pill";
+import { CalendarIcon, NextEpisodeIcon } from "@/ui/icons";
 
 /** The icon size inside a card's compact pills. */
 const CARD_ICON_SIZE = 11;

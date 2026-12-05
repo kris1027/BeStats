@@ -16,9 +16,8 @@ import {
   semantics,
   weight,
 } from "@expo/ui/jetpack-compose/modifiers";
-
-import { tokenColor } from "@/theme/token-vars";
-import { NATIVE_COPY } from "./native-copy";
+import { NATIVE_COPY } from "@/ui/native/native-copy";
+import { tokenColor } from "@/ui/theme/token-vars";
 import {
   clearRatingLabel,
   SCORES,

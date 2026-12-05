@@ -1,8 +1,7 @@
 import { formatCalculatedRating } from "@bestats/core/format";
 import { View } from "react-native";
-import { Text } from "@/components/text";
-
-import { RatingStar } from "./glass-pill";
+import { RatingStar } from "@/ui/glass-pill";
+import { Text } from "@/ui/text";
 
 /**
  * "1 rated episode", "5 rated seasons", as the web words it: the basis a

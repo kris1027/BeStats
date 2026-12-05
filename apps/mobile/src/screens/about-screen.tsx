@@ -17,7 +17,7 @@ import { IconKey } from "@/components/icon-key";
 import { AboutForm } from "@/components/native/about-form";
 import { appVersion } from "@/lib/api";
 import { getPublicEnv } from "@/lib/env";
-import { useOpenLink } from "@/lib/open-link";
+import { useOpenLink } from "@/ui/open-link";
 
 /**
  * The official logo files, copied byte for byte from the web's `public/`

@@ -14,16 +14,12 @@ import { signInSchema } from "@bestats/core/auth/schemas";
 import { SIGN_IN_ACTION_LABEL } from "@bestats/core/tracking/messages";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import {
-  formAlert,
-  refusalWords,
-  useAnnounceRefusal,
-} from "@/components/form-alert";
-import { NativeForm } from "@/components/native/native-form";
 import { authErrorOutcome } from "@/lib/auth-errors";
 import { getPublicEnv } from "@/lib/env";
 import { useSession } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase";
+import { formAlert, refusalWords, useAnnounceRefusal } from "@/ui/form-alert";
+import { NativeForm } from "@/ui/native/native-form";
 
 /**
  * Email and password sign in (spec 0033, AC-11; child 0036), straight to

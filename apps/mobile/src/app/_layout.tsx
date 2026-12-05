@@ -8,10 +8,6 @@ import { VariableContextProvider } from "nativewind";
 import { type ReactNode, useEffect } from "react";
 import { Appearance, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-
-import { LaunchOverlay } from "@/components/launch-overlay";
-import { OfflineBanner } from "@/components/offline-banner";
-import { ToastProvider } from "@/components/toast";
 import { MediaTypeProvider } from "@/lib/media-type";
 import { watchConnection } from "@/lib/offline";
 import { persistOptions, queryClient } from "@/lib/query-client";
@@ -20,8 +16,11 @@ import {
   useSession,
   wipePrivateCacheIfSignedOut,
 } from "@/lib/session";
-import { STACK_SCREEN_OPTIONS, screenLayout } from "@/theme/stack-options";
-import { TOKEN_VARS, tokenColor } from "@/theme/token-vars";
+import { LaunchOverlay } from "@/ui/launch-overlay";
+import { OfflineBanner } from "@/ui/offline-banner";
+import { STACK_SCREEN_OPTIONS, screenLayout } from "@/ui/theme/stack-options";
+import { TOKEN_VARS, tokenColor } from "@/ui/theme/token-vars";
+import { ToastProvider } from "@/ui/toast";
 
 SplashScreen.preventAutoHideAsync();
 

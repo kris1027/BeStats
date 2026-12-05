@@ -1,12 +1,10 @@
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
-
-import { PlanIcon, PlannedIcon, WatchedIcon, XIcon } from "@/components/icons";
 import type { CardActionLook } from "@/lib/library-actions";
-import { PILL_RADIUS } from "@/theme/pill";
-import { tokenColor } from "@/theme/token-vars";
-
-import { GlassPlate } from "./glass/plate";
+import { GlassPlate } from "@/ui/glass/plate";
+import { PlanIcon, PlannedIcon, WatchedIcon, XIcon } from "@/ui/icons";
+import { PILL_RADIUS } from "@/ui/theme/pill";
+import { tokenColor } from "@/ui/theme/token-vars";
 
 /** The smallest tap area a control gets (AGENTS.md section 3). */
 const MIN_TOUCH_TARGET = 44;

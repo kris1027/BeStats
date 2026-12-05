@@ -4,13 +4,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { screen, userEvent, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 import { Profiler, type PropsWithChildren } from "react";
-
-import { ToastProvider } from "@/components/toast";
 import { ApiError } from "@/lib/api";
 import { MediaTypeProvider } from "@/lib/media-type";
 import { CatalogListScreen } from "@/screens/catalog-list-screen";
 import { HomeScreen } from "@/screens/home-screen";
 import { SearchScreen } from "@/screens/search-screen";
+import { ToastProvider } from "@/ui/toast";
 
 /**
  * covers: prompts/mobile-app-shell-catalog.md at v0.0.105 decisions 4, 6 and 7: Home's

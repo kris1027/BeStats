@@ -22,11 +22,8 @@ import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { DetailHeader, DetailSection } from "@/components/detail-header";
-import { RatingStar } from "@/components/glass-pill";
-import { PlatformButton } from "@/components/native/platform-button";
 import { ScoreSheet } from "@/components/native/score-sheet";
 import { ScreenshotRow } from "@/components/screenshot-row";
-import { Text } from "@/components/text";
 import {
   CrewLines,
   FactsPanel,
@@ -40,6 +37,9 @@ import { catalogKeys, fetchGame, fetchSimilarGames } from "@/lib/catalog";
 import { useSession } from "@/lib/session";
 import { useGameWrite } from "@/lib/title-writes";
 import { fetchTitleState, trackingKeys } from "@/lib/tracking";
+import { RatingStar } from "@/ui/glass-pill";
+import { PlatformButton } from "@/ui/native/platform-button";
+import { Text } from "@/ui/text";
 
 import { TitleRead } from "./title-states";
 

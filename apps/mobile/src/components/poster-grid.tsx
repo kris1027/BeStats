@@ -4,7 +4,7 @@ import type { ReactElement } from "react";
 import { FlatList, useWindowDimensions, View } from "react-native";
 import { useCardStates } from "@/lib/card-states";
 
-import { GRID, gridCardWidth } from "./grid-layout";
+import { GRID, gridCardWidth } from "@/ui/grid-layout";
 import { PosterCard } from "./poster-card";
 
 type Props = {

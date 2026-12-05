@@ -32,20 +32,20 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { LoadingState, StatePanel } from "@/components/centered-state";
-import { GRID, gridCardWidth } from "@/components/grid-layout";
 import { LibraryCard } from "@/components/library-card";
 import { MediaSwitchView } from "@/components/media-switch";
-import { PlatformButton } from "@/components/native/platform-button";
-import { Segments } from "@/components/native/segments";
-import { PinnedBar, usePinnedBar } from "@/components/pinned-bar";
-import { PosterCardSkeleton } from "@/components/skeleton";
-import { Text } from "@/components/text";
 import { useLibraryPage } from "@/lib/library";
 import { cardActionFor, useLibraryCardActions } from "@/lib/library-actions";
 import { useMediaType } from "@/lib/media-type";
 import { useSession } from "@/lib/session";
-import { tokenColor } from "@/theme/token-vars";
+import { LoadingState, StatePanel } from "@/ui/centered-state";
+import { GRID, gridCardWidth } from "@/ui/grid-layout";
+import { PlatformButton } from "@/ui/native/platform-button";
+import { Segments } from "@/ui/native/segments";
+import { PinnedBar, usePinnedBar } from "@/ui/pinned-bar";
+import { PosterCardSkeleton } from "@/ui/skeleton";
+import { Text } from "@/ui/text";
+import { tokenColor } from "@/ui/theme/token-vars";
 
 const { columns: COLUMNS, gutter: GUTTER, gap: GAP } = GRID;
 /** The skeleton's cards, one id per column, so each keeps a stable key. */

@@ -38,15 +38,12 @@ import { Image } from "expo-image";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
-import { StatePanel } from "@/components/centered-state";
 import {
   EpisodeRow,
   EpisodeThumb,
   type SeasonEpisodeDetail,
   SeasonSkeleton,
 } from "@/components/episode-row";
-import { RatingStar } from "@/components/glass-pill";
-import { WatchedIcon } from "@/components/icons";
 import { CardMenu } from "@/components/native/card-menu";
 import type { CardMenuAction } from "@/components/native/card-menu-props";
 import {
@@ -58,14 +55,10 @@ import type {
   EpisodeActions,
   EpisodeListRow,
 } from "@/components/native/episode-list-props";
-import { NATIVE_COPY } from "@/components/native/native-copy";
-import { PlatformButton } from "@/components/native/platform-button";
 import { ScoreSheet } from "@/components/native/score-sheet";
 import { RatingLine, ratedCount } from "@/components/rating-line";
 import { SeasonNav } from "@/components/season-nav";
 import { SwipeRow } from "@/components/swipe-row";
-import { Kicker, Text } from "@/components/text";
-import { useToast } from "@/components/toast";
 import { TrackingGate } from "@/components/tracking-gate";
 import { catalogKeys, fetchSeason, fetchShow } from "@/lib/catalog";
 import { formatCommunityRating } from "@/lib/community-rating";
@@ -85,7 +78,14 @@ import {
   useTrackingWrite,
   useUndoToast,
 } from "@/lib/tracking";
-import { lengthToken } from "@/theme/token-vars";
+import { StatePanel } from "@/ui/centered-state";
+import { RatingStar } from "@/ui/glass-pill";
+import { WatchedIcon } from "@/ui/icons";
+import { NATIVE_COPY } from "@/ui/native/native-copy";
+import { PlatformButton } from "@/ui/native/platform-button";
+import { Kicker, Text } from "@/ui/text";
+import { lengthToken } from "@/ui/theme/token-vars";
+import { useToast } from "@/ui/toast";
 
 import { TitleReadError } from "./title-states";
 

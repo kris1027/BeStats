@@ -14,15 +14,11 @@ import {
 import { emailOnlySchema } from "@bestats/core/auth/schemas";
 import { appResetRedirectUrl } from "@bestats/core/links/app-links";
 import { useState } from "react";
-import {
-  formAlert,
-  refusalWords,
-  useAnnounceRefusal,
-} from "@/components/form-alert";
-import { NativeForm } from "@/components/native/native-form";
 import { authErrorOutcome } from "@/lib/auth-errors";
 import { getPublicEnv } from "@/lib/env";
 import { getSupabase } from "@/lib/supabase";
+import { formAlert, refusalWords, useAnnounceRefusal } from "@/ui/form-alert";
+import { NativeForm } from "@/ui/native/native-form";
 
 /**
  * Ask for a password reset email from the phone (spec 0033, child 0036),

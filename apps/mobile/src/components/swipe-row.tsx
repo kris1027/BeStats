@@ -9,8 +9,8 @@ import Animated, {
   useAnimatedStyle,
 } from "react-native-reanimated";
 
-import { GlassPlate } from "@/components/glass/plate";
-import { Text } from "@/components/text";
+import { GlassPlate } from "@/ui/glass/plate";
+import { Text } from "@/ui/text";
 
 /**
  * How wide the revealed action is, and how far a swipe must go to fire it:

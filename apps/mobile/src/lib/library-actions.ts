@@ -19,7 +19,7 @@ import {
 import { isStartedGame } from "@bestats/core/tracking/types";
 import { type InfiniteData, useMutationState } from "@tanstack/react-query";
 
-import { useToast } from "@/components/toast";
+import { useToast } from "@/ui/toast";
 
 import { removeGame, restoreGame } from "./games";
 import { libraryKeys } from "./library";

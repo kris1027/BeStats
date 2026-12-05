@@ -31,15 +31,13 @@ import {
   scrollContentBackground,
   tint,
 } from "@expo/ui/swift-ui/modifiers";
-
-import { tokenColor, tokenColorAlpha } from "@/theme/token-vars";
-
+import { NATIVE_COPY } from "@/ui/native/native-copy";
+import { tokenColor, tokenColorAlpha } from "@/ui/theme/token-vars";
 import type {
   EpisodeActions,
   EpisodeListProps,
   EpisodeListRow,
 } from "./episode-list-props";
-import { NATIVE_COPY } from "./native-copy";
 
 const SECONDARY = { type: "hierarchical", style: "secondary" } as const;
 const PERSONAL = tokenColor("color-score-personal");

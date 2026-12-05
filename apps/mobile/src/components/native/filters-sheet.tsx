@@ -29,12 +29,11 @@ import {
   tag,
   tint,
 } from "@expo/ui/swift-ui/modifiers";
-import { tokenColor } from "@/theme/token-vars";
-
+import { NATIVE_COPY } from "@/ui/native/native-copy";
+import { buttonLook } from "@/ui/native/system-glass";
+import { tokenColor } from "@/ui/theme/token-vars";
 import type { FiltersModel } from "./filters-model";
 import { platformRows } from "./filters-platform-rows";
-import { NATIVE_COPY } from "./native-copy";
-import { buttonLook } from "./system-glass";
 
 /** The sheet's own glass shows through the grouped list. */
 const FORM = [scrollContentBackground("hidden")];

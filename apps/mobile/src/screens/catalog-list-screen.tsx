@@ -4,14 +4,14 @@ import { CATALOG_SOURCES } from "@bestats/core/catalog/media-type";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
-import { LoadingState, StatePanel } from "@/components/centered-state";
 import { cardDateLabel } from "@/components/dated-card";
-import { PlatformButton } from "@/components/native/platform-button";
 import { PosterGrid } from "@/components/poster-grid";
-import { Text } from "@/components/text";
 import { ApiError } from "@/lib/api";
 import { catalogKeys, fetchList } from "@/lib/catalog";
 import { joinPageResults } from "@/lib/page-results";
+import { LoadingState, StatePanel } from "@/ui/centered-state";
+import { PlatformButton } from "@/ui/native/platform-button";
+import { Text } from "@/ui/text";
 
 /** True for the 404 a page past the last one answers: the list's end. */
 function isPastEnd(error: unknown): boolean {

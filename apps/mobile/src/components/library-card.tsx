@@ -5,13 +5,12 @@ import { useQuery } from "@tanstack/react-query";
 import type { Href } from "expo-router";
 import type { ReactNode } from "react";
 import { View } from "react-native";
-
-import { Text } from "@/components/text";
 import { catalogKeys, fetchSeason, findEpisode } from "@/lib/catalog";
 import type { CardAction } from "@/lib/library-actions";
 import { libraryCardView } from "@/lib/library-card";
-import { CARD_FONT_SCALE_CAP } from "@/theme/font-scale";
-
+import { PlateSolid } from "@/ui/glass/plate";
+import { Text } from "@/ui/text";
+import { CARD_FONT_SCALE_CAP } from "@/ui/theme/font-scale";
 import { CARD_ACTION_SIZE, CardActionButton } from "./card-action-button";
 import { CardLink } from "./card-link";
 import {
@@ -20,7 +19,6 @@ import {
   useShowCardMenu,
 } from "./card-menus";
 import { CARD_INSET, CardOverlay } from "./card-overlay";
-import { PlateSolid } from "./glass/plate";
 import { PosterFrame } from "./poster-card";
 
 /** A card's quick action, wired by the library screen. */

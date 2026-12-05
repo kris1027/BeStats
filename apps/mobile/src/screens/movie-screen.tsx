@@ -21,10 +21,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { CastRow } from "@/components/cast-row";
 import { DetailHeader } from "@/components/detail-header";
-import { RatingStar } from "@/components/glass-pill";
-import { PlatformButton } from "@/components/native/platform-button";
 import { ScoreSheet } from "@/components/native/score-sheet";
-import { Text } from "@/components/text";
 import {
   CrewLines,
   FactsPanel,
@@ -45,6 +42,9 @@ import { fetchMovie } from "@/lib/movies";
 import { useSession } from "@/lib/session";
 import { useMovieWrite } from "@/lib/title-writes";
 import { fetchTitleState, trackingKeys } from "@/lib/tracking";
+import { RatingStar } from "@/ui/glass-pill";
+import { PlatformButton } from "@/ui/native/platform-button";
+import { Text } from "@/ui/text";
 
 import { TitleRead } from "./title-states";
 

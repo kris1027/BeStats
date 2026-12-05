@@ -10,10 +10,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LandingSection } from "@/components/landing-section";
 import { MediaSwitch } from "@/components/media-switch";
-import { PinnedBar, usePinnedBar } from "@/components/pinned-bar";
 import { CATALOG_QUERY_ROOT } from "@/lib/catalog";
 import { useMediaType } from "@/lib/media-type";
-import { tokenColor } from "@/theme/token-vars";
+import { PinnedBar, usePinnedBar } from "@/ui/pinned-bar";
+import { tokenColor } from "@/ui/theme/token-vars";
 
 /**
  * Home: the web's catalog landing for the chosen media type, natively

@@ -19,7 +19,7 @@ import {
   testQueryClient,
   titleWrapper,
 } from "@/test-utils/title-harness";
-import { CARD_FONT_SCALE_CAP } from "@/theme/font-scale";
+import { CARD_FONT_SCALE_CAP } from "@/ui/theme/font-scale";
 
 /**
  * covers: prompts/mobile-look-library.md at v0.0.105, AC-4 (the type's menu reaches

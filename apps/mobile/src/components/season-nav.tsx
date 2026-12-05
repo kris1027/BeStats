@@ -1,10 +1,8 @@
 import { Stack, useRouter } from "expo-router";
 import { Platform, View } from "react-native";
-import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
-
-import { tokenColor } from "@/theme/token-vars";
-
-import { PlatformButton } from "./native/platform-button";
+import { ChevronLeftIcon, ChevronRightIcon } from "@/ui/icons";
+import { PlatformButton } from "@/ui/native/platform-button";
+import { tokenColor } from "@/ui/theme/token-vars";
 
 type SeasonLink = { seasonNumber: number; name: string };
 
