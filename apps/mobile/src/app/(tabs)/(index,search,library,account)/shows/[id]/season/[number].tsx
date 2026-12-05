@@ -1,4 +1,4 @@
-import { SeasonScreen } from "@/screens/season-screen";
+import { SeasonScreen } from "@/features/titles/season-screen";
 
 /**
  * `/shows/{id}/season/{number}`, the web's season path, inside every tab's

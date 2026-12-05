@@ -38,26 +38,6 @@ import { Image } from "expo-image";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
-import {
-  EpisodeRow,
-  EpisodeThumb,
-  type SeasonEpisodeDetail,
-  SeasonSkeleton,
-} from "@/components/episode-row";
-import {
-  EpisodeList,
-  EpisodeListSkeleton,
-  NATIVE_EPISODE_LIST,
-} from "@/components/native/episode-list";
-import type {
-  EpisodeActions,
-  EpisodeListRow,
-} from "@/components/native/episode-list-props";
-import { ScoreSheet } from "@/components/native/score-sheet";
-import { RatingLine, ratedCount } from "@/components/rating-line";
-import { SeasonNav } from "@/components/season-nav";
-import { SwipeRow } from "@/components/swipe-row";
-import { TrackingGate } from "@/components/tracking-gate";
 import { CardMenu } from "@/features/cards/native/card-menu";
 import type { CardMenuAction } from "@/features/cards/native/card-menu-props";
 import {
@@ -65,6 +45,26 @@ import {
   fetchSeason,
   fetchShow,
 } from "@/features/catalog/catalog";
+import {
+  EpisodeRow,
+  EpisodeThumb,
+  type SeasonEpisodeDetail,
+  SeasonSkeleton,
+} from "@/features/titles/episode-row";
+import {
+  EpisodeList,
+  EpisodeListSkeleton,
+  NATIVE_EPISODE_LIST,
+} from "@/features/titles/native/episode-list";
+import type {
+  EpisodeActions,
+  EpisodeListRow,
+} from "@/features/titles/native/episode-list-props";
+import { ScoreSheet } from "@/features/titles/native/score-sheet";
+import { RatingLine, ratedCount } from "@/features/titles/rating-line";
+import { SeasonNav } from "@/features/titles/season-nav";
+import { SwipeRow } from "@/features/titles/swipe-row";
+import { TrackingGate } from "@/features/titles/tracking-gate";
 import {
   putEpisodeRating,
   putEpisodeWatched,

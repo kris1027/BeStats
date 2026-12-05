@@ -9,7 +9,7 @@ import {
 } from "@testing-library/react-native";
 import * as Linking from "expo-linking";
 
-import { TrailerButton, WhereToWatch } from "@/components/title-extras";
+import { TrailerButton, WhereToWatch } from "@/features/titles/title-extras";
 import { testQueryClient, titleWrapper } from "@/test-utils/title-harness";
 
 import { OPEN_LINK_FAILED, useOpenLink } from "./open-link";

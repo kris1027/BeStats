@@ -4,8 +4,8 @@ import { screen, userEvent } from "@testing-library/react-native";
 import * as Linking from "expo-linking";
 import { renderRouter } from "expo-router/testing-library";
 
-import { GameScreen } from "@/screens/game-screen";
-import { MovieScreen } from "@/screens/movie-screen";
+import { GameScreen } from "@/features/titles/game-screen";
+import { MovieScreen } from "@/features/titles/movie-screen";
 import {
   createApiMock,
   testQueryClient,

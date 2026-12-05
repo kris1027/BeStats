@@ -53,7 +53,7 @@ type Props = {
  * prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 9): a native
  * grouped list on iOS, Material on Android. This component owns the rules
  * (choices from core, `/api/v1/genres` and `/api/v1/platforms`, the caps,
- * Clear filters) and hands `components/native/` a `FiltersModel` to draw.
+ * Clear filters) and hands `native/filters-sheet` a `FiltersModel` to draw.
  * Platforms opens a second view inside the same sheet. A failed genre or
  * platform list leaves its picker unavailable and the rest working, as the
  * web does (spec 0029, AC-11).

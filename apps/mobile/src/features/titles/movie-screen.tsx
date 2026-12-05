@@ -19,25 +19,25 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { CastRow } from "@/components/cast-row";
-import { DetailHeader } from "@/components/detail-header";
-import { ScoreSheet } from "@/components/native/score-sheet";
+import { catalogKeys, fetchTitleExtras } from "@/features/catalog/catalog";
+import { CastRow } from "@/features/titles/cast-row";
+import { DetailHeader } from "@/features/titles/detail-header";
+import { ScoreSheet } from "@/features/titles/native/score-sheet";
 import {
   CrewLines,
   FactsPanel,
   movieFacts,
   Overview,
   Tagline,
-} from "@/components/title-details";
+} from "@/features/titles/title-details";
 import {
   ageRatingOf,
   MoreLikeThisSlot,
   TrailerButton,
   WhereToWatch,
-} from "@/components/title-extras";
-import { TitleScroll } from "@/components/title-header";
-import { TrackingGate } from "@/components/tracking-gate";
-import { catalogKeys, fetchTitleExtras } from "@/features/catalog/catalog";
+} from "@/features/titles/title-extras";
+import { TitleScroll } from "@/features/titles/title-header";
+import { TrackingGate } from "@/features/titles/tracking-gate";
 import { fetchMovie } from "@/features/tracking/movies";
 import { useMovieWrite } from "@/features/tracking/title-writes";
 import { fetchTitleState, trackingKeys } from "@/features/tracking/tracking";

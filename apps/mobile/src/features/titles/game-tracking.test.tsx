@@ -3,11 +3,11 @@ import type { QueryClient } from "@tanstack/react-query";
 import { screen, userEvent } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 
-import { GameScreen } from "@/screens/game-screen";
+import { GameScreen } from "@/features/titles/game-screen";
 import {
   ScreenshotsScreen,
   screenshotIndex,
-} from "@/screens/screenshots-screen";
+} from "@/features/titles/screenshots-screen";
 import {
   createApiMock,
   testQueryClient,

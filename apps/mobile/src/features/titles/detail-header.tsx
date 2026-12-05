@@ -7,7 +7,7 @@ import { formatVoteCount } from "@bestats/core/format";
 import { Image } from "expo-image";
 import { use } from "react";
 import { useWindowDimensions, View } from "react-native";
-import { OverBackdrop, POSTER_OVERLAP } from "@/components/title-header";
+import { OverBackdrop, POSTER_OVERLAP } from "@/features/titles/title-header";
 import { DETAIL_POSTER_WIDTH, sizedImageUri } from "@/lib/images";
 import { GlassPlate, PlateSolid } from "@/ui/glass/plate";
 import { CommunityRatingBadge, GlassPill } from "@/ui/glass-pill";

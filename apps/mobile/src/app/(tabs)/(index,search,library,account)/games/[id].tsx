@@ -6,7 +6,7 @@ import {
 import { useLocalSearchParams } from "expo-router";
 
 import { CatalogListScreen } from "@/features/catalog/catalog-list-screen";
-import { GameScreen } from "@/screens/game-screen";
+import { GameScreen } from "@/features/titles/game-screen";
 
 /** `/games/{id}` and `/games/{list}`, split as `movies/[id]` is. */
 export default function GameRoute() {

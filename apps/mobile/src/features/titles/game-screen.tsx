@@ -21,23 +21,23 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { DetailHeader, DetailSection } from "@/components/detail-header";
-import { ScoreSheet } from "@/components/native/score-sheet";
-import { ScreenshotRow } from "@/components/screenshot-row";
-import {
-  CrewLines,
-  FactsPanel,
-  Overview,
-  textFact,
-} from "@/components/title-details";
-import { MoreLikeThis, TrailerButton } from "@/components/title-extras";
-import { TitleScroll } from "@/components/title-header";
-import { TrackingGate } from "@/components/tracking-gate";
 import {
   catalogKeys,
   fetchGame,
   fetchSimilarGames,
 } from "@/features/catalog/catalog";
+import { DetailHeader, DetailSection } from "@/features/titles/detail-header";
+import { ScoreSheet } from "@/features/titles/native/score-sheet";
+import { ScreenshotRow } from "@/features/titles/screenshot-row";
+import {
+  CrewLines,
+  FactsPanel,
+  Overview,
+  textFact,
+} from "@/features/titles/title-details";
+import { MoreLikeThis, TrailerButton } from "@/features/titles/title-extras";
+import { TitleScroll } from "@/features/titles/title-header";
+import { TrackingGate } from "@/features/titles/tracking-gate";
 import { useGameWrite } from "@/features/tracking/title-writes";
 import { fetchTitleState, trackingKeys } from "@/features/tracking/tracking";
 import { useSession } from "@/lib/session";

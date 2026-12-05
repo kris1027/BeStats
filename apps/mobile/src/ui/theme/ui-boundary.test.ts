@@ -38,7 +38,7 @@ test("only ui/glass imports expo-blur", () => {
  * The SwiftUI and Compose wrappers live in `ui/native/` (shared) and in a
  * feature's own `native/` folder (spec 0040, AC-5).
  */
-const NATIVE = /^(ui|features\/[^/]+|components)\/native\//;
+const NATIVE = /^(ui|features\/[^/]+)\/native\//;
 
 /**
  * covers: prompts/mobile-media-switch-glass.md at v0.0.105, decision 8, and

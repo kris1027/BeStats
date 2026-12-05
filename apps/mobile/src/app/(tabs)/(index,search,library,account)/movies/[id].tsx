@@ -6,7 +6,7 @@ import {
 import { useLocalSearchParams } from "expo-router";
 
 import { CatalogListScreen } from "@/features/catalog/catalog-list-screen";
-import { MovieScreen } from "@/screens/movie-screen";
+import { MovieScreen } from "@/features/titles/movie-screen";
 
 /**
  * `/movies/{id}` and `/movies/{list}`, the same paths as the web: a segment

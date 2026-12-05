@@ -11,10 +11,10 @@ import type { QueryClient } from "@tanstack/react-query";
 import { screen, userEvent, within } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 
-import { CAST_UNAVAILABLE } from "@/components/cast-row";
+import { CAST_UNAVAILABLE } from "@/features/titles/cast-row";
+import { SeasonScreen } from "@/features/titles/season-screen";
+import { ShowScreen } from "@/features/titles/show-screen";
 import { ApiError } from "@/lib/api";
-import { SeasonScreen } from "@/screens/season-screen";
-import { ShowScreen } from "@/screens/show-screen";
 import {
   createApiMock,
   testQueryClient,

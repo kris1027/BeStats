@@ -12,10 +12,9 @@ import {
 import type { QueryClient } from "@tanstack/react-query";
 import { act, screen, userEvent } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
-
+import { MovieScreen } from "@/features/titles/movie-screen";
 import { ApiError } from "@/lib/api";
 import { clearPrivateQueries } from "@/lib/query-client";
-import { MovieScreen } from "@/screens/movie-screen";
 import {
   createApiMock,
   testQueryClient,

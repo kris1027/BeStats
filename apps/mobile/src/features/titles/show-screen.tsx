@@ -18,30 +18,30 @@ import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { View } from "react-native";
-import { CastRow } from "@/components/cast-row";
-import { DetailHeader } from "@/components/detail-header";
-import { SeasonRows } from "@/components/native/season-rows";
-import { RatingLine, ratedCount } from "@/components/rating-line";
+import {
+  catalogKeys,
+  fetchShow,
+  fetchTitleExtras,
+} from "@/features/catalog/catalog";
+import { CastRow } from "@/features/titles/cast-row";
+import { DetailHeader } from "@/features/titles/detail-header";
+import { SeasonRows } from "@/features/titles/native/season-rows";
+import { RatingLine, ratedCount } from "@/features/titles/rating-line";
 import {
   CrewLines,
   FactsPanel,
   Overview,
   showFacts,
   Tagline,
-} from "@/components/title-details";
+} from "@/features/titles/title-details";
 import {
   ageRatingOf,
   MoreLikeThisSlot,
   TrailerButton,
   WhereToWatch,
-} from "@/components/title-extras";
-import { TitleScroll } from "@/components/title-header";
-import { TrackingGate } from "@/components/tracking-gate";
-import {
-  catalogKeys,
-  fetchShow,
-  fetchTitleExtras,
-} from "@/features/catalog/catalog";
+} from "@/features/titles/title-extras";
+import { TitleScroll } from "@/features/titles/title-header";
+import { TrackingGate } from "@/features/titles/tracking-gate";
 import { useShowTrackingWrite } from "@/features/tracking/title-writes";
 import { fetchTitleState, trackingKeys } from "@/features/tracking/tracking";
 import { SEASON_ROW_POSTER_WIDTH, sizedImageUri } from "@/lib/images";

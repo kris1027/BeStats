@@ -12,7 +12,7 @@ import {
 import { renderRouter } from "expo-router/testing-library";
 import { Platform } from "react-native";
 
-import { SeasonScreen } from "@/screens/season-screen";
+import { SeasonScreen } from "@/features/titles/season-screen";
 import {
   createApiMock,
   testQueryClient,
@@ -38,8 +38,8 @@ jest.mock("@/lib/session", () => ({
 jest.mock("@/features/cards/native/card-menu", () =>
   jest.requireActual("@/features/cards/native/card-menu.android"),
 );
-jest.mock("@/components/native/episode-list", () =>
-  jest.requireActual("@/components/native/episode-list.android"),
+jest.mock("@/features/titles/native/episode-list", () =>
+  jest.requireActual("@/features/titles/native/episode-list.android"),
 );
 
 const episode = (id: number, number: number, airDate: string | null) => ({
