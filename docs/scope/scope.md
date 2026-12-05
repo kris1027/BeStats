@@ -22,7 +22,7 @@ Everything below already works and is the ground this scope stands on: the TMDB 
 | M3 | Design tokens live in core | Cleanup | done |
 | M4 | One host: Netlify | Cleanup | done |
 | M5 | `apps/server` and a mobile first repo | Cleanup | done |
-| M6 | Feature folders in the mobile app | Mobile best practices | planned |
+| M6 | Feature folders in the mobile app | Mobile best practices | in-progress |
 | M7 | FlashList for lists and grids | Mobile best practices | planned |
 | M8 | Native Android sheets | Mobile best practices | planned |
 | M9 | Large screens split into sections | Mobile best practices | planned |
@@ -86,10 +86,18 @@ plan [prompts/apps-server-mobile-first-repo.md](../../prompts/apps-server-mobile
 
 Brings the Expo app in line with current React Native and Expo guidance (the `vercel-react-native-skills`, `react-native-best-practices`, `expo-router` and `expo-design-system` skills and the Expo docs). The app already uses native tabs, React Compiler, typed routes, `expo-image`, the native search bar and `@expo/ui` controls; these features close the gaps found on 2026-12-01.
 
-### M6. Feature folders in the mobile app · needs a decision
+### M6. Feature folders in the mobile app · in-progress
 Group the app by feature instead of by file type: `src/app/` stays thin routes, `src/features/<area>/` holds each area's screens, components, query hooks and API calls, `src/ui/` holds the shared design system, and `src/lib/` keeps only cross cutting code (API client, query client, session, env).
 **Done when:** files only move and imports change, with no behavior change; typecheck, lint and the Jest suite pass; `apps/mobile/AGENTS.md` describes the new layout.
-- [ ] Design it (spec): `/architect feature folders in the mobile app` (the exact folder map)
+spec [0040](../specs/0040-mobile-feature-folders/index.md) · code in `apps/mobile/src/`, `apps/mobile/AGENTS.md`
+- [x] Design it (spec): `/architect feature folders in the mobile app` (the exact folder map)
+- [ ] Build it: `/develop feature folders in the mobile app`
+  - [ ] Test baseline, `ui/` design system and a thin `lib/` (AC-2, AC-5, AC-7, AC-8)
+  - [ ] Account as the thin thread, then auth with thin routes (AC-2, AC-3, AC-8)
+  - [ ] Tracking, cards, catalog, search, library and titles folders; old folders gone (AC-1, AC-2, AC-3)
+  - [ ] Layer boundary test, feature `AGENTS.md` files and final checks on the simulator (AC-4, AC-6, AC-7, AC-8, AC-9)
+- [ ] Verify it: `/check verify feature folders in the mobile app`
+- [ ] Test it: `/test feature folders in the mobile app`
 
 ### M7. FlashList for lists and grids
 Replace `FlatList` with FlashList v2 (the version Expo recommends), starting with the infinite library and catalog grids.
