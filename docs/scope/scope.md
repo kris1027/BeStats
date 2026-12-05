@@ -21,7 +21,7 @@ Everything below already works and is the ground this scope stands on: the TMDB 
 | M2 | Web pages removed, simple home page | Cleanup | done |
 | M3 | Design tokens live in core | Cleanup | done |
 | M4 | One host: Netlify | Cleanup | done |
-| M5 | `apps/server` and a mobile first repo | Cleanup | in-progress |
+| M5 | `apps/server` and a mobile first repo | Cleanup | done |
 | M6 | Feature folders in the mobile app | Mobile best practices | planned |
 | M7 | FlashList for lists and grids | Mobile best practices | planned |
 | M8 | Native Android sheets | Mobile best practices | planned |
@@ -73,7 +73,7 @@ plan [prompts/one-host-netlify.md](../../prompts/one-host-netlify.md) · code in
   - [x] Repo: `vercel.json` gone, auth URLs, app link host, legal text, region and indexing on Netlify only, docs
   - [x] Remote, with your approval: `supabase config push`, a Netlify deploy, the Vercel project shut down (config push and Vercel project deleted on 2026-12-03; the Netlify deploy of `main` follows the merge)
 
-### M5. `apps/server` and a mobile first repo · in-progress
+### M5. `apps/server` and a mobile first repo · done
 `apps/web` becomes `apps/server` (`@bestats/server`). The root `AGENTS.md` keeps sections 1 to 14 but describes the app first and the server as its backend; the web only nested `AGENTS.md` files go; specs that no surviving code or doc cites go; the README leads with the app; `pnpm dev` starts Expo.
 **Done when:** CI, Netlify and the boundary tests pass with the new path; every link in the `AGENTS.md` files resolves; `docs/specs/` holds only cited specs; `pnpm dev` opens the Expo dev server and a separate script runs the server.
 plan [prompts/apps-server-mobile-first-repo.md](../../prompts/apps-server-mobile-first-repo.md) · code in `apps/server/`, `AGENTS.md`, `README.md`, `docs/deploy.md`
