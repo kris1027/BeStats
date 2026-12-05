@@ -4,10 +4,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { screen, userEvent, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 import { Profiler, type PropsWithChildren } from "react";
+import { CatalogListScreen } from "@/features/catalog/catalog-list-screen";
+import { HomeScreen } from "@/features/catalog/home-screen";
+import { MediaTypeProvider } from "@/features/catalog/media-type";
 import { ApiError } from "@/lib/api";
-import { MediaTypeProvider } from "@/lib/media-type";
-import { CatalogListScreen } from "@/screens/catalog-list-screen";
-import { HomeScreen } from "@/screens/home-screen";
 import { SearchScreen } from "@/screens/search-screen";
 import { ToastProvider } from "@/ui/toast";
 
@@ -34,8 +34,8 @@ jest.mock("@/lib/api", () => ({
 
 const mockFetchList = jest.fn();
 const mockFetchSearch = jest.fn();
-jest.mock("@/lib/catalog", () => ({
-  ...jest.requireActual("@/lib/catalog"),
+jest.mock("@/features/catalog/catalog", () => ({
+  ...jest.requireActual("@/features/catalog/catalog"),
   fetchList: (...args: unknown[]) => mockFetchList(...args),
   fetchSearch: (...args: unknown[]) => mockFetchSearch(...args),
   fetchGenres: () => Promise.resolve({ type: "tv", genres: [] }),

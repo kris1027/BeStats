@@ -19,8 +19,8 @@ import { GO_HOME_LABEL } from "@/ui/centered-state";
 const mockFetchList = jest.fn();
 const mockFetchShow = jest.fn();
 const mockFetchGame = jest.fn();
-jest.mock("@/lib/catalog", () => ({
-  ...jest.requireActual("@/lib/catalog"),
+jest.mock("@/features/catalog/catalog", () => ({
+  ...jest.requireActual("@/features/catalog/catalog"),
   fetchList: (...args: unknown[]) => mockFetchList(...args),
   fetchShow: (...args: unknown[]) => mockFetchShow(...args),
   fetchGame: (...args: unknown[]) => mockFetchGame(...args),

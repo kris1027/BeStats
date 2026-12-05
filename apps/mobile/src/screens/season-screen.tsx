@@ -61,6 +61,11 @@ import { TrackingGate } from "@/components/tracking-gate";
 import { CardMenu } from "@/features/cards/native/card-menu";
 import type { CardMenuAction } from "@/features/cards/native/card-menu-props";
 import {
+  catalogKeys,
+  fetchSeason,
+  fetchShow,
+} from "@/features/catalog/catalog";
+import {
   putEpisodeRating,
   putEpisodeWatched,
   putSeasonWatched,
@@ -74,7 +79,6 @@ import {
   useTrackingWrite,
   useUndoToast,
 } from "@/features/tracking/tracking";
-import { catalogKeys, fetchSeason, fetchShow } from "@/lib/catalog";
 import { formatCommunityRating } from "@/lib/community-rating";
 import { SEASON_HEADER_POSTER_WIDTH, sizedImageUri } from "@/lib/images";
 import { useSession } from "@/lib/session";

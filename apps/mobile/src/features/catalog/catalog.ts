@@ -18,8 +18,8 @@ import type { LibraryType } from "@bestats/core/catalog/media-type";
 import { type SearchParams, searchHref } from "@bestats/core/search/params";
 import type { EpisodePlace } from "@bestats/core/tv/library-page";
 
-import { apiRequest } from "./api";
-import { CATALOG_QUERY_ROOT } from "./query-client";
+import { apiRequest } from "@/lib/api";
+import { CATALOG_QUERY_ROOT } from "@/lib/query-client";
 
 /**
  * Query keys of the public catalog reads, all under `CATALOG_QUERY_ROOT` so

@@ -18,7 +18,11 @@ import {
 import { CARD_INSET, CardOverlay } from "@/features/cards/card-overlay";
 import type { CardAction } from "@/features/cards/library-actions";
 import { PosterFrame } from "@/features/cards/poster-card";
-import { catalogKeys, fetchSeason, findEpisode } from "@/lib/catalog";
+import {
+  catalogKeys,
+  fetchSeason,
+  findEpisode,
+} from "@/features/catalog/catalog";
 import { libraryCardView } from "@/lib/library-card";
 import { PlateSolid } from "@/ui/glass/plate";
 import { Text } from "@/ui/text";

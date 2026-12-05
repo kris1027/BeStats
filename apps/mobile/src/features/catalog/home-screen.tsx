@@ -8,9 +8,9 @@ import { useDeferredValue, useState } from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { LandingSection } from "@/components/landing-section";
-import { MediaSwitch } from "@/components/media-switch";
-import { useMediaType } from "@/lib/media-type";
+import { LandingSection } from "@/features/catalog/landing-section";
+import { MediaSwitch } from "@/features/catalog/media-switch";
+import { useMediaType } from "@/features/catalog/media-type";
 import { CATALOG_QUERY_ROOT } from "@/lib/query-client";
 import { PinnedBar, usePinnedBar } from "@/ui/pinned-bar";
 import { tokenColor } from "@/ui/theme/token-vars";

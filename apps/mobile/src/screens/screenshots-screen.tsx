@@ -10,7 +10,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import { catalogKeys, fetchGame } from "@/lib/catalog";
+import { catalogKeys, fetchGame } from "@/features/catalog/catalog";
 import { sizedImageUri } from "@/lib/images";
 import { NATIVE_COPY } from "@/ui/native/native-copy";
 

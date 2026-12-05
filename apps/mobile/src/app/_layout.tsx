@@ -8,7 +8,7 @@ import { VariableContextProvider } from "nativewind";
 import { type ReactNode, useEffect } from "react";
 import { Appearance, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { MediaTypeProvider } from "@/lib/media-type";
+import { MediaTypeProvider } from "@/features/catalog/media-type";
 import { watchConnection } from "@/lib/offline";
 import { persistOptions, queryClient } from "@/lib/query-client";
 import {

@@ -17,10 +17,9 @@ import {
 } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 import type { PropsWithChildren } from "react";
-
+import { MediaTypeProvider } from "@/features/catalog/media-type";
 import { ApiError } from "@/lib/api";
 import { libraryCardView } from "@/lib/library-card";
-import { MediaTypeProvider } from "@/lib/media-type";
 import { LibraryScreen } from "@/screens/library-screen";
 import {
   createApiMock,

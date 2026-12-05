@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 import type { PropsWithChildren } from "react";
-import { MediaTypeProvider } from "@/lib/media-type";
+import { MediaTypeProvider } from "@/features/catalog/media-type";
 import { SearchScreen } from "@/screens/search-screen";
 import { ToastProvider } from "@/ui/toast";
 
@@ -22,8 +22,8 @@ jest.mock("@/lib/session", () => ({
 }));
 
 const mockFetchSearch = jest.fn();
-jest.mock("@/lib/catalog", () => ({
-  ...jest.requireActual("@/lib/catalog"),
+jest.mock("@/features/catalog/catalog", () => ({
+  ...jest.requireActual("@/features/catalog/catalog"),
   fetchSearch: (...args: unknown[]) => mockFetchSearch(...args),
   fetchGenres: () => Promise.resolve({ type: "tv", genres: [] }),
 }));

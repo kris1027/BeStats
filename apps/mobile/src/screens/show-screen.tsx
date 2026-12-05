@@ -37,9 +37,13 @@ import {
 } from "@/components/title-extras";
 import { TitleScroll } from "@/components/title-header";
 import { TrackingGate } from "@/components/tracking-gate";
+import {
+  catalogKeys,
+  fetchShow,
+  fetchTitleExtras,
+} from "@/features/catalog/catalog";
 import { useShowTrackingWrite } from "@/features/tracking/title-writes";
 import { fetchTitleState, trackingKeys } from "@/features/tracking/tracking";
-import { catalogKeys, fetchShow, fetchTitleExtras } from "@/lib/catalog";
 import { SEASON_ROW_POSTER_WIDTH, sizedImageUri } from "@/lib/images";
 import { useSession } from "@/lib/session";
 import { PlatformButton } from "@/ui/native/platform-button";

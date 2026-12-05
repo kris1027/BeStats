@@ -5,7 +5,7 @@ import {
 } from "@bestats/core/catalog/lists";
 import { useLocalSearchParams } from "expo-router";
 
-import { CatalogListScreen } from "@/screens/catalog-list-screen";
+import { CatalogListScreen } from "@/features/catalog/catalog-list-screen";
 import { MovieScreen } from "@/screens/movie-screen";
 
 /**

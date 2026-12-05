@@ -37,10 +37,10 @@ import {
 } from "@/components/title-extras";
 import { TitleScroll } from "@/components/title-header";
 import { TrackingGate } from "@/components/tracking-gate";
+import { catalogKeys, fetchTitleExtras } from "@/features/catalog/catalog";
 import { fetchMovie } from "@/features/tracking/movies";
 import { useMovieWrite } from "@/features/tracking/title-writes";
 import { fetchTitleState, trackingKeys } from "@/features/tracking/tracking";
-import { catalogKeys, fetchTitleExtras } from "@/lib/catalog";
 import { useSession } from "@/lib/session";
 import { RatingStar } from "@/ui/glass-pill";
 import { PlatformButton } from "@/ui/native/platform-button";

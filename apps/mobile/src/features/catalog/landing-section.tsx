@@ -5,7 +5,7 @@ import { type Href, Link } from "expo-router";
 import { FlatList, Pressable, useWindowDimensions, View } from "react-native";
 import { useCardStates } from "@/features/cards/card-states";
 import { cardHref, PosterCard } from "@/features/cards/poster-card";
-import { catalogKeys, fetchList } from "@/lib/catalog";
+import { catalogKeys, fetchList } from "@/features/catalog/catalog";
 import { communityRatingText } from "@/lib/community-rating";
 import { PlatformButton } from "@/ui/native/platform-button";
 import { PosterRowSkeleton } from "@/ui/skeleton";

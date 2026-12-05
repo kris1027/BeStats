@@ -11,7 +11,7 @@ import {
 } from "@bestats/core/search/messages";
 import type { SearchParams } from "@bestats/core/search/params";
 
-import { joinPageResults } from "./page-results";
+import { joinPageResults } from "@/features/catalog/page-results";
 
 /**
  * What the search screen shows for the pages loaded so far, in the one form

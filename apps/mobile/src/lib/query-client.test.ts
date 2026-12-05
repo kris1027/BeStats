@@ -5,9 +5,8 @@ import {
   persistQueryClientRestore,
   persistQueryClientSave,
 } from "@tanstack/react-query-persist-client";
-
+import { catalogKeys } from "@/features/catalog/catalog";
 import { appVersion } from "./api";
-import { catalogKeys } from "./catalog";
 import {
   cacheBuster,
   clearPrivateQueries,

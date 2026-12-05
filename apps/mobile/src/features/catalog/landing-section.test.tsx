@@ -16,8 +16,8 @@ jest.mock("@/lib/session", () => ({
   useSession: () => ({ session: null }),
 }));
 
-jest.mock("@/lib/catalog", () => ({
-  ...jest.requireActual("@/lib/catalog"),
+jest.mock("@/features/catalog/catalog", () => ({
+  ...jest.requireActual("@/features/catalog/catalog"),
   fetchList: (type: string, list: string) =>
     Promise.resolve({
       type,

@@ -12,7 +12,11 @@ import { isPickerFull } from "@bestats/core/search/picker";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { catalogKeys, fetchGenres, fetchPlatforms } from "@/lib/catalog";
+import {
+  catalogKeys,
+  fetchGenres,
+  fetchPlatforms,
+} from "@/features/catalog/catalog";
 
 import { ANY, type FiltersModel } from "./native/filters-model";
 import { NativeFiltersSheet } from "./native/filters-sheet";

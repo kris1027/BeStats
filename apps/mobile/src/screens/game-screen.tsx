@@ -33,9 +33,13 @@ import {
 import { MoreLikeThis, TrailerButton } from "@/components/title-extras";
 import { TitleScroll } from "@/components/title-header";
 import { TrackingGate } from "@/components/tracking-gate";
+import {
+  catalogKeys,
+  fetchGame,
+  fetchSimilarGames,
+} from "@/features/catalog/catalog";
 import { useGameWrite } from "@/features/tracking/title-writes";
 import { fetchTitleState, trackingKeys } from "@/features/tracking/tracking";
-import { catalogKeys, fetchGame, fetchSimilarGames } from "@/lib/catalog";
 import { useSession } from "@/lib/session";
 import { RatingStar } from "@/ui/glass-pill";
 import { PlatformButton } from "@/ui/native/platform-button";

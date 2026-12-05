@@ -14,8 +14,8 @@ import { FiltersSheet } from "./filters-sheet";
  * a movie search offers no Platforms)
  */
 const mockFetchPlatforms = jest.fn();
-jest.mock("@/lib/catalog", () => ({
-  ...jest.requireActual("@/lib/catalog"),
+jest.mock("@/features/catalog/catalog", () => ({
+  ...jest.requireActual("@/features/catalog/catalog"),
   fetchGenres: (type: string) =>
     Promise.resolve({ type, genres: [{ id: 12, name: "Adventure" }] }),
   fetchPlatforms: () => mockFetchPlatforms(),

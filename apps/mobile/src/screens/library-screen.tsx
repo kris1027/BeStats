@@ -33,13 +33,13 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LibraryCard } from "@/components/library-card";
-import { MediaSwitchView } from "@/components/media-switch";
 import {
   cardActionFor,
   useLibraryCardActions,
 } from "@/features/cards/library-actions";
+import { MediaSwitchView } from "@/features/catalog/media-switch";
+import { useMediaType } from "@/features/catalog/media-type";
 import { useLibraryPage } from "@/lib/library";
-import { useMediaType } from "@/lib/media-type";
 import { useSession } from "@/lib/session";
 import { LoadingState, StatePanel } from "@/ui/centered-state";
 import { GRID, gridCardWidth } from "@/ui/grid-layout";

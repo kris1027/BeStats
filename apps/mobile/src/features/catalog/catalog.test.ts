@@ -4,12 +4,13 @@
  * its own `/api/v1` route, with no session).
  */
 const mockApiRequest = jest.fn();
-jest.mock("./api", () => ({
-  ...jest.requireActual("./api"),
+jest.mock("@/lib/api", () => ({
+  ...jest.requireActual("@/lib/api"),
   apiRequest: (...args: unknown[]) => mockApiRequest(...args),
 }));
 
 import { emptySearchParams } from "@bestats/core/search/params";
+import { CATALOG_QUERY_ROOT, PRIVATE_QUERY_ROOT } from "@/lib/query-client";
 import {
   catalogKeys,
   fetchGame,
@@ -19,7 +20,6 @@ import {
   fetchSeason,
   fetchShow,
 } from "./catalog";
-import { CATALOG_QUERY_ROOT, PRIVATE_QUERY_ROOT } from "./query-client";
 
 beforeEach(() => {
   mockApiRequest.mockReset();
