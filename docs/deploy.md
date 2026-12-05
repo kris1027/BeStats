@@ -10,7 +10,7 @@ Steps that change Netlify, GitHub or the Supabase project are marked **remote**.
 |---|---|---|
 | Production origin | `https://bestats-app.netlify.app` | Netlify site `bestats-app` (Free plan); repeated in `NEXT_PUBLIC_SITE_URL`, `[remotes.production.auth]` and `APP_LINK_HOST` (`packages/core/src/links/app-links.ts`, which `apps/mobile/app.json` follows) |
 | Supabase project | `kyatxtclyikcmkebjxan` (name `BeStats`, Free plan) | `[remotes.production]` in `supabase/config.toml` |
-| Supabase region | `eu-central-1`, Frankfurt | `SUPABASE_REGION` in `apps/server/lib/legal/operator.ts` |
+| Supabase region | `eu-central-1`, Frankfurt | `SUPABASE_REGION` in `packages/core/src/legal/operator.ts` |
 | Supabase CLI | `3.2.0`, run as `pnpm exec supabase` | the root `package.json`, and the `database` job in `.github/workflows/checks.yml` |
 | Node | 22 | `NODE_VERSION` in `apps/server/netlify.toml`, and CI |
 | Netlify function region | Ohio (`us-east-2`) | Netlify's Free plan default; choosing one needs Pro |
@@ -139,7 +139,7 @@ Moved on 2026-12-03 (scope M4): production is `https://bestats-app.netlify.app` 
 
 ## 10. The legal read through (release gate)
 
-Before you invite anyone, read `/privacy` and `/terms` in full on production and fix anything that isn't true of the app as it runs (spec 0017). Any legal fact you change lives in `apps/server/lib/legal/operator.ts`; bump `LEGAL_LAST_UPDATED` with it.
+Before you invite anyone, read `/privacy` and `/terms` in full on production and fix anything that isn't true of the app as it runs (spec 0017). Any legal fact you change lives in `packages/core/src/legal/operator.ts`; bump `LEGAL_LAST_UPDATED` with it.
 
 ## 11. Manual password help
 
