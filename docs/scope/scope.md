@@ -91,11 +91,11 @@ Group the app by feature instead of by file type: `src/app/` stays thin routes, 
 **Done when:** files only move and imports change, with no behavior change; typecheck, lint and the Jest suite pass; `apps/mobile/AGENTS.md` describes the new layout.
 spec [0040](../specs/0040-mobile-feature-folders/index.md) · code in `apps/mobile/src/`, `apps/mobile/AGENTS.md`
 - [x] Design it (spec): `/architect feature folders in the mobile app` (the exact folder map)
-- [ ] Build it: `/develop feature folders in the mobile app`
-  - [ ] Test baseline, `ui/` design system and a thin `lib/` (AC-2, AC-5, AC-7, AC-8)
-  - [ ] Account as the thin thread, then auth with thin routes (AC-2, AC-3, AC-8)
-  - [ ] Tracking, cards, catalog, search, library and titles folders; old folders gone (AC-1, AC-2, AC-3)
-  - [ ] Layer boundary test, feature `AGENTS.md` files and final checks on the simulator (AC-4, AC-6, AC-7, AC-8, AC-9)
+- [x] Build it: `/develop feature folders in the mobile app`
+  - [x] Test baseline, `ui/` design system and a thin `lib/` (AC-2, AC-5, AC-7, AC-8)
+  - [x] Account as the thin thread, then auth with thin routes (AC-2, AC-3, AC-8)
+  - [x] Tracking, cards, catalog, search, library and titles folders; old folders gone (AC-1, AC-2, AC-3)
+  - [x] Layer boundary test, feature `AGENTS.md` files and final checks on the simulator (AC-4, AC-6, AC-7, AC-8, AC-9)
 - [ ] Verify it: `/check verify feature folders in the mobile app`
 - [ ] Test it: `/test feature folders in the mobile app`
 
