@@ -14,7 +14,7 @@ Steps that change Netlify, GitHub or the Supabase project are marked **remote**.
 | Supabase CLI | `3.2.0`, run as `pnpm exec supabase` | the root `package.json`, and the `database` job in `.github/workflows/checks.yml` |
 | Node | 22 | `NODE_VERSION` in `apps/server/netlify.toml`, and CI |
 | Netlify function region | Ohio (`us-east-2`) | Netlify's Free plan default; choosing one needs Pro |
-| Netlify base and package directory | repo root, and `apps/server` | `--filter @bestats/server` on a CLI deploy (the site has no Git link today), else the Netlify site settings |
+| Netlify base, package and publish directory | repo root, `apps/server`, and `apps/server/.next` | the Netlify site settings (Git linked since 2026-12-05, builds stopped), and `--filter @bestats/server` on a CLI deploy |
 | Access token signing | ES256 (asymmetric) | Supabase dashboard, JWT Keys |
 
 ## 1. Link the CLI and check the project (remote, read only)
@@ -196,23 +196,21 @@ Netlify serves the app's API and the three web pages, and is the only host since
 
 ### Set up the site (once)
 
-1. In Netlify, Add new project, Import from Git, pick `kris1027/BeStats`.
-2. Base directory: leave empty (the repo root). Package directory: `apps/server`. (It was `apps/web` until scope M5 renamed the folder on 2026-12-05.) Netlify reads `apps/server/netlify.toml` and uses its build command. Leave the publish directory to the Next.js adapter.
+1. In Netlify, Add new project, Import from Git, pick `kris1027/BeStats` and the `main` branch. To link the existing site instead, use Project configuration, Build & deploy, Continuous deployment, Repository, Link repository: it asks the same questions. Linking starts a build at once; it fails harmlessly until step 2 is done, and a failed build costs no credits.
+2. Base directory: leave empty (the repo root). Package directory: `apps/server`. (It was `apps/web` until scope M5 renamed the folder on 2026-12-05.) Netlify reads `apps/server/netlify.toml` and uses its build command, so leave the build command and the functions directory empty. Publish directory: `apps/server/.next`. Left empty, it equals the base directory and the Next.js plugin fails the build ("Your publish directory cannot be the same as the base directory"); CLI deploys read the same setting.
 3. Site name: `bestats-app`, giving `https://bestats-app.netlify.app`. If it is taken, pick another, then update the redirect URLs in `supabase/config.toml` (`deploy-config.test.ts` reads the origin from there) and this section.
 4. Project configuration, Build and deploy:
-   - Continuous deployment, Build settings: set **Builds** to **Stopped**, so a merge to `main` costs no credits.
+   - Continuous deployment, Build settings: set **Builds** to **Stopped**, so a merge to `main` costs no credits. Stopped also turns off the Trigger deploy button and build hooks, so every deploy goes through the CLI.
    - Deploy Previews: **Off**.
    - Branch deploys: **None**.
-5. Environment variables: set the ones in section 4.
+5. Environment variables: set the ones in section 4 (a site that already has them keeps them when you link it).
 6. Project configuration, Access & security, Visitor access: a new project sits behind **Netlify team login** for all deploys, so every path, `/api/v1` included, answers `401` with a login page. Set it to non-production deploys only (the API's `sso_login_context` is `non_production`). Password protection stays off.
 7. Push the auth URLs: run `pnpm exec supabase config push` (section 3). Since scope M4 the diff for this site is `site_url` and `additional_redirect_urls` naming only `bestats-app.netlify.app`, besides the accepted differences in section 3. The redirect entries were first pushed on 2026-11-25; the push of 2026-12-03 moved `site_url` here and dropped the old host's entries. `/auth/callback` is gone since spec 0038 and answers `404`; the entry stays only because `deploy-config.test.ts` keeps the remote list the same shape as the local one.
 8. Optional: complete the appendix of Netlify's DPA (`https://www.netlify.com/pdf/netlify-dpa.pdf`) and email it to Netlify. Once that's done, Netlify's transfer line in `PROCESSORS` may name the EU Standard Contractual Clauses, the same way Supabase's does. Bump `LEGAL_LAST_UPDATED` with that change.
 
 ### Deploy (by hand)
 
-Netlify builds only when you ask. Deploy when a fix the phone app or the pages need has merged:
-- In the dashboard: Deploys, Trigger deploy, Deploy project.
-- Or from the repo root: `npx netlify-cli@latest deploy --prod --filter @bestats/server` (it asks you to log in and link the site the first time). Run it from the root, not from `apps/server`: the project's publish directory is `apps/server/.next` relative to the root, so a run inside `apps/server` looks for `apps/server/apps/server/.next` and fails. A CLI deploy builds on your machine with `apps/server/.env.local` loaded; the Netlify variables win where both exist, so keep nothing in `.env.local` that production must not carry.
+Netlify never builds on its own, since builds are stopped (step 4). Deploy when a fix the phone app or the pages need has merged, from an up to date `main` at the repo root: `npx netlify-cli@latest deploy --prod --filter @bestats/server` (it asks you to log in and link the site the first time). Run it from the root, not from `apps/server`: the project's publish directory is `apps/server/.next` relative to the root, so a run inside `apps/server` looks for `apps/server/apps/server/.next` and fails. A CLI deploy builds on your machine with `apps/server/.env.local` loaded; the Netlify variables win where both exist, so keep nothing in `.env.local` that production must not carry.
 
 A deploy that merged a migration still follows section 2: push the migration before you merge.
 
