@@ -12,7 +12,10 @@ import { changePasswordSchema } from "@bestats/core/auth/schemas";
 import type { Database } from "@bestats/core/supabase/database.types";
 import { createClient } from "@supabase/supabase-js";
 
-import { authErrorOutcome, newPasswordFailure } from "@/lib/auth-errors";
+import {
+  authErrorOutcome,
+  newPasswordFailure,
+} from "@/features/auth/auth-errors";
 import { getPublicEnv } from "@/lib/env";
 import { getSupabase } from "@/lib/supabase";
 
