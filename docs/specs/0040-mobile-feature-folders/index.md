@@ -1,7 +1,7 @@
 # 0040. Feature folders in the mobile app
 
 **Date**: 2026-12-05
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
