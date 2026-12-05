@@ -77,10 +77,10 @@ plan [prompts/one-host-netlify.md](../../prompts/one-host-netlify.md) · code in
 `apps/web` becomes `apps/server` (`@bestats/server`). The root `AGENTS.md` keeps sections 1 to 14 but describes the app first and the server as its backend; the web only nested `AGENTS.md` files go; specs that no surviving code or doc cites go; the README leads with the app; `pnpm dev` starts Expo.
 **Done when:** CI, Netlify and the boundary tests pass with the new path; every link in the `AGENTS.md` files resolves; `docs/specs/` holds only cited specs; `pnpm dev` opens the Expo dev server and a separate script runs the server.
 plan [prompts/apps-server-mobile-first-repo.md](../../prompts/apps-server-mobile-first-repo.md) · code in `apps/server/`, `AGENTS.md`, `README.md`, `docs/deploy.md`
-- [ ] Build it: `/develop apps/server and a mobile first repo`
+- [x] Build it: `/develop apps/server and a mobile first repo`
   - [x] Repo: `apps/web` renamed to `apps/server` (`@bestats/server`), `pnpm dev` starts Expo, `pnpm dev:server` the server; boundary tests on the new path
   - [x] Docs: root `AGENTS.md` app first, the components and seo `AGENTS.md` folded into `app/AGENTS.md` and core's Design rules, README and runbook lead with the app; every spec is still cited, so none went
-  - [ ] Remote, with your approval: the Netlify package directory set to `apps/server` and one production deploy
+  - [x] Remote, with your approval: one production deploy with `--filter @bestats/server` (2026-12-05; the site has no Git link, so no package directory setting needed changing)
 
 ## Mobile best practices
 

@@ -14,7 +14,7 @@ Steps that change Netlify, GitHub or the Supabase project are marked **remote**.
 | Supabase CLI | `3.2.0`, run as `pnpm exec supabase` | the root `package.json`, and the `database` job in `.github/workflows/checks.yml` |
 | Node | 22 | `NODE_VERSION` in `apps/server/netlify.toml`, and CI |
 | Netlify function region | Ohio (`us-east-2`) | Netlify's Free plan default; choosing one needs Pro |
-| Netlify base and package directory | repo root, and `apps/server` | the Netlify site settings |
+| Netlify base and package directory | repo root, and `apps/server` | `--filter @bestats/server` on a CLI deploy (the site has no Git link today), else the Netlify site settings |
 | Access token signing | ES256 (asymmetric) | Supabase dashboard, JWT Keys |
 
 ## 1. Link the CLI and check the project (remote, read only)
