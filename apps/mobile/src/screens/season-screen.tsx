@@ -60,24 +60,24 @@ import { RatingLine, ratedCount } from "@/components/rating-line";
 import { SeasonNav } from "@/components/season-nav";
 import { SwipeRow } from "@/components/swipe-row";
 import { TrackingGate } from "@/components/tracking-gate";
-import { catalogKeys, fetchSeason, fetchShow } from "@/lib/catalog";
-import { formatCommunityRating } from "@/lib/community-rating";
-import { SEASON_HEADER_POSTER_WIDTH, sizedImageUri } from "@/lib/images";
-import { useSession } from "@/lib/session";
 import {
   putEpisodeRating,
   putEpisodeWatched,
   putSeasonWatched,
   restoreEpisode,
   restoreSeason,
-} from "@/lib/shows";
+} from "@/features/tracking/shows";
 import {
   fetchSeasonState,
   type SeasonState,
   trackingKeys,
   useTrackingWrite,
   useUndoToast,
-} from "@/lib/tracking";
+} from "@/features/tracking/tracking";
+import { catalogKeys, fetchSeason, fetchShow } from "@/lib/catalog";
+import { formatCommunityRating } from "@/lib/community-rating";
+import { SEASON_HEADER_POSTER_WIDTH, sizedImageUri } from "@/lib/images";
+import { useSession } from "@/lib/session";
 import { StatePanel } from "@/ui/centered-state";
 import { RatingStar } from "@/ui/glass-pill";
 import { WatchedIcon } from "@/ui/icons";

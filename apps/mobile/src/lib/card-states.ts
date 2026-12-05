@@ -7,10 +7,13 @@ import {
 import { idsKey } from "@bestats/core/tracking/ids-key";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef } from "react";
-
+import {
+  fetchTitleState,
+  fetchTitleStates,
+  trackingKeys,
+} from "@/features/tracking/tracking";
 import { PRIVATE_QUERY_ROOT } from "./query-client";
 import { useSession } from "./session";
-import { fetchTitleState, fetchTitleStates, trackingKeys } from "./tracking";
 
 /**
  * How many cards one state read covers: a loaded grid page, so scrolling to

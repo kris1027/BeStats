@@ -19,13 +19,11 @@ import {
 } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import type { z } from "zod";
-
+import { ApiError, apiRequest } from "@/lib/api";
+import { libraryKeys } from "@/lib/library";
+import { PRIVATE_QUERY_ROOT } from "@/lib/query-client";
 import { useToast } from "@/ui/toast";
-
-import { ApiError, apiRequest } from "./api";
 import { confirmedWriteHaptic, refusedWriteHaptic } from "./haptics";
-import { libraryKeys } from "./library";
-import { PRIVATE_QUERY_ROOT } from "./query-client";
 
 /**
  * Query keys of the caller's own state. Every one starts with

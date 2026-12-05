@@ -37,11 +37,11 @@ import {
 } from "@/components/title-extras";
 import { TitleScroll } from "@/components/title-header";
 import { TrackingGate } from "@/components/tracking-gate";
+import { fetchMovie } from "@/features/tracking/movies";
+import { useMovieWrite } from "@/features/tracking/title-writes";
+import { fetchTitleState, trackingKeys } from "@/features/tracking/tracking";
 import { catalogKeys, fetchTitleExtras } from "@/lib/catalog";
-import { fetchMovie } from "@/lib/movies";
 import { useSession } from "@/lib/session";
-import { useMovieWrite } from "@/lib/title-writes";
-import { fetchTitleState, trackingKeys } from "@/lib/tracking";
 import { RatingStar } from "@/ui/glass-pill";
 import { PlatformButton } from "@/ui/native/platform-button";
 import { Text } from "@/ui/text";

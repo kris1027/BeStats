@@ -1,19 +1,17 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { render, renderHook, waitFor } from "@testing-library/react-native";
-
+import { trackingKeys } from "@/features/tracking/tracking";
 import {
   createApiMock,
   testQueryClient,
   titleWrapper,
 } from "@/test-utils/title-harness";
-
 import {
   CARD_STATE_CHUNK,
   useCardState,
   useCardStates,
   useStableIds,
 } from "./card-states";
-import { trackingKeys } from "./tracking";
 
 /**
  * covers: prompts/mobile-look-card-actions.md at v0.0.105, R6 (one `/me/titles` read per

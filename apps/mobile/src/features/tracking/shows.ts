@@ -7,7 +7,7 @@ import {
   v1UntrackShowOkSchema,
 } from "@bestats/core/api/v1/show";
 
-import { apiRequest } from "./api";
+import { apiRequest } from "@/lib/api";
 import { postRestore } from "./tracking";
 
 /**

@@ -6,7 +6,7 @@ import {
 
 import type { TrackingIntent } from "@bestats/core/tracking/intent";
 
-import { apiRequest } from "./api";
+import { apiRequest } from "@/lib/api";
 import { postRestore } from "./tracking";
 
 /**

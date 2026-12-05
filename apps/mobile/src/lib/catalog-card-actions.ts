@@ -19,7 +19,7 @@ import {
 } from "@bestats/core/tracking/game-intent";
 import { movieTrackingAvailability } from "@bestats/core/tracking/intent";
 import { CATALOG_CARD_ACTION_LABELS } from "@bestats/core/tracking/messages";
-
+import type { MovieWrite } from "@/features/tracking/title-writes";
 import {
   type CardCatalogFacts,
   type CardFace,
@@ -27,7 +27,6 @@ import {
   movieFace,
   showFace,
 } from "./card-face";
-import type { MovieWrite } from "./title-writes";
 
 const MENU = CATALOG_CARD_ACTION_LABELS.menu;
 

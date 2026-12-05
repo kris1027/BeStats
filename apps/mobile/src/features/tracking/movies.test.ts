@@ -5,7 +5,7 @@
  * public detail is read without a session).
  */
 const mockApiRequest = jest.fn();
-jest.mock("./api", () => ({
+jest.mock("@/lib/api", () => ({
   ApiError: class ApiError extends Error {},
   appVersion: () => "1.0.0",
   apiRequest: (...args: unknown[]) => mockApiRequest(...args),

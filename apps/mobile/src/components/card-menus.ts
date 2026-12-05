@@ -3,17 +3,16 @@ import type {
   V1MovieTitleState,
   V1ShowTitleState,
 } from "@bestats/core/api/v1/titles";
-
+import {
+  useGameWrite,
+  useMovieWrite,
+  useShowTrackingWrite,
+} from "@/features/tracking/title-writes";
 import {
   gameCardMenu,
   movieCardMenu,
   showCardMenu,
 } from "@/lib/catalog-card-actions";
-import {
-  useGameWrite,
-  useMovieWrite,
-  useShowTrackingWrite,
-} from "@/lib/title-writes";
 
 import { type MenuEntry, wire } from "./card-link";
 

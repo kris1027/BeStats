@@ -3,7 +3,7 @@ import { v1GameWriteOkSchema } from "@bestats/core/api/v1/game";
 import type { GameIntent } from "@bestats/core/tracking/game-intent";
 import type { GameStatus } from "@bestats/core/tracking/types";
 
-import { apiRequest } from "./api";
+import { apiRequest } from "@/lib/api";
 import { postRestore } from "./tracking";
 
 /**

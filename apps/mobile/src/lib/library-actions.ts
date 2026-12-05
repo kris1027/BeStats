@@ -18,15 +18,17 @@ import {
 } from "@bestats/core/tracking/messages";
 import { isStartedGame } from "@bestats/core/tracking/types";
 import { type InfiniteData, useMutationState } from "@tanstack/react-query";
-
+import { removeGame, restoreGame } from "@/features/tracking/games";
+import {
+  putMovieWatched,
+  putMovieWatchlist,
+  restoreMovie,
+} from "@/features/tracking/movies";
+import { restoreShowTracking, untrackShow } from "@/features/tracking/shows";
+import { useTrackingWrite, useUndoToast } from "@/features/tracking/tracking";
 import { useToast } from "@/ui/toast";
-
-import { removeGame, restoreGame } from "./games";
 import { libraryKeys } from "./library";
-import { putMovieWatched, putMovieWatchlist, restoreMovie } from "./movies";
 import { PRIVATE_QUERY_ROOT } from "./query-client";
-import { restoreShowTracking, untrackShow } from "./shows";
-import { useTrackingWrite, useUndoToast } from "./tracking";
 
 /**
  * What a card's one quick action does, as the web's library card for the
