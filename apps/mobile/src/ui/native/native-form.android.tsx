@@ -15,8 +15,8 @@ import {
 } from "@expo/ui/jetpack-compose";
 import { fillMaxWidth, padding } from "@expo/ui/jetpack-compose/modifiers";
 import { useEffect, useState } from "react";
-
 import { tokenColor } from "@/ui/theme/token-vars";
+import { GROUPED_CARD_COLORS } from "./grouped-card";
 import { NATIVE_COPY } from "./native-copy";
 import {
   isPasswordField,
@@ -24,7 +24,6 @@ import {
   type NativeFormModel,
 } from "./native-form-model";
 
-const CARD = { containerColor: tokenColor("color-card") };
 const DESTRUCTIVE = tokenColor("color-destructive");
 
 /**
@@ -66,7 +65,7 @@ export function NativeForm({ model }: { model: NativeFormModel }) {
           </Column>
         ) : null}
         {model.alert ? (
-          <Card colors={CARD} modifiers={[fillMaxWidth()]}>
+          <Card colors={GROUPED_CARD_COLORS} modifiers={[fillMaxWidth()]}>
             <Column modifiers={[padding(16, 16, 16, 16)]}>
               <Text color={DESTRUCTIVE}>{model.alert}</Text>
             </Column>
@@ -74,7 +73,11 @@ export function NativeForm({ model }: { model: NativeFormModel }) {
         ) : null}
         {[...model.notices, ...(model.done ? [model.done] : [])].map(
           (notice) => (
-            <Card key={notice} colors={CARD} modifiers={[fillMaxWidth()]}>
+            <Card
+              key={notice}
+              colors={GROUPED_CARD_COLORS}
+              modifiers={[fillMaxWidth()]}
+            >
               <Column modifiers={[padding(16, 16, 16, 16)]}>
                 <Text>{notice}</Text>
               </Column>
@@ -82,7 +85,7 @@ export function NativeForm({ model }: { model: NativeFormModel }) {
           ),
         )}
         {model.fields.length > 0 ? (
-          <Card colors={CARD} modifiers={[fillMaxWidth()]}>
+          <Card colors={GROUPED_CARD_COLORS} modifiers={[fillMaxWidth()]}>
             <Column
               verticalArrangement={{ spacedBy: 12 }}
               modifiers={[padding(20, 20, 20, 20)]}

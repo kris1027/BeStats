@@ -22,7 +22,7 @@ import {
 } from "@expo/ui/swift-ui/modifiers";
 import { Fragment } from "react";
 
-import { tokenColor } from "@/ui/theme/token-vars";
+import { lengthToken, tokenColor } from "@/ui/theme/token-vars";
 
 import type { SeasonRowItem } from "./season-rows-props";
 
@@ -50,9 +50,9 @@ export function SeasonRows({ rows }: { rows: readonly SeasonRowItem[] }) {
         spacing={0}
         modifiers={[
           background(
-            tokenColor("color-card"),
+            tokenColor("color-grouped"),
             shapes.roundedRectangle({
-              cornerRadius: 16,
+              cornerRadius: lengthToken("radius-panel"),
               roundedCornerStyle: "continuous",
             }),
           ),

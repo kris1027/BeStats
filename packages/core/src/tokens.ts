@@ -20,6 +20,13 @@ export const TOKENS = {
   "color-background": "#000000",
   "color-foreground": "#f6f7f8",
   "color-card": "#101416",
+  /*
+   * The flat grouped surface: content panels (Facts, notices, skeletons) and
+   * every native grouped list, the iOS dark grouped cell grey, so Account's
+   * SwiftUI `Form` and the app's own panels read as one material
+   * (prompts/mobile-grouped-surfaces.md, decision 1).
+   */
+  "color-grouped": "#1c1c1e",
   "color-popover": "#090a0d",
   "color-popover-foreground": "#f6f7f8",
   "color-primary": "#f6f7f8",
