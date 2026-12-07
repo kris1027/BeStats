@@ -47,8 +47,9 @@ describe("SiteFooter", () => {
 
     const logo = screen.getByRole("img", { name: "IGDB" });
     expect(logo).toHaveAttribute("src", "/igdb-logo.svg");
-    // No taller than TMDB's logo, which is h-3 and md:h-3.5.
-    expect(logo).toHaveClass("h-3", "md:h-3.5", "w-auto");
+    // Its letters fill ~43% of the box, so h-7 and md:h-8 set them at the
+    // height of TMDB's h-3 and md:h-3.5 wordmark: visually the same size.
+    expect(logo).toHaveClass("h-7", "md:h-8", "w-auto");
 
     const link = logo.closest("a");
     expect(link).toHaveTextContent(IGDB_ATTRIBUTION);

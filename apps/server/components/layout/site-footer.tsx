@@ -91,9 +91,12 @@ export function SiteFooter() {
             >
               {/*
                * IGDB's press kit SVG, byte for byte (`./igdb-logo.test.ts`),
-               * white on transparent for the one dark palette. Sized like
-               * TMDB's logo, never taller; the size attributes are its viewBox
-               * (114 × 55).
+               * white on transparent for the one dark palette. Its letters
+               * fill about 43% of the framed box, so the box is sized to set
+               * them at TMDB's wordmark height (12px, then 14px from `md`):
+               * the two logos read as the same size, the owner's choice that
+               * replaces spec 0032 AC-10's "no taller" (prompts/web-footer-refresh.md).
+               * The size attributes are its viewBox (114 × 55).
                */}
               {/* biome-ignore lint/performance/noImgElement: a static local SVG, see the JSDoc above */}
               <img
@@ -101,7 +104,7 @@ export function SiteFooter() {
                 alt="IGDB"
                 width={114}
                 height={55}
-                className="h-3 w-auto md:h-3.5"
+                className="h-7 w-auto md:h-8"
               />
               <span>{IGDB_ATTRIBUTION}</span>
             </a>

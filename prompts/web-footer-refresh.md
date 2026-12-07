@@ -21,7 +21,8 @@ Rebuild the footer on the server's three web pages and the 404 (`components/layo
 
 1. **No year**: bottom bar reads `© BeStats` (left) and `Crafted with love by kris1027` (right). The page stays prerendered with no clock read; spec 0017's no-year rule holds.
 2. **Credit cards use the flat grouped fill**: two rounded `bg-grouped` cards with no border, rim, blur or shadow (Design rules: content panels are flat). This replaces the "footer is flat, no background" rule in `app/AGENTS.md`.
-3. **Brand block kept**: `SITE_NAME` and `APP_PITCH` on the left, the legal links on the right.
+3. **Logos visually the same size** (owner, 2026-12-07, during PR #138): IGDB's letters fill about 43% of its framed box, so the box is `h-7 md:h-8` to set them at the height of TMDB's `h-3 md:h-3.5` wordmark. This replaces spec 0032 AC-10's "no taller than TMDB's logo".
+4. **Brand block kept**: `SITE_NAME` and `APP_PITCH` on the left, the legal links on the right.
 
 ## Assumptions
 
@@ -30,7 +31,7 @@ Rebuild the footer on the server's three web pages and the 404 (`components/layo
 - The brand name is a `<p>` styled as a heading rather than an `<h2>`, so the page outline keeps its one `h1` and the legal pages' headings. Spacing and type follow the mockup: name `text-lg font-bold`, pitch `text-sm text-muted-foreground`, card text `text-xs`/`text-sm`.
 - Layout: mobile stacks brand, pills (two equal columns), TMDB card, IGDB card, divider, then the bottom bar stacked. From `md`, brand and pills share a row, the two cards sit side by side in a 2-column grid, and the bottom bar is one row with space between. The footer keeps the `max-w-5xl` column and `px-4` gutter of the header and `<main>`, plus bottom safe-area padding (`pb-[max(2rem,env(safe-area-inset-bottom))]`).
 - The credit link gets a full 44px tap area. The bottom bar now has room, so the 36px exception in `app/AGENTS.md` goes away.
-- Logos stay byte for byte, same files and alt text, at `h-3 md:h-3.5` (TMDB's terms: smaller than the wordmark). The TMDB card links its logo to TMDB. The IGDB card links its logo and "IGDB.com" to IGDB, as one link.
+- Logos stay byte for byte, with the same files and alt text. TMDB stays at `h-3 md:h-3.5` (TMDB's terms: smaller than the wordmark); IGDB follows decision 3. The TMDB card links its logo to TMDB. The IGDB card links its logo and "IGDB.com" to IGDB, as one link.
 - Core: `CREDIT_LINE_PREFIX` stays unchanged for the mobile About screen. Two new constants in `operator.ts`, `COPYRIGHT_LINE = "© BeStats"` and `CREDIT_PREFIX = "Crafted with love by"`, with `CREDIT_LINE_PREFIX` built from them so the wording cannot drift.
 
 ## Expected files
