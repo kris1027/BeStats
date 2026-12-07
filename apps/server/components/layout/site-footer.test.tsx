@@ -1,5 +1,7 @@
 import { TMDB_ATTRIBUTION } from "@bestats/core/legal/attribution";
 import {
+  COPYRIGHT_LINE,
+  CREDIT_PREFIX,
   IGDB_ATTRIBUTION,
   IGDB_HOME_URL,
   OPERATOR_GITHUB_URL,
@@ -8,15 +10,18 @@ import {
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { APP_PITCH, SITE_NAME } from "@/lib/seo/metadata";
+
 const { SiteFooter } = await import("./site-footer");
 
 /**
- * covers: spec 0017, AC-2, AC-3, AC-4, AC-5; spec 0032, AC-8, AC-10
+ * covers: spec 0017, AC-2, AC-3, AC-4, AC-5; spec 0032, AC-8, AC-10;
+ * prompts/web-footer-refresh.md, R1 to R5
  *
  * The footer is TMDB's attribution on every route, so the exact notice, the
  * logo link and its attributes are pinned here. The row and stack swap at `md`
- * in CSS, which jsdom cannot show; the touch heights are asserted as classes,
- * the contract with `buttonVariants`' sizes, and the look stays a browser step.
+ * in CSS, which jsdom cannot show; the touch heights and surfaces are asserted
+ * as classes, and the look stays a browser step.
  */
 describe("SiteFooter", () => {
   it("renders TMDB's current notice from the one constant (AC-3)", () => {
@@ -50,7 +55,7 @@ describe("SiteFooter", () => {
     expect(link).toHaveAttribute("href", IGDB_HOME_URL);
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
-    expect(link).toHaveClass("min-h-11", "md:min-h-9");
+    expect(link).toHaveClass("min-h-11");
   });
 
   it("puts IGDB's credit after TMDB's notice (spec 0032, AC-8)", () => {
@@ -63,7 +68,13 @@ describe("SiteFooter", () => {
     ).toBeTruthy();
   });
 
-  it("links both legal pages at touch height (AC-4, AC-5)", () => {
+  it("opens with the brand: the name and the pitch", () => {
+    render(<SiteFooter />);
+    expect(screen.getByText(SITE_NAME)).toBeInTheDocument();
+    expect(screen.getByText(APP_PITCH)).toBeInTheDocument();
+  });
+
+  it("links both legal pages as glass pills at touch height (AC-4, AC-5)", () => {
     render(<SiteFooter />);
     const nav = screen.getByRole("navigation", { name: "Legal" });
 
@@ -72,52 +83,47 @@ describe("SiteFooter", () => {
     expect(privacy).toHaveAttribute("href", "/privacy");
     expect(terms).toHaveAttribute("href", "/terms");
     for (const link of [privacy, terms]) {
-      expect(link).toHaveClass("min-h-11", "md:min-h-9", "text-text-link");
+      // Controls keep the plate rule: plate, glass, rim.
+      expect(link).toHaveClass("min-h-11", "glass", "glass-rim", "glass-plate");
+      expect(link).not.toHaveClass("md:min-h-9");
     }
   });
 
-  it("credits the operator's handle with no year and no email (AC-4)", () => {
+  it("shows the copyright and the credit with no year and no email (AC-4)", () => {
     const { container } = render(<SiteFooter />);
 
+    expect(screen.getByText(COPYRIGHT_LINE)).toBeInTheDocument();
     expect(container.textContent).toContain(
-      `© BeStats · Crafted with love by ${OPERATOR_HANDLE}`,
+      `${CREDIT_PREFIX} ${OPERATOR_HANDLE}`,
     );
     const credit = screen.getByRole("link", { name: OPERATOR_HANDLE });
     expect(credit).toHaveAttribute("href", OPERATOR_GITHUB_URL);
     expect(credit).toHaveAttribute("target", "_blank");
     expect(credit).toHaveAttribute("rel", "noopener noreferrer");
+    expect(credit).toHaveClass("min-h-11", "text-text-link", "hover:underline");
     expect(container.textContent).not.toMatch(/\b(19|20)\d{2}\b/);
     expect(container.textContent).not.toContain("@");
     expect(container.querySelector('a[href^="mailto:"]')).toBeNull();
   });
 
-  it("gives the small print credit a 36px tap area without a taller line (AC-5)", () => {
+  it("gives every link a 44px touch height at every width", () => {
     render(<SiteFooter />);
-    const credit = screen.getByRole("link", { name: OPERATOR_HANDLE });
-
-    // 4px into the column's gap-1, the 16px line, 16px into the footer's
-    // py-4: 36px, drawn by the pseudo element, not the line box. The old
-    // spacing has no room for 44px; app/AGENTS.md records the
-    // exception.
-    expect(credit).toHaveClass(
-      "relative",
-      "inline-block",
-      "after:absolute",
-      "after:-top-1",
-      "after:-bottom-4",
-      "after:-inset-x-2",
-    );
-    expect(credit.closest("p")).toHaveClass("text-xs");
-    expect(credit.closest("p")?.parentElement).toHaveClass("gap-1");
-    expect(credit).not.toHaveClass("min-h-11");
-    // The shared footer link look, the same classes as the legal links.
-    expect(credit).toHaveClass("text-text-link", "hover:underline");
+    for (const link of screen.getAllByRole("link")) {
+      expect(link).toHaveClass("min-h-11");
+      expect(link.className).not.toMatch(/md:min-h-(?!11)/);
+    }
   });
 
-  it("sits on the page background, with no glass, blur, background or border (AC-5)", () => {
-    const { container } = render(<SiteFooter />);
-    expect(container.innerHTML).not.toMatch(
-      /glass|backdrop-blur|\bbg-|\bborder(-[trblxy])?\b/,
-    );
+  it("draws the two credits as flat grouped cards: no border, rim, blur or shadow", () => {
+    render(<SiteFooter />);
+    const sources = screen.getByRole("list", { name: "Data sources" });
+    const cards = within(sources).getAllByRole("listitem");
+    expect(cards).toHaveLength(2);
+    for (const card of cards) {
+      expect(card).toHaveClass("bg-grouped", "rounded-2xl");
+      expect(card.outerHTML).not.toMatch(
+        /glass|backdrop-blur|shadow|\bborder(-[trblxy])?\b/,
+      );
+    }
   });
 });
