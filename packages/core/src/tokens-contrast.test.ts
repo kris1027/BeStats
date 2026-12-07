@@ -188,6 +188,16 @@ describe("plates keep AA text over their worst background", () => {
   });
 });
 
+describe("flat grouped surfaces keep AA text", () => {
+  // prompts/mobile-grouped-surfaces.md, AC-6: opaque, so the fill alone is
+  // what sits behind the text.
+  it.each(TEXT)("keeps %s at 4.5:1 on color-grouped", (text) => {
+    expect(contrast(rgb(text), rgb("color-grouped"))).toBeGreaterThanOrEqual(
+      TEXT_CONTRAST,
+    );
+  });
+});
+
 describe("page background", () => {
   const BLOBS = (["red", "amber", "deep"] as const).map((name) => ({
     rgb: rgb(`color-page-blob-${name}`),
