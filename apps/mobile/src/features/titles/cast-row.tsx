@@ -1,7 +1,9 @@
 import type { V1Movie } from "@bestats/core/api/v1/movie";
+import { FlashList } from "@shopify/flash-list";
 import { Image } from "expo-image";
-import { FlatList, View } from "react-native";
+import { View } from "react-native";
 import { sizedImageUri } from "@/lib/images";
+import { ROW_CONTENT_STYLE, RowGap } from "@/ui/row-gap";
 import { Text } from "@/ui/text";
 
 const PHOTO_WIDTH = 96;
@@ -41,12 +43,13 @@ export function CastRow({
           {cast === null ? CAST_UNAVAILABLE : emptyMessage}
         </Text>
       ) : (
-        <FlatList
+        <FlashList
           horizontal
           data={cast}
           keyExtractor={(member) => member.creditId}
           showsHorizontalScrollIndicator={false}
-          contentContainerClassName="gap-3 px-4"
+          contentContainerStyle={ROW_CONTENT_STYLE}
+          ItemSeparatorComponent={RowGap}
           renderItem={({ item }) => (
             <View
               accessible

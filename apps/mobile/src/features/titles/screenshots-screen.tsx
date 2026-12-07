@@ -1,10 +1,10 @@
 import { gameIdParamSchema } from "@bestats/core/api/v1/game";
+import { FlashList } from "@shopify/flash-list";
 import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import {
-  FlatList,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   useWindowDimensions,
@@ -93,16 +93,11 @@ function Pager({
           <Stack.Toolbar.Label>{NATIVE_COPY.done}</Stack.Toolbar.Label>
         </Stack.Toolbar.Button>
       </Stack.Toolbar>
-      <FlatList
+      <FlashList
         horizontal
         pagingEnabled
         data={urls}
         initialScrollIndex={start}
-        getItemLayout={(_, index) => ({
-          length: width,
-          offset: width * index,
-          index,
-        })}
         onMomentumScrollEnd={settle}
         keyExtractor={(url) => url}
         showsHorizontalScrollIndicator={false}

@@ -12,9 +12,10 @@ import {
   whereToWatchHeading,
 } from "@bestats/core/catalog/where-to-watch";
 import { JUSTWATCH_ATTRIBUTION } from "@bestats/core/legal/operator";
+import { FlashList } from "@shopify/flash-list";
 import { Image } from "expo-image";
 import type { ReactNode } from "react";
-import { FlatList, View } from "react-native";
+import { View } from "react-native";
 import { useCardStates } from "@/features/cards/card-states";
 import { PosterCard } from "@/features/cards/poster-card";
 import { sizedImageUri } from "@/lib/images";
@@ -22,6 +23,7 @@ import { GlassPill } from "@/ui/glass-pill";
 import { PlayIcon } from "@/ui/icons";
 import { PlatformButton } from "@/ui/native/platform-button";
 import { useOpenLink } from "@/ui/open-link";
+import { ROW_CONTENT_STYLE, RowGap } from "@/ui/row-gap";
 import { PosterRowSkeleton, Skeleton } from "@/ui/skeleton";
 import { Text } from "@/ui/text";
 import { lengthToken, tokenColor } from "@/ui/theme/token-vars";
@@ -263,12 +265,13 @@ export function MoreLikeThis({
           retry={read.refetch}
         />
       ) : (
-        <FlatList
+        <FlashList
           horizontal
           data={read.data}
           keyExtractor={(item) => String(item.id)}
           showsHorizontalScrollIndicator={false}
-          contentContainerClassName="gap-3 px-4"
+          contentContainerStyle={ROW_CONTENT_STYLE}
+          ItemSeparatorComponent={RowGap}
           renderItem={({ item }) => (
             <PosterCard
               item={item}
