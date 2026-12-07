@@ -102,7 +102,7 @@ spec [0040](../specs/0040-mobile-feature-folders/index.md) · code in `apps/mobi
 ### M7. FlashList for lists and grids · done
 Replace `FlatList` with FlashList v2 (the version Expo recommends), starting with the infinite library and catalog grids.
 **Done when:** no `FlatList` is left in the app; infinite scroll, pull to refresh and empty states behave as before; scrolling a long library stays smooth on a device.
-- [x] Build it: `/develop FlashList for lists and grids` (code in `apps/mobile/src/features/{cards,library,catalog,titles}`, `apps/mobile/src/ui/{grid-layout.ts,grid-slot.tsx,row-gap.tsx}`; plan `prompts/mobile-flashlist.md`)
+- [x] Build it: `/develop FlashList for lists and grids` (code in `apps/mobile/src/features/{cards,library,catalog,titles}`, `apps/mobile/src/ui/{grid-layout.ts,grid-slot.tsx,grid-list.tsx,horizontal-row.tsx}`; plan `prompts/mobile-flashlist.md`)
 - [x] Verify it: `/check verify FlashList for lists and grids`
 - [x] Test it: `/test FlashList for lists and grids`
 

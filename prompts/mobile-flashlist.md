@@ -84,4 +84,7 @@ You can run these on the iOS simulator (and an Android emulator if you have one 
 - `npx expo install` chose `~2.3.3`, a patch above the 2.3.2 the plan named; same 2.3 line.
 - The FlatList guard is a test in `src/ui/theme/ui-boundary.test.ts`, not a new file at the top of `src/`, since `layer-boundary.test.ts` allows no new file there.
 - Jest uses a FlashList measuring stand in in `jest.setup.ts` (plain functions) instead of the library's `jestSetup`, which `jest.resetAllMocks()` wiped. `transformIgnorePatterns` gains `@shopify/flash-list`.
-- Grid cells shift their card with `paddingLeft` (`gridCellStyle`) instead of the list padding in decision 2, so the header, empty state and footer keep the full width as before.
+- Grid cells shift their card with `paddingLeft` (`gridCellStyle`) instead of the list padding in decision 2, so the header, empty state and footer keep the full width as before. The card is placed, not centred, and lands on the same 16 / 12 / 20 spacing AC-4 asks for (`grid-layout.test.ts` checks it at six widths).
+- After review: the row gap and the 24 end padding joined `GRID` (`rowGap`, `endPadding`) as decision 2 asked, and `PosterGridSkeleton` reads `GRID.rowGap`. Both grids draw through one `GridList` (`ui/grid-list.tsx`) and the four card rows through one `HorizontalRow` (`ui/horizontal-row.tsx`, replacing `row-gap.tsx`), so neither repeats the spacing. These two files are beyond the expected files above.
+- The guard test also bans `SectionList` and `VirtualizedList`, the other two React Native lists that FlashList replaces.
+- `CardLink` keys its recycled menu on `hrefKey(href)`, which sorts a link object's params, instead of `JSON.stringify`.
