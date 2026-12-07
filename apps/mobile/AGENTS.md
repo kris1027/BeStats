@@ -126,6 +126,7 @@ Docs: https://docs.expo.dev/eas/index.md
 - Jest loads lucide's CommonJS build through `moduleNameMapper` in `package.json`; keep that mapping (and its path) when you upgrade lucide.
 - TypeScript 6 loads no global types by default, so `tsconfig.json` lists `jest` and `node` in `types`.
 - NativeWind classes are not compiled to styles under Jest, so `toHaveStyle` never sees a `className`; a test of a layout switch reads the element's `className` instead (`landing-section.test.tsx`).
+- `getByRole("alert")` never finds a plain `View` with `accessibilityRole="alert"` (it is not an accessibility element), so `queryByRole("alert")` is null even while a failure footer shows; find the footer by its text and button instead. A list's next page loads in a test after `await fireEvent(list, "endReached")` (`library-screen.test.tsx`).
 
 ## Agent skills
 
