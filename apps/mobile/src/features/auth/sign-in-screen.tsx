@@ -32,6 +32,8 @@ import { NativeForm } from "@/ui/native/native-form";
  *
  * It opens as a modal over the tabs, so signing in closes it and leaves you
  * on the screen that asked (prompts/mobile-app-shell-catalog.md at v0.0.105, decision 3).
+ * The session is Supabase Auth's, never a BeStats password store (AGENTS.md
+ * section 11).
  */
 export function SignInScreen() {
   const { session, notice, clearNotice } = useSession();
