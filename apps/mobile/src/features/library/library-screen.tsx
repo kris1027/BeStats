@@ -21,7 +21,6 @@ import {
   libraryCopy,
 } from "@bestats/core/tracking/messages";
 import { todayUtc } from "@bestats/core/tv/air-status";
-import { FlashList } from "@shopify/flash-list";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { type ReactNode, useState } from "react";
 import {
@@ -42,13 +41,8 @@ import { useLibraryPage } from "@/features/library/library";
 import { LibraryCard } from "@/features/library/library-card";
 import { useSession } from "@/lib/session";
 import { LoadingState, StatePanel } from "@/ui/centered-state";
-import {
-  GRID,
-  GRID_END_PADDING,
-  gridCardWidth,
-  gridCellStyle,
-} from "@/ui/grid-layout";
-import { GridSlot } from "@/ui/grid-slot";
+import { GRID, gridCardWidth } from "@/ui/grid-layout";
+import { GridList } from "@/ui/grid-list";
 import { PlatformButton } from "@/ui/native/platform-button";
 import { Segments } from "@/ui/native/segments";
 import { PinnedBar, usePinnedBar } from "@/ui/pinned-bar";
@@ -304,43 +298,29 @@ export function LibraryScreen() {
 
   return (
     <View className="flex-1">
-      <FlashList
+      <GridList
         accessibilityLabel={name}
-        style={{ flex: 1 }}
         contentInsetAdjustmentBehavior="automatic"
         data={entries}
-        numColumns={COLUMNS}
         keyExtractor={(entry) => `${entry.type}:${entry.id}`}
-        // FlashList takes no column style or gap (scope M7): the cells and
-        // slots carry them, as in `PosterGrid`.
-        contentContainerStyle={{
-          paddingBottom: GRID_END_PADDING,
-          paddingTop: pinned.paddingTop,
-        }}
-        ListHeaderComponent={<GridSlot>{header}</GridSlot>}
-        ListEmptyComponent={<GridSlot>{empty}</GridSlot>}
-        ListFooterComponent={
-          <GridSlot>
-            {query.isFetchingNextPage ? (
-              <ActivityIndicator
-                className="py-6"
-                accessibilityLabel="Loading more"
+        paddingTop={pinned.paddingTop}
+        header={header}
+        empty={empty}
+        footer={
+          query.isFetchingNextPage ? (
+            <ActivityIndicator
+              className="py-6"
+              accessibilityLabel="Loading more"
+            />
+          ) : nextFailed ? (
+            <View accessibilityRole="alert" className="items-center gap-3 py-6">
+              <Text className="text-text-secondary">{LIBRARY_LIST_FAILED}</Text>
+              <PlatformButton
+                label="Retry"
+                onPress={() => query.fetchNextPage()}
               />
-            ) : nextFailed ? (
-              <View
-                accessibilityRole="alert"
-                className="items-center gap-3 py-6"
-              >
-                <Text className="text-text-secondary">
-                  {LIBRARY_LIST_FAILED}
-                </Text>
-                <PlatformButton
-                  label="Retry"
-                  onPress={() => query.fetchNextPage()}
-                />
-              </View>
-            ) : undefined}
-          </GridSlot>
+            </View>
+          ) : undefined
         }
         onEndReached={() => {
           if (query.hasNextPage && !nextFailed && !query.isFetchingNextPage) {
@@ -359,28 +339,26 @@ export function LibraryScreen() {
             tintColor={tokenColor("color-foreground")}
           />
         }
-        renderItem={({ item, index }) => {
+        renderCard={(item) => {
           // The web card's quick action for this page, if it has one
           // (prompts/mobile-card-quick-actions.md at v0.0.105, decision 1).
           const action = cardActionFor(item, page);
           return (
-            <View style={gridCellStyle(index, width)}>
-              <LibraryCard
-                entry={item}
-                page={page}
-                today={today}
-                width={cardWidth}
-                quick={
-                  action
-                    ? {
-                        action,
-                        disabled: actions.isPending(item),
-                        onPress: () => actions.run(item, action),
-                      }
-                    : undefined
-                }
-              />
-            </View>
+            <LibraryCard
+              entry={item}
+              page={page}
+              today={today}
+              width={cardWidth}
+              quick={
+                action
+                  ? {
+                      action,
+                      disabled: actions.isPending(item),
+                      onPress: () => actions.run(item, action),
+                    }
+                  : undefined
+              }
+            />
           );
         }}
       />
