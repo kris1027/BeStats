@@ -20,14 +20,14 @@ import type { GroupedRow } from "./grouped-rows-props";
 export function Rows({ rows }: { rows: readonly GroupedRow[] }) {
   return (
     <Card
-      colors={{ containerColor: tokenColor("color-card") }}
+      colors={{ containerColor: tokenColor("color-grouped") }}
       modifiers={[fillMaxWidth()]}
     >
       <Column>
         {rows.map((row) => (
           <ListItem
             key={row.label}
-            colors={{ containerColor: tokenColor("color-card") }}
+            colors={{ containerColor: tokenColor("color-grouped") }}
             modifiers={[
               clickable(row.onPress),
               ...(row.hint

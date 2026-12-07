@@ -34,7 +34,7 @@ export function SeasonRows({ rows }: { rows: readonly SeasonRowItem[] }) {
       style={{ width: "100%" }}
     >
       <Card
-        colors={{ containerColor: tokenColor("color-card") }}
+        colors={{ containerColor: tokenColor("color-grouped") }}
         modifiers={[fillMaxWidth()]}
       >
         <Column>
@@ -42,7 +42,7 @@ export function SeasonRows({ rows }: { rows: readonly SeasonRowItem[] }) {
             <Fragment key={row.key}>
               {index > 0 ? <HorizontalDivider /> : null}
               <ListItem
-                colors={{ containerColor: tokenColor("color-card") }}
+                colors={{ containerColor: tokenColor("color-grouped") }}
                 modifiers={[
                   clickable(row.onPress),
                   semantics({ contentDescription: row.spokenLabel }),

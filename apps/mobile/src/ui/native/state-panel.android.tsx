@@ -47,7 +47,7 @@ export function NativeStatePanel({
   return (
     <Host colorScheme="dark" matchContents={{ vertical: true }}>
       <Card
-        colors={{ containerColor: tokenColor("color-card") }}
+        colors={{ containerColor: tokenColor("color-grouped") }}
         modifiers={[fillMaxWidth()]}
       >
         <Column

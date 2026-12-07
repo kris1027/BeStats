@@ -50,7 +50,7 @@ export function SeasonRows({ rows }: { rows: readonly SeasonRowItem[] }) {
         spacing={0}
         modifiers={[
           background(
-            tokenColor("color-card"),
+            tokenColor("color-grouped"),
             shapes.roundedRectangle({
               cornerRadius: 16,
               roundedCornerStyle: "continuous",

@@ -15,7 +15,7 @@ import { tokenColor } from "@/ui/theme/token-vars";
 import type { AboutCredit, AboutFormProps } from "./about-form-props";
 import { Rows } from "./grouped-rows";
 
-const CARD = { containerColor: tokenColor("color-card") };
+const CARD = { containerColor: tokenColor("color-grouped") };
 
 /**
  * About on Android as Material cards in a lazy column

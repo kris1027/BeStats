@@ -24,7 +24,7 @@ import {
   type NativeFormModel,
 } from "./native-form-model";
 
-const CARD = { containerColor: tokenColor("color-card") };
+const CARD = { containerColor: tokenColor("color-grouped") };
 const DESTRUCTIVE = tokenColor("color-destructive");
 
 /**

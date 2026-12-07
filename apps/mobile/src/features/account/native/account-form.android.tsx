@@ -19,7 +19,7 @@ import { tokenColor } from "@/ui/theme/token-vars";
 import type { AccountFormModel, UsernameSection } from "./account-form-model";
 import { Rows } from "./grouped-rows";
 
-const CARD = { containerColor: tokenColor("color-card") };
+const CARD = { containerColor: tokenColor("color-grouped") };
 
 /**
  * Account on Android as Material cards in a lazy column
