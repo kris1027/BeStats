@@ -1,7 +1,6 @@
 import {
   GRID,
   GRID_END_PADDING,
-  GRID_ROW_GAP,
   gridCardWidth,
   gridCellStyle,
 } from "@/ui/grid-layout";
@@ -74,7 +73,7 @@ describe("gridCellStyle", () => {
 
 describe("grid end padding", () => {
   test("the last row's gap and the list's end padding add up to the old 24", () => {
-    expect(GRID_ROW_GAP).toBe(20);
-    expect(GRID_ROW_GAP + GRID_END_PADDING).toBe(24);
+    expect(GRID.rowGap).toBe(20);
+    expect(GRID.rowGap + GRID_END_PADDING).toBe(24);
   });
 });
