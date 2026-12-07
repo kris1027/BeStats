@@ -1,4 +1,4 @@
-# Verify: Feature folders in the mobile app · spec 0040 · updated 2026-12-05
+# Verify: Feature folders in the mobile app · spec 0040 · updated 2026-12-07
 _Steps derived from spec 0040 acceptance criteria. `/check verify` runs these; `/test` locks the durable ones._
 
 ## UI / manual
@@ -19,9 +19,10 @@ _Steps derived from spec 0040 acceptance criteria. `/check verify` runs these; `
 - [x] Plant `import { apiRequest } from "@/lib/api";` in a leaf route → `layer-boundary.test.ts` fails naming the route; remove it → AC-3, AC-4
 - [x] Plant `import { useToast } from "@/ui/toast";` in `lib/env.ts` → `layer-boundary.test.ts` fails naming `lib/env.ts → @/ui/toast`; remove it → AC-4
 - [x] Plant `import { Host } from "@expo/ui/swift-ui";` in `features/catalog/home-screen.tsx` → `ui-boundary.test.ts` fails; remove it → AC-5
+- [x] Plant `import { createApiMock } from "@/test-utils/title-harness";` in `features/catalog/home-screen.tsx` → `layer-boundary.test.ts` fails naming the import; remove it → AC-4
 - [x] Plant `import x from "./native/card-menu";` in `features/cards/poster-card.tsx` → the relative import test fails; remove it → AC-7
 - [x] `find apps/mobile/src/features apps/mobile/src/ui -name "index.ts*"` → only `ui/icons/index.ts` → AC-6
-- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test` from the repo root → all pass; mobile Jest: 73 suites, 562 tests (558 on `main` plus 4 in `layer-boundary.test.ts`) → AC-8
+- [x] `pnpm typecheck`, `pnpm lint`, `pnpm test` from the repo root → all pass; mobile Jest: 73 suites, 575 tests (558 on `main`, plus 16 in `layer-boundary.test.ts` and 1 query root check in `lib/query-client.test.ts`) → AC-8
 - [x] `ls apps/mobile/src/features/*/AGENTS.md apps/mobile/src/features/*/CLAUDE.md` → 8 of each; `grep -nE "src/(components|screens|theme)/|components/native/" apps/mobile/AGENTS.md` → nothing → AC-9
 
 ## Acceptance-criteria coverage

@@ -16,13 +16,13 @@ The mobile app's `src/` is sorted by file type today (`components/`, `lib/`, `sc
 
 **Acceptance criteria**:
 - **AC-1**: `apps/mobile/src/` holds exactly `app/`, `features/`, `ui/`, `lib/`, `test-utils/`, `global.css` and `layer-boundary.test.ts`. `components/`, `screens/`, `theme/` and `__tests__/` no longer exist.
-- **AC-2**: Every file sits at the path the folder map below gives it, moved with `git mv` so `git log --follow` keeps its history. Its content changes only in import specifiers, `jest.mock` paths, comments that cite a moved path, and the named exceptions in *Allowed edits* below.
+- **AC-2**: Every file sits at the path the folder map below gives it, moved with `git mv` so `git log --follow` keeps its history. The four auth screens are the one exception: their bodies leave route files that stay, so git records them as new files, and their history before the move lives under `src/app/` (`git log -- apps/mobile/src/app/sign-in.tsx`). Its content changes only in import specifiers, `jest.mock` paths, comments that cite a moved path, and the named exceptions in *Allowed edits* below.
 - **AC-3**: Every route file in `src/app/` other than `_layout.tsx` files and `+native-intent.tsx` imports only from `@/features/**`, `@bestats/core/**`, `expo-router` and `react`. It keeps its default export and any route option exports, and renders one feature screen.
-- **AC-4**: A new Jest test, `src/layer-boundary.test.ts`, fails when a file in `lib/` imports from `ui/`, `features/` or `app/`; when a file in `ui/` imports from `features/` or `app/`; when a file in `features/` imports from `app/`; or when a route file breaks AC-3. Like `ui-boundary.test.ts`, it skips `*.test.ts` and `*.test.tsx` files, since tests mount routes and screens on purpose (`password-reset.test.tsx` imports `@/app/sign-in`). It passes on the moved tree, and a planted bad import makes it fail (checked once by hand, then removed).
+- **AC-4**: A new Jest test, `src/layer-boundary.test.ts`, fails when a file in `lib/` imports from `ui/`, `features/` or `app/`; when a file in `ui/` imports from `features/` or `app/`; when a file in `features/` imports from `app/`; or when a route file breaks AC-3; and when non test code anywhere imports `test-utils/`. It also locks AC-1's tree, the flat feature folders and the AC-9 context files (each feature's `AGENTS.md` and `CLAUDE.md`, and the feature list in `apps/mobile/AGENTS.md` and the root `AGENTS.md`). Like `ui-boundary.test.ts`, it skips `*.test.ts` and `*.test.tsx` files, since tests mount routes and screens on purpose (`password-reset.test.tsx` imports `@/app/sign-in`). It passes on the moved tree, and a planted bad import makes it fail (checked once by hand, then removed).
 - **AC-5**: `ui/theme/ui-boundary.test.ts` keeps every rule it has today on the new paths: only `ui/glass/` imports `expo-blur`; only `ui/native/` and `features/*/native/` import `@expo/ui` and `expo-glass-effect` (matcher `/^(ui|features\/[^/]+)\/native\//`); only `features/tracking/haptics.ts` imports `expo-haptics`; only `ui/text.tsx` imports `Text` and `TextInput` from `react-native`; only `ui/icons/` imports `lucide-react-native`.
 - **AC-6**: No feature or `ui/` folder gains an `index.ts` barrel (a file that only re-exports others). Imports point at the file (`@/features/titles/title-header`). `ui/icons/index.ts` stays the one barrel.
 - **AC-7**: Imports between folders use the `@/` alias; a relative import (`./x`) appears only between files in the same folder.
-- **AC-8**: No behaviour change: `pnpm typecheck`, `pnpm lint` and `pnpm test` pass from the repo root; the mobile Jest run reports the same number of tests as on `main` before the move; and the smoke path in *Critical test scenarios* behaves as before on the iOS simulator.
+- **AC-8**: No behaviour change: `pnpm typecheck`, `pnpm lint` and `pnpm test` pass from the repo root; every test that ran on `main` before the move still runs and passes, so the mobile Jest count is `main`'s baseline plus only the new guard tests (AC-4's `layer-boundary.test.ts` and the query root check in `lib/query-client.test.ts`); and the smoke path in *Critical test scenarios* behaves as before on the iOS simulator.
 - **AC-9**: `apps/mobile/AGENTS.md` describes the new layout (its Files section rewritten around the folder map, every fact kept, every path updated), and each of the 8 feature folders has an `AGENTS.md` holding that area's rules moved out of the big file, plus a `CLAUDE.md` pointer (`@AGENTS.md`) like the repo's other nested context files.
 
 ## Decision
@@ -226,13 +226,13 @@ Specs under `docs/specs/` and plans at `v0.0.105` keep their old paths: they rec
 | Layer test | which folder a file belongs to | its path under `src/` (first segment) |
 | Layer test | which folder an import points at | the `@/` specifier, or a relative specifier resolved against the importing file |
 | Layer test | whether a file is a leaf route | under `app/`, and its name is not `_layout.tsx` or `+native-intent.tsx` |
-| AC-8 test count | the baseline number | `pnpm --filter @bestats/mobile test` on `main` before the first move commit, written in the PR body |
+| AC-8 test count | the baseline number, plus the new guard tests | `pnpm --filter @bestats/mobile test` on `main` before the first move commit, written in the PR body |
 
 ### Key invariants
 
 - `lib/` → nothing app side; `ui/` → `lib/`; `features/` → `ui/`, `lib/`, other features; leaf routes → features only (plus core, `expo-router`, `react`).
 - One folder per feature, flat, with at most one `native/` subfolder. No `index.ts` barrels.
-- No runtime value, query key, copy, style or test assertion changes.
+- No runtime value, query key, copy or style changes, and no existing test assertion changes. New guard assertions (AC-4, and the check that `CATALOG_QUERY_ROOT` keeps `"catalog"`) are allowed.
 
 ### Security model
 
@@ -257,7 +257,7 @@ Each of `features/{account,auth,catalog,search,cards,library,titles,tracking}/` 
 - Happy path, behaviour: on the iOS simulator, open Home, switch Shows/Movies/Games, open a movie, mark it watched and Undo, open a show and a season, search with a filter, open Library and long press a card, sign out and sign in, open About. Each behaves as on `main`. Verifies **AC-8**.
 - Failure case, layer test: plant `import { useToast } from "@/ui/toast"` in `lib/env.ts`; `layer-boundary.test.ts` fails naming the file; remove it. Plant `@/lib/api` in a leaf route; it fails. Verifies **AC-4**, **AC-3**.
 - Failure case, native boundary: plant an `@expo/ui` import in `features/catalog/home-screen.tsx`; `ui-boundary.test.ts` fails. Verifies **AC-5**.
-- Regression: mobile Jest test count equals the `main` baseline. Verifies **AC-8**.
+- Regression: mobile Jest test count equals the `main` baseline plus the new guard tests. Verifies **AC-8**.
 - Docs: each feature folder has `AGENTS.md` and `CLAUDE.md`; no path in `apps/mobile/AGENTS.md` points at a removed folder (`grep -n "components/\|screens/\|src/theme/" apps/mobile/AGENTS.md` returns only historical citations, if any). Verifies **AC-9**.
 
 ## Build plan
@@ -297,5 +297,5 @@ One PR on `feat/mobile-feature-folders`. Tracer Bullet here means: put the layer
 
 ## Follow-up
 
-- [ ] Root `AGENTS.md`, Context files: add one line pointing at the feature `AGENTS.md` files (left to `/sync`, which owns root context).
+- [x] Root `AGENTS.md`, Context files: add one line pointing at the feature `AGENTS.md` files (left to `/sync`, which owns root context).
 - [ ] M9 (large screens split into sections) will add files inside `features/titles/` and `features/library/`; it should follow this map.
