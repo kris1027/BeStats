@@ -22,11 +22,25 @@ export const OPERATOR_HANDLE = "kris1027";
 export const OPERATOR_GITHUB_URL = "https://github.com/kris1027";
 
 /**
- * The words before the handle in the credit line, on the web's footer and the
- * app's About (prompts/mobile-look-account.md at v0.0.105, decision 9). The handle that
- * follows always links to `OPERATOR_GITHUB_URL`.
+ * The copyright notice, with no year on purpose (spec 0017, AC-4): the pages
+ * are prerendered and never read the clock, so a year would go stale. The web
+ * footer shows it apart from the credit (prompts/web-footer-refresh.md).
  */
-export const CREDIT_LINE_PREFIX = "© BeStats · Crafted with love by";
+export const COPYRIGHT_LINE = "© BeStats";
+
+/**
+ * The words right before the handle, which always links to
+ * `OPERATOR_GITHUB_URL`. The web footer shows them on their own
+ * (prompts/web-footer-refresh.md).
+ */
+export const CREDIT_PREFIX = "Crafted with love by";
+
+/**
+ * The words before the handle in the app's About credit line
+ * (prompts/mobile-look-account.md at v0.0.105, decision 9), built from the two
+ * parts above so the web and the app cannot word them differently.
+ */
+export const CREDIT_LINE_PREFIX = `${COPYRIGHT_LINE} · ${CREDIT_PREFIX}`;
 
 /** Where rights requests, deletion requests and complaints go. */
 export const CONTACT_EMAIL = "kris1027.dev@gmail.com";
