@@ -34,7 +34,7 @@ Settled with the owner on 2026-12-07:
 
 Assumptions (mine, say if wrong):
 
-8. **Every native grouped container moves to `color-grouped`**, not just Account's: the Android Compose cards (`account-form`, `grouped-rows`, `native-form`, `state-panel`, `season-rows`) and the iOS season rows' SwiftUI background. They are the same "native grouped" surface; leaving them on `color-card` would give two greys side by side (sign in form vs. Account, season rows vs. Facts). `color-card` stays for the bordered cast and show placeholder tiles.
+8. **Every native grouped container moves to `color-grouped`**, not just Account's: the Android Compose cards (`account-form`, `about-form`, `grouped-rows`, `native-form`, `state-panel`, `season-rows`) and the iOS season rows' SwiftUI background. They are the same "native grouped" surface; leaving them on `color-card` would give two greys side by side (sign in form vs. Account, season rows vs. Facts). `color-card` stays for the bordered cast and show placeholder tiles.
 9. **`GlassPanel` is deleted**: after `AccountSkeleton` stops using it, nothing does.
 10. **No shadow** on flat surfaces (the native grouped sections have none); the `StatePanel` fallback drops its `shadow`.
 11. The web's three pages do not use the new token; `pnpm tokens` regenerates `tokens.generated.css` only so `tokens.test.ts` stays green.
