@@ -18,7 +18,7 @@ import { useToast } from "@/ui/toast";
 /**
  * Delete account (spec 0033, child 0036; AC-12;
  * prompts/mobile-account-deletion.md at v0.0.105, decision 6), restyled as the web's
- * Delete section: the warning on a glass panel under the heading in the
+ * Delete section: the warning in a native form section under the heading in the
  * destructive colour (prompts/mobile-look-account.md at v0.0.105, decision 8).
  *
  * The button stays disabled until the field holds exactly `DELETE`, the rule

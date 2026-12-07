@@ -90,9 +90,9 @@ function namesFact(
 /**
  * The Facts panel at the end of a title screen, the web's `FactsPanel`
  * (spec 0022, AC-16) on the flat grouped surface, the native grouped
- * lists' material (prompts/mobile-grouped-surfaces.md, decision 3): labelled values, each only when
- * the catalog has one, never Unknown or 0, and no panel at all when none
- * has a value (AGENTS.md section 14).
+ * lists' material (prompts/mobile-grouped-surfaces.md, decision 3):
+ * labelled values, each only when the catalog has one, never Unknown or 0,
+ * and no panel at all when none has a value (AGENTS.md section 14).
  */
 export function FactsPanel({ facts }: { facts: ReadonlyArray<Fact | null> }) {
   const shown = facts.filter((fact): fact is Fact => fact !== null);

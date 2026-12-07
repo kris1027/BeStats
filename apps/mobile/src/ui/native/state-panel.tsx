@@ -20,8 +20,9 @@ const SYMBOLS = {
 
 /**
  * Whether `NativeStatePanel` can draw here: `ContentUnavailableView` needs
- * iOS 17, and the app supports 16.4, where `StatePanel` keeps its glass
- * panel (prompts/mobile-native-state-panel.md at v0.0.105). The Android twin always
+ * iOS 17, and the app supports 16.4, where `StatePanel` draws a
+ * `GroupedSurface` panel (prompts/mobile-native-state-panel.md at v0.0.105;
+ * prompts/mobile-grouped-surfaces.md, decision 4). The Android twin always
  * can, so the platform choice lives in the file suffix alone.
  *
  * Governed by apps/mobile/AGENTS.md, Styling.

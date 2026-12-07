@@ -51,7 +51,8 @@ Assumptions (mine, say if wrong):
 - `apps/mobile/src/features/titles/title-details.tsx`.
 - `apps/mobile/src/ui/notice.tsx`.
 - `apps/mobile/src/ui/centered-state.tsx`.
-- `apps/mobile/src/features/account/native/account-form.android.tsx`, `grouped-rows.android.tsx`, `ui/native/native-form.android.tsx`, `ui/native/state-panel.android.tsx`, `features/titles/native/season-rows.tsx`, `season-rows.android.tsx`.
+- `apps/mobile/src/features/account/native/account-form.android.tsx`, `about-form.android.tsx`, `grouped-rows.android.tsx`, `ui/native/native-form.android.tsx`, `ui/native/state-panel.android.tsx`, `features/titles/native/season-rows.tsx`, `season-rows.android.tsx`.
+- Review follow ups: `apps/mobile/src/ui/native/grouped-card.ts` (new, `GROUPED_CARD_COLORS` shared by the Compose cards), `ui/state-panel.test.tsx` (iOS 16 flat panel), the iOS season rows at `radius-panel` (decision 5), stale glass comments in `ui/native/state-panel.tsx` and `features/account/delete-account-screen.tsx`.
 - `packages/core/AGENTS.md` (Design rules), `apps/mobile/AGENTS.md` (Styling: flat grouped surfaces, `GroupedSurface`, the `StatePanel` iOS 16 fallback wording).
 
 ## Requirements
