@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react-native";
-import { ROW_CONTENT_STYLE, RowGap } from "@/ui/row-gap";
+import { HorizontalRow, ROW_CONTENT_STYLE, RowGap } from "@/ui/horizontal-row";
+import { Text } from "@/ui/text";
 
 /**
  * covers: prompts/mobile-flashlist.md AC-4. The horizontal rows lost their
@@ -14,5 +15,17 @@ describe("horizontal row spacing", () => {
   test("RowGap is a 12 wide space between cards, like gap-3", async () => {
     await render(<RowGap />);
     expect(screen.toJSON()).toHaveStyle({ width: 12 });
+  });
+
+  test("HorizontalRow draws every card it is given", async () => {
+    await render(
+      <HorizontalRow
+        data={["a", "b"]}
+        keyExtractor={(item) => item}
+        renderItem={({ item }) => <Text>{item}</Text>}
+      />,
+    );
+    expect(screen.getByText("a")).toBeOnTheScreen();
+    expect(screen.getByText("b")).toBeOnTheScreen();
   });
 });

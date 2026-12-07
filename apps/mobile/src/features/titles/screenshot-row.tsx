@@ -1,9 +1,8 @@
-import { FlashList } from "@shopify/flash-list";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { Pressable, View } from "react-native";
 import { sizedImageUri } from "@/lib/images";
-import { ROW_CONTENT_STYLE, RowGap } from "@/ui/row-gap";
+import { HorizontalRow } from "@/ui/horizontal-row";
 import { Text } from "@/ui/text";
 
 const THUMB_WIDTH = 240;
@@ -35,13 +34,9 @@ export function ScreenshotRow({
       >
         Screenshots
       </Text>
-      <FlashList
-        horizontal
+      <HorizontalRow
         data={urls}
         keyExtractor={(url) => url}
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={ROW_CONTENT_STYLE}
-        ItemSeparatorComponent={RowGap}
         renderItem={({ item, index }) => (
           <Pressable
             accessibilityRole="imagebutton"
