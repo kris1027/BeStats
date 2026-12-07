@@ -14,12 +14,11 @@ import {
 } from "@expo/ui/jetpack-compose";
 import { fillMaxWidth, padding } from "@expo/ui/jetpack-compose/modifiers";
 import { useEffect } from "react";
+import { GROUPED_CARD_COLORS } from "@/ui/native/grouped-card";
 import { NATIVE_COPY } from "@/ui/native/native-copy";
 import { tokenColor } from "@/ui/theme/token-vars";
 import type { AccountFormModel, UsernameSection } from "./account-form-model";
 import { Rows } from "./grouped-rows";
-
-const CARD = { containerColor: tokenColor("color-grouped") };
 
 /**
  * Account on Android as Material cards in a lazy column
@@ -36,7 +35,7 @@ export function AccountForm({ model }: { model: AccountFormModel }) {
         contentPadding={{ start: 16, top: 16, end: 16, bottom: 32 }}
       >
         {model.kind === "signed-out" ? (
-          <Card colors={CARD} modifiers={[fillMaxWidth()]}>
+          <Card colors={GROUPED_CARD_COLORS} modifiers={[fillMaxWidth()]}>
             <Column
               verticalArrangement={{ spacedBy: 12 }}
               modifiers={[padding(20, 20, 20, 20)]}
@@ -81,7 +80,7 @@ function Who({
   model: Extract<AccountFormModel, { kind: "signed-in" }>;
 }) {
   return (
-    <Card colors={CARD} modifiers={[fillMaxWidth()]}>
+    <Card colors={GROUPED_CARD_COLORS} modifiers={[fillMaxWidth()]}>
       <Column
         verticalArrangement={{ spacedBy: 12 }}
         modifiers={[padding(20, 20, 20, 20)]}
@@ -109,7 +108,7 @@ function UsernameCard({ section }: { section: UsernameSection }) {
     text.set(section.initial);
   }, [text, section.initial]);
   return (
-    <Card colors={CARD} modifiers={[fillMaxWidth()]}>
+    <Card colors={GROUPED_CARD_COLORS} modifiers={[fillMaxWidth()]}>
       <Column
         verticalArrangement={{ spacedBy: 12 }}
         modifiers={[padding(20, 20, 20, 20)]}

@@ -10,12 +10,11 @@ import {
 } from "@expo/ui/jetpack-compose";
 import { fillMaxWidth, padding } from "@expo/ui/jetpack-compose/modifiers";
 
+import { GROUPED_CARD_COLORS } from "@/ui/native/grouped-card";
 import { tokenColor } from "@/ui/theme/token-vars";
 
 import type { AboutCredit, AboutFormProps } from "./about-form-props";
 import { Rows } from "./grouped-rows";
-
-const CARD = { containerColor: tokenColor("color-grouped") };
 
 /**
  * About on Android as Material cards in a lazy column
@@ -31,7 +30,7 @@ export function AboutForm(props: AboutFormProps) {
         verticalArrangement={{ spacedBy: 16 }}
         contentPadding={{ start: 16, top: 16, end: 16, bottom: 32 }}
       >
-        <Card colors={CARD} modifiers={[fillMaxWidth()]}>
+        <Card colors={GROUPED_CARD_COLORS} modifiers={[fillMaxWidth()]}>
           <Column modifiers={[padding(20, 20, 20, 20)]}>
             <Text style={{ typography: "headlineMedium", fontWeight: "bold" }}>
               BeStats
@@ -41,7 +40,7 @@ export function AboutForm(props: AboutFormProps) {
             </Text>
           </Column>
         </Card>
-        <Card colors={CARD} modifiers={[fillMaxWidth()]}>
+        <Card colors={GROUPED_CARD_COLORS} modifiers={[fillMaxWidth()]}>
           <RNHostView matchContents modifiers={[padding(20, 20, 20, 20)]}>
             {props.iconKey}
           </RNHostView>
@@ -64,7 +63,7 @@ export function AboutForm(props: AboutFormProps) {
 
 function Credit({ credit }: { credit: AboutCredit }) {
   return (
-    <Card colors={CARD} modifiers={[fillMaxWidth()]}>
+    <Card colors={GROUPED_CARD_COLORS} modifiers={[fillMaxWidth()]}>
       <Column
         verticalArrangement={{ spacedBy: 8 }}
         modifiers={[padding(20, 20, 20, 20)]}

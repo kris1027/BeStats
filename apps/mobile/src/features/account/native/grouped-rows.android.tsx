@@ -5,6 +5,7 @@ import {
   semantics,
 } from "@expo/ui/jetpack-compose/modifiers";
 
+import { GROUPED_CARD_COLORS } from "@/ui/native/grouped-card";
 import { tokenColor } from "@/ui/theme/token-vars";
 
 import type { GroupedRow } from "./grouped-rows-props";
@@ -19,15 +20,12 @@ import type { GroupedRow } from "./grouped-rows-props";
  */
 export function Rows({ rows }: { rows: readonly GroupedRow[] }) {
   return (
-    <Card
-      colors={{ containerColor: tokenColor("color-grouped") }}
-      modifiers={[fillMaxWidth()]}
-    >
+    <Card colors={GROUPED_CARD_COLORS} modifiers={[fillMaxWidth()]}>
       <Column>
         {rows.map((row) => (
           <ListItem
             key={row.label}
-            colors={{ containerColor: tokenColor("color-grouped") }}
+            colors={GROUPED_CARD_COLORS}
             modifiers={[
               clickable(row.onPress),
               ...(row.hint

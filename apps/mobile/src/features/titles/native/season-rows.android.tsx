@@ -14,6 +14,7 @@ import {
 } from "@expo/ui/jetpack-compose/modifiers";
 import { Fragment } from "react";
 
+import { GROUPED_CARD_COLORS } from "@/ui/native/grouped-card";
 import { tokenColor } from "@/ui/theme/token-vars";
 
 import type { SeasonRowItem } from "./season-rows-props";
@@ -33,16 +34,13 @@ export function SeasonRows({ rows }: { rows: readonly SeasonRowItem[] }) {
       matchContents={{ vertical: true }}
       style={{ width: "100%" }}
     >
-      <Card
-        colors={{ containerColor: tokenColor("color-grouped") }}
-        modifiers={[fillMaxWidth()]}
-      >
+      <Card colors={GROUPED_CARD_COLORS} modifiers={[fillMaxWidth()]}>
         <Column>
           {rows.map((row, index) => (
             <Fragment key={row.key}>
               {index > 0 ? <HorizontalDivider /> : null}
               <ListItem
-                colors={{ containerColor: tokenColor("color-grouped") }}
+                colors={GROUPED_CARD_COLORS}
                 modifiers={[
                   clickable(row.onPress),
                   semantics({ contentDescription: row.spokenLabel }),

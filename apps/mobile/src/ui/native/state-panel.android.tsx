@@ -10,8 +10,8 @@ import { fillMaxWidth, padding } from "@expo/ui/jetpack-compose/modifiers";
 
 import { InboxIcon, TriangleAlertIcon, UserRoundIcon } from "@/ui/icons";
 import { tokenColor } from "@/ui/theme/token-vars";
-
 import { DecorativeIcon } from "./decorative-icon";
+import { GROUPED_CARD_COLORS } from "./grouped-card";
 import type { StatePanelViewProps } from "./state-panel-props";
 
 /** Each tone's icon, as the web's `StatePanel`. */
@@ -46,10 +46,7 @@ export function NativeStatePanel({
   const Icon = ICONS[tone];
   return (
     <Host colorScheme="dark" matchContents={{ vertical: true }}>
-      <Card
-        colors={{ containerColor: tokenColor("color-grouped") }}
-        modifiers={[fillMaxWidth()]}
-      >
+      <Card colors={GROUPED_CARD_COLORS} modifiers={[fillMaxWidth()]}>
         <Column
           horizontalAlignment="center"
           verticalArrangement={{ spacedBy: 12 }}
