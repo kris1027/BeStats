@@ -2,6 +2,7 @@ import { render, screen, userEvent } from "@testing-library/react-native";
 import { Platform } from "react-native";
 
 import { GO_HOME_LABEL, StatePanel } from "./centered-state";
+import { lengthToken, tokenColor } from "./theme/token-vars";
 
 const mockReplace = jest.fn();
 jest.mock("expo-router", () => ({
@@ -12,7 +13,8 @@ jest.mock("expo-router", () => ({
 /**
  * covers: prompts/mobile-native-state-panel.md at v0.0.105, decisions 2, 3, 5 and 7 (the
  * system's view on iOS 17 and later with the words, one way out and the
- * alert role kept; the glass panel on iOS 16)
+ * alert role kept); prompts/mobile-grouped-surfaces.md, AC-3 (the flat
+ * grouped panel at `radius-panel` on iOS 16)
  */
 function onIos(version: string) {
   jest.spyOn(Platform, "Version", "get").mockReturnValue(version);
@@ -52,7 +54,7 @@ test("an error with no action of its own still offers a way out", async () => {
   expect(mockReplace).toHaveBeenCalledWith("/");
 });
 
-test("iOS 16, which has no such view, keeps the glass panel", async () => {
+test("iOS 16, which has no such view, draws the flat grouped panel", async () => {
   onIos("16.4");
   await render(
     <StatePanel
@@ -62,4 +64,9 @@ test("iOS 16, which has no such view, keeps the glass panel", async () => {
   );
   expect(screen.getByText("Nothing here")).toBeOnTheScreen();
   expect(screen.getByRole("button", { name: "Browse" })).toBeOnTheScreen();
+  expect(screen.getByTestId("state-panel")).toHaveStyle({
+    backgroundColor: tokenColor("color-grouped"),
+    borderRadius: lengthToken("radius-panel"),
+  });
+  expect(screen.queryByTestId("glass-blur")).toBeNull();
 });

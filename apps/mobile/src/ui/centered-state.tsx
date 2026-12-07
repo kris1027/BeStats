@@ -124,6 +124,7 @@ export function StatePanel({
   return (
     <View className="px-4 py-6">
       <GroupedSurface
+        testID="state-panel"
         accessibilityRole={tone === "error" ? "alert" : undefined}
         className="items-center gap-4 px-6 py-10"
       >
