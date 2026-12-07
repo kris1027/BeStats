@@ -21,11 +21,20 @@ function getterNames(text: string): Set<string> {
   );
 }
 
-test("the react-native-css shim re-exports every React Native export", () => {
-  const reactNative = getterNames(packageFile("react-native", "index.js"));
-  const shim = getterNames(
-    packageFile("react-native-css", "dist/module/components/index.cjs"),
-  );
-  expect(reactNative.size).toBeGreaterThan(50);
-  expect([...reactNative].filter((name) => !shim.has(name))).toEqual([]);
-});
+// Metro loads the module build; the patch also fixes the CommonJS build
+// and the source, so a later rebuild of either keeps the export.
+const SHIM_COPIES = [
+  "dist/module/components/index.cjs",
+  "dist/commonjs/components/index.cjs",
+  "src/components/index.cts",
+];
+
+test.each(SHIM_COPIES)(
+  "the react-native-css shim (%s) re-exports every React Native export",
+  (copy) => {
+    const reactNative = getterNames(packageFile("react-native", "index.js"));
+    const shim = getterNames(packageFile("react-native-css", copy));
+    expect(reactNative.size).toBeGreaterThan(50);
+    expect([...reactNative].filter((name) => !shim.has(name))).toEqual([]);
+  },
+);
