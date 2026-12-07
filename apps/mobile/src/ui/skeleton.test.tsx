@@ -61,10 +61,10 @@ test("Account loads behind its panel and rows, with no posters", async () => {
 test("a skeleton is the flat grouped fill, with no glass", async () => {
   // prompts/mobile-grouped-surfaces.md, requirement 2
   await render(<LoadingState layout="title" label="Loading the movie" />);
-  const [skeleton] = screen.getAllByTestId("skeleton", {
+  const [surface] = screen.getAllByTestId("skeleton-surface", {
     includeHiddenElements: true,
   });
-  expect(skeleton.children[0]).toHaveStyle({
+  expect(surface).toHaveStyle({
     backgroundColor: tokenColor("color-grouped"),
   });
   expect(

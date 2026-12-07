@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { View, type ViewProps } from "react-native";
 
 import { lengthToken, tokenColor } from "@/ui/theme/token-vars";
@@ -6,8 +5,6 @@ import { lengthToken, tokenColor } from "@/ui/theme/token-vars";
 type Props = ViewProps & {
   /** Corner radius in points; defaults to `radius-panel`. */
   radius?: number;
-  className?: string;
-  children?: ReactNode;
 };
 
 /**

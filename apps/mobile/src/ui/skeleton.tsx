@@ -27,10 +27,9 @@ const PULSE_MS = 1000;
  * A placeholder in the shape of what is loading: the flat grouped fill with
  * no rim, the same material as the native grouped lists, so it reads as an
  * absence (root AGENTS.md section 3; prompts/mobile-grouped-surfaces.md,
- * decision 2). It pulses unless the system asks for
- * reduced motion, and is hidden from screen readers: the screen around it
- * announces the wait once (prompts/mobile-web-parity-foundation.md at v0.0.105,
- * requirement 11).
+ * decision 2). It pulses unless the system asks for reduced motion, and is
+ * hidden from screen readers: the screen around it announces the wait once
+ * (prompts/mobile-web-parity-foundation.md at v0.0.105, requirement 11).
  */
 export function Skeleton({
   shape,
@@ -72,7 +71,11 @@ export function Skeleton({
       importantForAccessibility="no-hide-descendants"
       style={[size, style, { opacity }]}
     >
-      <GroupedSurface radius={borderRadius} style={{ flex: 1 }} />
+      <GroupedSurface
+        testID="skeleton-surface"
+        radius={borderRadius}
+        style={{ flex: 1 }}
+      />
     </Animated.View>
   );
 }
