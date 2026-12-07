@@ -1,11 +1,12 @@
 import { View } from "react-native";
-import { GlassPlate } from "@/ui/glass/plate";
+import { GroupedSurface } from "@/ui/grouped-surface";
 import { CircleAlertIcon, InfoIcon } from "@/ui/icons";
 import { Text } from "@/ui/text";
 import { tokenColor } from "@/ui/theme/token-vars";
 
 /**
- * A message the screen must not hide, on a glass panel with the tone's icon:
+ * A message the screen must not hide, on the flat grouped surface
+ * (prompts/mobile-grouped-surfaces.md, decision 4) with the tone's icon:
  * an error is announced right away to a screen reader, so a failed write is
  * never silent (AGENTS.md section 11). The icon is decorative; the text
  * carries the message.
@@ -20,11 +21,9 @@ export function Notice({
   const error = tone === "error";
   const Icon = error ? CircleAlertIcon : InfoIcon;
   return (
-    <GlassPlate
-      plate="panel"
+    <GroupedSurface
       accessibilityRole={error ? "alert" : "text"}
       accessibilityLiveRegion="polite"
-      radius={16}
       className="flex-row items-start gap-3 px-4 py-3"
     >
       <View
@@ -44,6 +43,6 @@ export function Notice({
       >
         {message}
       </Text>
-    </GlassPlate>
+    </GroupedSurface>
   );
 }

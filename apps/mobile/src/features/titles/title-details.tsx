@@ -7,9 +7,8 @@ import {
 } from "@bestats/core/format";
 import { View } from "react-native";
 
-import { GlassPlate } from "@/ui/glass/plate";
+import { GroupedSurface } from "@/ui/grouped-surface";
 import { Text } from "@/ui/text";
-import { lengthToken } from "@/ui/theme/token-vars";
 
 type CrewLine = { label: string; names: readonly string[] };
 
@@ -90,7 +89,8 @@ function namesFact(
 
 /**
  * The Facts panel at the end of a title screen, the web's `FactsPanel`
- * (spec 0022, AC-16) on one glass panel: labelled values, each only when
+ * (spec 0022, AC-16) on the flat grouped surface, the native grouped
+ * lists' material (prompts/mobile-grouped-surfaces.md, decision 3): labelled values, each only when
  * the catalog has one, never Unknown or 0, and no panel at all when none
  * has a value (AGENTS.md section 14).
  */
@@ -105,11 +105,7 @@ export function FactsPanel({ facts }: { facts: ReadonlyArray<Fact | null> }) {
       >
         Facts
       </Text>
-      <GlassPlate
-        plate="panel"
-        radius={lengthToken("radius-panel")}
-        className="gap-4 p-4"
-      >
+      <GroupedSurface className="gap-4 p-4">
         {shown.map((fact) => (
           <View
             key={fact.label}
@@ -121,7 +117,7 @@ export function FactsPanel({ facts }: { facts: ReadonlyArray<Fact | null> }) {
             <Text className="text-[15px] text-foreground">{fact.value}</Text>
           </View>
         ))}
-      </GlassPlate>
+      </GroupedSurface>
     </View>
   );
 }

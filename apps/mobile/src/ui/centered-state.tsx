@@ -3,7 +3,7 @@ import { SIGN_IN_ACTION_LABEL } from "@bestats/core/tracking/messages";
 import { useCanGoBack, useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { GlassPlate } from "@/ui/glass/plate";
+import { GroupedSurface } from "@/ui/grouped-surface";
 import { InboxIcon, TriangleAlertIcon, UserRoundIcon } from "@/ui/icons";
 import { PlatformButton } from "@/ui/native/platform-button";
 import {
@@ -12,7 +12,7 @@ import {
 } from "@/ui/native/state-panel";
 import type { StatePanelTone } from "@/ui/native/state-panel-props";
 import { Text } from "@/ui/text";
-import { lengthToken, tokenColor } from "@/ui/theme/token-vars";
+import { tokenColor } from "@/ui/theme/token-vars";
 import {
   AccountSkeleton,
   PageSkeleton,
@@ -80,7 +80,7 @@ export const GO_HOME_LABEL = "Go to Home";
 /**
  * The web's `StatePanel` as the platform's own view
  * (prompts/mobile-native-state-panel.md at v0.0.105): Apple's `ContentUnavailableView`
- * on iOS 17 and later, a Material card on Android, and the app's glass panel
+ * on iOS 17 and later, a Material card on Android, and the flat grouped panel
  * on iOS 16, which has no such view. This component keeps the rules. An
  * error is announced as an alert, so a failed read is never silent
  * (AGENTS.md section 11), and it is never a dead end (a dead end
@@ -123,10 +123,7 @@ export function StatePanel({
 
   return (
     <View className="px-4 py-6">
-      <GlassPlate
-        plate="panel"
-        shadow
-        radius={lengthToken("radius-panel")}
+      <GroupedSurface
         accessibilityRole={tone === "error" ? "alert" : undefined}
         className="items-center gap-4 px-6 py-10"
       >
@@ -148,7 +145,7 @@ export function StatePanel({
             <PlatformButton label={way.label} onPress={way.onPress} />
           </View>
         ) : null}
-      </GlassPlate>
+      </GroupedSurface>
     </View>
   );
 }
