@@ -1,0 +1,42 @@
+diff --git a/dist/commonjs/components/index.cjs b/dist/commonjs/components/index.cjs
+index 23af26cff9df498d6c7723abba2e5f7a9a219336..1a4416b38f0161fa19116fef21a12c79bf21c1c2 100644
+--- a/dist/commonjs/components/index.cjs
++++ b/dist/commonjs/components/index.cjs
+@@ -108,6 +108,9 @@ module.exports = {
+   get Alert() {
+     return require("react-native").Alert;
+   },
++  get AssetRegistry() {
++    return require("react-native").AssetRegistry;
++  },
+   get Animated() {
+     return require("react-native").Animated;
+   },
+diff --git a/dist/module/components/index.cjs b/dist/module/components/index.cjs
+index 23af26cff9df498d6c7723abba2e5f7a9a219336..1a4416b38f0161fa19116fef21a12c79bf21c1c2 100644
+--- a/dist/module/components/index.cjs
++++ b/dist/module/components/index.cjs
+@@ -108,6 +108,9 @@ module.exports = {
+   get Alert() {
+     return require("react-native").Alert;
+   },
++  get AssetRegistry() {
++    return require("react-native").AssetRegistry;
++  },
+   get Animated() {
+     return require("react-native").Animated;
+   },
+diff --git a/src/components/index.cts b/src/components/index.cts
+index ead6ff4e49a132f375488744647af5baeb9a17a6..b86d0b88a423012c80c180536a5b83373d4c157a 100644
+--- a/src/components/index.cts
++++ b/src/components/index.cts
+@@ -107,6 +107,9 @@ module.exports = {
+   get Alert() {
+     return require("react-native").Alert;
+   },
++  get AssetRegistry() {
++    return require("react-native").AssetRegistry;
++  },
+   get Animated() {
+     return require("react-native").Animated;
+   },

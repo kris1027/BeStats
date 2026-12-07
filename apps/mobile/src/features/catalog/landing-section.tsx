@@ -2,11 +2,12 @@ import type { V1CatalogItem } from "@bestats/core/api/v1/browse";
 import { type CatalogList, listPath } from "@bestats/core/catalog/lists";
 import { useQuery } from "@tanstack/react-query";
 import { type Href, Link } from "expo-router";
-import { FlatList, Pressable, useWindowDimensions, View } from "react-native";
+import { Pressable, useWindowDimensions, View } from "react-native";
 import { useCardStates } from "@/features/cards/card-states";
 import { cardHref, PosterCard } from "@/features/cards/poster-card";
 import { catalogKeys, fetchList } from "@/features/catalog/catalog";
 import { communityRatingText } from "@/lib/community-rating";
+import { HorizontalRow } from "@/ui/horizontal-row";
 import { PlatformButton } from "@/ui/native/platform-button";
 import { PosterRowSkeleton } from "@/ui/skeleton";
 import { Text } from "@/ui/text";
@@ -118,12 +119,9 @@ export function LandingSection({ list, count, variant, label, blurb }: Props) {
       ) : variant === "ranked" ? (
         <RankedList list={list} items={items} />
       ) : (
-        <FlatList
-          horizontal
+        <HorizontalRow
           data={items}
           keyExtractor={(item) => String(item.id)}
-          showsHorizontalScrollIndicator={false}
-          contentContainerClassName="gap-3 px-4"
           renderItem={({ item }) => (
             <PosterCard
               item={item}

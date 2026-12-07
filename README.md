@@ -17,7 +17,8 @@
   <img src="https://img.shields.io/badge/Next.js-16-333333?style=flat-square&logo=nextdotjs&logoColor=white&labelColor=000000" alt="Next.js 16">
   <img src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20Auth-333333?style=flat-square&logo=supabase&logoColor=white&labelColor=000000" alt="Supabase">
   <img src="https://img.shields.io/badge/TypeScript-strict-333333?style=flat-square&logo=typescript&logoColor=white&labelColor=000000" alt="TypeScript strict">
-  <img src="https://img.shields.io/badge/Platform-iOS-333333?style=flat-square&logo=apple&logoColor=white&labelColor=000000" alt="Platform: iOS">
+  <img src="https://img.shields.io/badge/iOS-333333?style=flat-square&logo=apple&logoColor=white&labelColor=000000" alt="Platform: iOS">
+  <img src="https://img.shields.io/badge/Android-333333?style=flat-square&logo=android&logoColor=white&labelColor=000000" alt="Platform: Android">
 </p>
 
 <p align="center">
@@ -26,9 +27,9 @@
   <img src="docs/screenshots/mobile-game-page.jpg" alt="Baldur's Gate III set to Finished with a personal score of 10" width="250">
 </p>
 
-BeStats is a tracker for TV shows, movies and games, inspired by TV Time, as an iPhone app backed by a small server. Browse and search the catalog, keep a private list of what you plan to watch or play, mark movies and episodes watched, and rate what you finish. It tracks what you watch and play; it never streams anything.
+BeStats is a tracker for TV shows, movies and games, inspired by TV Time, as an iOS and Android app backed by a small server. Browse and search the catalog, keep a private list of what you plan to watch or play, mark movies and episodes watched, and rate what you finish. It tracks what you watch and play; it never streams anything.
 
-- **The app** ([apps/mobile/](apps/mobile/)): an Expo app for iPhone (Android configured) that reads the catalog and your data through the server's API.
+- **The app** ([apps/mobile/](apps/mobile/)): one Expo app for iOS and Android that reads the catalog and your data through the server's API.
 - **The server** ([apps/server/](apps/server/)): Next.js on Netlify, which answers the app's API and serves three small web pages.
 
 TMDB supplies movie and TV metadata, IGDB supplies game metadata, and Supabase stores accounts and your private data. The stack and product rules live in [AGENTS.md](AGENTS.md); installed versions live in each `package.json`.
@@ -51,7 +52,7 @@ TMDB supplies movie and TV metadata, IGDB supplies game metadata, and Supabase s
 - **Ratings:** every personal rating is kept apart from the TMDB or IGDB community rating, and labelled that way.
 - **Accounts:** email and password sign in. Google sign in is planned but not built yet.
 
-**Platforms:** iOS is the tested platform; Android is configured in `app.json` but has not been run yet. The mobile app takes the web's glass look (Inter type, frosted panels, rating pills) with a native feel: large titles, long press menus on cards, swipe to mark episodes watched, haptics and a launch animation.
+**Platforms:** iOS and Android, from the same Expo code. Each platform draws its own native controls through `@expo/ui`: SwiftUI on iOS (Liquid Glass buttons, grouped forms, system sheets) and Material on Android (filled buttons, segmented buttons, dropdown menus, Material Symbols tab icons). iOS has had the most testing so far; Android runs in the Android emulator, and its filters and score sheets still use a plain React Native modal until scope M8 moves them to a Compose bottom sheet. The app takes the web's glass look (Inter type, frosted panels on iOS, opaque ones on Android, rating pills) with a native feel: large titles, long press menus on cards, swipe to mark episodes watched, haptics and a launch animation.
 
 ## Screenshots
 
@@ -73,7 +74,7 @@ BeStats is turning mobile first; what changes and in what order is the [mobile f
 
 ```mermaid
 flowchart LR
-  phone["Mobile app<br/>Expo, iPhone"]
+  phone["Mobile app<br/>Expo, iOS and Android"]
   browser["Browser"]
   subgraph server["Server: Next.js on Netlify"]
     api["API<br/>/api/v1"]
@@ -95,7 +96,7 @@ The mobile app signs in with Supabase Auth directly and reaches the catalog and 
 
 ## Local setup
 
-You will want Node.js 22 (the version CI and Netlify use), the pnpm version pinned in the `packageManager` field of [package.json](package.json), and a running Docker compatible container runtime for local Supabase and the database tests. For the app you also need Xcode with the iOS Simulator.
+You will want Node.js 22 (the version CI and Netlify use), the pnpm version pinned in the `packageManager` field of [package.json](package.json), and a running Docker compatible container runtime for local Supabase and the database tests. For the app you also need Xcode with the iOS Simulator, Android Studio with an Android emulator, or both.
 
 From a clone of this repository:
 
@@ -158,7 +159,29 @@ npx expo start --dev-client
 </details>
 
 <details>
-<summary><strong>On your iPhone over Wi‑Fi, with Expo Go</strong></summary>
+<summary><strong>In the Android emulator</strong></summary>
+
+Start an emulator from Android Studio's Device Manager first. The first run builds the development app and installs it; after that, starting Metro is enough:
+
+```sh
+npx expo run:android
+npx expo start --dev-client
+```
+
+Inside the emulator, `localhost` is the emulator itself, so forward Metro, the server and local Supabase to your Mac:
+
+```sh
+adb reverse tcp:8081 tcp:8081
+adb reverse tcp:3000 tcp:3000
+adb reverse tcp:54321 tcp:54321
+```
+
+If the app loses Metro after a relaunch, run the three lines again and reopen it.
+
+</details>
+
+<details>
+<summary><strong>On your phone over Wi‑Fi, with Expo Go</strong></summary>
 
 A phone can't reach your Mac's `localhost`, so give the app your Mac's network address in a gitignored `apps/mobile/.env.development.local`. Print the address with `ipconfig getifaddr en0`:
 
@@ -167,7 +190,7 @@ EXPO_PUBLIC_API_BASE_URL=http://<your-mac-ip>:3000
 EXPO_PUBLIC_SUPABASE_URL=http://<your-mac-ip>:54321
 ```
 
-Then start Metro and scan the QR code with the iPhone camera. The phone and the Mac must be on the same Wi‑Fi:
+Then start Metro and scan the QR code: with the camera on an iPhone, or from the Expo Go app on Android. The phone and the Mac must be on the same Wi‑Fi:
 
 ```sh
 npx expo start --go --lan
@@ -230,7 +253,7 @@ The live checks read their credentials from the environment or `apps/server/.env
 
 ## Deployment
 
-Netlify is the only host for the server and its API, at [bestats-app.netlify.app](https://bestats-app.netlify.app), on the Free plan, with functions in Ohio. It builds only when you deploy by hand (each production deploy costs 15 of the 300 monthly credits), and `apps/server/netlify.toml` holds the build and the `/api` rate limit. The same origin is the app link host and the Supabase site URL. The phone app reads it from `EXPO_PUBLIC_API_BASE_URL`. Schema and auth settings reach the cloud only from this repo, through `supabase db push --remote` and `supabase config push` (Supabase CLI v3 needs `--remote` to target the cloud). The runbook, including the rate limit and the Netlify setup, is [docs/deploy.md](docs/deploy.md). The app is not in the App Store yet; EAS builds and store release are planned in [spec 0033](docs/specs/0033-mobile-app-expo/index.md).
+Netlify is the only host for the server and its API, at [bestats-app.netlify.app](https://bestats-app.netlify.app), on the Free plan, with functions in Ohio. It builds only when you deploy by hand (each production deploy costs 15 of the 300 monthly credits), and `apps/server/netlify.toml` holds the build and the `/api` rate limit. The same origin is the app link host and the Supabase site URL. The phone app reads it from `EXPO_PUBLIC_API_BASE_URL`. Schema and auth settings reach the cloud only from this repo, through `supabase db push --remote` and `supabase config push` (Supabase CLI v3 needs `--remote` to target the cloud). The runbook, including the rate limit and the Netlify setup, is [docs/deploy.md](docs/deploy.md). The app is not in the App Store or Google Play yet; EAS builds and the store release (TestFlight and Play internal testing) are planned in [spec 0033](docs/specs/0033-mobile-app-expo/index.md).
 
 ## Repository map
 

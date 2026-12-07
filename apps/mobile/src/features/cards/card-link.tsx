@@ -1,5 +1,6 @@
+import { useRecyclingState } from "@shopify/flash-list";
 import { type Href, Link } from "expo-router";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { Platform, Pressable } from "react-native";
 
 import type { CardMenuItem } from "@/features/cards/catalog-card-actions";
@@ -24,6 +25,20 @@ export function wire<TWrite>(
     ...entry,
     onPress: () => run(write),
   }));
+}
+
+/**
+ * One stable string per destination, the key a recycled card's menu resets
+ * on (apps/mobile/AGENTS.md, FlashList rule; scope M7). A link object's
+ * params are sorted, so the same title never reads as a new card because
+ * its params came in another order.
+ */
+export function hrefKey(href: Href): string {
+  if (typeof href === "string") return href;
+  const params = Object.entries(href.params ?? {}).sort(([a], [b]) =>
+    a < b ? -1 : a > b ? 1 : 0,
+  );
+  return `${href.pathname}?${JSON.stringify(params)}`;
 }
 
 /**
@@ -54,7 +69,10 @@ export function CardLink({
   children: ReactNode;
 }) {
   const enabled = menu?.filter((entry) => !entry.disabled) ?? [];
-  const [menuOpen, setMenuOpen] = useState(false);
+  // A FlashList reuses this card for another title as you scroll (scope M7),
+  // so the open menu resets when the link changes and never reopens on a
+  // different card. Outside a list it acts as `useState`.
+  const [menuOpen, setMenuOpen] = useRecyclingState(false, [hrefKey(href)]);
   // Checked here, not by `CardMenu`'s file suffix: on iOS the long press
   // belongs to `Link.Menu`, so the trigger must not claim it, and the tests
   // swap `Platform.OS` to reach the Android path under one module map.

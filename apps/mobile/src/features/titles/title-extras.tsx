@@ -14,11 +14,12 @@ import {
 import { JUSTWATCH_ATTRIBUTION } from "@bestats/core/legal/operator";
 import { Image } from "expo-image";
 import type { ReactNode } from "react";
-import { FlatList, View } from "react-native";
+import { View } from "react-native";
 import { useCardStates } from "@/features/cards/card-states";
 import { PosterCard } from "@/features/cards/poster-card";
 import { sizedImageUri } from "@/lib/images";
 import { GlassPill } from "@/ui/glass-pill";
+import { HorizontalRow } from "@/ui/horizontal-row";
 import { PlayIcon } from "@/ui/icons";
 import { PlatformButton } from "@/ui/native/platform-button";
 import { useOpenLink } from "@/ui/open-link";
@@ -263,12 +264,9 @@ export function MoreLikeThis({
           retry={read.refetch}
         />
       ) : (
-        <FlatList
-          horizontal
+        <HorizontalRow
           data={read.data}
           keyExtractor={(item) => String(item.id)}
-          showsHorizontalScrollIndicator={false}
-          contentContainerClassName="gap-3 px-4"
           renderItem={({ item }) => (
             <PosterCard
               item={item}

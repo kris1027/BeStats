@@ -25,7 +25,6 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { type ReactNode, useState } from "react";
 import {
   ActivityIndicator,
-  FlatList,
   RefreshControl,
   ScrollView,
   useWindowDimensions,
@@ -43,6 +42,7 @@ import { LibraryCard } from "@/features/library/library-card";
 import { useSession } from "@/lib/session";
 import { LoadingState, StatePanel } from "@/ui/centered-state";
 import { GRID, gridCardWidth } from "@/ui/grid-layout";
+import { GridList } from "@/ui/grid-list";
 import { PlatformButton } from "@/ui/native/platform-button";
 import { Segments } from "@/ui/native/segments";
 import { PinnedBar, usePinnedBar } from "@/ui/pinned-bar";
@@ -298,22 +298,15 @@ export function LibraryScreen() {
 
   return (
     <View className="flex-1">
-      <FlatList
+      <GridList
         accessibilityLabel={name}
-        className="flex-1"
         contentInsetAdjustmentBehavior="automatic"
         data={entries}
-        numColumns={COLUMNS}
         keyExtractor={(entry) => `${entry.type}:${entry.id}`}
-        columnWrapperStyle={{ gap: GAP, paddingHorizontal: GUTTER }}
-        contentContainerStyle={{
-          gap: 20,
-          paddingBottom: 24,
-          paddingTop: pinned.paddingTop,
-        }}
-        ListHeaderComponent={header}
-        ListEmptyComponent={empty}
-        ListFooterComponent={
+        paddingTop={pinned.paddingTop}
+        header={header}
+        empty={empty}
+        footer={
           query.isFetchingNextPage ? (
             <ActivityIndicator
               className="py-6"
@@ -346,28 +339,26 @@ export function LibraryScreen() {
             tintColor={tokenColor("color-foreground")}
           />
         }
-        renderItem={({ item }) => {
+        renderCard={(item) => {
           // The web card's quick action for this page, if it has one
           // (prompts/mobile-card-quick-actions.md at v0.0.105, decision 1).
           const action = cardActionFor(item, page);
           return (
-            <View>
-              <LibraryCard
-                entry={item}
-                page={page}
-                today={today}
-                width={cardWidth}
-                quick={
-                  action
-                    ? {
-                        action,
-                        disabled: actions.isPending(item),
-                        onPress: () => actions.run(item, action),
-                      }
-                    : undefined
-                }
-              />
-            </View>
+            <LibraryCard
+              entry={item}
+              page={page}
+              today={today}
+              width={cardWidth}
+              quick={
+                action
+                  ? {
+                      action,
+                      disabled: actions.isPending(item),
+                      onPress: () => actions.run(item, action),
+                    }
+                  : undefined
+              }
+            />
           );
         }}
       />

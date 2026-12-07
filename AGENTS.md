@@ -124,7 +124,7 @@ Shipped (games scope G1 to G10, in `docs/scope/games.md` at tag `v0.0.105`). IGD
 
 ## Commands and repo facts
 
-- Scripts live in `package.json`. `pnpm dev` starts the Expo dev server; `pnpm dev:server` starts the server, and `pnpm dev:docker` starts it against the local Supabase stack. Root `typecheck` and `test` run in every package (`pnpm -r`); the other server scripts delegate to `@bestats/server` through `pnpm --filter`. `pnpm-workspace.yaml` lists the `apps/*` and `packages/*` globs, pins `allowBuilds`, and hoists `@types/react` and `@types/react-dom` so `next` still finds them.
+- Scripts live in `package.json`. `pnpm dev` starts the Expo dev server; `pnpm dev:server` starts the server, and `pnpm dev:docker` starts it against the local Supabase stack. Root `typecheck` and `test` run in every package (`pnpm -r`); the other server scripts delegate to `@bestats/server` through `pnpm --filter`. `pnpm-workspace.yaml` lists the `apps/*` and `packages/*` globs, pins `allowBuilds`, applies `patchedDependencies` (the `react-native-css` patch, apps/mobile/AGENTS.md Styling), and hoists `@types/react` and `@types/react-dom` so `next` still finds them.
 - Imports use the `@/*` alias: `apps/mobile/src/` in the app, `apps/server/` on the server.
 - The server's env files (`.env.local`, `.env.example`) live in `apps/server/`, where Next reads them; the app's live in `apps/mobile/`.
 - A test that reads repo files resolves their paths from its own file (`import.meta.url`), never the working directory, and the boundary scans walk the whole workspace, so a new app or package is covered the day it appears.

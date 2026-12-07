@@ -1,7 +1,8 @@
 import type { V1Movie } from "@bestats/core/api/v1/movie";
 import { Image } from "expo-image";
-import { FlatList, View } from "react-native";
+import { View } from "react-native";
 import { sizedImageUri } from "@/lib/images";
+import { HorizontalRow } from "@/ui/horizontal-row";
 import { Text } from "@/ui/text";
 
 const PHOTO_WIDTH = 96;
@@ -41,12 +42,9 @@ export function CastRow({
           {cast === null ? CAST_UNAVAILABLE : emptyMessage}
         </Text>
       ) : (
-        <FlatList
-          horizontal
+        <HorizontalRow
           data={cast}
           keyExtractor={(member) => member.creditId}
-          showsHorizontalScrollIndicator={false}
-          contentContainerClassName="gap-3 px-4"
           renderItem={({ item }) => (
             <View
               accessible

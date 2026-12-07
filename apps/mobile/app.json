@@ -2,7 +2,7 @@
   "expo": {
     "name": "BeStats",
     "slug": "bestats",
-    "version": "0.0.112",
+    "version": "0.0.113",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "bestats",

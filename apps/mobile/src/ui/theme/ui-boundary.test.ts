@@ -87,3 +87,15 @@ test("only native folders import @expo/ui", () => {
   ).map(({ path }) => path);
   expect(offenders).toEqual([]);
 });
+
+/**
+ * covers: scope M7. Every list and grid is a FlashList: React Native's
+ * virtualized lists mount a new cell per row while FlashList recycles them,
+ * so a long library or search scrolls smoothly.
+ */
+test("no FlatList, SectionList or VirtualizedList is left in the app", () => {
+  const offenders = FILES.filter(({ text }) =>
+    /\b(FlatList|SectionList|VirtualizedList)\b/.test(text),
+  ).map(({ path }) => path);
+  expect(offenders).toEqual([]);
+});

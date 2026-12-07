@@ -1,7 +1,12 @@
 import { catalogList } from "@bestats/core/catalog/lists";
 import { TMDB_APP_ATTRIBUTION } from "@bestats/core/legal/attribution";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { screen, userEvent, waitFor } from "@testing-library/react-native";
+import {
+  fireEvent,
+  screen,
+  userEvent,
+  waitFor,
+} from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 import { Profiler, type PropsWithChildren } from "react";
 import { CatalogListScreen } from "@/features/catalog/catalog-list-screen";
@@ -193,6 +198,43 @@ test("a list loads its next page and stops quietly at a 404", async () => {
   );
   expect(await screen.findByText(popular.note)).toBeOnTheScreen();
   expect(screen.queryByRole("alert")).toBeNull();
+});
+
+// covers: prompts/mobile-flashlist.md AC-2. The FlashList grid still asks for
+// the next page at its end, and its footer offers Try again on a failure.
+test("a list's failed next page keeps the grid and offers Try again", async () => {
+  let fail = true;
+  mockFetchList.mockImplementation(
+    (type: string, list: string, pageNumber: number) => {
+      if (pageNumber === 1) {
+        return Promise.resolve(listPage(type, list, 1, 2));
+      }
+      return fail
+        ? Promise.reject(new ApiError(502, "catalog_unavailable", "Down"))
+        : Promise.resolve(listPage(type, list, 2, null));
+    },
+  );
+  const user = userEvent.setup();
+  const popular = catalogList("movie", "popular");
+  await renderRouter(
+    { "movies/[id]": () => <CatalogListScreen list={popular} /> },
+    { initialUrl: "/movies/popular", wrapper },
+  );
+  await screen.findByRole("link", { name: /^popular title 1/ });
+  await fireEvent(screen.getByLabelText(popular.heading), "endReached");
+
+  const retry = await screen.findByRole("button", { name: "Try again" });
+  expect(screen.getByText(/didn't respond/)).toBeOnTheScreen();
+  expect(
+    screen.getByRole("link", { name: /^popular title 1/ }),
+  ).toBeOnTheScreen();
+
+  fail = false;
+  await user.press(retry);
+  expect(
+    await screen.findByRole("link", { name: /^popular title 2/ }),
+  ).toBeOnTheScreen();
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
 });
 
 test("Search sends core's params and follows the media switch", async () => {

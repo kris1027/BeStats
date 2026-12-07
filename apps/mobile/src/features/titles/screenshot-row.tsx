@@ -1,7 +1,8 @@
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { FlatList, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { sizedImageUri } from "@/lib/images";
+import { HorizontalRow } from "@/ui/horizontal-row";
 import { Text } from "@/ui/text";
 
 const THUMB_WIDTH = 240;
@@ -33,12 +34,9 @@ export function ScreenshotRow({
       >
         Screenshots
       </Text>
-      <FlatList
-        horizontal
+      <HorizontalRow
         data={urls}
         keyExtractor={(url) => url}
-        showsHorizontalScrollIndicator={false}
-        contentContainerClassName="gap-3 px-4"
         renderItem={({ item, index }) => (
           <Pressable
             accessibilityRole="imagebutton"

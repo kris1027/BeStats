@@ -4,6 +4,7 @@ import {
   libraryPages,
 } from "@bestats/core/catalog/library-list";
 import {
+  LIBRARY_LIST_FAILED,
   LIBRARY_LIST_FAILED_TITLE,
   LIBRARY_NOTES,
   libraryCopy,
@@ -91,6 +92,17 @@ const UP_NEXT_SHOW = {
     posterUrl: null,
     tmdbRating: 8.4,
     place: { page: "watchlist", next: { season: 2, episode: 3 } },
+  },
+};
+
+const SECOND_SHOW = {
+  ...UP_NEXT_SHOW,
+  id: 1438,
+  path: "/shows/1438",
+  card: {
+    ...UP_NEXT_SHOW.card,
+    name: "The Wire",
+    place: { page: "watchlist", next: { season: 1, episode: 4 } },
   },
 };
 
@@ -341,6 +353,60 @@ test("scrolling to the end asks for the next page", async () => {
       mockApi.callsTo("GET", libraryPath("tv", "/up-next", 2)),
     ).toHaveLength(1),
   );
+});
+
+// covers: prompts/mobile-flashlist.md AC-3. The FlashList footer keeps the
+// spinner while the next page loads and the Retry row when it fails.
+test("the footer spins while the next page loads, then shows its cards", async () => {
+  let release: () => void = () => {};
+  mockApi.on("GET", libraryPath("tv", "/up-next"), () =>
+    answer("tv", "/up-next", [UP_NEXT_SHOW], { total: 2, nextPage: 2 }),
+  );
+  mockApi.on(
+    "GET",
+    libraryPath("tv", "/up-next", 2),
+    () =>
+      new Promise((resolve) => {
+        release = () =>
+          resolve(
+            answer("tv", "/up-next", [SECOND_SHOW], { page: 2, total: 2 }),
+          );
+      }),
+  );
+  await openLibrary();
+  await screen.findByText("S02E03");
+  await fireEvent(screen.getByLabelText("Up next"), "endReached");
+
+  expect(await screen.findByLabelText("Loading more")).toBeOnTheScreen();
+  release();
+  expect(
+    await screen.findByRole("link", { name: /^The Wire/ }),
+  ).toBeOnTheScreen();
+  expect(screen.queryByLabelText("Loading more")).toBeNull();
+});
+
+test("a failed next page keeps the cards and offers Retry, which reads it again", async () => {
+  let fail = true;
+  mockApi.on("GET", libraryPath("tv", "/up-next"), () =>
+    answer("tv", "/up-next", [UP_NEXT_SHOW], { total: 2, nextPage: 2 }),
+  );
+  mockApi.on("GET", libraryPath("tv", "/up-next", 2), () => {
+    if (fail) throw new ApiError(502, "catalog_unavailable", "TMDB is down.");
+    return answer("tv", "/up-next", [SECOND_SHOW], { page: 2, total: 2 });
+  });
+  await openLibrary();
+  await screen.findByText("S02E03");
+  await fireEvent(screen.getByLabelText("Up next"), "endReached");
+
+  expect(await screen.findByText(LIBRARY_LIST_FAILED)).toBeOnTheScreen();
+  expect(screen.getByText("S02E03")).toBeOnTheScreen();
+
+  fail = false;
+  await fireEvent.press(screen.getByRole("button", { name: "Retry" }));
+  expect(
+    await screen.findByRole("link", { name: /^The Wire/ }),
+  ).toBeOnTheScreen();
+  expect(screen.queryByText(LIBRARY_LIST_FAILED)).toBeNull();
 });
 
 test("an invalid page falls back to the type's first page", async () => {

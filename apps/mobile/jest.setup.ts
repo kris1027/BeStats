@@ -5,6 +5,21 @@ Object.defineProperty(require("react-native").Platform, "Version", {
   configurable: true,
   get: () => "27.2",
 });
+// FlashList measures its window and cells natively, which Jest cannot. This
+// is the library's own `jestSetup` stand in (a 400 by 900 window, 100 point
+// cells), written with plain functions so a test's `jest.resetAllMocks()`
+// cannot wipe the sizes and leave every list unmeasured.
+jest.mock("@shopify/flash-list/dist/recyclerview/utils/measureLayout", () => {
+  const size = { x: 0, y: 0, width: 400, height: 900 };
+  return {
+    ...jest.requireActual(
+      "@shopify/flash-list/dist/recyclerview/utils/measureLayout",
+    ),
+    measureParentSize: () => size,
+    measureFirstChildLayout: () => size,
+    measureItemLayout: () => ({ x: 0, y: 0, width: 100, height: 100 }),
+  };
+});
 // Native modules have no implementation under Jest; these are the libraries'
 // own in memory stand ins.
 jest.mock("@react-native-async-storage/async-storage", () =>

@@ -104,7 +104,11 @@ export function PosterGridSkeleton() {
   return (
     <View
       className="flex-row flex-wrap pt-4"
-      style={{ gap: GRID.gap, paddingHorizontal: GRID.gutter, rowGap: 20 }}
+      style={{
+        gap: GRID.gap,
+        paddingHorizontal: GRID.gutter,
+        rowGap: GRID.rowGap,
+      }}
     >
       {slotKeys("grid", GRID.columns * 2).map((key) => (
         <PosterCardSkeleton key={key} width={card} />

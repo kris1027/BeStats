@@ -8,6 +8,9 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
 
+patchedDependencies:
+  react-native-css@3.1.0-rc.1: patches/react-native-css@3.1.0-rc.1.patch
+
 # `next` resolves the React types from its own folder upward, which in a
 # workspace no longer passes through apps/server/node_modules. Hoisting them to
 # the root keeps `Link` and friends typed, as they were before the move.
