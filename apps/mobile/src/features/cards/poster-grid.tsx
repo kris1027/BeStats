@@ -1,10 +1,17 @@
 import type { V1CatalogItem } from "@bestats/core/api/v1/browse";
 import type { LibraryType } from "@bestats/core/catalog/media-type";
+import { FlashList } from "@shopify/flash-list";
 import type { ReactElement } from "react";
-import { FlatList, useWindowDimensions, View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 import { useCardStates } from "@/features/cards/card-states";
 
-import { GRID, gridCardWidth } from "@/ui/grid-layout";
+import {
+  GRID,
+  GRID_END_PADDING,
+  gridCardWidth,
+  gridCellStyle,
+} from "@/ui/grid-layout";
+import { GridSlot } from "@/ui/grid-slot";
 import { PosterCard } from "./poster-card";
 
 type Props = {
@@ -21,8 +28,10 @@ type Props = {
 
 /**
  * The web's poster grid at phone width: three columns of `PosterCard`s in a
- * virtualized list, so a long list or search scrolls without rendering every
- * page at once (AGENTS.md section 3, phone width; section 10, pagination).
+ * recycling FlashList, so a long list or search scrolls without rendering
+ * every page at once (AGENTS.md section 3, phone width; section 10,
+ * pagination; scope M7). The cells, header and footer carry the gutters and
+ * gaps (`gridCellStyle`, `GridSlot`), since FlashList takes no column style.
  * Signed in, it reads the cards' own state one page at a time
  * (prompts/mobile-look-card-actions.md at v0.0.105, decision 5).
  */
@@ -44,22 +53,21 @@ export function PosterGrid({
   );
 
   return (
-    <FlatList
+    <FlashList
       accessibilityLabel={accessibilityLabel}
-      className="flex-1"
+      style={{ flex: 1 }}
       contentInsetAdjustmentBehavior="automatic"
       keyboardDismissMode="on-drag"
       data={items}
       numColumns={GRID.columns}
       keyExtractor={(item) => String(item.id)}
-      columnWrapperStyle={{ gap: GRID.gap, paddingHorizontal: GRID.gutter }}
-      contentContainerStyle={{ gap: 20, paddingBottom: 24, paddingTop }}
-      ListHeaderComponent={header}
-      ListFooterComponent={footer}
+      contentContainerStyle={{ paddingBottom: GRID_END_PADDING, paddingTop }}
+      ListHeaderComponent={<GridSlot>{header}</GridSlot>}
+      ListFooterComponent={<GridSlot>{footer}</GridSlot>}
       onEndReached={onEndReached}
       onEndReachedThreshold={0.6}
-      renderItem={({ item }) => (
-        <View>
+      renderItem={({ item, index }) => (
+        <View style={gridCellStyle(index, width)}>
           <PosterCard
             item={item}
             type={type}

@@ -17,3 +17,32 @@ export function gridCardWidth(windowWidth: number): number {
       GRID.columns,
   );
 }
+
+/**
+ * Space under every grid row, header and footer. FlashList v2 takes no
+ * `columnWrapperStyle` and no `gap` (scope M7), so each cell, the header and
+ * the footer carry this as bottom padding instead, and the list's own bottom
+ * padding shrinks by it to keep the old 24 under the last row.
+ */
+export const GRID_ROW_GAP = 20;
+
+/** The list's bottom padding under its last row or footer slot. */
+export const GRID_END_PADDING = 24 - GRID_ROW_GAP;
+
+/**
+ * A grid cell's padding. FlashList splits the width into equal cells, so
+ * each cell shifts its card to where the old gutter and gap rows put it:
+ * card `column` starts at `gutter + column * (card + gap)`, its cell at
+ * `column * windowWidth / columns`. The header and empty state keep the full
+ * width, since the list itself takes no side padding.
+ */
+export function gridCellStyle(
+  index: number,
+  windowWidth: number,
+): { paddingLeft: number; paddingBottom: number } {
+  const column = index % GRID.columns;
+  const card = gridCardWidth(windowWidth);
+  const cardLeft = GRID.gutter + column * (card + GRID.gap);
+  const cellLeft = (column * windowWidth) / GRID.columns;
+  return { paddingLeft: cardLeft - cellLeft, paddingBottom: GRID_ROW_GAP };
+}
