@@ -19,6 +19,8 @@ Run these from `apps/mobile` (the repo uses pnpm; lint is Biome from the repo ro
 ```bash
 npx expo install <package>  # ALWAYS use instead of pnpm add for runtime deps: resolves SDK-compatible versions
 npx expo start --dev-client # Metro for the development build
+npx expo run:ios            # build and install the dev client in the iOS Simulator
+npx expo run:android        # build and install the dev client on a running Android emulator
 pnpm typecheck              # tsc --noEmit
 pnpm test                   # jest-expo + React Native Testing Library v14
 npx expo-doctor             # diagnose dependency and config issues
@@ -26,6 +28,8 @@ npx expo install --fix      # fix incompatible package versions
 pnpm brand-icons            # rewrite the icon and splash PNGs from core's brand/mark.ts
 pnpm grain                  # rewrite the page background's grain tile (seeded, so the same bytes)
 ```
+
+On the Android emulator `localhost` is the emulator, so run `adb reverse tcp:8081 tcp:8081` (and the same for `3000` and `54321`) before opening the dev client; rerun it when a relaunch loses Metro. Both platforms are first class: check a UI change on iOS and Android, since each draws its own native controls.
 
 `expo-atlas` is a dev dependency for inspecting the bundle; the `pnpm perf:bundle` script went with `scripts/perf/` in spec 0038.
 
