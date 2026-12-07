@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react-native";
 
 import { LoadingState } from "./centered-state";
 import { gridCardWidth } from "./grid-layout";
+import { tokenColor } from "./theme/token-vars";
 
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
@@ -55,4 +56,18 @@ test("Account loads behind its panel and rows, with no posters", async () => {
       expect.arrayContaining([expect.objectContaining({ aspectRatio: 2 / 3 })]),
     );
   }
+});
+
+test("a skeleton is the flat grouped fill, with no glass", async () => {
+  // prompts/mobile-grouped-surfaces.md, requirement 2
+  await render(<LoadingState layout="title" label="Loading the movie" />);
+  const [skeleton] = screen.getAllByTestId("skeleton", {
+    includeHiddenElements: true,
+  });
+  expect(skeleton.children[0]).toHaveStyle({
+    backgroundColor: tokenColor("color-grouped"),
+  });
+  expect(
+    screen.queryAllByTestId("glass-blur", { includeHiddenElements: true }),
+  ).toHaveLength(0);
 });

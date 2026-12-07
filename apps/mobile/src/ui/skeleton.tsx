@@ -8,11 +8,10 @@ import {
 
 import { artworkHeight, DETAIL_POSTER_WIDTH } from "@/lib/images";
 import { useReduceMotion } from "@/lib/reduce-motion";
-import { GlassPlate, PlateSolid } from "@/ui/glass/plate";
 import { PILL_RADIUS } from "@/ui/theme/pill";
 import { lengthToken } from "@/ui/theme/token-vars";
-import { GlassPanel } from "./glass-panel";
 import { GRID, gridCardWidth } from "./grid-layout";
+import { GroupedSurface } from "./grouped-surface";
 
 /** The web's skeleton shapes: a 2:3 poster, a pill and a text line. */
 const SHAPES = {
@@ -25,9 +24,10 @@ const SHAPES = {
 const PULSE_MS = 1000;
 
 /**
- * A placeholder in the shape of what is loading: an opaque plate with the
- * rim and no gradient, the web's `plate-rim plate-solid`, so it reads as an
- * absence (root AGENTS.md section 3). It pulses unless the system asks for
+ * A placeholder in the shape of what is loading: the flat grouped fill with
+ * no rim, the same material as the native grouped lists, so it reads as an
+ * absence (root AGENTS.md section 3; prompts/mobile-grouped-surfaces.md,
+ * decision 2). It pulses unless the system asks for
  * reduced motion, and is hidden from screen readers: the screen around it
  * announces the wait once (prompts/mobile-web-parity-foundation.md at v0.0.105,
  * requirement 11).
@@ -72,9 +72,7 @@ export function Skeleton({
       importantForAccessibility="no-hide-descendants"
       style={[size, style, { opacity }]}
     >
-      <PlateSolid>
-        <GlassPlate sheen="none" radius={borderRadius} style={{ flex: 1 }} />
-      </PlateSolid>
+      <GroupedSurface radius={borderRadius} style={{ flex: 1 }} />
     </Animated.View>
   );
 }
@@ -193,13 +191,13 @@ export function TitleSkeleton() {
 export function AccountSkeleton() {
   return (
     <View className="gap-4 px-4 py-6">
-      <GlassPanel>
+      <GroupedSurface className="gap-4 px-5 py-6">
         <View className="gap-2">
           <Skeleton shape="line" style={{ width: "50%", height: 22 }} />
           <Skeleton shape="line" style={{ width: "70%" }} />
         </View>
         <Skeleton shape="pill" style={{ width: 110, height: 44 }} />
-      </GlassPanel>
+      </GroupedSurface>
       {slotKeys("account-row", 3).map((key) => (
         <Skeleton
           key={key}
