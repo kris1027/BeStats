@@ -78,3 +78,10 @@ You can run these on the iOS simulator (and an Android emulator if you have one 
 5. A game with screenshots: tap the third one, the pager opens on 3 of N, swipe, the counter follows.
 6. A movie page: Cast and More like this rows scroll sideways.
 7. On a real device, fling through a long library page: no blank cells and no stutter.
+
+## Build deviations
+
+- `npx expo install` chose `~2.3.3`, a patch above the 2.3.2 the plan named; same 2.3 line.
+- The FlatList guard is a test in `src/ui/theme/ui-boundary.test.ts`, not a new file at the top of `src/`, since `layer-boundary.test.ts` allows no new file there.
+- Jest uses a FlashList measuring stand in in `jest.setup.ts` (plain functions) instead of the library's `jestSetup`, which `jest.resetAllMocks()` wiped. `transformIgnorePatterns` gains `@shopify/flash-list`.
+- Grid cells shift their card with `paddingLeft` (`gridCellStyle`) instead of the list padding in decision 2, so the header, empty state and footer keep the full width as before.

@@ -23,7 +23,7 @@ Everything below already works and is the ground this scope stands on: the TMDB 
 | M4 | One host: Netlify | Cleanup | done |
 | M5 | `apps/server` and a mobile first repo | Cleanup | done |
 | M6 | Feature folders in the mobile app | Mobile best practices | done |
-| M7 | FlashList for lists and grids | Mobile best practices | planned |
+| M7 | FlashList for lists and grids | Mobile best practices | in-progress |
 | M8 | Native Android sheets | Mobile best practices | planned |
 | M9 | Large screens split into sections | Mobile best practices | planned |
 | M10 | Route error boundaries | Mobile best practices | planned |
@@ -102,7 +102,9 @@ spec [0040](../specs/0040-mobile-feature-folders/index.md) · code in `apps/mobi
 ### M7. FlashList for lists and grids
 Replace `FlatList` with FlashList v2 (the version Expo recommends), starting with the infinite library and catalog grids.
 **Done when:** no `FlatList` is left in the app; infinite scroll, pull to refresh and empty states behave as before; scrolling a long library stays smooth on a device.
-- [ ] Build it: `/develop FlashList for lists and grids`
+- [x] Build it: `/develop FlashList for lists and grids` (code in `apps/mobile/src/features/{cards,library,catalog,titles}`, `apps/mobile/src/ui/{grid-layout.ts,grid-slot.tsx,row-gap.tsx}`; plan `prompts/mobile-flashlist.md`)
+- [ ] Verify it: `/check verify FlashList for lists and grids`
+- [ ] Test it: `/test FlashList for lists and grids`
 
 ### M8. Native Android sheets · needs a decision
 The filters and score sheets on Android use the plain React Native `Modal`, while iOS uses a SwiftUI sheet. Move Android to a Jetpack Compose bottom sheet from `@expo/ui`, so both platforms feel native.
