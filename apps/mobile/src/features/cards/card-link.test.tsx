@@ -1,8 +1,9 @@
 import { fireEvent, screen } from "@testing-library/react-native";
+import type { Href } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
 import { useState } from "react";
 import { Platform, Pressable } from "react-native";
-import { CardLink, type MenuEntry } from "@/features/cards/card-link";
+import { CardLink, hrefKey, type MenuEntry } from "@/features/cards/card-link";
 import { Text } from "@/ui/text";
 
 /**
@@ -112,4 +113,22 @@ test("the reused card still opens its own menu afterwards", async () => {
   await fireEvent(screen.getByRole("link", { name: "Movie 604" }), "longPress");
 
   expect(screen.getAllByRole("menuitem")).toHaveLength(2);
+});
+
+describe("hrefKey", () => {
+  test("keeps a string link as it is", () => {
+    expect(hrefKey("/movies/603")).toBe("/movies/603");
+  });
+
+  test("reads the same link object the same whatever its params' order", () => {
+    const one = { pathname: "/shows/[id]", params: { id: "1", tab: "cast" } };
+    const two = { pathname: "/shows/[id]", params: { tab: "cast", id: "1" } };
+    expect(hrefKey(one as Href)).toBe(hrefKey(two as Href));
+  });
+
+  test("tells two titles apart", () => {
+    const one = { pathname: "/shows/[id]", params: { id: "1" } };
+    const two = { pathname: "/shows/[id]", params: { id: "2" } };
+    expect(hrefKey(one as Href)).not.toBe(hrefKey(two as Href));
+  });
 });
