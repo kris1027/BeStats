@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
 
-import { AccountScreen } from "@/screens/account-screen";
+import { AccountScreen } from "@/features/account/account-screen";
 
 /**
  * `/account`: the Account tab's root. `notice` carries only a known key

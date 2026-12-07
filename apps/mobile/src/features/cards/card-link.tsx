@@ -1,0 +1,113 @@
+import { type Href, Link } from "expo-router";
+import { type ReactNode, useState } from "react";
+import { Platform, Pressable } from "react-native";
+
+import type { CardMenuItem } from "@/features/cards/catalog-card-actions";
+import { CardMenu } from "@/features/cards/native/card-menu";
+import { HEADER_BACKGROUND } from "@/ui/theme/stack-options";
+
+/** One menu entry, ready to run: a card's menu item with its write bound. */
+export type MenuEntry = Omit<CardMenuItem<unknown>, "write"> & {
+  onPress: () => void;
+};
+
+/**
+ * Binds each menu item's write to the card's mutation, so `CardLink` never
+ * knows which write a type uses (apps/mobile/AGENTS.md, Catalog card
+ * actions; prompts/mobile-look-card-actions.md at v0.0.105).
+ */
+export function wire<TWrite>(
+  menu: CardMenuItem<TWrite>[],
+  run: (write: TWrite) => void,
+): MenuEntry[] {
+  return menu.map(({ write, ...entry }) => ({
+    ...entry,
+    onPress: () => run(write),
+  }));
+}
+
+/**
+ * The link every poster card is (prompts/mobile-look-library.md at v0.0.105, decision
+ * 4): a tap opens the title, a long press peeks at it on iOS and, with a
+ * `menu`, offers the card's actions as the native menu: Expo Router's link
+ * menu on iOS, Material's dropdown menu on Android
+ * (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 7), and
+ * screen reader actions on both. The catalog and library cards share it
+ * so their menus never drift apart (apps/mobile/AGENTS.md, Catalog card
+ * actions). `children` is the card as drawn, one accessible element named by
+ * `label`, reachable by keyboard and screen reader (AGENTS.md section 3).
+ */
+export function CardLink({
+  href,
+  title,
+  label,
+  width,
+  menu,
+  children,
+}: {
+  href: Href;
+  /** The title's name, the iOS menu's heading. */
+  title: string;
+  label: string;
+  width: number;
+  menu?: MenuEntry[];
+  children: ReactNode;
+}) {
+  const enabled = menu?.filter((entry) => !entry.disabled) ?? [];
+  const [menuOpen, setMenuOpen] = useState(false);
+  // Checked here, not by `CardMenu`'s file suffix: on iOS the long press
+  // belongs to `Link.Menu`, so the trigger must not claim it, and the tests
+  // swap `Platform.OS` to reach the Android path under one module map.
+  const androidMenu = Platform.OS === "android" && enabled.length > 0;
+
+  const trigger = (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={label}
+      accessibilityActions={enabled.map((entry) => ({
+        name: entry.id,
+        label: entry.title,
+      }))}
+      onAccessibilityAction={({ nativeEvent }) =>
+        enabled.find((entry) => entry.id === nativeEvent.actionName)?.onPress()
+      }
+      onLongPress={androidMenu ? () => setMenuOpen(true) : undefined}
+      style={({ pressed }) => ({ width, opacity: pressed ? 0.85 : 1 })}
+      className="gap-2.5"
+    >
+      {children}
+      {androidMenu && menu ? (
+        <CardMenu
+          actions={menu}
+          expanded={menuOpen}
+          onDismiss={() => setMenuOpen(false)}
+        />
+      ) : null}
+    </Pressable>
+  );
+
+  // Every card peeks at its title on a long press (iOS only); the menu
+  // joins it once the card's state is known (decisions 6 and 7).
+  return (
+    <Link href={href} asChild>
+      <Link.Trigger>{trigger}</Link.Trigger>
+      {menu ? (
+        <Link.Menu title={title}>
+          {menu.map((entry) => (
+            <Link.MenuAction
+              key={entry.id}
+              title={entry.title}
+              destructive={entry.destructive}
+              disabled={entry.disabled}
+              onPress={entry.onPress}
+            />
+          ))}
+        </Link.Menu>
+      ) : null}
+      {/* Screens are transparent over the stack's page background, which
+          a preview does not get, so it takes the page's colour as the header
+          shows it. */}
+      <Link.Preview style={{ backgroundColor: HEADER_BACKGROUND }} />
+    </Link>
+  );
+}

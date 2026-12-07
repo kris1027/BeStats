@@ -2,7 +2,7 @@ import { CHANGE_PASSWORD_COPY } from "@bestats/core/auth/messages";
 import { Stack, ThemeProvider, useTheme } from "expo-router";
 import { View } from "react-native";
 
-import { PageBackground } from "@/components/page-background";
+import { PageBackground } from "@/ui/page-background";
 import {
   ACCOUNT_SCREEN_OPTIONS,
   HOME_SCREEN_OPTIONS,
@@ -10,7 +10,7 @@ import {
   SEARCH_SCREEN_OPTIONS,
   STACK_SCREEN_OPTIONS,
   tabScreenLayout,
-} from "@/theme/stack-options";
+} from "@/ui/theme/stack-options";
 
 /**
  * Search, Library and Account have no background layer of their own: Account

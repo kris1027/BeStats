@@ -12,7 +12,6 @@ import type {
 import Constants from "expo-constants";
 
 import { ApiError, appVersion } from "./api";
-import { CATALOG_QUERY_ROOT } from "./catalog";
 
 /**
  * The first segment of every private query key. `clearPrivateQueries` wipes
@@ -20,6 +19,14 @@ import { CATALOG_QUERY_ROOT } from "./catalog";
  * (spec 0033, AC-13; AGENTS.md section 11).
  */
 export const PRIVATE_QUERY_ROOT = "me";
+
+/**
+ * The first segment of every public catalog query key. It is never
+ * `PRIVATE_QUERY_ROOT`, so `clearPrivateQueries()` keeps these on sign out
+ * and a signed out visitor can keep browsing (prompts/mobile-app-shell-catalog.md at v0.0.105,
+ * decision 9; spec 0033, AC-13).
+ */
+export const CATALOG_QUERY_ROOT = "catalog";
 
 /** The AsyncStorage entry that holds the persisted query cache. */
 export const QUERY_CACHE_STORAGE_KEY = "bestats-query-cache";

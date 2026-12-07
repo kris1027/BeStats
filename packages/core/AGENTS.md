@@ -13,7 +13,7 @@
 
 `src/brand/mark.ts` holds the BeStats mark's geometry and launch timeline as plain numbers (no colours; those are the `color-background` and `color-brand-mark` tokens), so the mobile icon PNGs and the app's launch animation never drift apart.
 
-`src/catalog/icon-key.ts` holds the card marks' key: `ICON_KEY_ENTRIES` (each mark's id and label) and `ICON_KEY_LABEL`. Only the app's About reads it since the web footer's key went (spec 0038); the app maps each id to its icon (`components/icon-key.tsx`), so a new card mark adds its entry here and its icon there.
+`src/catalog/icon-key.ts` holds the card marks' key: `ICON_KEY_ENTRIES` (each mark's id and label) and `ICON_KEY_LABEL`. Only the app's About reads it since the web footer's key went (spec 0038); the app maps each id to its icon (`apps/mobile/src/features/account/icon-key.tsx`), so a new card mark adds its entry here and its icon there.
 
 An episode code is always `episodeCode` (`src/tracking/messages.ts`, `S01E06`, padded to two digits; a season alone is `seasonCode`, `S01` or `SP`) and a card pill's date always `formatShortDate` (`src/format.ts`, `DD.MM.YYYY` with the year), so both apps print them the same; never write `S${s}E${e}` or `S${s}` by hand. `formatShortDate` builds its string by hand rather than through `Intl`, whose output differs between CI's Node 22 and local Node 24 (owner's choice, 2026-11-30).
 
