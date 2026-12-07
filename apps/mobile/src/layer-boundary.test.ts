@@ -1,31 +1,19 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
+import { SRC, sourceFiles } from "@/test-utils/source-files";
 
 /**
  * covers: spec 0040, AC-3, AC-4, AC-6 and AC-7. The app's layers point one
  * way (`app` → `features` → `ui` → `lib`), so `lib/` never learns about a
  * screen and `ui/` never learns about tracking. Test files are skipped, like
  * in `ui/theme/ui-boundary.test.ts`, because tests mount routes and screens
- * on purpose.
+ * on purpose. The scan covers `apps/mobile/src` only: these layers exist
+ * nowhere else, while the security, token and legal scans that walk the
+ * whole workspace live with the server and core.
  */
-const SRC = __dirname;
-
-function sourceFiles(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) return sourceFiles(path);
-    return /\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)
-      ? [path]
-      : [];
-  });
-}
-
 const posix = (path: string) => path.split(sep).join("/");
 
-const FILES = sourceFiles(SRC).map((path) => ({
-  path: posix(relative(SRC, path)),
-  text: readFileSync(path, "utf8"),
-}));
+const FILES = sourceFiles();
 
 const SPECIFIER = /(?:\bfrom|\bimport|\brequire)\s*\(?\s*["']([^"'\n]+)["']/g;
 
@@ -47,11 +35,16 @@ function target(file: string, specifier: string): string | null {
 
 const layer = (path: string) => path.split("/")[0];
 
-/** Which layers each layer may not import (spec 0040, Layers and import rules). */
+/**
+ * Which layers each layer may not import (spec 0040, Layers and import rules).
+ * `test-utils/` holds test helpers that may import anything, so no app code
+ * may import it back, or a test mock could ship in the bundle.
+ */
 const FORBIDDEN: Record<string, string[]> = {
-  lib: ["ui", "features", "app"],
-  ui: ["features", "app"],
-  features: ["app"],
+  lib: ["ui", "features", "app", "test-utils"],
+  ui: ["features", "app", "test-utils"],
+  features: ["app", "test-utils"],
+  app: ["test-utils"],
 };
 
 /** A leaf route renders one feature screen; layouts and the intent hook may import anything. */
@@ -72,7 +65,7 @@ function offenders(
   );
 }
 
-test("layers import one way: lib, then ui, then features, then app", () => {
+test("layers import one way: lib, then ui, then features, then app, never test-utils", () => {
   expect(
     offenders((file, specifier) => {
       const to = target(file, specifier);
@@ -111,7 +104,11 @@ test("no barrel files in features or ui, apart from ui/icons", () => {
   expect(barrels).toEqual([]);
 });
 
-/** The eight areas spec 0040 names, each with its own context files. */
+/**
+ * The eight areas spec 0040 names, each with its own context files. The tests
+ * below check both context files that list them, so adding a feature means
+ * one edit here and the docs fail until they catch up.
+ */
 const FEATURES = [
   "account",
   "auth",
@@ -198,4 +195,15 @@ test("apps/mobile/AGENTS.md points at the feature folders, not the old ones", ()
   for (const feature of FEATURES) {
     expect(agents).toContain(`src/features/${feature}/AGENTS.md`);
   }
+});
+
+// covers: spec 0040, AC-9. The root context lists every feature too, in the
+// same order as this test, so the two copies cannot drift apart.
+test("the root AGENTS.md lists every feature folder", () => {
+  const root = readFileSync(join(SRC, "..", "..", "..", "AGENTS.md"), "utf8");
+  const line = root
+    .split("\n")
+    .find((text) => text.includes("apps/mobile/src/features/<area>/AGENTS.md"));
+  expect(line).toBeDefined();
+  expect(line).toContain(`(${FEATURES.join(", ")})`);
 });

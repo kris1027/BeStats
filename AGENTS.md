@@ -149,7 +149,7 @@ Each folder's `AGENTS.md` holds its files and rules; read it before changing cod
 
 - [packages/core/AGENTS.md](packages/core/AGENTS.md): `@bestats/core`, the pure rules both apps share, its purity rule, the design tokens and the design rules.
 - [apps/mobile/AGENTS.md](apps/mobile/AGENTS.md): the Expo app, its session store, `/api/v1` client, NativeWind tokens, EAS builds and Agent Skills.
-- `apps/mobile/src/features/<area>/AGENTS.md`: each app feature folder's own rules (account, auth, catalog, search, cards, library, titles, tracking); the layer map is in the Files section of `apps/mobile/AGENTS.md`.
+- `apps/mobile/src/features/<area>/AGENTS.md`: each app feature folder's own rules (account, auth, cards, catalog, library, search, titles, tracking); the layer map is in the Files section of `apps/mobile/AGENTS.md`.
 - [app/AGENTS.md](apps/server/app/AGENTS.md): routes, the `/api/v1` conventions, `next.config.ts`, images, visitor region, the three pages and SEO.
 - [lib/tracking/AGENTS.md](apps/server/lib/tracking/AGENTS.md): movie, episode, show and game state rules, library placement, Undo.
 - [lib/auth/AGENTS.md](apps/server/lib/auth/AGENTS.md): the bearer boundary, auth errors and logs, account and username commands.

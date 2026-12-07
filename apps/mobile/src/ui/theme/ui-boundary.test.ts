@@ -1,5 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { sourceFiles } from "@/test-utils/source-files";
 
 /**
  * covers: prompts/mobile-web-parity-foundation.md at v0.0.105, requirement 2 (every
@@ -9,22 +8,7 @@ import { join, relative } from "node:path";
  * imports `BlurView` itself skips the Android and Reduce Transparency
  * fallback. Test files may do either.
  */
-const SRC = join(__dirname, "..", "..");
-
-function sourceFiles(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) return sourceFiles(path);
-    return /\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)
-      ? [path]
-      : [];
-  });
-}
-
-const FILES = sourceFiles(SRC).map((path) => ({
-  path: relative(SRC, path),
-  text: readFileSync(path, "utf8"),
-}));
+const FILES = sourceFiles();
 
 test("only ui/glass imports expo-blur", () => {
   const offenders = FILES.filter(

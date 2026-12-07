@@ -63,7 +63,7 @@ Docs: https://docs.expo.dev/eas/index.md
   | `features/<area>/` | one area's screens, components, query hooks, API calls and tests | other features, `ui/`, `lib/`, core |
   | `ui/` | the design system (glass, icons, theme, shared `native/` controls, state panels, toasts) | `lib/`, core |
   | `lib/` | app wide plumbing (API client, query client, session, env, Supabase, offline, accessibility flags) | core and packages only |
-  | `test-utils/` | test helpers | anything |
+  | `test-utils/` | test helpers (`source-files.ts` feeds the boundary tests) | anything; only test files import it |
 
 - A feature folder is flat, with at most one `native/` subfolder for its SwiftUI and Compose views (a `.tsx` with its `.android.tsx` twin and `-props.ts`); tests sit beside the file they cover. Import the file itself (`@/features/titles/title-header`): no `index.ts` barrels, `ui/icons/index.ts` being the one exception. Between folders use the `@/` alias; a relative import (`./x`) stays inside one folder. Features may import each other; new code goes in the area that owns the behaviour, and code two areas share goes in the lower one (cards and tracking serve four features each).
 - The areas, each with its own `AGENTS.md` for its rules:
