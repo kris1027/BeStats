@@ -14,6 +14,7 @@ import { cn } from "cn";
 import Link from "next/link";
 import type * as React from "react";
 
+import { GlassPill } from "@/components/glass-pill";
 import { TEXT_LINK_CLASS } from "@/components/text-link";
 import { APP_PITCH, SITE_NAME } from "@/lib/seo/metadata";
 
@@ -134,10 +135,12 @@ export function SiteFooter() {
 }
 
 /**
- * A legal link drawn as a pill: the `GlassPill` stack (plate, then glass,
- * then rim) at the 44px touch height, as a `next/link` rather than the
- * 28px `GlassPill` span, since these are the footer's two primary actions
- * (`app/AGENTS.md`, The three pages).
+ * A legal link drawn as a pill: a `next/link` around `GlassPill`, the web's
+ * one glass surface, raised to the 44px touch height, as the store pills do
+ * (`app/AGENTS.md`, The three pages). The pill keeps owning its plate, so the
+ * footer never paints the bare glass stack itself (packages/core/AGENTS.md,
+ * Design rules). The hover filter sits on the pill, not the link, since a
+ * filter on an ancestor would cut the pill's backdrop blur off from the page.
  */
 function FooterPill({
   href,
@@ -147,11 +150,10 @@ function FooterPill({
   children: React.ReactNode;
 }) {
   return (
-    <Link
-      href={href}
-      className="glass glass-shadow glass-rim glass-plate inline-flex min-h-11 items-center justify-center rounded-full px-5 text-sm font-medium whitespace-nowrap text-foreground transition-[filter] hover:brightness-125"
-    >
-      {children}
+    <Link href={href} className="group inline-flex min-h-11 rounded-full">
+      <GlassPill className="h-11 w-full justify-center px-5 text-sm font-medium whitespace-nowrap transition-[filter] group-hover:brightness-125">
+        {children}
+      </GlassPill>
     </Link>
   );
 }

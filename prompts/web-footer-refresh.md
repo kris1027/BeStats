@@ -26,7 +26,7 @@ Rebuild the footer on the server's three web pages and the 404 (`components/layo
 
 ## Assumptions
 
-- The legal links become pill controls, so they follow "controls stay glass": the same `glass glass-shadow glass-rim glass-plate` stack as `GlassPill`, at a 44px minimum height on every width, with text in `text-foreground`. They stay plain `next/link` (Server Components only).
+- The legal links become pill controls, so they follow "controls stay glass": each is a plain `next/link` (Server Components only) around `GlassPill`, the web's one glass surface, raised to the 44px touch height on every width, as the store pills do. The footer never paints the bare glass stack itself.
 - One hairline (`border-t border-border`) separates the cards from the bottom bar, as mocked. This is a divider, not a surface.
 - The brand name is a `<p>` styled as a heading rather than an `<h2>`, so the page outline keeps its one `h1` and the legal pages' headings. Spacing and type follow the mockup: name `text-lg font-bold`, pitch `text-sm text-muted-foreground`, card text `text-xs`/`text-sm`.
 - Layout: mobile stacks brand, pills (two equal columns), TMDB card, IGDB card, divider, then the bottom bar stacked. From `md`, brand and pills share a row, the two cards sit side by side in a 2-column grid, and the bottom bar is one row with space between. The footer keeps the `max-w-5xl` column and `px-4` gutter of the header and `<main>`, plus bottom safe-area padding (`pb-[max(2rem,env(safe-area-inset-bottom))]`).

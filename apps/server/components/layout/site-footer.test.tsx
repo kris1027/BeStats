@@ -84,9 +84,19 @@ describe("SiteFooter", () => {
     expect(privacy).toHaveAttribute("href", "/privacy");
     expect(terms).toHaveAttribute("href", "/terms");
     for (const link of [privacy, terms]) {
-      // Controls keep the plate rule: plate, glass, rim.
-      expect(link).toHaveClass("min-h-11", "glass", "glass-rim", "glass-plate");
-      expect(link).not.toHaveClass("md:min-h-9");
+      // Controls keep the plate rule through `GlassPill`, the one glass
+      // surface, never the bare stack on the link itself.
+      expect(link).toHaveClass("min-h-11");
+      expect(link).not.toHaveClass("glass");
+      const pill = link.querySelector("[data-slot=glass-pill]");
+      expect(pill).toHaveClass(
+        "h-11",
+        "glass",
+        "glass-shadow",
+        "glass-rim",
+        "glass-plate",
+      );
+      expect(pill).not.toHaveClass("h-7");
     }
   });
 
