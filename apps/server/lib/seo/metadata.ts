@@ -1,9 +1,14 @@
+import { SERVICE_NAME } from "@bestats/core/legal/operator";
 import type { Metadata } from "next";
 
 import { absoluteUrl } from "./site";
 
-/** The site's name: the tab title suffix and every share card's `og:site_name`. */
-export const SITE_NAME = "BeStats";
+/**
+ * The site's name: the tab title suffix and every share card's `og:site_name`.
+ * It is core's `SERVICE_NAME`, the one the footer's copyright prints too, so
+ * the two never drift (packages/core/AGENTS.md, Legal text).
+ */
+export const SITE_NAME = SERVICE_NAME;
 
 /**
  * The one line pitch the home page, the root description and the share card

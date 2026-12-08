@@ -7,8 +7,8 @@ import type * as React from "react";
  *
  * The opaque plate is applied here rather than left to the caller, so a
  * caller class can extend the pill but never drop the plate that keeps its
- * text at 4.5:1 over the page background (AC-5). The store pills are its only
- * user on the web; the mobile app draws its own `GlassPill`, which keeps the
+ * text at 4.5:1 over the page background (AC-5). The store pills and the
+ * footer's legal links are its users on the web, each raised to 44px; the mobile app draws its own `GlassPill`, which keeps the
  * personal score tone.
  */
 export function GlassPill({
