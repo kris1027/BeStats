@@ -22,11 +22,18 @@ export const OPERATOR_HANDLE = "kris1027";
 export const OPERATOR_GITHUB_URL = "https://github.com/kris1027";
 
 /**
+ * The service's name, which the copyright notice and the web's tab titles and
+ * share cards all print (`SITE_NAME` in `apps/server/lib/seo/metadata.ts`), so
+ * the two never spell it differently.
+ */
+export const SERVICE_NAME = "BeStats";
+
+/**
  * The copyright notice, with no year on purpose (spec 0017, AC-4): the pages
  * are prerendered and never read the clock, so a year would go stale. The web
  * footer shows it apart from the credit (prompts/web-footer-refresh.md).
  */
-export const COPYRIGHT_LINE = "© BeStats";
+export const COPYRIGHT_LINE = `© ${SERVICE_NAME}`;
 
 /**
  * The words right before the handle, which always links to

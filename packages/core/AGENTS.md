@@ -35,7 +35,7 @@ An episode code is always `episodeCode` (`src/tracking/messages.ts`, `S01E06`, p
 
 ## Legal text
 
-`src/legal/operator.ts` (operator facts, `IGDB_ATTRIBUTION`, the legal page paths and labels the web footer and the app's About share, the credit line's `CREDIT_LINE_PREFIX`, `PROCESSORS`, `LEGAL_LAST_UPDATED`) and `src/legal/attribution.ts` (`TMDB_ATTRIBUTION` for the web, `TMDB_APP_ATTRIBUTION` for the app, both from one template sentence) are the only homes of those strings; `apps/server/lib/legal/boundary.test.ts` checks it, and checks that `docs/store-privacy-labels.md` names every processor and records the current `LEGAL_LAST_UPDATED`.
+`src/legal/operator.ts` (operator facts, `IGDB_ATTRIBUTION`, the legal page paths and labels the web footer and the app's About share, `SERVICE_NAME`, the footer's `COPYRIGHT_LINE` and `CREDIT_PREFIX`, and the app's credit line `CREDIT_LINE_PREFIX` built from them, `PROCESSORS`, `LEGAL_LAST_UPDATED`) and `src/legal/attribution.ts` (`TMDB_ATTRIBUTION` for the web, `TMDB_APP_ATTRIBUTION` for the app, both from one template sentence) are the only homes of those strings; `apps/server/lib/legal/boundary.test.ts` checks it, and checks that `docs/store-privacy-labels.md` names every processor and records the current `LEGAL_LAST_UPDATED`.
 
 ## Design rules
 
