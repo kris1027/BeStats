@@ -58,7 +58,7 @@ Static Server Component; no request state, cookies or headers; no email address 
 
 - AC-1. Desktop (1440) matches the mockup's layout: brand left, pills right; two cards side by side; hairline; bottom bar split left/right.
 - AC-2. Mobile (390) matches the mockup: everything stacked, the pills in two equal columns, no horizontal scroll.
-- AC-3. R1 to R6 hold, as asserted by `site-footer.test.tsx`.
+- AC-3. R1 to R6 hold. `site-footer.test.tsx` asserts R1, R2's 44px heights, R3, R4's no year and no email, and R5; `no-client-components.test.ts` covers R4's Server Component rule, `design-tokens-boundary.test.ts` covers R6, and R2's focus ring comes from the base layer in `app/globals.css`, checked by eye in manual step 3 (jsdom computes no styles).
 - AC-4. The mobile About credit text is unchanged.
 
 ## Automated checks

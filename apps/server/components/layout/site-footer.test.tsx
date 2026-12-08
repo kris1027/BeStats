@@ -16,7 +16,8 @@ const { SiteFooter } = await import("./site-footer");
 
 /**
  * covers: spec 0017, AC-2, AC-3, AC-4, AC-5; spec 0032, AC-8, AC-10;
- * prompts/web-footer-refresh.md, R1 to R5
+ * prompts/web-footer-refresh.md, R1, R2's 44px heights, R3, R4's no year and
+ * no email, R5
  *
  * The footer is TMDB's attribution on every route, so the exact notice, the
  * logo link and its attributes are pinned here. The row and stack swap at `md`
@@ -67,6 +68,33 @@ describe("SiteFooter", () => {
     expect(
       tmdb.compareDocumentPosition(igdb) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  it("keeps the R1 order: brand, legal nav, TMDB, IGDB, divider, copyright, credit", () => {
+    render(<SiteFooter />);
+
+    const copyright = screen.getByText(COPYRIGHT_LINE);
+    const inOrder = [
+      screen.getByText(SITE_NAME),
+      screen.getByRole("navigation", { name: "Legal" }),
+      screen.getByText(TMDB_ATTRIBUTION),
+      screen.getByText(IGDB_ATTRIBUTION),
+      copyright,
+      screen.getByRole("link", { name: OPERATOR_HANDLE }),
+    ];
+    for (let i = 1; i < inOrder.length; i++) {
+      expect(
+        inOrder[i - 1].compareDocumentPosition(inOrder[i]) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
+
+    // The hairline is the bottom bar's top border, after both cards.
+    const bar = copyright.parentElement;
+    expect(bar).toHaveClass("border-t", "border-border");
+    expect(bar).toContainElement(
+      screen.getByRole("link", { name: OPERATOR_HANDLE }),
+    );
   });
 
   it("opens with the brand: the name and the pitch", () => {
