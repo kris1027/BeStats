@@ -24,7 +24,7 @@ Everything below already works and is the ground this scope stands on: the TMDB 
 | M5 | `apps/server` and a mobile first repo | Cleanup | done |
 | M6 | Feature folders in the mobile app | Mobile best practices | done |
 | M7 | FlashList for lists and grids | Mobile best practices | done |
-| M8 | Native Android sheets | Mobile best practices | planned |
+| M8 | Native Android sheets | Mobile best practices | in-progress |
 | M9 | Large screens split into sections | Mobile best practices | planned |
 | M10 | Route error boundaries | Mobile best practices | planned |
 | M11 | React Compiler cleanup and `expo-image` everywhere | Mobile best practices | planned |
@@ -106,10 +106,16 @@ Replace `FlatList` with FlashList v2 (the version Expo recommends), starting wit
 - [x] Verify it: `/check verify FlashList for lists and grids`
 - [x] Test it: `/test FlashList for lists and grids`
 
-### M8. Native Android sheets · needs a decision
-The filters and score sheets on Android use the plain React Native `Modal`, while iOS uses a SwiftUI sheet. Move Android to a Jetpack Compose bottom sheet from `@expo/ui`, so both platforms feel native.
+### M8. Native Android sheets · in-progress
+The filters and score sheets already draw Material 3's `ModalBottomSheet` from `@expo/ui` on Android (since 2026-11-29), the twin of the iOS SwiftUI sheet, but nobody has run them on an Android device. Prove them on the emulator and fix only what fails. Spec [0041](../specs/0041-native-android-sheets/index.md).
 **Done when:** no React Native `Modal` is left; the Android filters and score sheets open, drag, close and save like iOS; TalkBack reads them.
-- [ ] Design it (spec): `/architect native Android sheets`
+- [x] Design it (spec): `/architect native Android sheets`
+- [x] Build it: `/develop native Android sheets` (only fixes the check finds)
+  - [x] Emulator setup and the score sheet run: every entry and close path, gate, offline save (AC-1 to AC-4)
+  - [x] Filters and platforms run: system back, 20 pick cap, reopen reset (AC-5, AC-6; the soft keyboard check is still owed, the emulator showed none)
+  - [x] TalkBack pass and iOS parity, with the likely fixes: selected score, platform back, checkbox names (AC-7, AC-8)
+- [x] Verify it: `/check verify native Android sheets`
+- [x] Test it: `/test native Android sheets`
 
 ### M9. Large screens split into sections
 Break the largest screens (the 752 line season screen first, then library, show and the title header) into focused section components, so each part is easy to read and change.
