@@ -6,6 +6,7 @@ import {
   FilterChip,
   FlowRow,
   Host,
+  Icon,
   IconButton,
   LazyColumn,
   ListItem,
@@ -21,12 +22,18 @@ import {
   fillMaxWidth,
   padding,
   semantics,
+  toggleable,
   weight,
 } from "@expo/ui/jetpack-compose/modifiers";
 import { NATIVE_COPY } from "@/ui/native/native-copy";
 import { tokenColor } from "@/ui/theme/token-vars";
 import type { FilterOption, FiltersModel } from "./filters-model";
 import { platformRows } from "./filters-platform-rows";
+
+/** Material Symbols' arrow_back, mirrored for right to left. */
+const BACK_ICON = require("../../../../assets/icons/arrow_back.xml");
+/** Material Symbols' chevron_right, mirrored for right to left. */
+const CHEVRON_ICON = require("../../../../assets/icons/chevron_right.xml");
 
 const CHIP_COLORS = {
   labelColor: tokenColor("color-foreground"),
@@ -53,8 +60,13 @@ export function NativeFiltersSheet({ model }: { model: FiltersModel }) {
       colorScheme="dark"
       style={{ position: "absolute", width: 0, height: 0 }}
     >
+      {/* The sheet's window keeps the back key from React Native, so
+          dismissing the platforms view (back, drag or a tap outside) steps
+          back to the filters; the key gives that view a fresh sheet, since
+          Compose has already hidden the old one (spec 0041, AC-6). */}
       <ModalBottomSheet
-        onDismissRequest={model.onClose}
+        key={model.view}
+        onDismissRequest={platformsView ? model.onBack : model.onClose}
         skipPartiallyExpanded
         showDragHandle
         containerColor={tokenColor("color-popover")}
@@ -69,7 +81,9 @@ export function NativeFiltersSheet({ model }: { model: FiltersModel }) {
                   semantics({ contentDescription: NATIVE_COPY.backToFilters }),
                 ]}
               >
-                <Text>‹</Text>
+                {/* An icon, not the ‹ glyph, so TalkBack reads only
+                    "Back to filters" (spec 0041, AC-7). */}
+                <Icon source={BACK_ICON} size={24} />
               </IconButton>
             ) : null}
             <Text style={{ typography: "titleLarge", fontWeight: "bold" }}>
@@ -120,12 +134,19 @@ function Chips({
           selected={option.value === value}
           onClick={() => onPick(option.value)}
           colors={CHIP_COLORS}
-          modifiers={
-            option.a11y ? [semantics({ contentDescription: option.a11y })] : []
-          }
         >
           <FilterChip.Label>
-            <Text>{option.label}</Text>
+            {/* The spoken name rides on the text, so TalkBack reads
+                "TMDB rating 7 or more" once, not that and then "7+". */}
+            <Text
+              modifiers={
+                option.a11y
+                  ? [semantics({ contentDescription: option.a11y })]
+                  : []
+              }
+            >
+              {option.label}
+            </Text>
           </FilterChip.Label>
         </FilterChip>
       ))}
@@ -168,8 +189,13 @@ function FiltersList({ model }: { model: FiltersModel }) {
             {platforms.failedMessage}
           </Text>
         ) : (
+          // The chevron is a decorative icon, not a › glyph, so TalkBack
+          // reads only the summary, as iOS does (spec 0041, AC-7).
           <TextButton onClick={model.onOpenPlatforms}>
-            <Text>{`${platforms.summary} ›`}</Text>
+            <Row verticalAlignment="center">
+              <Text>{platforms.summary}</Text>
+              <Icon source={CHEVRON_ICON} size={18} />
+            </Row>
           </TextButton>
         )
       ) : null}
@@ -243,16 +269,32 @@ function PlatformsList({
         </Text>
       ) : (
         rows.map((row) => (
-          <ListItem key={row.id}>
+          // The whole row toggles, so TalkBack reads the name and state as
+          // one checkbox and the row is the touch target (spec 0041, AC-7).
+          <ListItem
+            key={row.id}
+            modifiers={[
+              toggleable(row.checked, () => platforms.onToggle(row.id), {
+                role: "checkbox",
+                enabled: !row.disabled,
+              }),
+            ]}
+          >
             <ListItem.LeadingContent>
-              <Checkbox
-                value={row.checked}
-                enabled={!row.disabled}
-                onCheckedChange={() => platforms.onToggle(row.id)}
-              />
+              <Checkbox value={row.checked} enabled={!row.disabled} />
             </ListItem.LeadingContent>
             <ListItem.HeadlineContent>
-              <Text>{row.name}</Text>
+              {/* A row past the cap dims its name with its checkbox, as a
+                  disabled SwiftUI toggle does (spec 0041, AC-6). */}
+              <Text
+                color={
+                  row.disabled
+                    ? tokenColor("color-muted-foreground")
+                    : undefined
+                }
+              >
+                {row.name}
+              </Text>
             </ListItem.HeadlineContent>
           </ListItem>
         ))
