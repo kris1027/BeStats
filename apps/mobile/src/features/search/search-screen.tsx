@@ -13,7 +13,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { HeaderHeightContext } from "expo-router/react-navigation";
 import { type ReactNode, use, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, View } from "react-native";
+import { ActivityIndicator, Platform, Pressable, View } from "react-native";
 import type { SearchBarCommands } from "react-native-screens";
 import { PosterGrid } from "@/features/cards/poster-grid";
 import { catalogKeys, fetchSearch } from "@/features/catalog/catalog";
@@ -27,6 +27,9 @@ import { LoadingState, StatePanel } from "@/ui/centered-state";
 import { PlatformButton } from "@/ui/native/platform-button";
 import { PinnedBar, usePinnedBar } from "@/ui/pinned-bar";
 import { Text } from "@/ui/text";
+
+/** Material Symbols' filter_list, a vector drawable Compose draws. */
+const FILTERS_ICON = require("../../../assets/icons/filter_list.xml");
 
 /** True for the 404 a page past the last one answers: the results' end. */
 function isPastEnd(error: unknown): boolean {
@@ -246,14 +249,29 @@ export function SearchScreen() {
         onCancelButtonPress={() => onSearchText("")}
       />
       <Stack.Toolbar placement="right">
-        {/* Words, not an icon, so the count shows; the toolbar's own badge
-            and spoken name did not follow a change on iOS 27. */}
-        <Stack.Toolbar.Button
-          accessibilityLabel={filtersLabel}
-          onPress={() => setFiltersOpen(true)}
-        >
-          <Stack.Toolbar.Label>{filtersLabel}</Stack.Toolbar.Label>
-        </Stack.Toolbar.Button>
+        {Platform.OS === "android" ? (
+          // Android's toolbar draws only an icon button and drops one
+          // without an image, so Filters is Material's filter icon with the
+          // count in a badge, read as "Filters, 2" (spec 0041, AC-5).
+          <Stack.Toolbar.Button
+            accessibilityLabel="Filters"
+            onPress={() => setFiltersOpen(true)}
+          >
+            <Stack.Toolbar.Icon src={FILTERS_ICON} />
+            {filterCount > 0 ? (
+              <Stack.Toolbar.Badge>{String(filterCount)}</Stack.Toolbar.Badge>
+            ) : null}
+          </Stack.Toolbar.Button>
+        ) : (
+          // Words, not an icon, so the count shows; the toolbar's own badge
+          // and spoken name did not follow a change on iOS 27.
+          <Stack.Toolbar.Button
+            accessibilityLabel={filtersLabel}
+            onPress={() => setFiltersOpen(true)}
+          >
+            <Stack.Toolbar.Label>{filtersLabel}</Stack.Toolbar.Label>
+          </Stack.Toolbar.Button>
+        )}
       </Stack.Toolbar>
       <PinnedBar barTop={pinned.barTop} onLayout={pinned.onLayout}>
         <MediaSwitch />
