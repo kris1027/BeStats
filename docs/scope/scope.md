@@ -25,7 +25,7 @@ Everything below already works and is the ground this scope stands on: the TMDB 
 | M6 | Feature folders in the mobile app | Mobile best practices | done |
 | M7 | FlashList for lists and grids | Mobile best practices | done |
 | M8 | Native Android sheets | Mobile best practices | done |
-| M9 | Large screens split into sections | Mobile best practices | planned |
+| M9 | Large screens split into sections | Mobile best practices | in-progress |
 | M10 | Route error boundaries | Mobile best practices | planned |
 | M11 | React Compiler cleanup and `expo-image` everywhere | Mobile best practices | planned |
 
@@ -117,10 +117,10 @@ The filters and score sheets already draw Material 3's `ModalBottomSheet` from `
 - [x] Verify it: `/check verify native Android sheets`
 - [x] Test it: `/test native Android sheets`
 
-### M9. Large screens split into sections
+### M9. Large screens split into sections · in-progress
 Break the largest screens (the 752 line season screen first, then library, show and the title header) into focused section components, so each part is easy to read and change.
 **Done when:** no screen file is over about 300 lines; behavior and look are unchanged; tests still pass.
-- [ ] Build it: `/develop large screens split into sections`
+- [x] Build it: `/develop large screens split into sections` (code in `apps/mobile/src/features/{titles,library}`, guard in `apps/mobile/src/layer-boundary.test.ts`; plan `prompts/mobile-screen-sections.md`)
 
 ### M10. Route error boundaries
 Use Expo Router's per route `ErrorBoundary` so a render crash shows a retry state inside the screen instead of taking down the app.
