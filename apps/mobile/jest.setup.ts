@@ -512,9 +512,32 @@ jest.mock("@expo/ui/swift-ui/modifiers", () => ({
 jest.mock("@expo/ui/jetpack-compose", () => {
   const React = require("react");
   const { Pressable, Text, TextInput, View } = require("react-native");
-  type MockModifier = Record<string, unknown>;
-  const find = (modifiers: MockModifier[] | undefined, type: string) =>
-    modifiers?.find((modifier) => modifier?.$type === type);
+  // The modifiers the stand ins read, as the modifiers mock below builds them.
+  type MockModifier =
+    | { $type: "semantics"; contentDescription?: string }
+    | { $type: "selectable"; selected: boolean; handler: () => void }
+    | {
+        $type: "toggleable";
+        value: boolean;
+        handler: () => void;
+        options?: { role?: string; enabled?: boolean };
+      }
+    | { $type?: undefined };
+  const find = <T extends MockModifier["$type"]>(
+    modifiers: MockModifier[] | undefined,
+    type: T,
+  ) =>
+    modifiers?.find(
+      (modifier): modifier is Extract<MockModifier, { $type: T }> =>
+        modifier?.$type === type,
+    );
+  type MockChild = { type?: unknown; props?: Record<string, unknown> };
+  // A child's own spoken description when it is a Compose text that has one.
+  const textDescription = (child: MockChild) =>
+    child.type === MockText
+      ? find(child.props?.modifiers as MockModifier[] | undefined, "semantics")
+          ?.contentDescription
+      : undefined;
   const Slot = ({ children }: { children?: unknown }) =>
     React.createElement(React.Fragment, null, children);
   const Box = ({ children }: { children?: unknown }) =>
@@ -574,24 +597,18 @@ jest.mock("@expo/ui/jetpack-compose", () => {
   // What TalkBack hears inside a control: each text's description, else its
   // words, in order.
   const spokenTexts = (children: unknown): string[] =>
-    React.Children.toArray(children).flatMap(
-      (child: { type?: unknown; props?: Record<string, unknown> }) => {
-        if (typeof child === "string" || typeof child === "number")
-          return [String(child)];
-        if (!child?.props) return [];
-        if (child.type === MockText) {
-          const own = find(
-            child.props.modifiers as MockModifier[] | undefined,
-            "semantics",
-          )?.contentDescription;
-          return [
-            (own as string | undefined) ??
-              React.Children.toArray(child.props.children).join(""),
-          ];
-        }
-        return spokenTexts(child.props.children);
-      },
-    );
+    React.Children.toArray(children).flatMap((child: MockChild) => {
+      if (typeof child === "string" || typeof child === "number")
+        return [String(child)];
+      if (!child?.props) return [];
+      if (child.type === MockText) {
+        return [
+          textDescription(child) ??
+            React.Children.toArray(child.props.children).join(""),
+        ];
+      }
+      return spokenTexts(child.props.children);
+    });
   // A control's name as Android exposes it: a `semantics` description on the
   // control lands on its own node beside the texts, so TalkBack reads both
   // ("Score The Matrix 8, 8", seen on the emulator, spec 0041 AC-7); a
@@ -601,26 +618,22 @@ jest.mock("@expo/ui/jetpack-compose", () => {
     modifiers: MockModifier[] | undefined,
     children: unknown,
   ) => {
-    const own = find(modifiers, "semantics")?.contentDescription as
-      | string
-      | undefined;
+    const own = find(modifiers, "semantics")?.contentDescription;
     if (own === undefined && !hasDescribedText(children)) return undefined;
     return [own, ...spokenTexts(children)].filter(Boolean).join(", ");
   };
   const hasDescribedText = (children: unknown): boolean =>
-    React.Children.toArray(children).some(
-      (child: { type?: unknown; props?: Record<string, unknown> }) =>
-        child?.props
-          ? child.type === MockText
-            ? find(
-                child.props.modifiers as MockModifier[] | undefined,
-                "semantics",
-              )?.contentDescription !== undefined
-            : hasDescribedText(child.props.children)
-          : false,
+    React.Children.toArray(children).some((child: MockChild) =>
+      child?.props
+        ? child.type === MockText
+          ? textDescription(child) !== undefined
+          : hasDescribedText(child.props.children)
+        : false,
     );
   // Every Material button: named as TalkBack reads it (`spokenName`), picked
-  // when `selectable` says so.
+  // when `selectable` says so. `selectable` has no enabled switch, so its
+  // handler still answers a tap on a disabled button, as Compose's own
+  // clickable would (spec 0041, AC-4).
   const MockButton = ({
     enabled = true,
     onClick,
@@ -642,8 +655,8 @@ jest.mock("@expo/ui/jetpack-compose", () => {
           disabled: !enabled,
           ...(picked ? { selected: Boolean(picked.selected) } : {}),
         },
-        disabled: !enabled,
-        onPress: onClick,
+        disabled: !enabled && !picked,
+        onPress: enabled ? onClick : picked?.handler,
       },
       children,
     );
@@ -683,13 +696,11 @@ jest.mock("@expo/ui/jetpack-compose", () => {
   }) => {
     const toggle = find(modifiers, "toggleable");
     if (!toggle) return React.createElement(View, null, children);
-    const enabled = toggle.options
-      ? (toggle.options as { enabled?: boolean }).enabled !== false
-      : true;
+    const enabled = toggle.options?.enabled !== false;
     return React.createElement(
       Pressable,
       {
-        accessibilityRole: (toggle.options as { role?: string })?.role,
+        accessibilityRole: toggle.options?.role,
         accessibilityState: {
           checked: Boolean(toggle.value),
           disabled: !enabled,

@@ -87,11 +87,15 @@ export function ScoreSheet({
               {row.map((value) => {
                 // `selectable` gives TalkBack the picked state iOS reads
                 // from `isSelected`; the button's own click still handles the
-                // tap (spec 0041, AC-7).
-                const modifiers = [
-                  weight(1),
-                  selectable(rating === value, () => onPick(value)),
-                ];
+                // tap (spec 0041, AC-7). It has no `enabled` switch, so a
+                // locked sheet leaves it off: its handler would score an
+                // unaired episode past the disabled button (AC-4).
+                const modifiers = locked
+                  ? [weight(1)]
+                  : [
+                      weight(1),
+                      selectable(rating === value, () => onPick(value)),
+                    ];
                 // The spoken name rides on the text: on the button it lands
                 // beside the text, and TalkBack read both ("Score The
                 // Matrix 8, 8"); a text speaks its description alone.
