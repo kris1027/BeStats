@@ -1,7 +1,7 @@
 import { useRecyclingState } from "@shopify/flash-list";
 import { type Href, Link } from "expo-router";
 import type { ReactNode } from "react";
-import { Platform, Pressable } from "react-native";
+import { Platform, Pressable, View } from "react-native";
 
 import type { CardMenuItem } from "@/features/cards/catalog-card-actions";
 import { CardMenu } from "@/features/cards/native/card-menu";
@@ -51,6 +51,11 @@ export function hrefKey(href: Href): string {
  * so their menus never drift apart (apps/mobile/AGENTS.md, Catalog card
  * actions). `children` is the card as drawn, one accessible element named by
  * `label`, reachable by keyboard and screen reader (AGENTS.md section 3).
+ * On iOS that element is a plain `View` around the link, because
+ * `Link.Trigger` mounts the card inside a native `display: contents` view
+ * that iOS accessibility never walks into, which left every card out of
+ * VoiceOver's reach (prompts/mobile-verify-findings.md, decision 1); a
+ * double tap still lands on the `Pressable` under it.
  */
 export function CardLink({
   href,
@@ -78,17 +83,25 @@ export function CardLink({
   // swap `Platform.OS` to reach the Android path under one module map.
   const androidMenu = Platform.OS === "android" && enabled.length > 0;
 
+  const a11y = {
+    accessibilityRole: "link" as const,
+    accessibilityLabel: label,
+    accessibilityActions: enabled.map((entry) => ({
+      name: entry.id,
+      label: entry.title,
+    })),
+    onAccessibilityAction: ({
+      nativeEvent,
+    }: {
+      nativeEvent: { actionName: string };
+    }) =>
+      enabled.find((entry) => entry.id === nativeEvent.actionName)?.onPress(),
+  };
+  const ios = Platform.OS === "ios";
+
   const trigger = (
     <Pressable
-      accessibilityRole="link"
-      accessibilityLabel={label}
-      accessibilityActions={enabled.map((entry) => ({
-        name: entry.id,
-        label: entry.title,
-      }))}
-      onAccessibilityAction={({ nativeEvent }) =>
-        enabled.find((entry) => entry.id === nativeEvent.actionName)?.onPress()
-      }
+      {...(ios ? { accessible: false } : a11y)}
       onLongPress={androidMenu ? () => setMenuOpen(true) : undefined}
       style={({ pressed }) => ({ width, opacity: pressed ? 0.85 : 1 })}
       className="gap-2.5"
@@ -106,7 +119,7 @@ export function CardLink({
 
   // Every card peeks at its title on a long press (iOS only); the menu
   // joins it once the card's state is known (decisions 6 and 7).
-  return (
+  const link = (
     <Link href={href} asChild>
       <Link.Trigger>{trigger}</Link.Trigger>
       {menu ? (
@@ -127,5 +140,11 @@ export function CardLink({
           shows it. */}
       <Link.Preview style={{ backgroundColor: HEADER_BACKGROUND }} />
     </Link>
+  );
+  if (!ios) return link;
+  return (
+    <View accessible {...a11y} style={{ width }}>
+      {link}
+    </View>
   );
 }

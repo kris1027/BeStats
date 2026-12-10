@@ -115,6 +115,49 @@ test("the reused card still opens its own menu afterwards", async () => {
   expect(screen.getAllByRole("menuitem")).toHaveLength(2);
 });
 
+/**
+ * covers: prompts/mobile-verify-findings.md AC-1. On iOS the card is one
+ * link element outside `Link.Trigger`'s native view, which accessibility
+ * never walks into, carrying the card's name and its menu as actions; a
+ * double tap reaches the link through it.
+ */
+describe("on iOS", () => {
+  beforeEach(() => {
+    jest.replaceProperty(Platform, "OS", "ios");
+  });
+
+  test("the card is one link named by its label, with its menu as actions", async () => {
+    const onPress = jest.fn();
+    await renderRouter({
+      index: () => (
+        <CardLink
+          href="/movies/603"
+          title="Movie 603"
+          label="Movie 603, 1999"
+          width={110}
+          menu={[{ ...MENU[0], onPress }, MENU[1]]}
+        >
+          <Text>Movie 603</Text>
+        </CardLink>
+      ),
+      "movies/[id]": () => <Text>Title page</Text>,
+    });
+
+    const links = screen.getAllByRole("link");
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAccessibleName("Movie 603, 1999");
+    expect(links[0].props.accessibilityActions).toEqual([
+      { name: "plan", label: "Plan" },
+      { name: "watched", label: "Mark watched" },
+    ]);
+
+    await fireEvent(links[0], "accessibilityAction", {
+      nativeEvent: { actionName: "plan" },
+    });
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("hrefKey", () => {
   test("keeps a string link as it is", () => {
     expect(hrefKey("/movies/603")).toBe("/movies/603");
