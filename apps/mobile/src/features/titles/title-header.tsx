@@ -1,4 +1,3 @@
-import { Image } from "expo-image";
 import { Stack, useIsPreview } from "expo-router";
 import { HeaderHeightContext } from "expo-router/react-navigation";
 import {
@@ -8,29 +7,23 @@ import {
   use,
   useState,
 } from "react";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { StyleSheet, useWindowDimensions } from "react-native";
 import Animated, {
-  Extrapolation,
-  interpolate,
-  type SharedValue,
   useAnimatedScrollHandler,
-  useAnimatedStyle,
   useSharedValue,
 } from "react-native-reanimated";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
+import { Backdrop, StillBackground } from "@/features/titles/title-backdrop";
+import {
+  HeaderFade,
+  HeaderSolid,
+  HeaderTitle,
+} from "@/features/titles/title-header-fade";
 import { artworkHeight, sizedImageUri } from "@/lib/images";
 import { useReduceMotion } from "@/lib/reduce-motion";
 import { useReduceTransparency } from "@/lib/reduce-transparency";
-import { PageBackground } from "@/ui/page-background";
-import { Text } from "@/ui/text";
-import {
-  BACKDROP_HEADER_OPTIONS,
-  HEADER_BACKGROUND,
-} from "@/ui/theme/stack-options";
-import { fractionToken, tokenColorAlpha } from "@/ui/theme/token-vars";
+import { BACKDROP_HEADER_OPTIONS } from "@/ui/theme/stack-options";
 
-/** The scroll distance over which the header turns solid. */
-const FADE_DISTANCE = 48;
 /** How much of the poster hangs over the backdrop's lower edge. */
 export const POSTER_OVERLAP = 64;
 
@@ -173,168 +166,7 @@ export function TitleScroll({ title, backdropUrl, children }: Props) {
   );
 }
 
-/**
- * The page background, inside the scroll view and moved with the offset so it
- * stays still on screen. It is the pushed screen's opaque backing, and it
- * cannot sit beside the scroll view: any view before that one hides it from
- * iOS (prompts/mobile-backdrop-clear-top.md at v0.0.105).
- */
-function StillBackground({ scrollY }: { scrollY: SharedValue<number> }) {
-  const { height } = useWindowDimensions();
-  const style = useAnimatedStyle(() => ({
-    transform: [{ translateY: scrollY.value }],
-  }));
-  return (
-    <Animated.View
-      pointerEvents="none"
-      style={[styles.background, { height }, style]}
-    >
-      <PageBackground />
-    </Animated.View>
-  );
-}
-
-type FadeProps = {
-  scrollY: SharedValue<number>;
-  solidAt: number;
-  reduceMotion: boolean;
-};
-
-/**
- * 0 while the artwork fills the bar, 1 once it has scrolled under it. Under
- * Reduce Motion it switches at once instead of fading (decision 4,
- * requirement 6; AGENTS.md section 3, accessibility).
- */
-export function solidness(
-  y: number,
-  solidAt: number,
-  reduceMotion: boolean,
-): number {
-  "worklet";
-  if (reduceMotion) return y >= solidAt ? 1 : 0;
-  return interpolate(
-    y,
-    [solidAt - FADE_DISTANCE, solidAt],
-    [0, 1],
-    Extrapolation.CLAMP,
-  );
-}
-
-/** The header's colour with nothing under the bar to show through to. */
-function HeaderSolid() {
-  return (
-    <View
-      style={[StyleSheet.absoluteFill, { backgroundColor: HEADER_BACKGROUND }]}
-    />
-  );
-}
-
-/** The header's own colour, faded in over the artwork. */
-function HeaderFade({ scrollY, solidAt, reduceMotion }: FadeProps) {
-  const style = useAnimatedStyle(() => ({
-    opacity: solidness(scrollY.value, solidAt, reduceMotion),
-  }));
-  return (
-    <Animated.View
-      style={[
-        StyleSheet.absoluteFill,
-        { backgroundColor: HEADER_BACKGROUND },
-        style,
-      ]}
-    />
-  );
-}
-
-/**
- * The title, shown with the solid header only: over the artwork the hero
- * already carries it. Inter through the app's `Text`, faded by its parent.
- */
-function HeaderTitle({
-  title,
-  scrollY,
-  solidAt,
-  reduceMotion,
-}: FadeProps & { title: string }) {
-  const style = useAnimatedStyle(() => ({
-    opacity: solidness(scrollY.value, solidAt, reduceMotion),
-  }));
-  return (
-    <Animated.View style={style}>
-      <Text
-        numberOfLines={1}
-        accessibilityRole="header"
-        className="text-[17px] font-semibold text-foreground"
-      >
-        {title}
-      </Text>
-    </Animated.View>
-  );
-}
-
-/**
- * The backdrop's transform for a scroll offset: pulled past the top, it
- * grows from its bottom edge; otherwise, and always under Reduce Motion, it
- * stays put (decision 4, requirement 6; AGENTS.md section 3, accessibility).
- */
-export function stretchTransform(
-  y: number,
-  height: number,
-  stretch: boolean,
-): Array<{ translateY: number } | { scale: number }> {
-  "worklet";
-  const pull = Math.min(y, 0);
-  if (!stretch || pull === 0) return [];
-  return [{ translateY: pull / 2 }, { scale: 1 - pull / height }];
-}
-
-/**
- * The full bleed artwork, washed into the page at its bottom and left clear
- * at its top (prompts/mobile-backdrop-clear-top.md at v0.0.105). Pulled down past the top
- * (iOS bounce), it grows from its bottom edge so its top stays at the
- * screen's top; it never moves at another speed than the content.
- */
-function Backdrop({
-  uri,
-  height,
-  scrollY,
-  stretch,
-}: {
-  uri: string;
-  height: number;
-  scrollY: SharedValue<number>;
-  stretch: boolean;
-}) {
-  const style = useAnimatedStyle(() => ({
-    transform: stretchTransform(scrollY.value, height, stretch),
-  }));
-  return (
-    <Animated.View
-      testID="title-backdrop"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={[{ height }, style]}
-    >
-      <Image
-        source={{ uri }}
-        accessibilityIgnoresInvertColors
-        contentFit="cover"
-        style={StyleSheet.absoluteFill}
-      />
-      <View
-        pointerEvents="none"
-        style={[
-          StyleSheet.absoluteFill,
-          {
-            backgroundImage: `linear-gradient(to bottom, ${tokenColorAlpha("color-background", 0)} 60%, ${tokenColorAlpha("color-background", fractionToken("page-wash-alpha"))} 100%)`,
-          },
-        ]}
-      />
-    </Animated.View>
-  );
-}
-
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: { paddingBottom: 96 },
-  background: { position: "absolute", top: 0, left: 0, right: 0 },
 });

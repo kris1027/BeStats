@@ -171,6 +171,29 @@ test("each feature folder is flat, apart from one native folder", () => {
   expect(nested).toEqual([]);
 });
 
+/** The longest a screen file may grow before its sections move out (scope M9). */
+const SCREEN_MAX_LINES = 300;
+
+/**
+ * Lines as an editor numbers them: the newline that ends the last line opens
+ * no new one, so a 300 line file counts 300, not 301.
+ */
+function lineCount(text: string): number {
+  return text.split("\n").length - (text.endsWith("\n") ? 1 : 0);
+}
+
+// covers: scope M9. A screen draws its sections from files of their own, so
+// each part stays easy to read and change.
+test(`no feature screen file is over ${SCREEN_MAX_LINES} lines`, () => {
+  const long = FILES.filter(({ path }) =>
+    /^features\/[^/]+\/[^/]+-screen\.tsx$/.test(path),
+  )
+    .map(({ path, text }) => ({ path, lines: lineCount(text) }))
+    .filter(({ lines }) => lines > SCREEN_MAX_LINES)
+    .map(({ path, lines }) => `${path}: ${lines}`);
+  expect(long).toEqual([]);
+});
+
 // covers: spec 0040, AC-9. An agent opening a feature finds its rules there.
 test.each(FEATURES)(
   "features/%s has an AGENTS.md and a CLAUDE.md that imports it",

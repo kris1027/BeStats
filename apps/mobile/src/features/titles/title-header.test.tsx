@@ -8,12 +8,9 @@ import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { Text } from "@/ui/text";
 import { BACKDROP_HEADER_OPTIONS } from "@/ui/theme/stack-options";
 
-import {
-  backdropHeight,
-  solidness,
-  stretchTransform,
-  TitleScroll,
-} from "./title-header";
+import { stretchTransform } from "./title-backdrop";
+import { backdropHeight, TitleScroll } from "./title-header";
+import { solidness } from "./title-header-fade";
 
 let mockReduceTransparency = false;
 jest.mock("@/lib/reduce-transparency", () => ({

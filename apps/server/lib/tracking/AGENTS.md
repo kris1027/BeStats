@@ -19,7 +19,7 @@ The pure half (`episode-intent.ts`, `game-intent.ts`, `ids-key.ts`, `intent.ts`,
 
 ## Episodes and seasons
 
-- Watched mark and rating are independent; unmarking an episode keeps its rating.
+- Watched mark and rating are independent; unmarking an episode keeps its rating. Scoring an unwatched episode marks it watched in the same write (`rate_episode`, AC-6), and clearing a score leaves the mark.
 - Marking a season watched marks only regular episodes that have aired, is idempotent, and preserves ratings. Episodes that air later arrive unwatched.
 - Specials (season 0) can be marked and rated but count toward no progress, page placement or show rating.
 
