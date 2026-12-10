@@ -104,4 +104,13 @@ No rewrite: the sheets shipped in `82a8e4e9` and `0007fb2b`. The plan is a verif
 - [ ] Optional guard: add a line to `ui/theme/ui-boundary.test.ts` that fails on a React Native `Modal` import, so AC-1 stays true.
 - [ ] Optional polish: the platforms view's back button draws the text glyph `‹`; an icon from `@/ui/icons` would match Material better.
 
+## Verify notes
+
+What the emulator run settled differently from the acceptance criteria' first wording (verify.md has the dated steps):
+
+- **AC-5, outside tap**: the filters view fills the screen, so it has no outside to tap; the owner accepted Done, drag and system back for it on 2026-12-09.
+- **AC-5 and AC-8, the Filters words**: Android's toolbar drops a button without an image, so Filters is Material's `filter_list` icon with the count in a badge, read by TalkBack as "Filters, 2", where iOS shows the words "Filters (2)"; accepted in verify.md as a control type difference.
+- **AC-6, the platforms view**: Compose sends one `onDismissRequest` for system back, a drag down and a tap outside, so in the platforms view all three step back to the filters view (on iOS a drag closes the whole sheet). Routing them all to back is what makes system back pass AC-6. The new view gets a fresh sheet (`key={model.view}`), since Compose has already hidden the old one, so it plays the open animation again.
+- **AC-4, the gate**: `selectable` has no enabled switch, so a locked sheet leaves it off the score buttons; otherwise its handler would score an unaired episode past the disabled button.
+
 Decision history (context, options, rationale): [rationale.md](rationale.md). Verify steps: [verify.md](verify.md).

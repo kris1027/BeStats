@@ -30,6 +30,15 @@ Prove the shipped Android score sheet and filters sheet on a real Android emulat
 
 Only if fixes are confirmed: `score-sheet.android.tsx`, `filters-sheet.android.tsx`, `jest.setup.ts`, a test beside each changed file. Plus the scope M8 sub boxes and the spec's build plan ticks.
 
+### Added during the build
+
+The emulator run showed these, beyond the three expected fixes; each is on the branch with a test:
+
+- `search-screen.tsx`, `assets/icons/filter_list.xml`: Android's toolbar drops a text only button, so Filters showed nothing on Android (AC-5); it is now an icon with a count badge (`catalog-screens.test.tsx`).
+- `assets/icons/arrow_back.xml`: TalkBack read the `‹` glyph beside "Back to filters" (AC-7), so decision 4's out of scope glyph became an icon.
+- `assets/icons/chevron_right.xml` on the Platforms row and dimmed names past the cap: iOS parity (AC-7, AC-8).
+- `ui/icons/material-icons.ts`: the three drawables reach screens through `@/ui/icons`, as apps/mobile/AGENTS.md, Styling, asks.
+
 ## Requirements
 
 Spec 0041, AC-1 to AC-8.
