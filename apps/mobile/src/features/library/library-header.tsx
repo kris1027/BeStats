@@ -6,7 +6,10 @@ import {
   libraryPages,
 } from "@bestats/core/catalog/library-list";
 import type { LibraryType } from "@bestats/core/catalog/media-type";
-import { LIBRARY_NOTES } from "@bestats/core/tracking/messages";
+import {
+  LIBRARY_NOTES,
+  RETRY_ACTION_LABEL,
+} from "@bestats/core/tracking/messages";
 import { View } from "react-native";
 import { GRID } from "@/ui/grid-layout";
 import { PlatformButton } from "@/ui/native/platform-button";
@@ -80,7 +83,7 @@ export function LibraryHeader({
           <Text className="text-sm text-text-secondary">
             {LIBRARY_NOTES.failed(first.failedCount, type)}
           </Text>
-          <PlatformButton label="Retry" onPress={onRetry} />
+          <PlatformButton label={RETRY_ACTION_LABEL} onPress={onRetry} />
         </View>
       ) : null}
     </View>

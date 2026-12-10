@@ -1,4 +1,5 @@
 import { V1_ERROR_MESSAGES } from "@bestats/core/api/v1/errors";
+import { RETRY_ACTION_LABEL } from "@bestats/core/tracking/messages";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { ApiError } from "@/lib/api";
@@ -23,7 +24,9 @@ export function TitleReadError({
       title={
         error instanceof ApiError ? error.message : V1_ERROR_MESSAGES.internal
       }
-      action={notFound ? undefined : { label: "Retry", onPress: retry }}
+      action={
+        notFound ? undefined : { label: RETRY_ACTION_LABEL, onPress: retry }
+      }
     />
   );
 }

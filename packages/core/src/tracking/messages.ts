@@ -91,9 +91,10 @@ export const UNDO_EXPIRED_MESSAGES = {
 export const UNDO_ACTION_LABEL = "Undo";
 
 /**
- * The label on a failed write's toast action when the phone had no
- * connection (spec 0033, AC-13). Beside `UNDO_ACTION_LABEL` because both are
- * tracking toast actions, so the apps never word them apart.
+ * The one Retry label: a failed write's toast action when the phone had no
+ * connection (spec 0033, AC-13), and the button on every failed read's and
+ * crashed screen's error panel (scope M10), so the app never words it apart.
+ * Beside `UNDO_ACTION_LABEL` because both began as tracking toast actions.
  */
 export const RETRY_ACTION_LABEL = "Retry";
 
