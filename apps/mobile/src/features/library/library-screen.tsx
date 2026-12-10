@@ -1,6 +1,5 @@
 import type { V1LibraryEntry } from "@bestats/core/api/v1/library";
 import {
-  LIBRARY_CLASSIFY_LIMIT,
   type LibraryPageKey,
   type LibraryPath,
   libraryPageAt,
@@ -16,20 +15,13 @@ import {
 import {
   LIBRARY_LIST_FAILED,
   LIBRARY_LIST_FAILED_TITLE,
-  LIBRARY_NOTES,
   LIBRARY_SIGNED_OUT,
   libraryCopy,
 } from "@bestats/core/tracking/messages";
 import { todayUtc } from "@bestats/core/tv/air-status";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { type ReactNode, useState } from "react";
-import {
-  ActivityIndicator,
-  RefreshControl,
-  ScrollView,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { useState } from "react";
+import { RefreshControl, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   cardActionFor,
@@ -39,20 +31,18 @@ import { MediaSwitchView } from "@/features/catalog/media-switch";
 import { useMediaType } from "@/features/catalog/media-type";
 import { useLibraryPage } from "@/features/library/library";
 import { LibraryCard } from "@/features/library/library-card";
+import { LibraryHeader } from "@/features/library/library-header";
+import {
+  LibraryFooter,
+  LibrarySkeleton,
+  ScrollState,
+} from "@/features/library/library-states";
 import { useSession } from "@/lib/session";
 import { LoadingState, StatePanel } from "@/ui/centered-state";
-import { GRID, gridCardWidth } from "@/ui/grid-layout";
+import { gridCardWidth } from "@/ui/grid-layout";
 import { GridList } from "@/ui/grid-list";
-import { PlatformButton } from "@/ui/native/platform-button";
-import { Segments } from "@/ui/native/segments";
 import { PinnedBar, usePinnedBar } from "@/ui/pinned-bar";
-import { PosterCardSkeleton } from "@/ui/skeleton";
-import { Text } from "@/ui/text";
 import { tokenColor } from "@/ui/theme/token-vars";
-
-const { columns: COLUMNS, gutter: GUTTER, gap: GAP } = GRID;
-/** The skeleton's cards, one id per column, so each keeps a stable key. */
-const SKELETON_COLUMNS = Array.from({ length: COLUMNS }, (_, i) => i);
 
 /**
  * The type and page the params name, or the defaults: Shows, and the type's
@@ -71,92 +61,6 @@ export function resolveLibraryParams(params: {
     (asked === null ? null : libraryPageAt(asked, type)) ??
     libraryPages(type)[0];
   return { type, path: libraryPath(page, type), page };
-}
-
-/**
- * Two rows of pulsing poster cards under the pills while the first page
- * loads (prompts/mobile-library-tabs.md at v0.0.105, decision 7;
- * prompts/mobile-look-library.md at v0.0.105, decision 9), at the grid's own size so
- * nothing shifts when the cards arrive. The skeletons are hidden from screen
- * readers; this view announces the wait once by its label.
- */
-function LibrarySkeleton({ width, label }: { width: number; label: string }) {
-  return (
-    <View
-      accessible
-      accessibilityLabel={label}
-      accessibilityRole="progressbar"
-      className="gap-5"
-    >
-      {[0, 1].map((row) => (
-        <View
-          key={row}
-          style={{ gap: GAP, paddingHorizontal: GUTTER }}
-          className="flex-row"
-        >
-          {SKELETON_COLUMNS.map((column) => (
-            <PosterCardSkeleton key={column} width={width} />
-          ))}
-        </View>
-      ))}
-    </View>
-  );
-}
-
-/**
- * A state drawn before the list exists (the session load, signed out) inside
- * a scroll view, so UIKit insets it as it does the list
- * (prompts/mobile-look-library.md at v0.0.105, decision 8), padded like the list so it
- * starts below the pinned switch (prompts/mobile-media-switch-glass.md at v0.0.105,
- * requirement 6).
- */
-function ScrollState({
-  paddingTop,
-  children,
-}: {
-  paddingTop: number;
-  children: ReactNode;
-}) {
-  return (
-    <ScrollView
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={{ flexGrow: 1, paddingTop }}
-    >
-      {children}
-    </ScrollView>
-  );
-}
-
-/**
- * The type's pages as the platform's segmented control, core's pages by
- * core's names (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision
- * 6), at the default `regular` size (about 31pt) so it reads as a quiet
- * level below the `extraLarge` media switch: the owner's written exception
- * to the 44pt rule (AGENTS.md section 3) for this one control, 2026-11-29.
- */
-function PageSegments({
-  type,
-  page,
-  onSelect,
-}: {
-  type: LibraryType;
-  page: LibraryPageKey;
-  onSelect: (next: LibraryPageKey) => void;
-}) {
-  const options = libraryPages(type).map((key) => ({
-    value: key,
-    label: libraryPageName(key, type),
-  }));
-  return (
-    <View style={{ paddingHorizontal: GUTTER }}>
-      <Segments
-        label="Library page"
-        options={options}
-        value={page}
-        onChange={onSelect}
-      />
-    </View>
-  );
 }
 
 /**
@@ -248,29 +152,13 @@ export function LibraryScreen() {
   const copy = libraryCopy(page, type);
 
   const header = (
-    <View className="gap-3 pb-2">
-      <PageSegments
-        type={type}
-        page={page}
-        onSelect={(key) => router.setParams({ path: libraryPath(key, type) })}
-      />
-      {first?.capped ? (
-        <Text className="px-4 text-sm text-text-secondary">
-          {LIBRARY_NOTES.checked(LIBRARY_CLASSIFY_LIMIT, type)}
-        </Text>
-      ) : null}
-      {first && first.failedCount > 0 ? (
-        <View
-          accessibilityRole="alert"
-          className="flex-row flex-wrap items-center gap-3 px-4"
-        >
-          <Text className="text-sm text-text-secondary">
-            {LIBRARY_NOTES.failed(first.failedCount, type)}
-          </Text>
-          <PlatformButton label="Retry" onPress={() => query.refetch()} />
-        </View>
-      ) : null}
-    </View>
+    <LibraryHeader
+      type={type}
+      page={page}
+      first={first}
+      onSelect={(key) => router.setParams({ path: libraryPath(key, type) })}
+      onRetry={() => query.refetch()}
+    />
   );
 
   const empty = query.isPending ? (
@@ -307,19 +195,12 @@ export function LibraryScreen() {
         header={header}
         empty={empty}
         footer={
-          query.isFetchingNextPage ? (
-            <ActivityIndicator
-              className="py-6"
-              accessibilityLabel="Loading more"
+          query.isFetchingNextPage || nextFailed ? (
+            <LibraryFooter
+              loading={query.isFetchingNextPage}
+              failed={nextFailed}
+              onRetry={() => query.fetchNextPage()}
             />
-          ) : nextFailed ? (
-            <View accessibilityRole="alert" className="items-center gap-3 py-6">
-              <Text className="text-text-secondary">{LIBRARY_LIST_FAILED}</Text>
-              <PlatformButton
-                label="Retry"
-                onPress={() => query.fetchNextPage()}
-              />
-            </View>
           ) : undefined
         }
         onEndReached={() => {
