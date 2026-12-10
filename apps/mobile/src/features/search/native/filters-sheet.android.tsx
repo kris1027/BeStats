@@ -25,15 +25,11 @@ import {
   toggleable,
   weight,
 } from "@expo/ui/jetpack-compose/modifiers";
+import { MATERIAL_ICONS } from "@/ui/icons";
 import { NATIVE_COPY } from "@/ui/native/native-copy";
 import { tokenColor } from "@/ui/theme/token-vars";
 import type { FilterOption, FiltersModel } from "./filters-model";
 import { platformRows } from "./filters-platform-rows";
-
-/** Material Symbols' arrow_back, mirrored for right to left. */
-const BACK_ICON = require("../../../../assets/icons/arrow_back.xml");
-/** Material Symbols' chevron_right, mirrored for right to left. */
-const CHEVRON_ICON = require("../../../../assets/icons/chevron_right.xml");
 
 const CHIP_COLORS = {
   labelColor: tokenColor("color-foreground"),
@@ -83,7 +79,7 @@ export function NativeFiltersSheet({ model }: { model: FiltersModel }) {
               >
                 {/* An icon, not the ‹ glyph, so TalkBack reads only
                     "Back to filters" (spec 0041, AC-7). */}
-                <Icon source={BACK_ICON} size={24} />
+                <Icon source={MATERIAL_ICONS.arrowBack} size={24} />
               </IconButton>
             ) : null}
             <Text style={{ typography: "titleLarge", fontWeight: "bold" }}>
@@ -194,7 +190,7 @@ function FiltersList({ model }: { model: FiltersModel }) {
           <TextButton onClick={model.onOpenPlatforms}>
             <Row verticalAlignment="center">
               <Text>{platforms.summary}</Text>
-              <Icon source={CHEVRON_ICON} size={18} />
+              <Icon source={MATERIAL_ICONS.chevronRight} size={18} />
             </Row>
           </TextButton>
         )
