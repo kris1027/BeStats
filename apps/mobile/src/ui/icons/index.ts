@@ -23,6 +23,7 @@ export {
   UserRoundIcon,
   XIcon,
 } from "lucide-react-native";
+export { MATERIAL_ICONS } from "./material-icons";
 export {
   CalendarIcon,
   NextEpisodeIcon,

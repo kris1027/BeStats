@@ -13,7 +13,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { HeaderHeightContext } from "expo-router/react-navigation";
 import { type ReactNode, use, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, View } from "react-native";
+import { ActivityIndicator, Platform, Pressable, View } from "react-native";
 import type { SearchBarCommands } from "react-native-screens";
 import { PosterGrid } from "@/features/cards/poster-grid";
 import { catalogKeys, fetchSearch } from "@/features/catalog/catalog";
@@ -24,6 +24,8 @@ import { FiltersSheet } from "@/features/search/filters-sheet";
 import { searchView } from "@/features/search/search-results";
 import { ApiError } from "@/lib/api";
 import { LoadingState, StatePanel } from "@/ui/centered-state";
+import { MATERIAL_ICONS } from "@/ui/icons";
+import { NATIVE_COPY } from "@/ui/native/native-copy";
 import { PlatformButton } from "@/ui/native/platform-button";
 import { PinnedBar, usePinnedBar } from "@/ui/pinned-bar";
 import { Text } from "@/ui/text";
@@ -105,7 +107,10 @@ export function SearchScreen() {
     (params.year === null ? 0 : 1) +
     (params.rating === null ? 0 : 1);
 
-  const filtersLabel = filterCount > 0 ? `Filters (${filterCount})` : "Filters";
+  const filtersLabel =
+    filterCount > 0
+      ? `${NATIVE_COPY.filters} (${filterCount})`
+      : NATIVE_COPY.filters;
 
   const header =
     filterCount > 0 || params.q !== null ? (
@@ -246,13 +251,31 @@ export function SearchScreen() {
         onCancelButtonPress={() => onSearchText("")}
       />
       <Stack.Toolbar placement="right">
-        {/* Words, not an icon, so the count shows; the toolbar's own badge
-            and spoken name did not follow a change on iOS 27. */}
+        {/* iOS shows words, not an icon, so the count shows: the toolbar's
+            own badge and spoken name did not follow a change on iOS 27.
+            Android's toolbar draws only an icon button and drops one without
+            an image, so there Filters is Material's filter icon with the
+            count in a badge, read as "Filters, 2" (spec 0041, AC-5). */}
         <Stack.Toolbar.Button
-          accessibilityLabel={filtersLabel}
+          accessibilityLabel={
+            Platform.OS === "android" ? NATIVE_COPY.filters : filtersLabel
+          }
           onPress={() => setFiltersOpen(true)}
         >
-          <Stack.Toolbar.Label>{filtersLabel}</Stack.Toolbar.Label>
+          {/* An array, not a fragment: the toolbar finds its icon and badge
+              among its direct children, and a fragment hides them. */}
+          {Platform.OS === "android" ? (
+            [
+              <Stack.Toolbar.Icon key="icon" src={MATERIAL_ICONS.filterList} />,
+              filterCount > 0 ? (
+                <Stack.Toolbar.Badge key="badge">
+                  {String(filterCount)}
+                </Stack.Toolbar.Badge>
+              ) : null,
+            ]
+          ) : (
+            <Stack.Toolbar.Label>{filtersLabel}</Stack.Toolbar.Label>
+          )}
         </Stack.Toolbar.Button>
       </Stack.Toolbar>
       <PinnedBar barTop={pinned.barTop} onLayout={pinned.onLayout}>

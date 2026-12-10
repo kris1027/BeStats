@@ -6,9 +6,11 @@ import {
   screen,
   userEvent,
   waitFor,
+  within,
 } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 import { Profiler, type PropsWithChildren } from "react";
+import { Platform } from "react-native";
 import { CatalogListScreen } from "@/features/catalog/catalog-list-screen";
 import { HomeScreen } from "@/features/catalog/home-screen";
 import { MediaTypeProvider } from "@/features/catalog/media-type";
@@ -384,4 +386,65 @@ test("a games search filters by platform, and other catalogs offer none", async 
       1,
     ),
   );
+});
+
+// docs/specs/0041-native-android-sheets/index.md, AC-5: Android's toolbar draws only
+// icon buttons, so Filters is an icon with the count in a badge, which
+// follows the filters and goes when Clear filters resets them
+describe("on Android, the Filters button", () => {
+  beforeEach(() => jest.replaceProperty(Platform, "OS", "android"));
+  afterEach(() => jest.restoreAllMocks());
+
+  /** Opens Games' filters and picks Nintendo Switch, back on the filters view. */
+  async function pickSwitchInGamesFilters(
+    user: ReturnType<typeof userEvent.setup>,
+  ) {
+    await renderRouter(
+      { search: SearchScreen },
+      { initialUrl: "/search", wrapper },
+    );
+    await user.press(screen.getByRole("tab", { name: "Games" }));
+    await user.press(await screen.findByRole("button", { name: "Filters" }));
+    await user.press(
+      await screen.findByRole("button", { name: "Any platform" }),
+    );
+    await user.press(
+      await screen.findByRole("checkbox", { name: "Nintendo Switch" }),
+    );
+    await user.press(screen.getByRole("button", { name: "Back to filters" }));
+  }
+
+  test("is an icon button that reads its count", async () => {
+    const user = userEvent.setup();
+    await pickSwitchInGamesFilters(user);
+    await user.press(screen.getByRole("button", { name: "Done" }));
+
+    expect(
+      await screen.findByRole("button", { name: "Filters, 1" }),
+    ).toBeOnTheScreen();
+  });
+
+  test("drops its badge when the sheet's Clear filters resets the search", async () => {
+    const user = userEvent.setup();
+    await pickSwitchInGamesFilters(user);
+    // The results bar has its own Clear filters; take the one nearest the
+    // sheet's Done, which only the sheet draws.
+    let sheet = screen.getByRole("button", { name: "Done" }).parent;
+    while (
+      sheet &&
+      !within(sheet).queryByRole("button", { name: "Clear filters" })
+    ) {
+      sheet = sheet.parent;
+    }
+    if (!sheet) throw new Error("the sheet draws its own Clear filters");
+    await user.press(
+      within(sheet).getByRole("button", { name: "Clear filters" }),
+    );
+    await user.press(screen.getByRole("button", { name: "Done" }));
+
+    expect(
+      await screen.findByRole("button", { name: "Filters" }),
+    ).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /^Filters, / })).toBeNull();
+  });
 });

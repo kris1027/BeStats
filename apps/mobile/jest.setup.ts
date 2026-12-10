@@ -505,11 +505,43 @@ jest.mock("@expo/ui/swift-ui/modifiers", () => ({
 // stand in draws its items only while it is expanded, each a pressable
 // `menuitem` with its disabled state, so a test opens and picks from it as a
 // user would (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 7).
+// The sheets' controls read their spoken name, picked state and row toggle
+// from the `semantics`, `selectable` and `toggleable` modifiers, as TalkBack
+// does, and the sheet draws a "Dismiss sheet" button standing in for back,
+// a drag and a tap outside, which all call `onDismissRequest` (spec 0041).
 jest.mock("@expo/ui/jetpack-compose", () => {
   const React = require("react");
-  const { Pressable, Text, View } = require("react-native");
+  const { Pressable, Text, TextInput, View } = require("react-native");
+  // The modifiers the stand ins read, as the modifiers mock below builds them.
+  type MockModifier =
+    | { $type: "semantics"; contentDescription?: string }
+    | { $type: "selectable"; selected: boolean; handler: () => void }
+    | {
+        $type: "toggleable";
+        value: boolean;
+        handler: () => void;
+        options?: { role?: string; enabled?: boolean };
+      }
+    | { $type?: undefined };
+  const find = <T extends MockModifier["$type"]>(
+    modifiers: MockModifier[] | undefined,
+    type: T,
+  ) =>
+    modifiers?.find(
+      (modifier): modifier is Extract<MockModifier, { $type: T }> =>
+        modifier?.$type === type,
+    );
+  type MockChild = { type?: unknown; props?: Record<string, unknown> };
+  // A child's own spoken description when it is a Compose text that has one.
+  const textDescription = (child: MockChild) =>
+    child.type === MockText
+      ? find(child.props?.modifiers as MockModifier[] | undefined, "semantics")
+          ?.contentDescription
+      : undefined;
   const Slot = ({ children }: { children?: unknown }) =>
     React.createElement(React.Fragment, null, children);
+  const Box = ({ children }: { children?: unknown }) =>
+    React.createElement(View, null, children);
   const DropdownMenu = ({
     expanded,
     children,
@@ -547,19 +579,236 @@ jest.mock("@expo/ui/jetpack-compose", () => {
       children,
     );
   DropdownMenuItem.Text = Slot;
+  // A Compose text speaks its `semantics` description in place of its words.
+  const MockText = ({
+    modifiers,
+    children,
+  }: {
+    modifiers?: MockModifier[];
+    children?: unknown;
+  }) =>
+    React.createElement(
+      Text,
+      {
+        accessibilityLabel: find(modifiers, "semantics")?.contentDescription,
+      },
+      children,
+    );
+  // What TalkBack hears inside a control: each text's description, else its
+  // words, in order.
+  const spokenTexts = (children: unknown): string[] =>
+    React.Children.toArray(children).flatMap((child: MockChild) => {
+      if (typeof child === "string" || typeof child === "number")
+        return [String(child)];
+      if (!child?.props) return [];
+      if (child.type === MockText) {
+        return [
+          textDescription(child) ??
+            React.Children.toArray(child.props.children).join(""),
+        ];
+      }
+      return spokenTexts(child.props.children);
+    });
+  // A control's name as Android exposes it: a `semantics` description on the
+  // control lands on its own node beside the texts, so TalkBack reads both
+  // ("Score The Matrix 8, 8", seen on the emulator, spec 0041 AC-7); a
+  // description on the text replaces the text. Left unset when nothing has a
+  // description, so the name is the plain text.
+  const spokenName = (
+    modifiers: MockModifier[] | undefined,
+    children: unknown,
+  ) => {
+    const own = find(modifiers, "semantics")?.contentDescription;
+    if (own === undefined && !hasDescribedText(children)) return undefined;
+    return [own, ...spokenTexts(children)].filter(Boolean).join(", ");
+  };
+  const hasDescribedText = (children: unknown): boolean =>
+    React.Children.toArray(children).some((child: MockChild) =>
+      child?.props
+        ? child.type === MockText
+          ? textDescription(child) !== undefined
+          : hasDescribedText(child.props.children)
+        : false,
+    );
+  // Every Material button: named as TalkBack reads it (`spokenName`), picked
+  // when `selectable` says so. `selectable` has no enabled switch, so its
+  // handler still answers a tap on a disabled button, as Compose's own
+  // clickable would (spec 0041, AC-4).
+  const MockButton = ({
+    enabled = true,
+    onClick,
+    modifiers,
+    children,
+  }: {
+    enabled?: boolean;
+    onClick?: () => void;
+    modifiers?: MockModifier[];
+    children?: unknown;
+  }) => {
+    const picked = find(modifiers, "selectable");
+    return React.createElement(
+      Pressable,
+      {
+        accessibilityRole: "button",
+        accessibilityLabel: spokenName(modifiers, children),
+        accessibilityState: {
+          disabled: !enabled,
+          ...(picked ? { selected: Boolean(picked.selected) } : {}),
+        },
+        disabled: !enabled && !picked,
+        onPress: enabled ? onClick : picked?.handler,
+      },
+      children,
+    );
+  };
+  const FilterChip = ({
+    selected,
+    enabled = true,
+    onClick,
+    modifiers,
+    children,
+  }: {
+    selected?: boolean;
+    enabled?: boolean;
+    onClick?: () => void;
+    modifiers?: MockModifier[];
+    children?: unknown;
+  }) =>
+    React.createElement(
+      Pressable,
+      {
+        accessibilityRole: "checkbox",
+        accessibilityLabel: spokenName(modifiers, children),
+        accessibilityState: { checked: Boolean(selected), disabled: !enabled },
+        disabled: !enabled,
+        onPress: onClick,
+      },
+      children,
+    );
+  FilterChip.Label = Slot;
+  // A row a `toggleable` modifier makes one checkbox, its text the name.
+  const ListItem = ({
+    modifiers,
+    children,
+  }: {
+    modifiers?: MockModifier[];
+    children?: unknown;
+  }) => {
+    const toggle = find(modifiers, "toggleable");
+    if (!toggle) return React.createElement(View, null, children);
+    const enabled = toggle.options?.enabled !== false;
+    return React.createElement(
+      Pressable,
+      {
+        accessibilityRole: toggle.options?.role,
+        accessibilityState: {
+          checked: Boolean(toggle.value),
+          disabled: !enabled,
+        },
+        disabled: !enabled,
+        onPress: toggle.handler,
+      },
+      children,
+    );
+  };
+  ListItem.LeadingContent = Slot;
+  ListItem.HeadlineContent = Slot;
+  // A checkbox with no handler is drawing only, hidden from screen readers.
+  const Checkbox = ({
+    value,
+    enabled = true,
+    onCheckedChange,
+  }: {
+    value: boolean;
+    enabled?: boolean;
+    onCheckedChange?: (next: boolean) => void;
+  }) =>
+    onCheckedChange
+      ? React.createElement(Pressable, {
+          accessibilityRole: "checkbox",
+          accessibilityState: { checked: value, disabled: !enabled },
+          disabled: !enabled,
+          onPress: () => onCheckedChange(!value),
+        })
+      : null;
+  const ModalBottomSheet = ({
+    onDismissRequest,
+    children,
+  }: {
+    onDismissRequest: () => void;
+    children?: unknown;
+  }) =>
+    React.createElement(
+      View,
+      null,
+      React.createElement(Pressable, {
+        accessibilityRole: "button",
+        accessibilityLabel: "Dismiss sheet",
+        onPress: onDismissRequest,
+      }),
+      children,
+    );
+  const OutlinedTextField = ({
+    onValueChange,
+    children,
+  }: {
+    onValueChange?: (next: string) => void;
+    children?: unknown;
+  }) => {
+    const placeholder = React.Children.toArray(children)
+      .filter((child: { type?: unknown }) => child.type === Placeholder)
+      .map(
+        (child: { props: { children?: { props?: { children?: string } } } }) =>
+          child.props.children?.props?.children,
+      )[0];
+    return React.createElement(TextInput, {
+      accessibilityLabel: placeholder,
+      onChangeText: onValueChange,
+    });
+  };
+  const Placeholder = Slot;
+  OutlinedTextField.Placeholder = Placeholder;
   return {
+    Button: MockButton,
+    Checkbox,
+    Column: Box,
     DropdownMenu,
     DropdownMenuItem,
-    Host: ({ children }: { children?: unknown }) =>
-      React.createElement(View, null, children),
+    FilterChip,
+    FlowRow: Box,
+    Host: Box,
+    Icon: () => null,
+    IconButton: MockButton,
+    LazyColumn: Box,
+    ListItem,
+    LoadingIndicator: () =>
+      React.createElement(View, { accessibilityLabel: "Loading" }),
+    ModalBottomSheet,
+    OutlinedButton: MockButton,
+    OutlinedTextField,
+    Row: Box,
     Spacer: () => null,
-    Text: ({ children }: { children?: unknown }) =>
-      React.createElement(Text, null, children),
+    Text: MockText,
+    TextButton: MockButton,
   };
 });
 jest.mock("@expo/ui/jetpack-compose/modifiers", () => ({
   size: () => ({}),
   fillMaxWidth: () => ({}),
+  padding: () => ({}),
+  weight: () => ({}),
+  semantics: (config: object) => ({ $type: "semantics", ...config }),
+  selectable: (selected: boolean, handler: () => void) => ({
+    $type: "selectable",
+    selected,
+    handler,
+  }),
+  toggleable: (value: boolean, handler: () => void, options?: object) => ({
+    $type: "toggleable",
+    value,
+    handler,
+    options,
+  }),
 }));
 // The native header's search bar and toolbar draw in the navigation bar,
 // which a screen rendered alone in a test has none of. The stand ins draw
@@ -615,20 +864,30 @@ jest.mock("expo-router", () => {
   function Toolbar({ children }: { children?: unknown }) {
     return React.createElement(View, null, children);
   }
+  // A badge joins the spoken name as Android's toolbar reads it ("Filters, 2").
   Toolbar.Button = ({
     accessibilityLabel,
     onPress,
+    children,
   }: {
     accessibilityLabel?: string;
     onPress?: () => void;
-  }) =>
-    React.createElement(
+    children?: unknown;
+  }) => {
+    const badge = React.Children.toArray(children)
+      .filter((child: { type?: unknown }) => child.type === Toolbar.Badge)
+      .map(
+        (child: { props: { children?: string } }) => child.props.children,
+      )[0];
+    const name = badge ? `${accessibilityLabel}, ${badge}` : accessibilityLabel;
+    return React.createElement(
       Pressable,
-      { accessibilityRole: "button", accessibilityLabel, onPress },
-      React.createElement(Text, null, accessibilityLabel),
+      { accessibilityRole: "button", accessibilityLabel: name, onPress },
+      React.createElement(Text, null, name),
     );
+  };
   Toolbar.Label = ({ children }: { children?: string }) => children ?? null;
-  Toolbar.Badge = () => null;
+  Toolbar.Badge = (_props: { children?: string }) => null;
   Toolbar.Icon = () => null;
   Toolbar.Spacer = () => null;
   const Stack = Object.assign(

@@ -13,6 +13,7 @@ import {
 import {
   fillMaxWidth,
   padding,
+  selectable,
   semantics,
   weight,
 } from "@expo/ui/jetpack-compose/modifiers";
@@ -84,10 +85,30 @@ export function ScoreSheet({
               modifiers={[fillMaxWidth()]}
             >
               {row.map((value) => {
-                const modifiers = [
-                  weight(1),
-                  semantics({ contentDescription: scoreLabel(title, value) }),
-                ];
+                // `selectable` gives TalkBack the picked state iOS reads
+                // from `isSelected`; the button's own click still handles the
+                // tap (spec 0041, AC-7). It has no `enabled` switch, so a
+                // locked sheet leaves it off: its handler would score an
+                // unaired episode past the disabled button (AC-4).
+                const modifiers = locked
+                  ? [weight(1)]
+                  : [
+                      weight(1),
+                      selectable(rating === value, () => onPick(value)),
+                    ];
+                // The spoken name rides on the text: on the button it lands
+                // beside the text, and TalkBack read both ("Score The
+                // Matrix 8, 8"); a text speaks its description alone.
+                const label = (
+                  <Text
+                    key={value}
+                    modifiers={[
+                      semantics({
+                        contentDescription: scoreLabel(title, value),
+                      }),
+                    ]}
+                  >{`${value}`}</Text>
+                );
                 return rating === value ? (
                   <Button
                     key={value}
@@ -99,7 +120,7 @@ export function ScoreSheet({
                     }}
                     modifiers={modifiers}
                   >
-                    <Text>{`${value}`}</Text>
+                    {label}
                   </Button>
                 ) : (
                   <OutlinedButton
@@ -109,7 +130,7 @@ export function ScoreSheet({
                     colors={{ contentColor: tokenColor("color-foreground") }}
                     modifiers={modifiers}
                   >
-                    <Text>{`${value}`}</Text>
+                    {label}
                   </OutlinedButton>
                 );
               })}
@@ -119,12 +140,15 @@ export function ScoreSheet({
             <OutlinedButton
               onClick={onClear}
               colors={{ contentColor: tokenColor("color-foreground") }}
-              modifiers={[
-                fillMaxWidth(),
-                semantics({ contentDescription: clearRatingLabel(title) }),
-              ]}
+              modifiers={[fillMaxWidth()]}
             >
-              <Text>{CLEAR_RATING_LABEL}</Text>
+              <Text
+                modifiers={[
+                  semantics({ contentDescription: clearRatingLabel(title) }),
+                ]}
+              >
+                {CLEAR_RATING_LABEL}
+              </Text>
             </OutlinedButton>
           ) : null}
         </Column>
