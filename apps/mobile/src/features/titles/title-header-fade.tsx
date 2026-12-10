@@ -11,7 +11,10 @@ import { HEADER_BACKGROUND } from "@/ui/theme/stack-options";
 /** The scroll distance over which the header turns solid. */
 const FADE_DISTANCE = 48;
 
-/** What every fading header part reads: the scroll offset and where solid starts. */
+/**
+ * What every fading header part reads: the scroll offset and where solid
+ * starts, so the bar and its title always fade together (AGENTS.md section 3).
+ */
 export type FadeProps = {
   scrollY: SharedValue<number>;
   solidAt: number;
@@ -20,8 +23,8 @@ export type FadeProps = {
 
 /**
  * 0 while the artwork fills the bar, 1 once it has scrolled under it. Under
- * Reduce Motion it switches at once instead of fading (decision 4,
- * requirement 6; AGENTS.md section 3, accessibility).
+ * Reduce Motion it switches at once instead of fading (feature 29, slice 2,
+ * decision 4, requirement 6; AGENTS.md section 3, accessibility).
  */
 export function solidness(
   y: number,
@@ -36,6 +39,13 @@ export function solidness(
     [0, 1],
     Extrapolation.CLAMP,
   );
+}
+
+/** The opacity the bar and its title share, so they never fade apart. */
+function useFadeStyle({ scrollY, solidAt, reduceMotion }: FadeProps) {
+  return useAnimatedStyle(() => ({
+    opacity: solidness(scrollY.value, solidAt, reduceMotion),
+  }));
 }
 
 /**
@@ -54,10 +64,8 @@ export function HeaderSolid() {
  * The header's own colour, faded in over the artwork, or switched at once
  * under Reduce Motion (AGENTS.md section 3, accessibility).
  */
-export function HeaderFade({ scrollY, solidAt, reduceMotion }: FadeProps) {
-  const style = useAnimatedStyle(() => ({
-    opacity: solidness(scrollY.value, solidAt, reduceMotion),
-  }));
+export function HeaderFade(props: FadeProps) {
+  const style = useFadeStyle(props);
   return (
     <Animated.View
       style={[
@@ -74,15 +82,8 @@ export function HeaderFade({ scrollY, solidAt, reduceMotion }: FadeProps) {
  * already carries it. Inter through the app's `Text`, faded by its parent
  * (AGENTS.md section 3).
  */
-export function HeaderTitle({
-  title,
-  scrollY,
-  solidAt,
-  reduceMotion,
-}: FadeProps & { title: string }) {
-  const style = useAnimatedStyle(() => ({
-    opacity: solidness(scrollY.value, solidAt, reduceMotion),
-  }));
+export function HeaderTitle({ title, ...fade }: FadeProps & { title: string }) {
+  const style = useFadeStyle(fade);
   return (
     <Animated.View style={style}>
       <Text

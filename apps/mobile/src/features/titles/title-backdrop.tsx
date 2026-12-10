@@ -31,7 +31,8 @@ export function StillBackground({ scrollY }: { scrollY: SharedValue<number> }) {
 /**
  * The backdrop's transform for a scroll offset: pulled past the top, it
  * grows from its bottom edge; otherwise, and always under Reduce Motion, it
- * stays put (decision 4, requirement 6; AGENTS.md section 3, accessibility).
+ * stays put (feature 29, slice 2, decision 4, requirement 6; AGENTS.md
+ * section 3, accessibility).
  */
 export function stretchTransform(
   y: number,
