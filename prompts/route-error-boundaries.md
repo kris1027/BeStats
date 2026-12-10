@@ -24,7 +24,7 @@ Done when (scope M10): every route group has an error boundary with the app's er
 3. **The way out.** Retry is the panel's action. The screen's own header back button (pushed screens), the swipe down (modals) and the tab bar (tab roots) stay, because the boundary is inside the navigator, so a crash that repeats is never a dead end.
 4. **No logging added.** React already logs the error in development; a release build logs nothing extra, so no error text reaches a log (root AGENTS.md section 11). Crash reporting is not part of this scope.
 5. **No root layout boundary.** A crash in a layout itself (the providers, the tab bar) is out of scope: a root `ErrorBoundary` would render outside the token and theme providers and could not draw the app's panel. The scope asks for route groups, which the screen boundaries cover.
-6. **Copy lives in `ui/route-error.tsx`**, beside `GO_BACK_LABEL` style constants: it is app only, the web has no counterpart, so it does not go in core's message files.
+6. **Copy lives in `ui/route-error.tsx`**, beside `GO_BACK_LABEL` style constants: the title and line are app only, the web has no counterpart, so they do not go in core's message files. Retry is core's `RETRY_ACTION_LABEL` (`tracking/messages.ts`), the one Retry label: the review on 2026-12-11 found a local copy, so the panel and the six feature files that hard coded `"Retry"` now import it (apps/mobile/AGENTS.md, BeStats rules: copy comes from core's message files).
 
 ## Expected files
 
@@ -32,6 +32,8 @@ Done when (scope M10): every route group has an error boundary with the app's er
 - `apps/mobile/src/ui/route-error.test.tsx` (new): the tests below.
 - `apps/mobile/src/app/_layout.tsx`: `export const unstable_settings = { screenErrorBoundary: RouteErrorState }`.
 - `docs/scope/scope.md`: M10 status and its Build it box.
+- `apps/mobile/AGENTS.md`: the screen error boundary convention and its test note (decision 1, through `/sync`).
+- Review fixes (2026-12-11): `packages/core/src/tracking/messages.ts` (`RETRY_ACTION_LABEL` named the one Retry label), the six feature files that hard coded `"Retry"` (`library-header.tsx`, `library-screen.tsx`, `library-states.tsx`, `title-states.tsx`, `tracking-gate.tsx`, `account-screen.tsx`), and `apps/mobile/jest.setup.ts` (the SwiftUI button stand in exposes `controlSize`, so a test can check the 44pt size).
 
 ## Requirements
 
@@ -55,7 +57,8 @@ The thrown error can carry anything (an API reason, a URL with an ID, a user's e
 
 - `src/ui/route-error.test.tsx`, through the real root `_layout.tsx` with `renderRouter` (mocks as in `session-notice.test.tsx`):
   - a root route that throws once shows the panel, not the message; Retry shows its content (AC-1, AC-2, AC-3);
-  - a route nested in a group under its own layout throws and shows the panel (AC-4).
+  - a route nested in a group under its own layout throws and shows the panel (AC-4), mounted under the real `(tabs)/_layout.tsx` and the real shared tab stack layout with its `unstable_settings`;
+  - the panel's wrapper has the alert role and Retry keeps `controlSize("large")`, the 44pt size (R4).
 - From the repo root: `pnpm typecheck`, `pnpm lint`, `pnpm test`. No `pnpm build` (no server change), no `pnpm test:db`.
 
 ## Manual test steps
