@@ -15,13 +15,16 @@ import {
   EMPTY_EPISODE_TRACKING,
   type SeasonUndo,
 } from "@bestats/core/tracking/types";
-import { airStatus } from "@bestats/core/tv/air-status";
 import { useState } from "react";
 import type { SeasonEpisodeDetail } from "@/features/titles/episode-row";
 import type { EpisodeActions } from "@/features/titles/native/episode-list-props";
 import { ScoreSheet } from "@/features/titles/native/score-sheet";
 import { SeasonControls } from "@/features/titles/season-controls";
-import { upcomingNote } from "@/features/titles/season-episode";
+import {
+  episodeName,
+  isUpcoming,
+  upcomingNote,
+} from "@/features/titles/season-episode";
 import {
   putEpisodeRating,
   putEpisodeWatched,
@@ -143,10 +146,8 @@ export function useSeasonTracking(
       const markedAt = result.markedAt;
       if (!result.newlyMarked || markedAt === null) return;
       const episode = season.episodes.find(({ id }) => id === intent.episodeId);
-      const name = episode
-        ? SEASON_PAGE_COPY.episodeName(episode.name, episode.episodeNumber)
-        : null;
-      if (name === null) return;
+      if (!episode) return;
+      const name = episodeName(episode);
       offerUndo(
         EPISODE_MARK_MESSAGES.marked(name),
         `${control}-episode-${intent.episodeId}-watched`,
@@ -178,8 +179,7 @@ export function useSeasonTracking(
     scoring && state
       ? (state.states[scoring.id] ?? EMPTY_EPISODE_TRACKING)
       : null;
-  const scoringUpcoming =
-    scoring !== null && airStatus(scoring.airDate, today) === "upcoming";
+  const scoringUpcoming = scoring !== null && isUpcoming(scoring, today);
   const scoreEpisode = (value: number | null) => {
     if (scoring) {
       rateEpisode.mutate({ kind: "rating", episodeId: scoring.id, value });
@@ -191,14 +191,8 @@ export function useSeasonTracking(
     if (!state) return null;
     const stored = state.states[episode.id];
     const shown = stored ?? EMPTY_EPISODE_TRACKING;
-    const view = episodeRowView(
-      airStatus(episode.airDate, today) === "upcoming",
-      stored,
-    );
-    const label = SEASON_PAGE_COPY.episodeName(
-      episode.name,
-      episode.episodeNumber,
-    );
+    const view = episodeRowView(isUpcoming(episode, today), stored);
+    const label = episodeName(episode);
     const score = formatPersonalScore(shown.rating);
     return {
       watched: shown.watched,
@@ -226,11 +220,7 @@ export function useSeasonTracking(
   const sheet = (
     <ScoreSheet
       visible={scoring !== null}
-      title={
-        scoring
-          ? SEASON_PAGE_COPY.episodeName(scoring.name, scoring.episodeNumber)
-          : ""
-      }
+      title={scoring ? episodeName(scoring) : ""}
       rating={scoringState?.rating ?? null}
       unavailableNote={
         scoringUpcoming && scoring ? upcomingNote(scoring) : null

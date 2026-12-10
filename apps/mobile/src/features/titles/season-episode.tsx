@@ -38,7 +38,7 @@ export function listRow(
   const airDate = formatAirDate(episode.airDate);
   return {
     id: episode.id,
-    title: SEASON_PAGE_COPY.episodeName(episode.name, episode.episodeNumber),
+    title: episodeName(episode),
     meta: [
       `E${episode.episodeNumber}`,
       airDate ?? SEASON_PAGE_COPY.airDateMissing,
@@ -66,9 +66,30 @@ export function upcomingNoteFor(
   episode: SeasonEpisodeDetail,
   today: string,
 ): string | null {
-  return airStatus(episode.airDate, today) === "upcoming"
-    ? upcomingNote(episode)
-    : null;
+  return isUpcoming(episode, today) ? upcomingNote(episode) : null;
+}
+
+/**
+ * Whether an episode has yet to air, with today as a UTC day; an undated
+ * episode is not upcoming (AGENTS.md section 9). The row's note, its actions
+ * and the score sheet all ask it, so they never disagree.
+ */
+export function isUpcoming(
+  episode: SeasonEpisodeDetail,
+  today: string,
+): boolean {
+  return airStatus(episode.airDate, today) === "upcoming";
+}
+
+/**
+ * An episode's name as every season surface says it (the row, its spoken
+ * labels, the Undo toast, the score sheet), from core's copy so both apps
+ * match (apps/mobile/AGENTS.md, BeStats rules).
+ */
+export function episodeName(
+  episode: Pick<SeasonEpisodeDetail, "name" | "episodeNumber">,
+): string {
+  return SEASON_PAGE_COPY.episodeName(episode.name, episode.episodeNumber);
 }
 
 /**
