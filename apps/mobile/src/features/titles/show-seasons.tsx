@@ -3,22 +3,21 @@ import type { V1ShowTitleState } from "@bestats/core/api/v1/titles";
 import { orderSeasons } from "@bestats/core/catalog/seasons";
 import { formatCalculatedRating, seasonMetaParts } from "@bestats/core/format";
 import { LIBRARY_CARD_MESSAGES } from "@bestats/core/tracking/messages";
-import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { SeasonRows } from "@/features/titles/native/season-rows";
 import { RatingLine, ratedCount } from "@/features/titles/rating-line";
-import { SeasonPlate } from "@/features/titles/season-plate";
-import { SEASON_ROW_POSTER_WIDTH, sizedImageUri } from "@/lib/images";
+import { SeasonPoster } from "@/features/titles/season-poster";
+import { SEASON_ROW_POSTER_WIDTH } from "@/lib/images";
 import { Text } from "@/ui/text";
 
 /**
  * The Seasons list, ordered as the web orders it (regular seasons, then
  * Specials). Signed in, the heading carries the show rating and each row its
  * calculated season rating; Specials never feed the show rating (AGENTS.md
- * section 9).
+ * section 9). A season with no poster shows its plate (`SeasonPoster`).
  */
-export function Seasons({
+export function ShowSeasons({
   show,
   state,
 }: {
@@ -76,7 +75,11 @@ export function Seasons({
                 .join(", "),
               poster: (
                 <View collapsable={false}>
-                  <SeasonPoster season={season} />
+                  <SeasonPoster
+                    posterUrl={season.posterUrl}
+                    seasonNumber={season.seasonNumber}
+                    width={SEASON_ROW_POSTER_WIDTH}
+                  />
                 </View>
               ),
               onPress: () =>
@@ -92,30 +95,5 @@ export function Seasons({
         />
       )}
     </View>
-  );
-}
-
-/**
- * A season's poster thumbnail, or its "S01" or "SP" plate when TMDB has no
- * poster, so a row never shows an empty box (AGENTS.md section 3).
- */
-function SeasonPoster({ season }: { season: V1Show["seasons"][number] }) {
-  const size = { width: SEASON_ROW_POSTER_WIDTH, aspectRatio: 2 / 3 };
-  if (season.posterUrl) {
-    return (
-      <Image
-        source={{
-          uri: sizedImageUri(season.posterUrl, SEASON_ROW_POSTER_WIDTH),
-        }}
-        contentFit="cover"
-        style={{ ...size, borderRadius: 8 }}
-      />
-    );
-  }
-  return (
-    <SeasonPlate
-      seasonNumber={season.seasonNumber}
-      width={SEASON_ROW_POSTER_WIDTH}
-    />
   );
 }

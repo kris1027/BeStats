@@ -10,7 +10,7 @@ import {
 } from "@/features/catalog/catalog";
 import { CastRow } from "@/features/titles/cast-row";
 import { DetailHeader } from "@/features/titles/detail-header";
-import { Seasons } from "@/features/titles/show-seasons";
+import { ShowSeasons } from "@/features/titles/show-seasons";
 import { ShowTracking } from "@/features/titles/show-tracking";
 import {
   CrewLines,
@@ -116,7 +116,7 @@ export function ShowScreen() {
               <CrewLines
                 lines={[{ label: "Created by", names: detail.createdBy }]}
               />
-              <Seasons
+              <ShowSeasons
                 show={detail}
                 state={session !== null ? (state.data ?? null) : null}
               />
