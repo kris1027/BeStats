@@ -2,15 +2,13 @@ import type { V1Show } from "@bestats/core/api/v1/show";
 import type { V1ShowTitleState } from "@bestats/core/api/v1/titles";
 import { orderSeasons } from "@bestats/core/catalog/seasons";
 import { formatCalculatedRating, seasonMetaParts } from "@bestats/core/format";
-import {
-  LIBRARY_CARD_MESSAGES,
-  seasonCode,
-} from "@bestats/core/tracking/messages";
+import { LIBRARY_CARD_MESSAGES } from "@bestats/core/tracking/messages";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { SeasonRows } from "@/features/titles/native/season-rows";
 import { RatingLine, ratedCount } from "@/features/titles/rating-line";
+import { SeasonPlate } from "@/features/titles/season-plate";
 import { SEASON_ROW_POSTER_WIDTH, sizedImageUri } from "@/lib/images";
 import { Text } from "@/ui/text";
 
@@ -115,13 +113,9 @@ function SeasonPoster({ season }: { season: V1Show["seasons"][number] }) {
     );
   }
   return (
-    <View
-      className="items-center justify-center rounded-lg border border-border bg-card"
-      style={size}
-    >
-      <Text className="text-xs text-muted-foreground">
-        {seasonCode(season.seasonNumber)}
-      </Text>
-    </View>
+    <SeasonPlate
+      seasonNumber={season.seasonNumber}
+      width={SEASON_ROW_POSTER_WIDTH}
+    />
   );
 }

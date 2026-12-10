@@ -152,6 +152,7 @@ function SeasonBody({
       <SeasonHeader
         showName={season.show.name}
         name={season.name}
+        seasonNumber={season.seasonNumber}
         posterUrl={season.posterUrl}
         meta={meta}
       />
