@@ -26,7 +26,7 @@ Everything below already works and is the ground this scope stands on: the TMDB 
 | M7 | FlashList for lists and grids | Mobile best practices | done |
 | M8 | Native Android sheets | Mobile best practices | done |
 | M9 | Large screens split into sections | Mobile best practices | done |
-| M10 | Route error boundaries | Mobile best practices | planned |
+| M10 | Route error boundaries | Mobile best practices | done |
 | M11 | React Compiler cleanup and `expo-image` everywhere | Mobile best practices | planned |
 
 ## Cleanup
@@ -122,10 +122,10 @@ Break the largest screens (the 752 line season screen first, then library, show 
 **Done when:** no screen file is over about 300 lines; behavior and look are unchanged; tests still pass.
 - [x] Build it: `/develop large screens split into sections` (code in `apps/mobile/src/features/{titles,library}`, guard in `apps/mobile/src/layer-boundary.test.ts`; plan `prompts/mobile-screen-sections.md`)
 
-### M10. Route error boundaries
+### M10. Route error boundaries · done
 Use Expo Router's per route `ErrorBoundary` so a render crash shows a retry state inside the screen instead of taking down the app.
 **Done when:** every route group has an error boundary with the app's error state and a retry; a thrown render error in a test shows it; no private data appears in the error text.
-- [ ] Build it: `/develop route error boundaries`
+- [x] Build it: `/develop route error boundaries` (code in `apps/mobile/src/ui/route-error.tsx`, wired in `apps/mobile/src/app/_layout.tsx`; plan `prompts/route-error-boundaries.md`)
 
 ### M11. React Compiler cleanup and `expo-image` everywhere
 React Compiler is on, so the hand written `useMemo` and `useCallback` it already covers go, and the last React Native `Image` (the page background) moves to `expo-image`.

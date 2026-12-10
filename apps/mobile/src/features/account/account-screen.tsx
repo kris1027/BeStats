@@ -15,6 +15,7 @@ import {
   USERNAME_HINT,
   USERNAME_MAX_LENGTH,
 } from "@bestats/core/auth/username";
+import { RETRY_ACTION_LABEL } from "@bestats/core/tracking/messages";
 import { useRouter } from "expo-router";
 import { type ReactNode, useEffect, useState } from "react";
 import { ScrollView } from "react-native";
@@ -97,7 +98,10 @@ export function AccountScreen({ notice }: { notice?: string }) {
           tone="error"
           title={ACCOUNT_COPY.loadFailed}
           description={profile.error.message}
-          action={{ label: "Retry", onPress: () => profile.refetch() }}
+          action={{
+            label: RETRY_ACTION_LABEL,
+            onPress: () => profile.refetch(),
+          }}
         />
       </AccountScroll>
     );

@@ -18,6 +18,7 @@ import {
 } from "@/lib/session";
 import { LaunchOverlay } from "@/ui/launch-overlay";
 import { OfflineBanner } from "@/ui/offline-banner";
+import { RouteErrorState } from "@/ui/route-error";
 import { STACK_SCREEN_OPTIONS, screenLayout } from "@/ui/theme/stack-options";
 import { TOKEN_VARS, tokenColor } from "@/ui/theme/token-vars";
 import { ToastProvider } from "@/ui/toast";
@@ -33,6 +34,16 @@ Appearance.setColorScheme("dark");
 // Queries pause offline and resume when NetInfo reports a connection again
 // (spec 0033, AC-13).
 watchConnection();
+
+/**
+ * Every screen under this layout, in every route group, gets its own error
+ * boundary drawing the app's error panel with Retry (scope M10,
+ * prompts/route-error-boundaries.md). Nested layouts inherit it, so a crash
+ * replaces one screen and never the header, the tab bar or another tab.
+ */
+export const unstable_settings = {
+  screenErrorBoundary: RouteErrorState,
+};
 
 /**
  * BeStats is dark only, as the shipped web UI is (spec 0004), so the

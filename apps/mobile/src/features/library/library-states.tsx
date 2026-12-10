@@ -1,4 +1,7 @@
-import { LIBRARY_LIST_FAILED } from "@bestats/core/tracking/messages";
+import {
+  LIBRARY_LIST_FAILED,
+  RETRY_ACTION_LABEL,
+} from "@bestats/core/tracking/messages";
 import type { ReactNode } from "react";
 import { ActivityIndicator, ScrollView, View } from "react-native";
 import { GRID } from "@/ui/grid-layout";
@@ -94,7 +97,7 @@ export function LibraryFooter({
   return (
     <View accessibilityRole="alert" className="items-center gap-3 py-6">
       <Text className="text-text-secondary">{LIBRARY_LIST_FAILED}</Text>
-      <PlatformButton label="Retry" onPress={onRetry} />
+      <PlatformButton label={RETRY_ACTION_LABEL} onPress={onRetry} />
     </View>
   );
 }

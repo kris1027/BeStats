@@ -17,6 +17,7 @@ import {
   LIBRARY_LIST_FAILED_TITLE,
   LIBRARY_SIGNED_OUT,
   libraryCopy,
+  RETRY_ACTION_LABEL,
 } from "@bestats/core/tracking/messages";
 import { todayUtc } from "@bestats/core/tv/air-status";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -168,7 +169,7 @@ export function LibraryScreen() {
       tone="error"
       title={LIBRARY_LIST_FAILED_TITLE}
       description={LIBRARY_LIST_FAILED}
-      action={{ label: "Retry", onPress: () => query.refetch() }}
+      action={{ label: RETRY_ACTION_LABEL, onPress: () => query.refetch() }}
     />
   ) : (
     <StatePanel

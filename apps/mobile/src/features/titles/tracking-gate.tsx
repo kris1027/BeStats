@@ -1,4 +1,7 @@
-import { TRACKING_READ_FAILED } from "@bestats/core/tracking/messages";
+import {
+  RETRY_ACTION_LABEL,
+  TRACKING_READ_FAILED,
+} from "@bestats/core/tracking/messages";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
@@ -56,7 +59,10 @@ export function TrackingGate<T>({
     return (
       <View className="gap-3">
         <Notice tone="error" message={TRACKING_READ_FAILED} />
-        <PlatformButton label="Retry" onPress={() => state.refetch()} />
+        <PlatformButton
+          label={RETRY_ACTION_LABEL}
+          onPress={() => state.refetch()}
+        />
       </View>
     );
   }
