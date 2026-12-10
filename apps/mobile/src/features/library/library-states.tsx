@@ -54,7 +54,7 @@ export function LibrarySkeleton({
  * starts below the pinned switch (prompts/mobile-media-switch-glass.md at v0.0.105,
  * requirement 6; AGENTS.md section 3).
  */
-export function ScrollState({
+export function PreListState({
   paddingTop,
   children,
 }: {

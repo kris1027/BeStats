@@ -35,7 +35,7 @@ import { LibraryHeader } from "@/features/library/library-header";
 import {
   LibraryFooter,
   LibrarySkeleton,
-  ScrollState,
+  PreListState,
 } from "@/features/library/library-states";
 import { useSession } from "@/lib/session";
 import { LoadingState, StatePanel } from "@/ui/centered-state";
@@ -112,9 +112,9 @@ export function LibraryScreen() {
   if (loading) {
     return (
       <View className="flex-1">
-        <ScrollState paddingTop={pinned.paddingTop}>
+        <PreListState paddingTop={pinned.paddingTop}>
           <LoadingState label="Loading" />
-        </ScrollState>
+        </PreListState>
         {bar}
       </View>
     );
@@ -122,7 +122,7 @@ export function LibraryScreen() {
   if (!session) {
     return (
       <View className="flex-1">
-        <ScrollState paddingTop={pinned.paddingTop}>
+        <PreListState paddingTop={pinned.paddingTop}>
           <StatePanel
             title={LIBRARY_SIGNED_OUT.title}
             description={LIBRARY_SIGNED_OUT.description}
@@ -131,7 +131,7 @@ export function LibraryScreen() {
               onPress: () => router.push("/sign-in"),
             }}
           />
-        </ScrollState>
+        </PreListState>
         {bar}
       </View>
     );
