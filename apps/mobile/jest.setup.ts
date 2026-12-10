@@ -387,6 +387,8 @@ jest.mock("@expo/ui/swift-ui", () => {
           accessibilityHint: read(modifiers, "accessibilityHint"),
           // Read by tests that check a button's colour (the personal cyan).
           tint: read(modifiers, "tint"),
+          // Read by tests that check a button keeps its 44pt size.
+          controlSize: read(modifiers, "controlSize"),
           accessibilityState: {
             disabled,
             selected: traits.includes("isSelected"),
@@ -474,7 +476,7 @@ jest.mock("@expo/ui/swift-ui/modifiers", () => ({
   accessibilityAddTraits: (traits: string[]) => ({ traits }),
   disabled: (value = true) => ({ disabled: value }),
   pickerStyle: () => ({}),
-  controlSize: () => ({}),
+  controlSize: (size: string) => ({ controlSize: size }),
   dynamicTypeSize: () => ({}),
   buttonStyle: () => ({}),
   font: () => ({}),
