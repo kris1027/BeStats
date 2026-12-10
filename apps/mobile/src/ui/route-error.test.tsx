@@ -1,5 +1,5 @@
-import { fireEvent, screen } from "@testing-library/react-native";
-import { Stack } from "expo-router";
+import { act, fireEvent, screen } from "@testing-library/react-native";
+import { router, Stack } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
 import type { PropsWithChildren } from "react";
 import * as RootLayoutModule from "@/app/_layout";
@@ -7,6 +7,7 @@ import {
   ROUTE_ERROR_DESCRIPTION,
   ROUTE_ERROR_RETRY_LABEL,
   ROUTE_ERROR_TITLE,
+  RouteErrorState,
 } from "@/ui/route-error";
 import { Text } from "@/ui/text";
 
@@ -94,4 +95,110 @@ test("a screen under a nested layout inherits the boundary", async () => {
 
   expect(await screen.findByText(ROUTE_ERROR_TITLE)).toBeOnTheScreen();
   expect(screen.queryByText(SECRET, { exact: false })).toBeNull();
+});
+
+test("a nested layout with its own unstable_settings still inherits the boundary", async () => {
+  // covers: AC-4. The real tab stack exports anchors in `unstable_settings`;
+  // naming no `screenErrorBoundary` there must not drop the root's.
+  const { FlakyScreen } = makeFlakyScreen("Movie screen");
+  await renderRouter(
+    {
+      _layout: ROOT,
+      "(tabs)/_layout": {
+        default: () => <Stack />,
+        unstable_settings: { anchor: "index" },
+      },
+      "(tabs)/index": () => <Text>Home screen</Text>,
+      "(tabs)/movies/[id]": FlakyScreen,
+    },
+    { initialUrl: "/movies/1" },
+  );
+
+  expect(await screen.findByText(ROUTE_ERROR_TITLE)).toBeOnTheScreen();
+  expect(screen.queryByText(SECRET, { exact: false })).toBeNull();
+});
+
+test("the panel is announced as an alert and Retry is a named button", async () => {
+  // covers: AC-1 (R4): a crash is never silent to a screen reader.
+  const { FlakyScreen } = makeFlakyScreen("Sign in screen");
+  await renderRouter(
+    {
+      _layout: ROOT,
+      "(tabs)/index": () => <Text>Home screen</Text>,
+      "sign-in": FlakyScreen,
+    },
+    { initialUrl: "/sign-in" },
+  );
+
+  // A plain View with the alert role is not an accessibility element, so
+  // `getByRole("alert")` cannot see it; the role sits on the wrapper.
+  expect(await screen.findByTestId("state-panel")).toHaveProp(
+    "accessibilityRole",
+    "alert",
+  );
+  expect(
+    screen.getByRole("button", { name: ROUTE_ERROR_RETRY_LABEL }),
+  ).toBeOnTheScreen();
+});
+
+test("Retry on a screen that still throws shows the panel again, never a blank screen", async () => {
+  // covers: AC-2, AC-3: a crash that repeats stays on the app's panel.
+  const { FlakyScreen } = makeFlakyScreen("Sign in screen");
+  await renderRouter(
+    {
+      _layout: ROOT,
+      "(tabs)/index": () => <Text>Home screen</Text>,
+      "sign-in": FlakyScreen,
+    },
+    { initialUrl: "/sign-in" },
+  );
+  await screen.findByText(ROUTE_ERROR_TITLE);
+
+  await fireEvent.press(
+    screen.getByRole("button", { name: ROUTE_ERROR_RETRY_LABEL }),
+  );
+
+  expect(await screen.findByText(ROUTE_ERROR_TITLE)).toBeOnTheScreen();
+  expect(screen.queryByText(SECRET, { exact: false })).toBeNull();
+  expect(screen.queryByText("Sign in screen")).toBeNull();
+});
+
+test("a crash in one screen leaves the other routes working", async () => {
+  // covers: AC-1: the boundary replaces one screen, never the navigator.
+  const { FlakyScreen } = makeFlakyScreen("Movie screen");
+  await renderRouter(
+    {
+      _layout: ROOT,
+      "(tabs)/_layout": () => <Stack />,
+      "(tabs)/index": () => <Text>Home screen</Text>,
+      "(tabs)/movies/[id]": FlakyScreen,
+    },
+    { initialUrl: "/movies/1" },
+  );
+  await screen.findByText(ROUTE_ERROR_TITLE);
+
+  await act(() => router.navigate("/"));
+
+  expect(await screen.findByText("Home screen")).toBeOnTheScreen();
+});
+
+test("RouteErrorState never shows the error it gets and Retry calls retry once", async () => {
+  // covers: AC-2, AC-3: the panel's own contract, apart from the router.
+  const retry = jest.fn(async () => {});
+  await renderRouter(
+    {
+      index: () => <RouteErrorState error={new Error(SECRET)} retry={retry} />,
+    },
+    { initialUrl: "/" },
+  );
+
+  expect(await screen.findByText(ROUTE_ERROR_TITLE)).toBeOnTheScreen();
+  expect(screen.getByText(ROUTE_ERROR_DESCRIPTION)).toBeOnTheScreen();
+  expect(screen.queryByText(SECRET, { exact: false })).toBeNull();
+
+  await fireEvent.press(
+    screen.getByRole("button", { name: ROUTE_ERROR_RETRY_LABEL }),
+  );
+
+  expect(retry).toHaveBeenCalledTimes(1);
 });
