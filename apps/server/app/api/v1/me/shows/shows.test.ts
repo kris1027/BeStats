@@ -536,7 +536,7 @@ describe("GET /api/v1/me/titles with tv keys", () => {
             episode_id: 98,
             season_number: 0,
             episode_number: 1,
-            watched_at: null,
+            watched_at: "2026-11-02T09:00:00+00:00",
             rating: 1,
           },
         ],
@@ -557,6 +557,12 @@ describe("GET /api/v1/me/titles with tv keys", () => {
       { seasonNumber: 0, mean: 1, ratedEpisodes: 1 },
       { seasonNumber: 1, mean: 7.5, ratedEpisodes: 2 },
       { seasonNumber: 2, mean: 6, ratedEpisodes: 1 },
+    ]);
+    // Per season counts for the season rows: the watched special counts
+    // alone, never toward progress (prompts/media-detail-redesign.md, 13).
+    expect(state?.seasonProgress).toEqual([
+      { seasonNumber: 0, watched: 1, aired: null },
+      { seasonNumber: 1, watched: 1, aired: SEASON.episodes.length },
     ]);
     // Seasons rated 7.5 and 6 give 6.75; Specials never count (AGENTS.md section 9).
     expect(state?.showRating).toBe(6.75);
@@ -693,6 +699,7 @@ describe("GET /api/v1/me/titles with tv keys", () => {
       seasonRatings: [],
       showRating: null,
       place: null,
+      seasonProgress: [],
     });
   });
 });

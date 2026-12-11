@@ -152,6 +152,7 @@ describe("show card menu", () => {
     seasonRatings: [],
     showRating: 7.5,
     place: null,
+    seasonProgress: [],
   };
 
   it("offers Track, then Stop tracking", () => {
