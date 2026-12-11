@@ -3,6 +3,7 @@ import { SIGN_IN_ACTION_LABEL } from "@bestats/core/tracking/messages";
 import { act, screen, userEvent } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 import SignIn from "@/app/sign-in";
+import { deferred } from "@/test-utils/deferred";
 import { Text } from "@/ui/text";
 
 /**
@@ -74,12 +75,8 @@ describe("Sign in", () => {
   });
 
   it("locks the form while the request is out and unlocks it after", async () => {
-    let settle: (value: unknown) => void = () => {};
-    mockSignIn.mockReturnValue(
-      new Promise((resolve) => {
-        settle = resolve;
-      }),
-    );
+    const { promise, settle } = deferred();
+    mockSignIn.mockReturnValue(promise);
     await open();
     await fillAndSubmit();
     expect(signInButton()).toBeDisabled();
