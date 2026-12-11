@@ -111,15 +111,27 @@ function namedImports(text: string, module: string): string[] {
     .map((name) => name.trim().replace(/^type\s+/, ""));
 }
 
+/** The local names a file gives a whole module (`import * as X`, `import X`). */
+function moduleAliases(text: string, module: string): string[] {
+  const pattern = new RegExp(
+    `import\\s+(?:\\*\\s+as\\s+)?(\\w+)\\s*(?:,\\s*\\{[^}]*\\})?\\s*from\\s*"${module}"`,
+    "g",
+  );
+  return [...text.matchAll(pattern)].map((match) => match[1]);
+}
+
 /**
  * covers: scope M11 (prompts/react-compiler-expo-image.md, R1). React
  * Compiler memoizes every component and hook, so a hand written memo only
- * adds noise and dependency lists that can go stale.
+ * adds noise and dependency lists that can go stale. A memo reached through
+ * a namespace (`import * as R from "react"`, then `R.useMemo`) counts too.
  */
 test("no hand written useMemo, useCallback or memo", () => {
   const offenders = FILES.filter(
     ({ text }) =>
-      /\bReact\.(useMemo|useCallback|memo)\b/.test(text) ||
+      ["React", ...moduleAliases(text, "react")].some((alias) =>
+        new RegExp(`\\b${alias}\\.(useMemo|useCallback|memo)\\b`).test(text),
+      ) ||
       namedImports(text, "react").some((name) =>
         ["useMemo", "useCallback", "memo"].includes(name),
       ),

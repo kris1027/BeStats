@@ -3,6 +3,13 @@ import reactCompiler from "babel-plugin-react-compiler";
 import { sourceFiles } from "@/test-utils/source-files";
 
 /**
+ * The logger events that mean a function was left uncompiled: a bailout
+ * (`CompileError`), a compiler crash (`PipelineError`) and an opt out such
+ * as `"use no memo"` (`CompileSkip`). `CompileDiagnostic` only informs.
+ */
+const SKIPPED = new Set(["CompileError", "PipelineError", "CompileSkip"]);
+
+/**
  * covers: scope M11 (prompts/react-compiler-expo-image.md, R2). React
  * Compiler skips, without a word, any component or hook it cannot compile,
  * and the app carries no hand written memos, so a skipped file would quietly
@@ -28,11 +35,16 @@ test("React Compiler compiles every source file", () => {
             logger: {
               logEvent: (
                 _file: string | null,
-                event: { kind: string; detail?: { reason?: string } },
+                event: {
+                  kind: string;
+                  detail?: { reason?: string };
+                  reason?: string;
+                  data?: string;
+                },
               ) => {
-                if (event.kind === "CompileError")
+                if (SKIPPED.has(event.kind))
                   failures.push(
-                    `${path}: ${event.detail?.reason ?? "unknown"}`,
+                    `${path}: ${event.kind}, ${event.detail?.reason ?? event.reason ?? event.data ?? "unknown"}`,
                   );
               },
             },
