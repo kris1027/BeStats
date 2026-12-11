@@ -99,3 +99,41 @@ test("no FlatList, SectionList or VirtualizedList is left in the app", () => {
   ).map(({ path }) => path);
   expect(offenders).toEqual([]);
 });
+
+/** The names a file imports from one module, from every `import { … }` of it. */
+function namedImports(text: string, module: string): string[] {
+  const pattern = new RegExp(
+    `import\\s*\\{([^}]*)\\}\\s*from\\s*"${module.replace("/", "\\/")}"`,
+    "g",
+  );
+  return [...text.matchAll(pattern)]
+    .flatMap((match) => match[1].split(","))
+    .map((name) => name.trim().replace(/^type\s+/, ""));
+}
+
+/**
+ * covers: scope M11 (prompts/react-compiler-expo-image.md, R1). React
+ * Compiler memoizes every component and hook, so a hand written memo only
+ * adds noise and dependency lists that can go stale.
+ */
+test("no hand written useMemo, useCallback or memo", () => {
+  const offenders = FILES.filter(
+    ({ text }) =>
+      /\bReact\.(useMemo|useCallback|memo)\b/.test(text) ||
+      namedImports(text, "react").some((name) =>
+        ["useMemo", "useCallback", "memo"].includes(name),
+      ),
+  ).map(({ path }) => path);
+  expect(offenders).toEqual([]);
+});
+
+/**
+ * covers: scope M11 (R3). Every image is `expo-image`, which caches decoded
+ * images on disk and in memory, unlike React Native's `Image`.
+ */
+test("no Image from react-native", () => {
+  const offenders = FILES.filter(({ text }) =>
+    namedImports(text, "react-native").includes("Image"),
+  ).map(({ path }) => path);
+  expect(offenders).toEqual([]);
+});
