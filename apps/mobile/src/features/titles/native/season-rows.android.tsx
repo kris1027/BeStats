@@ -3,6 +3,7 @@ import {
   Column,
   HorizontalDivider,
   Host,
+  LinearProgressIndicator,
   ListItem,
   RNHostView,
   Text,
@@ -49,11 +50,23 @@ export function SeasonRows({ rows }: { rows: readonly SeasonRowItem[] }) {
                 <ListItem.HeadlineContent>
                   <Text>{row.name}</Text>
                 </ListItem.HeadlineContent>
-                {row.meta ? (
+                {row.meta || row.progress ? (
                   <ListItem.SupportingContent>
-                    <Text color={tokenColor("color-text-secondary")}>
-                      {row.meta}
-                    </Text>
+                    <Column>
+                      <Text color={tokenColor("color-text-secondary")}>
+                        {[row.progress?.count, row.meta]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </Text>
+                      {row.progress?.share != null ? (
+                        <LinearProgressIndicator
+                          progress={row.progress.share}
+                          color={tokenColor("color-foreground")}
+                          trackColor={tokenColor("color-glass-plate")}
+                          modifiers={[fillMaxWidth()]}
+                        />
+                      ) : null}
+                    </Column>
                   </ListItem.SupportingContent>
                 ) : null}
                 <ListItem.LeadingContent>

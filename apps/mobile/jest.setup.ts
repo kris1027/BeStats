@@ -782,6 +782,7 @@ jest.mock("@expo/ui/jetpack-compose", () => {
     Icon: () => null,
     IconButton: MockButton,
     LazyColumn: Box,
+    LinearProgressIndicator: () => null,
     ListItem,
     LoadingIndicator: () =>
       React.createElement(View, { accessibilityLabel: "Loading" }),

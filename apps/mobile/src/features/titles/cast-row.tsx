@@ -4,8 +4,12 @@ import { View } from "react-native";
 import { sizedImageUri } from "@/lib/images";
 import { HorizontalRow } from "@/ui/horizontal-row";
 import { Text } from "@/ui/text";
+import { lengthToken } from "@/ui/theme/token-vars";
+import { SectionHeading } from "./section-heading";
 
-const PHOTO_WIDTH = 96;
+/** The design's cast tile, 104 by 136 (prompts/media-detail-redesign.md, decision 14). */
+const PHOTO_WIDTH = 104;
+const PHOTO_HEIGHT = 136;
 
 /**
  * What the show screen says when TMDB's cast read failed but the show
@@ -31,12 +35,7 @@ export function CastRow({
 }) {
   return (
     <View className="gap-3">
-      <Text
-        accessibilityRole="header"
-        className="px-4 text-lg font-semibold text-foreground"
-      >
-        Cast
-      </Text>
+      <SectionHeading>Cast</SectionHeading>
       {cast === null || cast.length === 0 ? (
         <Text className="px-4 text-muted-foreground">
           {cast === null ? CAST_UNAVAILABLE : emptyMessage}
@@ -58,16 +57,21 @@ export function CastRow({
                 <Image
                   source={{ uri: sizedImageUri(item.profileUrl, PHOTO_WIDTH) }}
                   contentFit="cover"
+                  contentPosition="top"
                   style={{
                     width: PHOTO_WIDTH,
-                    aspectRatio: 2 / 3,
-                    borderRadius: 12,
+                    height: PHOTO_HEIGHT,
+                    borderRadius: lengthToken("radius-xl"),
                   }}
                 />
               ) : (
                 <View
-                  className="items-center justify-center rounded-xl border border-border bg-card"
-                  style={{ width: PHOTO_WIDTH, aspectRatio: 2 / 3 }}
+                  className="items-center justify-center border border-border bg-card"
+                  style={{
+                    width: PHOTO_WIDTH,
+                    height: PHOTO_HEIGHT,
+                    borderRadius: lengthToken("radius-xl"),
+                  }}
                 >
                   <Text className="text-lg font-semibold text-muted-foreground">
                     {initials(item.name)}

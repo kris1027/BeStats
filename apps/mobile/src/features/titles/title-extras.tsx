@@ -1,10 +1,9 @@
 import type { V1CatalogItem } from "@bestats/core/api/v1/browse";
-import type { V1Provider, V1TitleExtras } from "@bestats/core/api/v1/extras";
+import type { V1TitleExtras } from "@bestats/core/api/v1/extras";
 import {
   CATALOG_SOURCES,
   type LibraryType,
 } from "@bestats/core/catalog/media-type";
-import { youtubeWatchUrl } from "@bestats/core/catalog/trailer";
 import {
   ALL_WATCH_OPTIONS_LABEL,
   notStreamingLine,
@@ -12,25 +11,21 @@ import {
   whereToWatchHeading,
 } from "@bestats/core/catalog/where-to-watch";
 import { JUSTWATCH_ATTRIBUTION } from "@bestats/core/legal/operator";
-import { Image } from "expo-image";
-import type { ReactNode } from "react";
 import { View } from "react-native";
 import { useCardStates } from "@/features/cards/card-states";
 import { PosterCard } from "@/features/cards/poster-card";
-import { sizedImageUri } from "@/lib/images";
-import { GlassPill } from "@/ui/glass-pill";
 import { HorizontalRow } from "@/ui/horizontal-row";
-import { PlayIcon } from "@/ui/icons";
 import { PlatformButton } from "@/ui/native/platform-button";
 import { useOpenLink } from "@/ui/open-link";
 import { PosterRowSkeleton, Skeleton } from "@/ui/skeleton";
 import { Text } from "@/ui/text";
-import { lengthToken, tokenColor } from "@/ui/theme/token-vars";
+import { lengthToken } from "@/ui/theme/token-vars";
+import { SectionHeading } from "./section-heading";
 
 /** The web's provider logo size, in points (spec 0022, AC-12). */
 const LOGO_SIZE = 48;
 /** The Home row card width, so More like this matches a landing row. */
-const ROW_CARD = 112;
+const ROW_CARD = 120;
 
 /**
  * The state of one extras read, as a section needs it: the screens pass
@@ -44,46 +39,6 @@ type ReadState<T> = {
   data: T | undefined;
   refetch: () => unknown;
 };
-
-/**
- * The Trailer button (decision 2): it opens the YouTube watch page, which
- * the phone hands to the YouTube app or the browser, so nothing reaches
- * YouTube until it is pressed. Nothing renders with no trailer or a key
- * `youtubeWatchUrl` refuses, so the button never leads nowhere.
- */
-export function TrailerButton({
-  trailer,
-  title,
-}: {
-  trailer: { key: string; name: string } | null | undefined;
-  title: string;
-}) {
-  const openLink = useOpenLink();
-  const url = trailer ? youtubeWatchUrl(trailer.key) : null;
-  if (url === null) return null;
-  return (
-    <View className="flex-row">
-      <PlatformButton
-        label="Trailer"
-        accessibilityLabel={`Play the ${title} trailer on YouTube`}
-        icon={<PlayIcon size={16} color={tokenColor("color-foreground")} />}
-        onPress={() => openLink(url)}
-      />
-    </View>
-  );
-}
-
-/** A section heading, the same look as Cast and Facts. */
-function SectionHeading({ children }: { children: ReactNode }) {
-  return (
-    <Text
-      accessibilityRole="header"
-      className="px-4 text-lg font-semibold text-foreground"
-    >
-      {children}
-    </Text>
-  );
-}
 
 /**
  * A failed extras read inside its own section (decision 5): one line naming
@@ -174,12 +129,12 @@ export function WhereToWatch({ read }: { read: ReadState<V1TitleExtras> }) {
         ) : (
           groups.map((group) => (
             <View key={group.key} className="gap-2">
-              <Text className="text-sm font-bold text-text-label">
+              <Text className="text-[13px] text-text-secondary">
                 {group.label}
               </Text>
-              <View className="flex-row flex-wrap gap-2.5">
+              <View className="flex-row flex-wrap gap-1.5">
                 {group.providers.map((provider) => (
-                  <ProviderLogo key={provider.id} provider={provider} />
+                  <ProviderChip key={provider.id} name={provider.name} />
                 ))}
               </View>
             </View>
@@ -206,25 +161,41 @@ export function WhereToWatch({ read }: { read: ReadState<V1TitleExtras> }) {
 }
 
 /**
- * A provider's square logo, named for VoiceOver, or its name in a glass pill
- * when TMDB has no logo (AGENTS.md section 3, the missing image state).
+ * A provider as a text chip (prompts/media-detail-redesign.md, decision 11):
+ * the name TMDB gives, on a flat grouped tile, so a missing logo never
+ * changes the row's look.
  */
-function ProviderLogo({ provider }: { provider: V1Provider }) {
-  if (provider.logoUrl === null) {
-    return <GlassPill>{provider.name}</GlassPill>;
-  }
+function ProviderChip({ name }: { name: string }) {
   return (
-    <Image
-      source={{ uri: sizedImageUri(provider.logoUrl, LOGO_SIZE) }}
-      accessible
-      accessibilityLabel={provider.name}
-      contentFit="cover"
-      style={{
-        width: LOGO_SIZE,
-        height: LOGO_SIZE,
-        borderRadius: lengthToken("radius-lg"),
-      }}
-    />
+    <View className="h-[34px] justify-center rounded-[10px] bg-grouped px-3">
+      <Text className="text-sm font-medium text-foreground">{name}</Text>
+    </View>
+  );
+}
+
+/**
+ * A game's Where to play (decision 11): its platforms as the same chips,
+ * since IGDB names platforms and no stores. Nothing when it lists none.
+ */
+export function WhereToPlay({
+  platforms,
+}: {
+  platforms: readonly { name: string }[];
+}) {
+  if (platforms.length === 0) return null;
+  return (
+    <View className="gap-3">
+      <SectionHeading>Where to play</SectionHeading>
+      <View
+        accessible
+        accessibilityLabel={`Platforms: ${platforms.map((p) => p.name).join(", ")}`}
+        className="flex-row flex-wrap gap-1.5 px-4"
+      >
+        {platforms.map((platform) => (
+          <ProviderChip key={platform.name} name={platform.name} />
+        ))}
+      </View>
+    </View>
   );
 }
 
@@ -297,7 +268,7 @@ export function MoreLikeThisSlot({
     return null;
   }
   return (
-    <View className="pt-6">
+    <View>
       <MoreLikeThis
         type={type}
         read={{

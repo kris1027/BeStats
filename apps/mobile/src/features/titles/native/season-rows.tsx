@@ -4,6 +4,7 @@ import {
   Host,
   HStack,
   Image,
+  ProgressView,
   RNHostView,
   Spacer,
   Text,
@@ -19,6 +20,7 @@ import {
   frame,
   padding,
   shapes,
+  tint,
 } from "@expo/ui/swift-ui/modifiers";
 import { Fragment } from "react";
 
@@ -79,10 +81,22 @@ export function SeasonRows({ rows }: { rows: readonly SeasonRowItem[] }) {
                 ]}
               >
                 <RNHostView matchContents>{row.poster}</RNHostView>
-                <VStack alignment="leading" spacing={2}>
-                  <Text modifiers={[font({ textStyle: "headline" })]}>
-                    {row.name}
-                  </Text>
+                <VStack alignment="leading" spacing={4}>
+                  <HStack spacing={8}>
+                    <Text modifiers={[font({ textStyle: "headline" })]}>
+                      {row.name}
+                    </Text>
+                    {row.progress ? (
+                      <Text
+                        modifiers={[
+                          font({ textStyle: "footnote" }),
+                          foregroundStyle(SECONDARY),
+                        ]}
+                      >
+                        {row.progress.count}
+                      </Text>
+                    ) : null}
+                  </HStack>
                   {row.meta ? (
                     <Text
                       modifiers={[
@@ -93,8 +107,16 @@ export function SeasonRows({ rows }: { rows: readonly SeasonRowItem[] }) {
                       {row.meta}
                     </Text>
                   ) : null}
+                  {row.progress?.share != null ? (
+                    // A linear bar fills the row's free width, so the
+                    // Spacer is left out while it shows.
+                    <ProgressView
+                      value={row.progress.share}
+                      modifiers={[tint(tokenColor("color-foreground"))]}
+                    />
+                  ) : null}
                 </VStack>
-                <Spacer />
+                {row.progress?.share != null ? null : <Spacer />}
                 {row.rating ? (
                   <HStack spacing={4}>
                     <Image

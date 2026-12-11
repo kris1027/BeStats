@@ -1,10 +1,10 @@
 import { formatAirDate } from "@bestats/core/format";
 import {
   CLEAR_RATING_LABEL,
+  DETAIL_PAGE_COPY,
   EPISODE_MARK_MESSAGES,
   SEASON_MESSAGES,
   SEASON_PAGE_COPY,
-  SHOW_PROGRESS_MESSAGES,
   SHOW_TRACKING_COPY,
 } from "@bestats/core/tracking/messages";
 import type { QueryClient } from "@tanstack/react-query";
@@ -171,6 +171,8 @@ beforeEach(() => {
     progress: { kind: "counted", watched: 1, total: 2, next: null },
     seasonRatings: [],
     showRating: null,
+    place: { page: "watchlist", next: { season: 1, episode: 2 } },
+    seasonProgress: [{ seasonNumber: 1, watched: 1, aired: 2 }],
   };
   seasonRows = [];
   mockApi.on("GET", "/api/v1/shows/1399", () => SHOW);
@@ -182,10 +184,16 @@ beforeEach(() => {
 test("shows progress, an unrated show as Not rated, and Specials last", async () => {
   await openShow();
   expect(
-    await screen.findByText(SHOW_PROGRESS_MESSAGES.counted(1, 2)),
+    await screen.findByText(DETAIL_PAGE_COPY.episodesOf(1, 2)),
   ).toBeOnTheScreen();
-  expect(screen.getByLabelText("Your show rating Not rated")).toBeOnTheScreen();
-  expect(screen.getByLabelText("TMDB rating 8.4")).toBeOnTheScreen();
+  expect(
+    screen.getByLabelText(`${DETAIL_PAGE_COPY.showRating}: Not rated`),
+  ).toBeOnTheScreen();
+  expect(
+    screen.getByLabelText(/^TMDB rating 8\.4 out of 10/),
+  ).toBeOnTheScreen();
+  // The size cell counts aired regular episodes (decision 6).
+  expect(screen.getByLabelText("2 episodes aired")).toBeOnTheScreen();
   const rows = screen.getAllByLabelText(/^(Season \d|Specials),/);
   expect(
     rows.map((row) => String(row.props.accessibilityLabel).split(",")[0]),
@@ -205,7 +213,7 @@ test("shows the tagline, italic, only when TMDB has one", async () => {
 
 test("shows no tagline line when TMDB has none", async () => {
   await openShow();
-  await screen.findByText(SHOW_PROGRESS_MESSAGES.counted(1, 2));
+  await screen.findByText(DETAIL_PAGE_COPY.episodesOf(1, 2));
   expect(screen.queryByText("Winter is coming.")).toBeNull();
 });
 
@@ -228,7 +236,9 @@ test("Stop tracking offers Undo that posts the show_tracking state", async () =>
   expect(
     await screen.findByText(SHOW_TRACKING_COPY.stopped("Game of Thrones")),
   ).toBeOnTheScreen();
-  expect(await screen.findByText(SHOW_TRACKING_COPY.plan)).toBeOnTheScreen();
+  expect(
+    await screen.findByText(SHOW_TRACKING_COPY.trackShow),
+  ).toBeOnTheScreen();
   await user.press(screen.getByRole("button", { name: "Undo" }));
   expect(
     mockApi.callsTo("POST", "/api/v1/me/shows/1399/tracking/restore")[0].body,
@@ -663,4 +673,74 @@ test("a season row reads as one sentence with your rating and opens the season",
   expect(screen.getByRole("button", { name: /^Specials/ })).toBeOnTheScreen();
   await user.press(row);
   expect(screen).toHavePathname("/shows/1399/season/1");
+});
+
+/**
+ * covers: prompts/media-detail-redesign.md, AC-4 and AC-5 (the Up next card
+ * follows the server's place and marks its episode with Undo; season rows
+ * show their progress)
+ */
+test("Up next marks the placed episode watched and offers Undo", async () => {
+  mockApi.on("PUT", "/api/v1/me/episodes/12", () => ({
+    ok: true,
+    showTracked: true,
+    newlyMarked: true,
+    markedAt: TRACKED_AT,
+  }));
+  mockApi.on("POST", "/api/v1/me/episodes/12/restore", () => ({
+    ok: true,
+    showTracked: true,
+  }));
+  const user = userEvent.setup();
+  await openShow();
+  expect(await screen.findByText("S01E02")).toBeOnTheScreen();
+  await user.press(
+    await screen.findByRole("button", {
+      name: DETAIL_PAGE_COPY.markNextLabel("S01E02", "Game of Thrones"),
+    }),
+  );
+  expect(mockApi.callsTo("PUT", "/api/v1/me/episodes/12")[0].body).toEqual({
+    showId: 1399,
+    season: 1,
+    watched: true,
+  });
+  expect(
+    await screen.findByText(EPISODE_MARK_MESSAGES.marked("Episode name 2")),
+  ).toBeOnTheScreen();
+  await user.press(screen.getByRole("button", { name: "Undo" }));
+  expect(
+    mockApi.callsTo("POST", "/api/v1/me/episodes/12/restore")[0].body,
+  ).toEqual({
+    cleared: {
+      kind: "episode",
+      showId: 1399,
+      episodeId: 12,
+      markedAt: TRACKED_AT,
+    },
+  });
+});
+
+test("a caught up show says so, with no mark button", async () => {
+  showState = { ...showState, place: { page: "watched", label: "caught_up" } };
+  await openShow();
+  expect(await screen.findByText(DETAIL_PAGE_COPY.caughtUp)).toBeOnTheScreen();
+  expect(
+    screen.queryByRole("button", { name: /^Mark S\d+E\d+ of/ }),
+  ).toBeNull();
+});
+
+test("an untracked show has no Up next card", async () => {
+  showState = { ...showState, tracked: false, place: null };
+  await openShow();
+  expect(
+    await screen.findByText(SHOW_TRACKING_COPY.trackShow),
+  ).toBeOnTheScreen();
+  expect(screen.queryByText(DETAIL_PAGE_COPY.upNext)).toBeNull();
+});
+
+test("a season row reads its progress", async () => {
+  await openShow();
+  expect(
+    await screen.findByLabelText(/^Season 1, .*1 of 2 watched/),
+  ).toBeOnTheScreen();
 });

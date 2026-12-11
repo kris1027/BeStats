@@ -108,7 +108,7 @@ async function openMovie() {
 test("shows the trailer, age pill, Where to watch and More like this", async () => {
   await openMovie();
   expect(
-    await screen.findByLabelText("Age rating in Poland: 16, Action, Released"),
+    await screen.findByLabelText("Age rating in Poland: 16, Action"),
   ).toBeOnTheScreen();
   expect(screen.getByText("16")).toBeOnTheScreen();
 
@@ -116,7 +116,7 @@ test("shows the trailer, age pill, Where to watch and More like this", async () 
   expect(screen.getByText("Stream")).toBeOnTheScreen();
   expect(screen.getByText("Netflix")).toBeOnTheScreen();
   expect(screen.getByText("Rent or buy")).toBeOnTheScreen();
-  expect(screen.getByLabelText("Apple TV")).toBeOnTheScreen();
+  expect(screen.getByText("Apple TV")).toBeOnTheScreen();
   expect(screen.queryByText("Free")).toBeNull();
   expect(screen.getByText(JUSTWATCH_ATTRIBUTION)).toBeOnTheScreen();
   expect(screen.getByText("More like this")).toBeOnTheScreen();
@@ -126,7 +126,7 @@ test("shows the trailer, age pill, Where to watch and More like this", async () 
 
   const user = userEvent.setup();
   await user.press(
-    screen.getByRole("button", {
+    screen.getByRole("link", {
       name: "Play the The Matrix trailer on YouTube",
     }),
   );
@@ -153,7 +153,8 @@ test("says the country has nothing and leaves out what TMDB lacks", async () => 
   expect(
     await screen.findByText("Not streaming in Poland right now."),
   ).toBeOnTheScreen();
-  expect(screen.getByLabelText("Action, Released")).toBeOnTheScreen();
+  // A movie's chips are its genres (prompts/media-detail-redesign.md, 5).
+  expect(screen.getByLabelText("Action")).toBeOnTheScreen();
   expect(screen.queryByText("Trailer")).toBeNull();
   expect(screen.queryByText("More like this")).toBeNull();
   expect(screen.queryByText("All options on TMDB")).toBeNull();
@@ -232,7 +233,7 @@ test("a game opens its trailer and shows its similar games", async () => {
   ).toBeOnTheScreen();
   const user = userEvent.setup();
   await user.press(
-    screen.getByRole("button", {
+    screen.getByRole("link", {
       name: "Play the The Witcher 3 trailer on YouTube",
     }),
   );

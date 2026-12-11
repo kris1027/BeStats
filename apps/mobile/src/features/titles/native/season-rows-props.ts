@@ -6,6 +6,13 @@ export type SeasonRowItem = {
   name: string;
   /** Air year and episode count, when TMDB has them. */
   meta: string | null;
+  /**
+   * The user's progress through the season (prompts/media-detail-redesign.md,
+   * decision 12): `count` as "13/13", or "2 watched" for the specials, and
+   * `share` from 0 to 1 for the bar, null for the specials, which have none.
+   * Null with no count to show (signed out, nothing aired, an older server).
+   */
+  progress: { count: string; share: number | null } | null;
   /** Your season rating, rounded for display, or null when unrated. */
   rating: string | null;
   /** The whole row read as one sentence. */
