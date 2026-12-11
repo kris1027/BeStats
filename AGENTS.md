@@ -155,4 +155,4 @@ Each folder's `AGENTS.md` holds its files and rules; read it before changing cod
 - [lib/auth/AGENTS.md](apps/server/lib/auth/AGENTS.md): the bearer boundary, auth errors and logs, account and username commands.
 - [lib/tmdb/AGENTS.md](apps/server/lib/tmdb/AGENTS.md) and [lib/igdb/AGENTS.md](apps/server/lib/igdb/AGENTS.md): catalog modules, caching, errors, live checks.
 - [supabase/AGENTS.md](supabase/AGENTS.md): schema, RLS, migrations, pgTAP.
-- [docs/scope/scope.md](docs/scope/scope.md): the mobile first scope (M1 to M11) and its status. [docs/scope/social.md](docs/scope/social.md): the planned Social scope (S1 to S6), after the mobile store release. [docs/deploy.md](docs/deploy.md): production runbook.
+- [docs/scope/scope.md](docs/scope/scope.md): the mobile first scope (M1 to M11) and its status. [docs/scope/social.md](docs/scope/social.md): the planned Social scope (S1 to S6). [docs/deploy.md](docs/deploy.md): production runbook.

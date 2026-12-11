@@ -9,8 +9,6 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 
 _2026-12-11: the decisions came from a grilling session on this date (plan `prompts/social-scope.md`). Until S1 lands, `AGENTS.md` (sections 1, 7, 8 and 11) and `supabase/AGENTS.md` still forbid public profiles; S1 rewrites them, so no slice here starts before it._
 
-**Prerequisite:** the mobile store release (Deferred in [scope.md](scope.md)) ships first, so the first store review and privacy labels cover the private app alone.
-
 ## Decisions every slice keeps
 
 - **Public by default, chosen by the user.** Sign up asks Public (preselected) or Private; S2's legal review checks the preselection against GDPR Art. 25 (data protection by default). Accounts made before Social stay private until a one time prompt asks them the same. A switch in Account changes it any time.

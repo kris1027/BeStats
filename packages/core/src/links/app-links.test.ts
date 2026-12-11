@@ -114,7 +114,7 @@ describe("appResetRedirectUrl", () => {
 });
 
 /**
- * The files are written by `pnpm app-links` in release step 6. Once they are
+ * The files are written by `pnpm app-links` (docs/deploy.md section 5). Once they are
  * committed, they must still be exactly what the builders make from their own
  * IDs, so a path added to `isAppLinkPath` cannot be forgotten in them.
  */

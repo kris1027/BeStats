@@ -47,7 +47,6 @@ Reasoning and options: see [rationale.md](rationale.md).
 - **AC-14**: The app has an About screen showing `TMDB_ATTRIBUTION`, `IGDB_ATTRIBUTION` and the two logos; that notice and credit show on About alone, never under a catalog screen (owner's choice, 2026-11-30); personal ratings are visibly apart from TMDB and IGDB ratings.
 - **AC-15**: `/privacy` gains a mobile app section naming Expo (EAS Update) as a new processor in `PROCESSORS`, saying the app loads images straight from TMDB's and IGDB's image services, and describing self serve deletion; `/terms` changes with it, and `LEGAL_LAST_UPDATED` moves in the same PR. The App Store and Play privacy labels match that text.
 - **AC-16**: Universal Links and Android App Links open `/reset-password/app` and the title paths (`/movies/*`, `/shows/*`, `/games/*`) in the app; library routes are not linked in v1 (child 0036).
-- **AC-17**: An EAS build of the app reaches TestFlight and Play internal testing, signs in, browses, searches, tracks and shows every library page.
 
 ## Decision
 
@@ -102,7 +101,7 @@ Tracer Bullet: the monorepo move lands alone first, because every later path dep
 3. **Tracer: sign in, open a movie, mark it watched**: `withV1`, `bearer.ts`, the first command split (`setMovieWatched`), `GET /api/v1/movies/{id}`, `PUT /api/v1/me/movies/{id}/watched`, `/api/v1/config`, the Expo app with the secure session store, NativeWind v5 and an EAS development build on a real iPhone and Android phone, the `use cache` from a Route Handler proof and the pgTAP proof that `delete_own_account()` can delete from `auth.users`, satisfies **AC-4**, **AC-5**, **AC-6** (movies), **AC-11**
 4. **API thickened**: every public and `me` route, every command split, the cleared state union and the restore routes, `/me/titles` and `/me/library` batching, the claim username sign up, the caching headers and their per route test, the cross user HTTP tests, the firewall rules recorded in `docs/deploy.md`, satisfies **AC-5**, **AC-6**, **AC-7**, **AC-8**, **AC-9**, **AC-10**
 5. **App thickened**: every screen ported from the shipped UI and `/showcase` (catalog, search, title pages, seasons, library tabs, account), Undo toasts, the offline cache and its wipe, About and attribution, account deletion on web and mobile with its migration, the deep link files, satisfies **AC-10**, **AC-12**, **AC-13**, **AC-14**, **AC-16**
-6. **Release**: Apple and Google developer accounts, EAS Submit, `/privacy` and `/terms` with Expo in `PROCESSORS` and `LEGAL_LAST_UPDATED`, the store privacy labels, the first TestFlight and Play internal builds, satisfies **AC-15**, **AC-17**
+6. **Legal**: `/privacy` and `/terms` with Expo in `PROCESSORS` and `LEGAL_LAST_UPDATED`, the store privacy labels, satisfies **AC-15**
 
 ## Consequences
 
@@ -119,7 +118,7 @@ Tracer Bullet: the monorepo move lands alone first, because every later path dep
 - A public, CDN cached v1 catalog API is easier to scrape than server rendered pages; the firewall rule limits it.
 
 **Neutral**:
-- New accounts: Apple Developer Program (yearly fee), Google Play Console (one time fee), Expo account.
+- New account: Expo.
 - `/privacy` gains a short section on the mobile app (Expo added as a processor for EAS Update, store providers as distribution only, images loaded straight from TMDB and IGDB) and the store privacy labels; `LEGAL_LAST_UPDATED` changes with it (AC-15).
 - The `supabase/AGENTS.md` note that `username_available` is "the one security definer function" changes to name `delete_own_account` as the second exception.
 
@@ -134,7 +133,6 @@ Tracer Bullet: the monorepo move lands alone first, because every later path dep
 - [ ] Google sign in and Sign in with Apple come to web and mobile together in a later spec (Apple requires its own sign in once any third party sign in ships on iOS).
 - [ ] Password reset is unavailable on web and mobile while production email delivery is off (`docs/deploy.md`). Accepted for v1; turning it on is the existing email delivery decision from spec 0018.
 - [ ] Record the `/api/v1` firewall rules from child 0035 in `docs/deploy.md` when they are created in the Vercel dashboard.
-- [ ] Before the first store upload, confirm the current Expo SDK's React version against web's React 19.2 and the NativeWind v5 status; switch to Uniwind if v5 is still not production ready by then.
 
 ## Rationale
 

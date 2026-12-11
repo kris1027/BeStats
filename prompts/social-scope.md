@@ -6,7 +6,7 @@ Write the Social scope (S1 to S6) agreed in the grilling session of 2026-12-11 i
 
 ## Inspected
 
-- `docs/scope/scope.md`: the mobile first scope (M1 to M11, all done); its Deferred section lists "Public profiles and social features: ruled out by `AGENTS.md`", next to the mobile store release.
+- `docs/scope/scope.md`: the mobile first scope (M1 to M11, all done); its Deferred section lists "Public profiles and social features: ruled out by `AGENTS.md`".
 - `AGENTS.md` sections 1, 7, 8 and 11, and `supabase/AGENTS.md`: no public profiles, `profiles` holds only the username, only its owner sees it.
 - `packages/core/src/legal/operator.ts`: `MINIMUM_AGE` is 16; no new processor is needed.
 - The app tabs (`apps/mobile/src/app/(tabs)`): Home, Search, Library, Account.
@@ -19,7 +19,7 @@ Write the Social scope (S1 to S6) agreed in the grilling session of 2026-12-11 i
 
 ## Decisions (from the grilling session)
 
-The decisions live in one place, the "Decisions every slice keeps" section of `docs/scope/social.md`, so a change to one is a single edit. In short: Social waits for the mobile store release; v1 is public and private profiles, one way follows with requests, and blocking; no feed or user text; every S item's spec keeps those rules. S1 rewrites `AGENTS.md` sections 1, 7, 8, 11 and `supabase/AGENTS.md`; S2 updates `/privacy`, `/terms`, the store labels and `LEGAL_LAST_UPDATED` before any user's data reaches another user.
+The decisions live in one place, the "Decisions every slice keeps" section of `docs/scope/social.md`, so a change to one is a single edit. In short: v1 is public and private profiles, one way follows with requests, and blocking; no feed or user text; every S item's spec keeps those rules. S1 rewrites `AGENTS.md` sections 1, 7, 8, 11 and `supabase/AGENTS.md`; S2 updates `/privacy`, `/terms`, the store labels and `LEGAL_LAST_UPDATED` before any user's data reaches another user.
 
 ## Assumptions
 
@@ -34,7 +34,8 @@ The decisions live in one place, the "Decisions every slice keeps" section of `d
 ## Expected files
 
 - New: `docs/scope/social.md` (header, Decisions every slice keeps, At a glance table, feature sections, Deferred, Legend).
-- Edited: `docs/scope/scope.md`, the Deferred line only, now "**Public profiles and social features**: planned in [social.md](social.md) (S1 to S6), after the mobile store release."
+- Edited: `docs/scope/scope.md`, the Deferred line only, now "**Public profiles and social features**: planned in [social.md](social.md) (S1 to S6)." Its Deferred "Mobile store release" item and the baseline's store release sentence go too, by your request of 2026-12-11, so Social has no prerequisite.
+- Edited: `README.md`, `docs/deploy.md` (section 12 keeps only EAS values, deploy order and over the air fixes), `docs/store-privacy-labels.md`, specs 0033 and 0038, and the `STORE_LINKS` comment in `packages/core/src/store-links.ts`: every mention of the store release goes.
 - Edited: `AGENTS.md`, two pointers only (the Context files list and section 13 name `social.md`). `/sync` adds nothing here, since the change has no source files.
 
 ## Requirements
@@ -51,8 +52,9 @@ None in this pass (docs only). The scope records the security seeds the specs mu
 ## Acceptance criteria
 
 - `docs/scope/social.md` exists with S1 to S6, all `planned`, in the order above.
-- `docs/scope/scope.md` changes only on its Deferred line.
-- No other file changes besides this plan and the two pointers in `AGENTS.md`.
+- `docs/scope/scope.md` changes only on its baseline sentence and Deferred lines.
+- No doc plans a mobile store release any more.
+- No other file changes besides this plan, the two pointers in `AGENTS.md` and the store release removals listed above.
 
 ## Automated checks
 
@@ -62,4 +64,4 @@ None in this pass (docs only). The scope records the security seeds the specs mu
 
 1. Open `docs/scope/social.md` and check every grilling decision appears in "Decisions every slice keeps", an S item or Deferred.
 2. Open `docs/scope/scope.md` and check the Deferred line links to `social.md`.
-3. Run `git diff main --stat` and see only the two scope files, this plan and `AGENTS.md`.
+3. Run `git diff main --stat` and see only the files listed above. Search the docs for `store release` and `TestFlight` and find no plan for one.
