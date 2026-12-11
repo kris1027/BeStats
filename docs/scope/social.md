@@ -3,7 +3,7 @@
 Public and private profiles, follows and blocking for BeStats users, built on top of the private tracking app in [scope.md](scope.md). People can see what friends watch, play and rate, and every user decides who sees theirs.
 
 **Build approach:** Tracer Bullet (each feature lands end to end and leaves the app working).
-**Workflow:** Beta (after `/develop`, run `/check verify` on the simulator, then `/test`). `/architect` is the recommended first stop for a feature with a real decision, but skippable when you already know the build. Any feature can carry its own tag (e.g. `· GA`) to do more or less.
+**Workflow:** Beta (after `/develop`, run `/check verify` on the simulator, then `/test`). Features that expose one user's data to another or set the rules for it carry a `· GA` tag, which adds a fresh model `/check review` and `/document` after `/test`. `/architect` is the recommended first stop for a feature with a real decision, but skippable when you already know the build.
 
 _These are recommendations to keep your build orderly, not requirements. Skip anything that does not fit. You decide when a feature is `done`._
 
@@ -13,11 +13,11 @@ _2026-12-11: the decisions came from a grilling session on this date (plan `prom
 
 ## Decisions every slice keeps
 
-- **Public by default, chosen by the user.** Sign up asks Public (preselected) or Private (GDPR Art. 25). Accounts made before Social stay private until a one time prompt asks them the same. A switch in Account changes it any time.
+- **Public by default, chosen by the user.** Sign up asks Public (preselected) or Private; S2's legal review checks the preselection against GDPR Art. 25 (data protection by default). Accounts made before Social stay private until a one time prompt asks them the same. A switch in Account changes it any time.
 - **What a profile shows:** the username (the public handle, still changeable once a week), counts, personal ratings and library pages. Never a timestamp or a watch date. A private profile a viewer may not see shows only the username, follower and following counts and a "This profile is private" notice.
 - **Who sees it:** signed in users only, inside the app only. No web route, no SEO, the server keeps its three pages.
 - **Finding people:** exact username lookup only, never prefix or fuzzy search.
-- **Following:** one way. A public profile is followed at once; a private one gets a request the owner approves or declines (a decline is silent). The sender can cancel. Going private keeps current followers; going public approves every pending request. The owner can remove a follower. Follower and following lists are visible to their owner only. About 100 requests per user per day, capped in Postgres.
+- **Following:** one way. A public profile is followed at once; a private one gets a request the owner approves or declines (a decline is silent). The sender can cancel. Going private keeps current followers; going public approves every pending request. The owner can remove a follower. Follower and following lists are visible to their owner only. At most 100 follow requests per user per day, capped in Postgres (S1's spec fixes the window).
 - **Blocking:** removes follows both ways, silently refuses new requests, and hides the profile as if it did not exist.
 - **Data access:** tracking tables stay owner only. A `security definer` function returns the full projection (public profile, approved follower or owner) or the limited one, and is a named exception in the security sweep. RLS and triggers on follows and blocks enforce approval, the daily cap and blocks. Deleting an account cascades its follows and blocks. Counts are worked out per request, never stored.
 - **Legal:** no new processor. `/privacy`, `/terms`, the store answers in `docs/store-privacy-labels.md` and `LEGAL_LAST_UPDATED` change before any user's data reaches another user.
@@ -37,36 +37,36 @@ _2026-12-11: the decisions came from a grilling session on this date (plan `prom
 
 The data model and the user's consent come first, so no slice can show one user's data to another before the database enforces it and the user has chosen it.
 
-### S1. Visibility, follow and block model · planned · needs a decision
+### S1. Visibility, follow and block model · planned · needs a decision · GA
 The profile visibility setting, the follows (pending or approved) and blocks tables, and the function that returns a full or limited profile, all enforced in Postgres. Rewrites the `AGENTS.md` rules that rule out public profiles.
-**Done when:** pgTAP proves a stranger, a pending follower, a removed follower and a blocked user each see only what they may, through direct requests too; a request to a public profile is approved by the database, never the client; the daily cap and account deletion cascade hold; tracking tables stay owner only; `AGENTS.md` sections 1, 7, 8, 11 and `supabase/AGENTS.md` describe the new rules.
+**Done when:** pgTAP proves a stranger, a pending follower, a removed follower and a blocked user each see only what they may, through direct requests too; a request to a public profile is approved by the database, never the client; the 100 a day request cap and account deletion cascade hold; tracking tables stay owner only; `AGENTS.md` sections 1, 7, 8, 11 and `supabase/AGENTS.md` describe the new rules.
 - [ ] Design it (spec): `/architect visibility, follow and block model`
 
-### S2. Visibility choice and legal update · planned · needs a decision
+### S2. Visibility choice and legal update · planned · needs a decision · GA
 Sign up gains a Public (preselected) or Private step, existing accounts get the same choice once, and Account gets a visibility switch. The privacy policy, terms and store answers say what is public and why.
-**Done when:** a new account cannot finish sign up without the step; an existing account stays private until it answers the prompt; the switch updates visibility and shows a failure visibly; `/privacy`, `/terms`, `docs/store-privacy-labels.md` and `LEGAL_LAST_UPDATED` change in the same PR.
+**Done when:** a new account cannot finish sign up without the step; an existing account stays private until it answers the prompt; the switch updates visibility and shows a failure visibly; `/privacy`, `/terms`, `docs/store-privacy-labels.md` and `LEGAL_LAST_UPDATED` change in the same PR; the Public preselection is checked against GDPR Art. 25 and the result recorded.
 - [ ] Design it (spec): `/architect visibility choice and legal update`
 
 ## Profiles
 
 ### S3. Your own profile card · planned · needs a decision
-The top of the Account tab shows your profile as others see it: handle, counts, follower and following counts, and your visibility.
+The top of the Account tab shows your profile as others see it: handle, counts, follower and following counts, and your visibility. Your ratings and library pages stay in the Library tab, which already shows them.
 **Done when:** the card shows real counts by the section 9 rules (specials and unaired episodes excluded); loading, empty, error and signed out states render; the layout is approved in its plan.
 - [ ] Design it (spec): `/architect your own profile card`
 
-### S4. People search and profile pages · planned · needs a decision
+### S4. People search and profile pages · planned · needs a decision · GA
 Search gains a People option for an exact username lookup that opens another user's profile: the full view (counts, ratings, library pages, titles open their title page) or the limited private view.
 **Done when:** an exact username opens the profile and a partial one finds nothing; the full and limited views match S1's function; personal ratings stay visibly distinct from TMDB and IGDB ratings; responses stay out of shared caches; no timestamp appears anywhere.
 - [ ] Design it (spec): `/architect people search and profile pages`
 
 ## Connections
 
-### S5. Following and follow requests · planned · needs a decision
+### S5. Following and follow requests · planned · needs a decision · GA
 Follow, Requested and Unfollow on a profile; a Follow requests list with a count in Account to approve or decline; your followers and following lists; removing a follower.
 **Done when:** following a public profile is instant and a private one shows Requested until approved; cancel, decline and remove work and a decline is never shown to the sender; switching visibility applies the keep and auto approve rules; the daily cap shows a clear error; only the owner sees their lists.
 - [ ] Design it (spec): `/architect following and follow requests`
 
-### S6. Blocking · planned · needs a decision
+### S6. Blocking · planned · needs a decision · GA
 Block from a profile or a follower row; a Blocked list in Account to unblock.
 **Done when:** a block removes follows both ways, a blocked user's requests are refused without notice and the blocker's profile looks absent to them; unblocking restores nothing automatically.
 - [ ] Design it (spec): `/architect blocking`
@@ -84,6 +84,7 @@ Out of scope for this pass, kept so the plan stays honest.
 ## Legend
 
 - **Next step** = the first unticked box.
+- **`· GA`** = after `/test`, a fresh model `/check review` and `/document`.
 - **needs a decision** = run `/architect` first; otherwise straight to `/develop`. The tag drops once the spec is captured.
 - **Status** `planned` → `in-progress` → `done`, plus `existing` and `dropped`.
 - Every implementation also follows `AGENTS.md` section 2: a plan in `prompts/<name>.md` that you approve before code changes.
