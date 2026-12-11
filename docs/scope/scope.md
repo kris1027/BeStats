@@ -27,7 +27,7 @@ Everything below already works and is the ground this scope stands on: the TMDB 
 | M8 | Native Android sheets | Mobile best practices | done |
 | M9 | Large screens split into sections | Mobile best practices | done |
 | M10 | Route error boundaries | Mobile best practices | done |
-| M11 | React Compiler cleanup and `expo-image` everywhere | Mobile best practices | planned |
+| M11 | React Compiler cleanup and `expo-image` everywhere | Mobile best practices | in-progress |
 
 ## Cleanup
 
@@ -127,10 +127,10 @@ Use Expo Router's per route `ErrorBoundary` so a render crash shows a retry stat
 **Done when:** every route group has an error boundary with the app's error state and a retry; a thrown render error in a test shows it; no private data appears in the error text.
 - [x] Build it: `/develop route error boundaries` (code in `apps/mobile/src/ui/route-error.tsx`, wired in `apps/mobile/src/app/_layout.tsx`; plan `prompts/route-error-boundaries.md`)
 
-### M11. React Compiler cleanup and `expo-image` everywhere
+### M11. React Compiler cleanup and `expo-image` everywhere · in-progress
 React Compiler is on, so the hand written `useMemo` and `useCallback` it already covers go, and the last React Native `Image` (the page background) moves to `expo-image`.
 **Done when:** no manual memo is left where the compiler handles it; no `Image` from `react-native`; tests and the look are unchanged.
-- [ ] Build it: `/develop React Compiler cleanup and expo-image everywhere`
+- [x] Build it: `/develop React Compiler cleanup and expo-image everywhere` (code in `apps/mobile/src/`, guarded by `src/ui/theme/react-compiler.test.ts` and `ui-boundary.test.ts`; plan `prompts/react-compiler-expo-image.md`)
 
 ## Deferred
 Out of scope for this pass, kept so the plan stays honest.
