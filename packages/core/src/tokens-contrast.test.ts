@@ -240,3 +240,23 @@ describe("page background", () => {
     ).toBeGreaterThanOrEqual(TEXT_CONTRAST);
   });
 });
+
+describe("detail page hero", () => {
+  // prompts/media-detail-redesign.md, AC-8: the worst artwork under the
+  // title block is pure white, covered by the background at the fade's
+  // strength.
+  const WHITE: Rgb = [1, 1, 1];
+  const UNDER_TITLE = over(
+    rgb("color-background"),
+    fraction("hero-fade-alpha"),
+    WHITE,
+  );
+  it.each(["color-foreground", "color-text-secondary"] as const)(
+    "keeps %s at 4.5:1 over the faded artwork",
+    (text) => {
+      expect(contrast(rgb(text), UNDER_TITLE)).toBeGreaterThanOrEqual(
+        TEXT_CONTRAST,
+      );
+    },
+  );
+});
