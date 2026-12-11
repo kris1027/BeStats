@@ -1,4 +1,4 @@
-import { activeSectionIndex, pinOffset } from "./section-nav";
+import { activeSectionIndex, centredTabOffset, pinOffset } from "./section-nav";
 
 /**
  * covers: prompts/media-detail-redesign.md, decision 9 and AC-3 (the bar
@@ -22,4 +22,9 @@ test("the lit section is the last one whose top passed the line", () => {
 test("the end of the page lights the last section, and none lights nothing", () => {
   expect(activeSectionIndex([700, 1200, 1800], 900, true)).toBe(2);
   expect(activeSectionIndex([], 900, false)).toBe(-1);
+});
+
+test("the bar centres the lit tab, never scrolling before its start", () => {
+  expect(centredTabOffset({ x: 500, width: 60 }, 400)).toBe(330);
+  expect(centredTabOffset({ x: 16, width: 80 }, 400)).toBe(0);
 });

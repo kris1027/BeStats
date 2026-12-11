@@ -45,13 +45,6 @@ export function stretchTransform(
   return [{ translateY: pull / 2 }, { scale: 1 - pull / height }];
 }
 
-/**
- * The full bleed artwork, faded into the page under the hero's text and left clear
- * at its top (prompts/mobile-backdrop-clear-top.md at v0.0.105). Pulled down past the top
- * (iOS bounce), it grows from its bottom edge so its top stays at the
- * screen's top; it never moves at another speed than the content. It is
- * decoration, hidden from screen readers (AGENTS.md section 3).
- */
 /** Where the hero's text may start: the fade is at full strength below it. */
 export const HERO_TEXT_FROM = 0.62;
 
@@ -63,6 +56,22 @@ export const HERO_TEXT_FROM = 0.62;
  */
 const HERO_FADE = `linear-gradient(to bottom, ${tokenColorAlpha("color-background", 0)} 30%, ${tokenColorAlpha("color-background", fractionToken("hero-fade-alpha"))} ${HERO_TEXT_FROM * 100}%, ${tokenColorAlpha("color-background", fractionToken("hero-fade-alpha"))} 100%)`;
 
+/** How far below the artwork the fade runs on, down to clear. */
+const HERO_TAIL = 96;
+
+/**
+ * Carries the fade past the artwork's bottom edge to clear, so the artwork
+ * dissolves into the page background's tint instead of ending in a line.
+ */
+const HERO_TAIL_FADE = `linear-gradient(to bottom, ${tokenColorAlpha("color-background", fractionToken("hero-fade-alpha"))} 0%, ${tokenColorAlpha("color-background", 0)} 100%)`;
+
+/**
+ * The full bleed artwork, faded into the page under the hero's text and left clear
+ * at its top (prompts/mobile-backdrop-clear-top.md at v0.0.105). Pulled down past the top
+ * (iOS bounce), it grows from its bottom edge so its top stays at the
+ * screen's top; it never moves at another speed than the content. It is
+ * decoration, hidden from screen readers (AGENTS.md section 3).
+ */
 export function Backdrop({
   uri,
   height,
@@ -99,10 +108,15 @@ export function Backdrop({
           },
         ]}
       />
+      <View
+        pointerEvents="none"
+        style={[styles.tail, { top: height, backgroundImage: HERO_TAIL_FADE }]}
+      />
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   background: { position: "absolute", top: 0, left: 0, right: 0 },
+  tail: { position: "absolute", left: 0, right: 0, height: HERO_TAIL },
 });

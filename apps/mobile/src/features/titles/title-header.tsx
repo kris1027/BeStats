@@ -44,7 +44,12 @@ export function backdropHeight(width: number, headerHeight: number): number {
   return Math.round(heroArtworkHeight(width) + headerHeight);
 }
 
-/** How close to the end of the page counts as scrolled to it. */
+/**
+ * How close to the end of the page counts as scrolled to it. The end is
+ * measured short of the tab bar's inset, since iOS adds that inset only to a
+ * scroll view present when the screen was pushed; without it, the offset
+ * stops that much sooner.
+ */
 const END_SLACK = 4;
 
 type Props = {
@@ -133,7 +138,7 @@ export function TitleScroll({ title, backdropUrl, children }: Props) {
         scrollY.value + headerHeight + barHeight.value + 1,
         contentHeight.value > 0 &&
           scrollY.value + viewportHeight.value >=
-            contentHeight.value - END_SLACK,
+            contentHeight.value - bottomInset - END_SLACK,
       ),
     (index, previous) => {
       if (index !== previous) scheduleOnRN(setActiveIndex, index);
