@@ -143,7 +143,7 @@ Out of scope for this pass, kept so the plan stays honest.
 - **A paid Supabase plan** (from spec 0018): the Free project pauses after about a week idle and has no automatic backups.
 - **Per user region and timezone on the home rows** (from spec 0021): the home rows use the fixed `PL` region and `Europe/Warsaw`.
 - **Data export**: GDPR export requests are handled by email for now.
-- **Public profiles and social features**: ruled out by `AGENTS.md`.
+- **Public profiles and social features**: planned in [social.md](social.md) (S1 to S6), after the mobile store release.
 
 ## Legend
 
