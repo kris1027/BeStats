@@ -15,9 +15,9 @@ import { emailOnlySchema } from "@bestats/core/auth/schemas";
 import { appResetRedirectUrl } from "@bestats/core/links/app-links";
 import { useState } from "react";
 import { authErrorOutcome } from "@/features/auth/auth-errors";
-import { whileBusy } from "@/features/auth/while-busy";
 import { getPublicEnv } from "@/lib/env";
 import { getSupabase } from "@/lib/supabase";
+import { whileBusy } from "@/lib/while-busy";
 import { formAlert, refusalWords, useAnnounceRefusal } from "@/ui/form-alert";
 import { NativeForm } from "@/ui/native/native-form";
 

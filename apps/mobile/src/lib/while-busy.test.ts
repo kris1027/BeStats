@@ -1,4 +1,4 @@
-import { whileBusy } from "@/features/auth/while-busy";
+import { whileBusy } from "@/lib/while-busy";
 
 /** covers: prompts/react-compiler-expo-image.md, R5. */
 test("holds the flag while the work runs and returns its result", async () => {
@@ -52,6 +52,19 @@ test("drops the flag even when onError itself throws, and passes that throw on",
       },
     ),
   ).rejects.toThrow("handler broke");
+  expect(flags).toEqual([true, false]);
+});
+
+test("with no onError, a throw passes on after the flag drops", async () => {
+  const flags: boolean[] = [];
+  await expect(
+    whileBusy(
+      (busy) => flags.push(busy),
+      async () => {
+        throw new Error("network");
+      },
+    ),
+  ).rejects.toThrow("network");
   expect(flags).toEqual([true, false]);
 });
 

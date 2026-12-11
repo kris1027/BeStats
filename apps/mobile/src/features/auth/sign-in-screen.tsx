@@ -15,10 +15,10 @@ import { SIGN_IN_ACTION_LABEL } from "@bestats/core/tracking/messages";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { authErrorOutcome } from "@/features/auth/auth-errors";
-import { whileBusy } from "@/features/auth/while-busy";
 import { getPublicEnv } from "@/lib/env";
 import { useSession } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase";
+import { whileBusy } from "@/lib/while-busy";
 import { formAlert, refusalWords, useAnnounceRefusal } from "@/ui/form-alert";
 import { NativeForm } from "@/ui/native/native-form";
 

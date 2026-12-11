@@ -17,6 +17,7 @@ import {
   signOutLocally,
   watchAppStateForRefresh,
 } from "./supabase";
+import { whileBusy } from "./while-busy";
 
 type SessionState = {
   session: Session | null;
@@ -60,15 +61,12 @@ export function SessionProvider({ children }: PropsWithChildren) {
 
   // Every sign out the app starts goes through here. It ends signed out
   // itself rather than waiting for SIGNED_OUT, which a refused sign out
-  // never sends. The promise's own `finally` lifts the guard, because React
-  // Compiler cannot compile a `try` with no `catch`
-  // (prompts/react-compiler-expo-image.md, decision 2); a throw still skips
-  // the rest.
+  // never sends. `whileBusy` raises and always lowers the guard; a throw
+  // still skips the rest.
   const signOutQuietly = async (run: () => Promise<void>) => {
-    signingOut.current += 1;
-    await run().finally(() => {
-      signingOut.current -= 1;
-    });
+    await whileBusy((on) => {
+      signingOut.current += on ? 1 : -1;
+    }, run);
     setSession(null);
     void clearPrivateQueries();
   };

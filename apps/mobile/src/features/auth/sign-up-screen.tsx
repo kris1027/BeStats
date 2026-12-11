@@ -24,10 +24,10 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { profileKey, putUsername } from "@/features/account/account";
 import { newPasswordFailure } from "@/features/auth/auth-errors";
-import { whileBusy } from "@/features/auth/while-busy";
 import { ApiError } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase";
+import { whileBusy } from "@/lib/while-busy";
 import { formAlert, refusalWords, useAnnounceRefusal } from "@/ui/form-alert";
 import { NativeForm } from "@/ui/native/native-form";
 
