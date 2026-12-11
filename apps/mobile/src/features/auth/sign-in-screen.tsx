@@ -15,6 +15,7 @@ import { SIGN_IN_ACTION_LABEL } from "@bestats/core/tracking/messages";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { authErrorOutcome } from "@/features/auth/auth-errors";
+import { whileBusy } from "@/features/auth/while-busy";
 import { getPublicEnv } from "@/lib/env";
 import { useSession } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase";
@@ -56,20 +57,18 @@ export function SignInScreen() {
       setState(fromZodError(parsed.error));
       return;
     }
-    setBusy(true);
-    try {
-      const { error: authError } = await getSupabase().auth.signInWithPassword(
-        parsed.data,
-      );
-      // The web's sign in marks no field on a refusal: naming the wrong one
-      // would tell a stranger which half matched (spec 0005, AC-2).
-      if (authError) setState(failure(authErrorOutcome(authError)));
-      else clearNotice();
-    } catch {
-      setState(failure(AUTH_OUTCOME.unexpected));
-    } finally {
-      setBusy(false);
-    }
+    await whileBusy(
+      setBusy,
+      async () => {
+        const { error: authError } =
+          await getSupabase().auth.signInWithPassword(parsed.data);
+        // The web's sign in marks no field on a refusal: naming the wrong one
+        // would tell a stranger which half matched (spec 0005, AC-2).
+        if (authError) setState(failure(authErrorOutcome(authError)));
+        else clearNotice();
+      },
+      () => setState(failure(AUTH_OUTCOME.unexpected)),
+    );
   }
 
   return (
