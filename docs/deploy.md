@@ -86,13 +86,13 @@ Never add a Supabase service role key, a secret key or a database password, and 
 
 **No bot ruleset.** Netlify's Free plan has no AI bot ruleset and no dashboard firewall rules. The site has only three prerendered pages, so a crawler costs little, and `robots.txt` steers search engines.
 
-**When the app link files ship (release step 6).** Universal Links and App Links only verify if Apple's and Google's fetchers can read the two files. Run `pnpm app-links --apple-team-id <TEAMID> --android-sha256 <FINGERPRINT>` and commit `apps/server/public/.well-known/`. Check that `curl -sI https://bestats-app.netlify.app/.well-known/apple-app-site-association` answers `200` with `Content-Type: application/json` and no `Set-Cookie`. A reset link opened in a browser without the app lands on the 404 page (spec 0038, Consequences).
+**When the app link files ship.** Universal Links and App Links only verify if Apple's and Google's fetchers can read the two files. Run `pnpm app-links --apple-team-id <TEAMID> --android-sha256 <FINGERPRINT>` and commit `apps/server/public/.well-known/`. Check that `curl -sI https://bestats-app.netlify.app/.well-known/apple-app-site-association` answers `200` with `Content-Type: application/json` and no `Set-Cookie`. A reset link opened in a browser without the app lands on the 404 page (spec 0038, Consequences).
 
-The app's About links to `/privacy` and `/terms` on the API's origin, and the store listings will link to them too.
+The app's About links to `/privacy` and `/terms` on the API's origin.
 
 ## 6. Which IP address Supabase counts (AC-18)
 
-Until spec 0038, web sign ins ran in a Server Action on the old host, so Supabase counted that host's outbound addresses (the finding below). Today the phone app signs in straight to Supabase (`apps/mobile/src/app/sign-in.tsx`), with no server function in between, so Supabase should count each phone's own address and the shared limit below should no longer apply. Recheck it with the steps below, sent from the app, before the store release.
+Until spec 0038, web sign ins ran in a Server Action on the old host, so Supabase counted that host's outbound addresses (the finding below). Today the phone app signs in straight to Supabase (`apps/mobile/src/app/sign-in.tsx`), with no server function in between, so Supabase should count each phone's own address and the shared limit below should no longer apply. Recheck it with the steps below, sent from the app.
 
 **Which knob limits a password sign in.** Not `sign_in_sign_ups`. A password sign in is `POST auth/v1/token?grant_type=password`, and Supabase Auth limits every `/token` grant (password and session refresh alike) with the limiter built from `token_refresh` (150 per five minutes in `config.toml`). `sign_in_sign_ups` limits sign ups, password recovery, OTP and `PUT /user`. Source: `supabase/auth`, `internal/api/token.go` (`limiter := a.limiterOpts.Token`) and `internal/api/apilimiter/apilimiter.go`; the CLI maps `token_refresh` to `GOTRUE_RATE_LIMIT_TOKEN_REFRESH` and `sign_in_sign_ups` to `GOTRUE_RATE_LIMIT_OTP`.
 
@@ -165,22 +165,15 @@ unset SUPABASE_SECRET_KEY
 
 Run it from `apps/server`, where `@supabase/supabase-js` is installed; from the repo root the import fails. Send the temporary password, and ask them to change it at once on `/account`. If you created the secret key only for this, delete it in the dashboard afterwards.
 
-## 12. Mobile release (remote)
+## 12. Mobile builds and updates (remote)
 
-The store release of the phone app (spec [0033](specs/0033-mobile-app-expo/index.md), Build plan step 6). Everything the repo needs is in place; these steps need your developer accounts, so they are yours. Run EAS as `npx eas-cli@latest <command>` from `apps/mobile`. Every step below is **remote**.
+Run EAS as `npx eas-cli@latest <command>` from `apps/mobile`. Every step below is **remote**.
 
 **Facts.** The EAS project, the bundle ID (permanent after the first upload), the build profiles with their update channels and the runtime version policy are listed once, in [apps/mobile/AGENTS.md](../apps/mobile/AGENTS.md), EAS section.
 
-1. **Accounts.** Join the Apple Developer Program and create a Google Play Console account, both as kris1027, so the seller name matches the data controller on `/privacy`.
-2. **Public values in EAS.** A store build bundles its JavaScript on EAS, so it can't read your `.env` files. Create the four values in the EAS `production` environment (and `preview` if you build that profile), visibility plain text, since they are all public: `EXPO_PUBLIC_API_BASE_URL=https://bestats-app.netlify.app`, `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (the cloud values), `EXPO_PUBLIC_AUTH_EMAIL_DELIVERY=off`. Never put a secret there (AGENTS.md section 11).
-3. **Before the first upload,** recheck the spec's last Follow up item: the Expo SDK's React version and NativeWind v5's status.
-4. **iOS.** `eas build --platform ios --profile production` (let EAS create the certificate and profile; `eas credentials --platform ios` shows, downloads or replaces them later), then `eas submit --platform ios --latest`. It creates the App Store Connect record the first time. Add yourself as an internal TestFlight tester.
-5. **Android.** `eas build --platform android --profile production` (let EAS create the upload keystore; back it up with `eas credentials --platform android`, since Play needs that key for every later upload). Upload the first `.aab` to Play internal testing by hand in the Play Console, since Google requires the first upload there. Later uploads can use `eas submit --platform android` with a Play service account key, kept out of the repo.
-6. **Privacy labels.** Type the answers from [store-privacy-labels.md](store-privacy-labels.md) into App Store Connect and the Play Console.
-7. **App links.** Read the Team ID from your Apple account and the SHA 256 fingerprint of the **Play app signing** key from the Play Console (App integrity), then follow section 5, "When the app link files ship". Check that an https title link and a reset link open the installed store build (AC-16).
-8. **Smoke test** on a TestFlight and a Play internal build: sign in, browse, search, track a movie, an episode and a game, open every library page (AC-17).
-9. **Deploy the web first when a v1 answer gains a required field.** The app's schemas in `@bestats/core/api/v1` are strict, so a build or an update that expects a new required field fails to read every answer from a web deploy that lacks it (an older app is safe: it drops keys it does not know). Deploy the web, check the field in a live answer, then build or publish the app.
-10. **Over the air fixes.** For a JavaScript only fix, `eas update --channel production --environment production --message "<what changed>"`. Try it on `preview` first. A change to native code or `app.json` needs a new build instead (the `fingerprint` runtime policy refuses an update whose native fingerprint differs from the build's). A store build shows an update after up to two cold launches.
+1. **Public values in EAS.** A build made on EAS bundles its JavaScript there, so it can't read your `.env` files. Create the four values in the EAS `production` environment (and `preview` if you build that profile), visibility plain text, since they are all public: `EXPO_PUBLIC_API_BASE_URL=https://bestats-app.netlify.app`, `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (the cloud values), `EXPO_PUBLIC_AUTH_EMAIL_DELIVERY=off`. Never put a secret there (AGENTS.md section 11).
+2. **Deploy the web first when a v1 answer gains a required field.** The app's schemas in `@bestats/core/api/v1` are strict, so a build or an update that expects a new required field fails to read every answer from a web deploy that lacks it (an older app is safe: it drops keys it does not know). Deploy the web, check the field in a live answer, then build or publish the app.
+3. **Over the air fixes.** For a JavaScript only fix, `eas update --channel production --environment production --message "<what changed>"`. Try it on `preview` first. A change to native code or `app.json` needs a new build instead (the `fingerprint` runtime policy refuses an update whose native fingerprint differs from the build's). A release build shows an update after up to two cold launches.
 
 ## 13. Netlify host (remote)
 

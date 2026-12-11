@@ -1,6 +1,6 @@
 # Store privacy labels
 
-The answers to give App Store Connect (App Privacy) and the Google Play Console (Data safety) for the BeStats app, written so they match `/privacy` (spec [0033](specs/0033-mobile-app-expo/index.md), AC-15). You type them in once each developer account exists ([deploy.md](deploy.md), section 12). Each answer names the `/privacy` text or the code it rests on, so when either changes you can see which answer moves with it.
+The answers to give App Store Connect (App Privacy) and the Google Play Console (Data safety) for the BeStats app, written so they match `/privacy` (spec [0033](specs/0033-mobile-app-expo/index.md), AC-15). Each answer names the `/privacy` text or the code it rests on, so when either changes you can see which answer moves with it.
 
 Recorded on 2026-12-03 against `LEGAL_LAST_UPDATED` 2026-12-03. If you change `PROCESSORS` or `/privacy`, read this file again in the same PR.
 

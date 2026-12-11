@@ -11,7 +11,7 @@ _2026-12-01: this file replaces the web scope. BeStats turned mobile first: the 
 
 ## Shipped baseline
 
-Everything below already works and is the ground this scope stands on: the TMDB movie and TV catalog and the IGDB game catalog behind `/api/v1`; sign up and sign in with email and password; planned and watched movies, episode and season marks, tracked shows, game statuses, 1 to 10 ratings with calculated season and show ratings; the library pages with progress based placement; search with filters; account deletion; the Supabase schema with RLS and pgTAP tests; the Expo app (spec 0033) with native tabs, native controls on iOS and Android, offline cache and the web's visual language. The mobile store release has not happened yet, and production serves only its developer.
+Everything below already works and is the ground this scope stands on: the TMDB movie and TV catalog and the IGDB game catalog behind `/api/v1`; sign up and sign in with email and password; planned and watched movies, episode and season marks, tracked shows, game statuses, 1 to 10 ratings with calculated season and show ratings; the library pages with progress based placement; search with filters; account deletion; the Supabase schema with RLS and pgTAP tests; the Expo app (spec 0033) with native tabs, native controls on iOS and Android, offline cache and the web's visual language. Production serves only its developer.
 
 ## At a glance
 
@@ -135,7 +135,6 @@ React Compiler is on, so the hand written `useMemo` and `useCallback` it already
 ## Deferred
 Out of scope for this pass, kept so the plan stays honest.
 - **Version check on CDN cached answers** (old feature 30): a cached public `/api/v1` answer skips the 400 and 426 version check on a CDN hit, so an app below the minimum version can keep reading cached answers. Needs a decision; matters once the app is in the stores.
-- **Mobile store release** (old feature 28, step 6b): TestFlight and Play internal testing, EAS env values, the privacy labels, `pnpm app-links` with the Apple Team ID and Android signing fingerprint, and an https link opening a signed build. Runbook: `docs/deploy.md`.
 - **End to end tests on a simulator** (Maestro or similar): its own scope after this one.
 - **Error monitoring and product analytics**: not selected; either adds a processor, so `/privacy` changes with it.
 - **Push notifications** (from spec 0033): a new episode aired for a tracked show.
@@ -143,7 +142,7 @@ Out of scope for this pass, kept so the plan stays honest.
 - **A paid Supabase plan** (from spec 0018): the Free project pauses after about a week idle and has no automatic backups.
 - **Per user region and timezone on the home rows** (from spec 0021): the home rows use the fixed `PL` region and `Europe/Warsaw`.
 - **Data export**: GDPR export requests are handled by email for now.
-- **Public profiles and social features**: ruled out by `AGENTS.md`.
+- **Public profiles and social features**: planned in [social.md](social.md) (S1 to S6).
 
 ## Legend
 

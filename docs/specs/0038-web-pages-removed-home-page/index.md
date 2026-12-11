@@ -46,7 +46,7 @@ Delete everything the three pages and `/api/v1` don't import, keep the Next.js A
 ```ts
 // packages/core/src/store-links.ts
 export type StoreLinks = { appStore: string; googlePlay: string };
-/** null until the store release (scope Deferred, "Mobile store release"). */
+/** null while the app has no store listing. */
 export const STORE_LINKS: StoreLinks | null = null;
 ```
 
@@ -174,7 +174,6 @@ Tracer Bullet: the first slice stands up the new end to end shape (new home page
 - [ ] After merge, run `/sync`: root `AGENTS.md` (section 1, section 3, section 13's runtime check, "Commands and repo facts" on `proxy.ts` and website off), and the nested `app/`, `components/`, `lib/auth/`, `lib/catalog/`, `lib/seo/` and `scripts/perf/` `AGENTS.md` files.
 - [ ] Update the `website-off-mobile-only` memory: the website off system is gone, `/` is a live home page.
 - [ ] M4: remove `/auth/callback` from `additional_redirect_urls` and point `site_url` at the Netlify domain.
-- [ ] At the store release: fill `STORE_LINKS` and swap the pills for the official App Store and Google Play badge art, following each store's badge rules.
 
 ## Rationale
 

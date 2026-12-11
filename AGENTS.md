@@ -112,7 +112,7 @@ Handle catalog rate limits, failures, missing translations, images and episode d
 
 ## 13. Checks
 
-Run from the repo root and report actual results: `pnpm typecheck` and `pnpm lint` for any change; `pnpm build` when routes, config, dependencies or server code change; `pnpm test` with targeted tests for ratings, eligibility, page placement and security; `pnpm test:db` when database behavior changes; and a runtime check in the running app (`pnpm dev:docker`, and the mobile app on the simulator for API changes). A check blocked by credentials or provider setup is reported as blocked, never replaced by a mock. Current plan: [docs/scope/scope.md](docs/scope/scope.md).
+Run from the repo root and report actual results: `pnpm typecheck` and `pnpm lint` for any change; `pnpm build` when routes, config, dependencies or server code change; `pnpm test` with targeted tests for ratings, eligibility, page placement and security; `pnpm test:db` when database behavior changes; and a runtime check in the running app (`pnpm dev:docker`, and the mobile app on the simulator for API changes). A check blocked by credentials or provider setup is reported as blocked, never replaced by a mock. Current plan: [docs/scope/scope.md](docs/scope/scope.md); next, [docs/scope/social.md](docs/scope/social.md).
 
 ## 14. When in doubt
 
@@ -155,4 +155,4 @@ Each folder's `AGENTS.md` holds its files and rules; read it before changing cod
 - [lib/auth/AGENTS.md](apps/server/lib/auth/AGENTS.md): the bearer boundary, auth errors and logs, account and username commands.
 - [lib/tmdb/AGENTS.md](apps/server/lib/tmdb/AGENTS.md) and [lib/igdb/AGENTS.md](apps/server/lib/igdb/AGENTS.md): catalog modules, caching, errors, live checks.
 - [supabase/AGENTS.md](supabase/AGENTS.md): schema, RLS, migrations, pgTAP.
-- [docs/scope/scope.md](docs/scope/scope.md): the mobile first scope (M1 to M11) and its status. [docs/deploy.md](docs/deploy.md): production runbook.
+- [docs/scope/scope.md](docs/scope/scope.md): the mobile first scope (M1 to M11) and its status. [docs/scope/social.md](docs/scope/social.md): the planned Social scope (S1 to S6). [docs/deploy.md](docs/deploy.md): production runbook.
