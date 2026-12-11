@@ -48,7 +48,7 @@ function block(css: string, selector: string): string[] {
 const KINDS = [
   { prefix: /^color-/, form: /^(#[0-9a-f]{6}|rgb\(.+\)|oklch\(.+\))$/i },
   { prefix: /^(radius$|radius-|blur-)/, form: /^[\d.]+(rem|px)$/ },
-  { prefix: /^(frost-|page-.+-alpha$)/, form: /^[\d.]+%$/ },
+  { prefix: /^(frost-|(page|hero)-.+-alpha$)/, form: /^[\d.]+%$/ },
 ];
 
 describe("token kinds", () => {

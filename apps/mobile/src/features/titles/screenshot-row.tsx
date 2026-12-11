@@ -3,9 +3,11 @@ import { useRouter } from "expo-router";
 import { Pressable, View } from "react-native";
 import { sizedImageUri } from "@/lib/images";
 import { HorizontalRow } from "@/ui/horizontal-row";
-import { Text } from "@/ui/text";
+import { lengthToken } from "@/ui/theme/token-vars";
+import { SectionHeading } from "./section-heading";
 
-const THUMB_WIDTH = 240;
+/** The design's media width (prompts/media-detail-redesign.md, decision 10). */
+const THUMB_WIDTH = 290;
 
 /**
  * The web's screenshot gallery natively (prompts/mobile-title-tracking.md at v0.0.105,
@@ -28,12 +30,7 @@ export function ScreenshotRow({
 
   return (
     <View className="gap-3">
-      <Text
-        accessibilityRole="header"
-        className="px-4 text-lg font-semibold text-foreground"
-      >
-        Screenshots
-      </Text>
+      <SectionHeading>Screenshots</SectionHeading>
       <HorizontalRow
         data={urls}
         keyExtractor={(url) => url}
@@ -54,7 +51,7 @@ export function ScreenshotRow({
               style={{
                 width: THUMB_WIDTH,
                 aspectRatio: 16 / 9,
-                borderRadius: 12,
+                borderRadius: lengthToken("radius-xl"),
               }}
             />
           </Pressable>

@@ -36,6 +36,23 @@ export function formatVoteCount(count: number): string {
 }
 
 /**
+ * A vote count in a few characters for the detail page's stat strip
+ * (prompts/media-detail-redesign.md, decision 6): `999 votes`, `5.6K votes`,
+ * `41K votes`, `1.2M votes`, one decimal at most and none when it is 0.
+ * Built by hand rather than with `Intl`'s compact notation, whose output
+ * differs between Node and Hermes ICU builds (as `formatShortDate`).
+ */
+export function formatVoteCountCompact(count: number): string {
+  const noun = count === 1 ? "vote" : "votes";
+  if (count < 1000) return `${count} ${noun}`;
+  const [value, unit] =
+    count < 999_950 ? [count / 1000, "K"] : [count / 1_000_000, "M"];
+  const rounded = Math.round(value * 10) / 10;
+  const text = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+  return `${text}${unit} ${noun}`;
+}
+
+/**
  * The English name of an ISO 639-1 language code, for example `French` for
  * `fr` (spec 0006, AC-5).
  *

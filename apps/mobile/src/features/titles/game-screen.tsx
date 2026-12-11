@@ -1,60 +1,49 @@
 import { gameIdParamSchema, type V1Game } from "@bestats/core/api/v1/game";
-import type { V1GameTitleState } from "@bestats/core/api/v1/titles";
-import {
-  gameReleaseNote,
-  isGameReleased,
-} from "@bestats/core/catalog/game-page";
-import {
-  formatAirDate,
-  formatGameReleaseDate,
-  formatPersonalScore,
-} from "@bestats/core/format";
-import {
-  canHoldScore,
-  isGameStatusHeldBack,
-  opensScoreSheet,
-} from "@bestats/core/tracking/game-intent";
-import { GAME_STATUS_LABELS } from "@bestats/core/tracking/messages";
-import { GAME_STATUSES, type GameStatus } from "@bestats/core/tracking/types";
-import { todayUtc } from "@bestats/core/tv/air-status";
+import { formatAirDate, formatGameReleaseDate } from "@bestats/core/format";
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
-import { useState } from "react";
 import { View } from "react-native";
 import {
   catalogKeys,
   fetchGame,
   fetchSimilarGames,
 } from "@/features/catalog/catalog";
-import { DetailHeader, DetailSection } from "@/features/titles/detail-header";
-import { ScoreSheet } from "@/features/titles/native/score-sheet";
+import { GameTracking } from "@/features/titles/game-tracking";
 import { ScreenshotRow } from "@/features/titles/screenshot-row";
+import { SectionHeading } from "@/features/titles/section-heading";
+import { SectionBar, TitleSection } from "@/features/titles/section-nav";
+import { CommunityCell, SizeCell } from "@/features/titles/stat-strip";
 import {
   CrewLines,
   FactsPanel,
+  hasFacts,
   Overview,
   textFact,
 } from "@/features/titles/title-details";
-import { MoreLikeThis, TrailerButton } from "@/features/titles/title-extras";
+import { MoreLikeThis, WhereToPlay } from "@/features/titles/title-extras";
 import { TitleScroll } from "@/features/titles/title-header";
-import { TrackingGate } from "@/features/titles/tracking-gate";
-import { useGameWrite } from "@/features/tracking/title-writes";
+import { TitleHero } from "@/features/titles/title-hero";
+import {
+  Trailers,
+  titleTrailers,
+  trailerHeading,
+} from "@/features/titles/trailer-card";
 import { fetchTitleState, trackingKeys } from "@/features/tracking/tracking";
 import { useSession } from "@/lib/session";
-import { RatingStar } from "@/ui/glass-pill";
-import { PlatformButton } from "@/ui/native/platform-button";
-import { Text } from "@/ui/text";
 
 import { TitleRead } from "./title-states";
 
 /**
- * A game's page (prompts/mobile-title-tracking.md at v0.0.105, decision 8): the public
- * detail from `/api/v1/games/{id}`, the three status pills with the score,
- * IGDB's summary and story, screenshots and Facts. Every part IGDB has no
- * value for is left out rather than invented (spec 0031, AC-11), and IGDB's
- * community rating stays labelled IGDB, apart from the user's score
- * (AGENTS.md section 9). The trailer opens YouTube and More like this reads
- * `/api/v1/games/{id}/similar` (prompts/mobile-look-title-extras.md at v0.0.105).
+ * A game's page in the Immersive layout (prompts/media-detail-redesign.md):
+ * the public detail from `/api/v1/games/{id}` as a hero over the artwork,
+ * the stat strip (IGDB, the user's score, platforms) and the status
+ * control, then the section bar over Overview (summary with the story
+ * behind More, crew, Where to play), Media (trailer and screenshots),
+ * Similar and Details. Every part IGDB has no value for is left out rather
+ * than invented (spec 0031, AC-11), and IGDB's community rating stays
+ * labelled IGDB, apart from the user's score (AGENTS.md section 9). The
+ * trailer opens YouTube and Similar reads `/api/v1/games/{id}/similar`
+ * (prompts/mobile-look-title-extras.md at v0.0.105).
  */
 export function GameScreen() {
   const params = useLocalSearchParams<{ id: string }>();
@@ -86,45 +75,93 @@ export function GameScreen() {
       read={game}
       loadingLabel="Loading the game"
     >
-      {(detail) => (
-        <TitleScroll title={detail.name} backdropUrl={detail.artUrl}>
-          <DetailHeader
+      {(detail) => {
+        const facts = gameFacts(detail);
+        const trailers = titleTrailers(detail);
+        const platforms = detail.platforms.length;
+        return (
+          <TitleScroll
             title={detail.name}
-            posterUrl={detail.coverUrl}
-            type="game"
-            communityRating={detail.communityRating}
-            voteCount={detail.communityRatingCount}
-            genres={detail.genres}
-            status={null}
-            meta={[
-              formatAirDate(detail.releaseDate) ??
-                (detail.releaseYear ? String(detail.releaseYear) : null),
-            ]}
-          />
-          <View className="gap-5 px-4 pt-5">
-            <TrailerButton trailer={detail.trailer} title={detail.name} />
-            <TrackingGate signedIn={session !== null} state={state}>
-              {(data) => <GameTracking game={detail} state={data} />}
-            </TrackingGate>
-            <Overview text={detail.summary} />
-            <CrewLines
-              lines={[
-                { label: "Developed by", names: detail.developers },
-                { label: "Published by", names: detail.publishers },
+            backdropUrl={detail.artUrl ?? detail.coverUrl}
+          >
+            <TitleHero
+              title={detail.name}
+              meta={[
+                formatAirDate(detail.releaseDate) ??
+                  (detail.releaseYear ? String(detail.releaseYear) : null),
               ]}
+              chips={detail.genres.map((genre) => genre.name)}
             />
-            <DetailSection heading="Story" text={detail.storyline} />
-          </View>
-          <View className="pt-6">
-            <ScreenshotRow
-              gameId={id}
-              name={detail.name}
-              urls={detail.screenshotUrls}
+            <GameTracking
+              game={detail}
+              signedIn={session !== null}
+              state={state}
+              community={
+                <CommunityCell
+                  source="IGDB"
+                  value={detail.communityRating}
+                  votes={detail.communityRatingCount}
+                />
+              }
+              size={
+                platforms > 0 ? (
+                  <SizeCell
+                    value={String(platforms)}
+                    label={platforms === 1 ? "platform" : "platforms"}
+                  />
+                ) : null
+              }
             />
-          </View>
-          {detail.similarGameIds.length > 0 &&
-          similar.data?.results.length !== 0 ? (
-            <View className="pt-6">
+            <View className="h-6" />
+            <SectionBar />
+            <TitleSection id="overview" label="Overview" className="gap-6 pt-6">
+              <View className="gap-4 px-4">
+                <Overview
+                  text={detail.summary}
+                  extra={{ heading: "Story", text: detail.storyline }}
+                />
+                <CrewLines
+                  lines={[
+                    { label: "Developed by", names: detail.developers },
+                    { label: "Published by", names: detail.publishers },
+                  ]}
+                />
+              </View>
+              <WhereToPlay platforms={detail.platforms} />
+            </TitleSection>
+            <TitleSection
+              id="media"
+              label="Media"
+              show={trailers.length > 0 || detail.screenshotUrls.length > 0}
+              className="gap-6 pt-9"
+            >
+              {trailers.length > 0 ? (
+                <View className="gap-3">
+                  <SectionHeading>
+                    {trailerHeading(trailers.length)}
+                  </SectionHeading>
+                  <Trailers
+                    trailers={trailers}
+                    title={detail.name}
+                    imageUrl={detail.artUrl}
+                  />
+                </View>
+              ) : null}
+              <ScreenshotRow
+                gameId={id}
+                name={detail.name}
+                urls={detail.screenshotUrls}
+              />
+            </TitleSection>
+            <TitleSection
+              id="similar"
+              label="Similar"
+              show={
+                detail.similarGameIds.length > 0 &&
+                similar.data?.results.length !== 0
+              }
+              className="pt-9"
+            >
               <MoreLikeThis
                 type="game"
                 read={{
@@ -134,98 +171,22 @@ export function GameScreen() {
                   refetch: similar.refetch,
                 }}
               />
-            </View>
-          ) : null}
-          <View className="pt-6">
-            <FactsPanel facts={gameFacts(detail)} />
-          </View>
-        </TitleScroll>
-      )}
+            </TitleSection>
+            <TitleSection
+              id="details"
+              label="Details"
+              show={hasFacts(facts)}
+              className="gap-3 pt-9"
+            >
+              <SectionHeading>Details</SectionHeading>
+              <View className="px-4">
+                <FactsPanel facts={facts} />
+              </View>
+            </TitleSection>
+          </TitleScroll>
+        );
+      }}
     </TitleRead>
-  );
-}
-
-/**
- * The web's `GameStatusControl` (spec 0026, AC-2 to AC-8): three pills in one
- * group; tapping an unpressed pill sets that status and tapping the pressed
- * one removes the game, with Undo. The score shows only on Playing or
- * Finished; a move into Finished with no score opens the sheet, a move into
- * Playing never does. Before release, Playing and Finished are off unless
- * pressed (the pressed one can still remove), and the sheet can clear but
- * not score (`lib/tracking/AGENTS.md`, Games); the server checks it again.
- */
-function GameTracking({
-  game,
-  state,
-}: {
-  game: V1Game;
-  state: V1GameTitleState;
-}) {
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const write = useGameWrite(game.id, () => setSheetOpen(false));
-  const released = isGameReleased(game.releaseDate, todayUtc(new Date()));
-  const releaseNote = released ? null : gameReleaseNote(game.releaseDate);
-
-  const heldBack = (status: GameStatus) =>
-    isGameStatusHeldBack(released, state.status, status);
-
-  function choose(status: GameStatus) {
-    if (heldBack(status)) return;
-    if (state.status === status) {
-      write.mutate({ kind: "status", value: null });
-      return;
-    }
-    if (opensScoreSheet(state, status)) setSheetOpen(true);
-    write.mutate({ kind: "status", value: status });
-  }
-
-  const canScore = canHoldScore(state.status);
-  const scoreText = formatPersonalScore(state.rating);
-  return (
-    <View className="gap-3">
-      <View
-        accessibilityLabel={`Status for ${game.name}`}
-        className="flex-row flex-wrap gap-2"
-      >
-        {GAME_STATUSES.map((status) => (
-          <PlatformButton
-            key={status}
-            label={GAME_STATUS_LABELS[status]}
-            accessibilityLabel={`${GAME_STATUS_LABELS[status]}: ${game.name}`}
-            pressed={state.status === status}
-            disabled={heldBack(status)}
-            onPress={() => choose(status)}
-          />
-        ))}
-        {canScore ? (
-          <PlatformButton
-            label={state.rating === null ? "Rate" : scoreText}
-            score
-            icon={<RatingStar tone="personal" />}
-            accessibilityLabel={`Your score for ${game.name}: ${scoreText}`}
-            onPress={() => setSheetOpen(true)}
-          />
-        ) : null}
-      </View>
-      {releaseNote ? (
-        <Text className="text-sm text-text-secondary">{releaseNote}</Text>
-      ) : null}
-      <ScoreSheet
-        visible={sheetOpen && canScore}
-        title={game.name}
-        rating={state.rating}
-        unavailableNote={releaseNote}
-        onClose={() => setSheetOpen(false)}
-        onPick={(value) => {
-          setSheetOpen(false);
-          write.mutate({ kind: "rating", value });
-        }}
-        onClear={() => {
-          setSheetOpen(false);
-          write.mutate({ kind: "rating", value: null });
-        }}
-      />
-    </View>
   );
 }
 

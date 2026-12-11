@@ -135,9 +135,8 @@ export function CardLink({
           ))}
         </Link.Menu>
       ) : null}
-      {/* Screens are transparent over the stack's page background, which
-          a preview does not get, so it takes the page's colour as the header
-          shows it. */}
+      {/* A preview has no stack to paint it, so it takes the page's
+          colour as the header shows it. */}
       <Link.Preview style={{ backgroundColor: HEADER_BACKGROUND }} />
     </Link>
   );

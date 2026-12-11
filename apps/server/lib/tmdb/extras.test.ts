@@ -8,7 +8,7 @@ import { PROVIDER_LOGO_SIZE } from "./images";
 import {
   movieAgeRatings,
   normalizeWatchProviders,
-  pickTrailer,
+  pickTrailers,
   showAgeRatings,
 } from "./normalize-extras";
 
@@ -94,6 +94,7 @@ describe("fetchMovieExtras", () => {
 
     expect(await fetchMovieExtras(1)).toEqual({
       trailer: null,
+      trailers: [],
       recommendations: {
         mediaType: "movie",
         paged: { page: 1, results: [], totalPages: 0, totalResults: 0 },
@@ -150,8 +151,13 @@ describe("fetchTvExtras", () => {
     expect(extras.recommendations.mediaType).toBe("tv");
     expect(extras.recommendations.paged.results[0]).toHaveProperty("name");
     expect(extras.trailer?.key).toBe("VFkjBy2b50Q");
+    expect(extras.trailers[0]).toEqual(extras.trailer);
   });
 });
+
+/** The head of the list, the one trailer AC-11 picked and `trailer` keeps. */
+const pickTrailer = (items: unknown[] | undefined) =>
+  pickTrailers(items)[0] ?? null;
 
 describe("pickTrailer (AC-11)", () => {
   it("prefers a trailer over a teaser, even an official teaser", () => {
@@ -217,6 +223,45 @@ describe("pickTrailer (AC-11)", () => {
   it("returns null with no videos at all", () => {
     expect(pickTrailer(undefined)).toBeNull();
     expect(pickTrailer([{ junk: true }])).toBeNull();
+  });
+});
+
+/** covers: prompts/more-trailers.md, AC-1, AC-2 */
+describe("pickTrailers (prompts/more-trailers.md)", () => {
+  it("lists trailers (official, then newest), then teasers, and nothing else", () => {
+    const keys = pickTrailers([
+      video({ type: "Clip", key: "clipkey0001" }),
+      video({ type: "Teaser", key: "teaserkey01" }),
+      video({ key: "trailerold1", published_at: "2010-01-01" }),
+      video({ site: "Vimeo", key: "vimeokey001" }),
+      video({ key: "bad/key?x=1" }),
+      video({
+        official: false,
+        key: "unofficial1",
+        published_at: "2030-01-01",
+      }),
+      video({ key: "trailernew1", published_at: "2012-01-01" }),
+      video({ key: "trailernew1", published_at: "2011-01-01" }),
+      video({ type: "Teaser", key: "teaserkey02", published_at: "2009-01-01" }),
+    ]).map((trailer) => trailer.key);
+    expect(keys).toEqual([
+      "trailernew1",
+      "trailerold1",
+      "unofficial1",
+      "teaserkey01",
+      "teaserkey02",
+    ]);
+  });
+
+  it("keeps at most five", () => {
+    const many = Array.from({ length: 8 }, (_, index) =>
+      video({ key: `trailerkey${index}` }),
+    );
+    expect(pickTrailers(many)).toHaveLength(5);
+  });
+
+  it("answers an empty list with no usable video", () => {
+    expect(pickTrailers(undefined)).toEqual([]);
   });
 });
 

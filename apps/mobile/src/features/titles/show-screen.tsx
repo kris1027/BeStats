@@ -9,12 +9,15 @@ import {
   fetchTitleExtras,
 } from "@/features/catalog/catalog";
 import { CastRow } from "@/features/titles/cast-row";
-import { DetailHeader } from "@/features/titles/detail-header";
+import { SectionHeading } from "@/features/titles/section-heading";
+import { SectionBar, TitleSection } from "@/features/titles/section-nav";
 import { ShowSeasons } from "@/features/titles/show-seasons";
 import { ShowTracking } from "@/features/titles/show-tracking";
+import { CommunityCell, SizeCell } from "@/features/titles/stat-strip";
 import {
   CrewLines,
   FactsPanel,
+  hasFacts,
   Overview,
   showFacts,
   Tagline,
@@ -22,25 +25,30 @@ import {
 import {
   ageRatingOf,
   MoreLikeThisSlot,
-  TrailerButton,
   WhereToWatch,
 } from "@/features/titles/title-extras";
 import { TitleScroll } from "@/features/titles/title-header";
-import { TrackingGate } from "@/features/titles/tracking-gate";
+import { TitleHero } from "@/features/titles/title-hero";
+import {
+  Trailers,
+  titleTrailers,
+  trailerHeading,
+} from "@/features/titles/trailer-card";
 import { fetchTitleState, trackingKeys } from "@/features/tracking/tracking";
 import { useSession } from "@/lib/session";
 
 import { TitleRead } from "./title-states";
 
 /**
- * A show's page (prompts/mobile-title-tracking.md at v0.0.105, decision 6): the public
- * detail from `/api/v1/shows/{id}`, the Plan to watch / Tracking toggle, the
- * progress line and the user's show rating, then the seasons, each with its
- * calculated rating and a link to its season screen. TMDB's rating stays
- * labelled TMDB, apart from every personal one (AGENTS.md section 9). Then
- * the cast row and Facts (prompts/mobile-look-title-pages.md at v0.0.105), and the
- * trailer, age pill, Where to watch and More like this from the extras read
- * (prompts/mobile-look-title-extras.md at v0.0.105).
+ * A show's page in the Immersive layout (prompts/media-detail-redesign.md):
+ * the public detail from `/api/v1/shows/{id}` as a hero over the artwork,
+ * the stat strip (TMDB, the user's calculated show rating, aired episodes),
+ * the tracking toggle and the Up next card, then the section bar over
+ * Overview, Seasons (each with its progress and calculated rating, linking
+ * to its season screen), Trailer, Cast, Similar and Details. TMDB's rating
+ * stays labelled TMDB, apart from every personal one (AGENTS.md section 9).
+ * The trailer, age chip, Where to watch and Similar come from the extras
+ * read (prompts/mobile-look-title-extras.md at v0.0.105).
  */
 export function ShowScreen() {
   const params = useLocalSearchParams<{ id: string }>();
@@ -75,18 +83,20 @@ export function ShowScreen() {
         const regularSeasons = detail.seasons.filter(
           (season) => !season.isSpecials,
         );
+        const facts = showFacts(detail);
+        const trailers = titleTrailers(extras.data);
+        // Aired regular episodes, the progress total (decision 6); none
+        // signed out, before it loads or with nothing aired.
+        const progress = session !== null ? state.data?.progress : null;
+        const aired = progress?.kind === "counted" ? progress.total : null;
 
         return (
-          <TitleScroll title={detail.name} backdropUrl={detail.backdropUrl}>
-            <DetailHeader
+          <TitleScroll
+            title={detail.name}
+            backdropUrl={detail.backdropUrl ?? detail.posterUrl}
+          >
+            <TitleHero
               title={detail.name}
-              posterUrl={detail.posterUrl}
-              type="tv"
-              communityRating={detail.tmdbRating}
-              voteCount={detail.tmdbVoteCount}
-              genres={detail.genres}
-              status={detail.status}
-              ageRating={ageRatingOf(extras.data)}
               meta={[
                 formatAirSpan({
                   firstAirYear: detail.firstAirYear,
@@ -102,38 +112,88 @@ export function ShowScreen() {
                   ? formatEpisodeCount(detail.numberOfEpisodes)
                   : null,
               ]}
+              chips={[
+                ...detail.genres.map((genre) => genre.name),
+                ...(detail.status ? [detail.status] : []),
+              ]}
+              ageRating={ageRatingOf(extras.data)}
             />
-            <View className="gap-5 px-4 pt-5">
-              <TrailerButton
-                trailer={extras.data?.trailer}
-                title={detail.name}
-              />
-              <TrackingGate signedIn={session !== null} state={state}>
-                {(data) => <ShowTracking show={detail} state={data} />}
-              </TrackingGate>
-              <Tagline text={detail.tagline} />
-              <Overview text={detail.overview} />
-              <CrewLines
-                lines={[{ label: "Created by", names: detail.createdBy }]}
-              />
+            <ShowTracking
+              show={detail}
+              signedIn={session !== null}
+              state={state}
+              community={
+                <CommunityCell
+                  source="TMDB"
+                  value={detail.tmdbRating}
+                  votes={detail.tmdbVoteCount}
+                />
+              }
+              size={
+                aired === null ? null : (
+                  <SizeCell
+                    value={String(aired)}
+                    label={aired === 1 ? "episode aired" : "episodes aired"}
+                  />
+                )
+              }
+            />
+            <View className="h-6" />
+            <SectionBar />
+            <TitleSection id="overview" label="Overview" className="gap-6 pt-6">
+              <View className="gap-4 px-4">
+                <Tagline text={detail.tagline} />
+                <Overview text={detail.overview} />
+                <CrewLines
+                  lines={[{ label: "Created by", names: detail.createdBy }]}
+                />
+              </View>
+              <WhereToWatch read={extras} />
+            </TitleSection>
+            <TitleSection id="seasons" label="Seasons" className="pt-9">
               <ShowSeasons
                 show={detail}
                 state={session !== null ? (state.data ?? null) : null}
               />
-            </View>
-            <View className="pt-6">
-              <WhereToWatch read={extras} />
-            </View>
-            <View className="pt-6">
+            </TitleSection>
+            <TitleSection
+              id="media"
+              label={trailerHeading(trailers.length)}
+              show={trailers.length > 0}
+              className="gap-3 pt-9"
+            >
+              <SectionHeading>{trailerHeading(trailers.length)}</SectionHeading>
+              <Trailers
+                trailers={trailers}
+                title={detail.name}
+                imageUrl={detail.backdropUrl}
+              />
+            </TitleSection>
+            <TitleSection id="cast" label="Cast" className="pt-9">
               <CastRow
                 cast={detail.cast}
                 emptyMessage="TMDB lists no cast for this show."
               />
-            </View>
-            <MoreLikeThisSlot read={extras} type="tv" />
-            <View className="pt-6">
-              <FactsPanel facts={showFacts(detail)} />
-            </View>
+            </TitleSection>
+            <TitleSection
+              id="similar"
+              label="Similar"
+              show={extras.data?.recommendations.length !== 0}
+              className="pt-9"
+            >
+              <MoreLikeThisSlot read={extras} type="tv" />
+            </TitleSection>
+            <TitleSection
+              id="details"
+              label="Details"
+              show={hasFacts(facts)}
+              className="gap-3 pt-9"
+            >
+              <SectionHeading>Details</SectionHeading>
+              <View className="px-4">
+                <FactsPanel facts={facts} />
+              </View>
+            </TitleSection>
           </TitleScroll>
         );
       }}

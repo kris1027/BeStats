@@ -7,6 +7,7 @@ import {
 } from "../../tracking/schemas";
 import type { GameTrackingError } from "../../tracking/types";
 import type { V1ErrorCode } from "./errors";
+import { v1TrailerSchema, v1TrailersSchema } from "./extras";
 
 /**
  * The game contracts of `/api/v1` (spec 0035, API surface): the public game
@@ -71,7 +72,8 @@ export const v1GameSchema = z.object({
   storyline: z.string().nullable(),
   artUrl: z.string().nullable(),
   screenshotUrls: z.array(z.string()),
-  trailer: z.object({ key: z.string(), name: z.string() }).nullable(),
+  trailer: v1TrailerSchema.nullable(),
+  trailers: v1TrailersSchema,
   similarGameIds: z.array(z.number()),
   developers: z.array(z.string()),
   publishers: z.array(z.string()),

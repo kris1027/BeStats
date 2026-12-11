@@ -1,5 +1,8 @@
 import "server-only";
-import { YOUTUBE_VIDEO_KEY } from "@bestats/core/catalog/trailer";
+import {
+  TRAILER_LIMIT,
+  YOUTUBE_VIDEO_KEY,
+} from "@bestats/core/catalog/trailer";
 import {
   IGDB_ART_SIZE,
   IGDB_COVER_LADDER,
@@ -221,16 +224,18 @@ function ids(values: readonly unknown[] | null | undefined): number[] {
 }
 
 /**
- * The one trailer a game page offers (spec 0031, AC-4): among the videos
- * whose name says `trailer` and not `gameplay` (in any case) and whose id is
- * a safe YouTube id, the one with the lowest IGDB id, since IGDB promises no
- * array order. A gameplay trailer is left out on purpose: it shows play, not
- * the game's pitch. With none left there is no trailer.
+ * The trailers a game page offers (prompts/more-trailers.md, decision 3,
+ * replacing spec 0031 AC-4's single pick): the videos whose name says
+ * `trailer` and not `gameplay` (in any case) and whose id is a safe YouTube
+ * id, by IGDB id ascending, since IGDB promises no array order; each key
+ * once, at most `TRAILER_LIMIT`. A gameplay trailer is left out on purpose:
+ * it shows play, not the game's pitch. The head is the trailer the page
+ * offered before.
  */
-export function pickGameTrailer(
+export function pickGameTrailers(
   values: readonly unknown[] | null | undefined,
-): GameVideo | null {
-  let chosen: { id: number; key: string; name: string } | null = null;
+): GameVideo[] {
+  const found: { id: number; key: string; name: string }[] = [];
   for (const value of values ?? []) {
     const parsed = videoSchema.safeParse(value);
     if (!parsed.success) continue;
@@ -239,11 +244,18 @@ export function pickGameTrailer(
     if (!lower.includes("trailer") || lower.includes("gameplay")) continue;
     const key = parsed.data.video_id.trim();
     if (!YOUTUBE_VIDEO_KEY.test(key)) continue;
-    if (chosen === null || parsed.data.id < chosen.id) {
-      chosen = { id: parsed.data.id, key, name };
-    }
+    found.push({ id: parsed.data.id, key, name });
   }
-  return chosen === null ? null : { key: chosen.key, name: chosen.name };
+  found.sort((a, b) => a.id - b.id);
+  const picked: GameVideo[] = [];
+  const seen = new Set<string>();
+  for (const video of found) {
+    if (picked.length === TRAILER_LIMIT) break;
+    if (seen.has(video.key)) continue;
+    seen.add(video.key);
+    picked.push({ key: video.key, name: video.name });
+  }
+  return picked;
 }
 
 /**
@@ -412,6 +424,7 @@ function isHidden(record: GameDetailRecord | GameSummaryRecord): boolean {
  * `AGENTS.md`, "Games": catalog filter).
  */
 export function normalizeGame(record: GameDetailRecord): Game {
+  const trailers = pickGameTrailers(record.videos);
   return {
     id: record.id,
     name: record.name,
@@ -430,7 +443,8 @@ export function normalizeGame(record: GameDetailRecord): Game {
     // From the full lists, never the capped 12 (spec 0031, AC-3).
     artUrl: artUrl(record),
     screenshotUrls: screenshotUrls(record.screenshots),
-    trailer: pickGameTrailer(record.videos),
+    trailer: trailers[0] ?? null,
+    trailers,
     similarGameIds: similarIds(record.similar_games, record.id),
     developers: companyNames(record.involved_companies, "developer"),
     publishers: companyNames(record.involved_companies, "publisher"),

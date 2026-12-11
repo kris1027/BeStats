@@ -222,6 +222,8 @@ const STOP_TRACKING = "Stop tracking";
  */
 export const SHOW_TRACKING_COPY = {
   plan: "Plan to watch",
+  /** The detail page's one toggle while the show is not tracked (prompts/media-detail-redesign.md, decision 7). */
+  trackShow: "Track show",
   tracking: "Tracking",
   unavailable: "Tracking unavailable",
   stopLabel: (show: string) => `${STOP_TRACKING} ${show}`,
@@ -587,4 +589,35 @@ export const GAME_UNDO_MESSAGES = {
   removed: "Removed from your games.",
   scoreCleared: "Moved to Want to play. Your score was removed.",
   undoExpired: GAME_UNDO_EXPIRED,
+} as const;
+
+/**
+ * The detail page's stat strip, status control and Up next card
+ * (prompts/media-detail-redesign.md, decisions 6 to 8), so both apps say
+ * the same words.
+ */
+export const DETAIL_PAGE_COPY = {
+  rateIt: "Rate it",
+  yourRating: "Your rating",
+  showRating: "Your show rating",
+  notRated: "Not rated",
+  signInToRate: "Sign in to rate",
+  watchToRate: "Watch to rate",
+  playToRate: "Play to rate",
+  notReleased: "Not released",
+  noVotes: "No votes",
+  upNext: "Up next",
+  upcoming: "Upcoming",
+  caughtUp: "Caught up",
+  finished: "Finished",
+  noneAired: "No episodes have aired yet",
+  progressUnavailable: "Progress unavailable",
+  dateTba: "Date TBA",
+  more: "More",
+  less: "Less",
+  episodesOf: (watched: number, total: number) =>
+    `${watched} of ${total} ${total === 1 ? "episode" : "episodes"}`,
+  watchedSpecials: (count: number) => `${count} watched`,
+  markNextLabel: (code: string, show: string) =>
+    `Mark ${code} of ${show} watched`,
 } as const;

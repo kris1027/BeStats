@@ -20,6 +20,16 @@ export function artworkHeight(width: number): number {
 }
 
 /**
+ * The height of a title page's hero artwork drawn `width` points wide,
+ * taller than 16:9 so the title can sit over its lower part
+ * (prompts/media-detail-redesign.md, decision 5); the artwork is cropped to
+ * fill it, and the skeleton shares it so nothing jumps.
+ */
+export function heroArtworkHeight(width: number): number {
+  return width * 1.1;
+}
+
+/**
  * The image URL for a slot `points` wide on this screen: the catalog's
  * ceiling sized URL stepped down by core's `imageUrlForWidth`, with the pixel
  * width as points times the device's density, so a small tile never loads a

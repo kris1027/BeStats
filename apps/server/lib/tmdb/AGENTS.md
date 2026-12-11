@@ -53,7 +53,8 @@ feature 4. Runtime steps live in that spec's `verify.md`.
   picks its region afterwards. Appending them to `getTvShow` would multiply
   their cost by every tracked show the library pages read (spec 0022).
 - **A URL from TMDB is checked, not trusted.** `normalize-extras.ts` keeps a
-  trailer only when its key passes core's `YOUTUBE_VIDEO_KEY`, and a watch
+  trailer (up to core's `TRAILER_LIMIT`, `pickTrailers`) only when its key
+  passes core's `YOUTUBE_VIDEO_KEY`, and a watch
   page link only when it passes `TMDB_WATCH_LINK` (an https page on
   `www.themoviedb.org`), else null, since the web renders it and the app
   opens it.

@@ -171,6 +171,7 @@ describe("missing stays missing", () => {
       artUrl: null,
       screenshotUrls: [],
       trailer: null,
+      trailers: [],
       similarGameIds: [],
       developers: [],
       publishers: [],

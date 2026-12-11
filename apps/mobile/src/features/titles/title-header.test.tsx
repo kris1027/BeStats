@@ -61,9 +61,10 @@ async function open(backdropUrl: string | null) {
   );
 }
 
-test("the backdrop is the 16:9 artwork plus the header it runs under", () => {
-  expect(backdropHeight(375, 0)).toBe(211);
-  expect(backdropHeight(375, 100)).toBe(311);
+test("the backdrop is the hero artwork plus the header it runs under", () => {
+  // prompts/media-detail-redesign.md, decision 5: 1.1 times the width.
+  expect(backdropHeight(375, 0)).toBe(413);
+  expect(backdropHeight(375, 100)).toBe(513);
 });
 
 test("a title with a backdrop draws the artwork, hidden from screen readers", async () => {

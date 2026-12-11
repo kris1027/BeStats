@@ -157,6 +157,15 @@ export const TOKENS = {
   "page-wash-alpha": "60%",
   "page-shade-alpha": "75%",
   "page-grain-alpha": "7%",
+
+  /*
+   * The detail page hero's fade (prompts/media-detail-redesign.md, decision
+   * 5): the title, meta line and chips sit over the artwork's lower part,
+   * where the background colour covers it at this strength, so every text
+   * colour keeps 4.5:1 over a pure white artwork pixel
+   * (`tokens-contrast.test.ts`).
+   */
+  "hero-fade-alpha": "85%",
 } as const;
 
 /** A token's name, the key both apps read it by. */
@@ -182,7 +191,7 @@ export type LengthTokenName = Extract<
 /** A percentage token: a plate's frost or a page layer's strength. */
 export type FractionTokenName = Extract<
   TokenName,
-  `frost-${string}` | `page-${string}-alpha`
+  `frost-${string}` | `page-${string}-alpha` | `hero-${string}-alpha`
 >;
 
 /**
