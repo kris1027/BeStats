@@ -1,4 +1,5 @@
-import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Image } from "expo-image";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import Svg, {
   Circle,
   Defs,
@@ -12,6 +13,29 @@ import { gradientLine } from "@/ui/glass/rim";
 import { fractionToken, tokenColor } from "@/ui/theme/token-vars";
 
 const GRAIN = require("../../assets/images/grain.png");
+
+/**
+ * The grain tile's side in points: the PNG's pixel size (`SIZE` in
+ * `scripts/grain.mts`), drawn at 1x as React Native's `repeat` drew it.
+ * `page-background.test.tsx` fails when the file and this disagree.
+ */
+export const GRAIN_TILE = 192;
+
+/**
+ * The top left corner of every grain tile that covers a window, row by row.
+ * `expo-image` cannot tile an image (it has no `repeat` mode), so the page
+ * lays the tile out itself (prompts/react-compiler-expo-image.md, decision 6).
+ */
+export function grainTiles(
+  width: number,
+  height: number,
+): { x: number; y: number }[] {
+  const tiles: { x: number; y: number }[] = [];
+  for (let y = 0; y < height; y += GRAIN_TILE) {
+    for (let x = 0; x < width; x += GRAIN_TILE) tiles.push({ x, y });
+  }
+  return tiles;
+}
 
 /**
  * The web's three blobs (`components/layout/page-background.tsx`) at their
@@ -156,18 +180,25 @@ export function PageBackground() {
         />
         <Rect width={width} height={height} fill="url(#page-vignette)" />
       </Svg>
-      {/* React Native's own Image, since only it tiles (`resizeMode="repeat"`). */}
-      <Image
-        source={GRAIN}
-        resizeMode="repeat"
-        style={[
-          StyleSheet.absoluteFill,
-          {
+      {/* Tiles never overlap, so each blends with the layers under it alone,
+          exactly as one repeated image did. */}
+      {grainTiles(width, height).map(({ x, y }) => (
+        <Image
+          key={`${x}:${y}`}
+          testID="page-grain"
+          source={GRAIN}
+          contentFit="fill"
+          style={{
+            position: "absolute",
+            left: x,
+            top: y,
+            width: GRAIN_TILE,
+            height: GRAIN_TILE,
             opacity: fractionToken("page-grain-alpha"),
             mixBlendMode: "overlay",
-          },
-        ]}
-      />
+          }}
+        />
+      ))}
     </View>
   );
 }
