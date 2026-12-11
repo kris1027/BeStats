@@ -23,7 +23,11 @@ import {
 import { MoreLikeThis, WhereToPlay } from "@/features/titles/title-extras";
 import { TitleScroll } from "@/features/titles/title-header";
 import { TitleHero } from "@/features/titles/title-hero";
-import { hasTrailer, TrailerCard } from "@/features/titles/trailer-card";
+import {
+  Trailers,
+  titleTrailers,
+  trailerHeading,
+} from "@/features/titles/trailer-card";
 import { fetchTitleState, trackingKeys } from "@/features/tracking/tracking";
 import { useSession } from "@/lib/session";
 
@@ -73,6 +77,7 @@ export function GameScreen() {
     >
       {(detail) => {
         const facts = gameFacts(detail);
+        const trailers = titleTrailers(detail);
         const platforms = detail.platforms.length;
         return (
           <TitleScroll
@@ -127,16 +132,16 @@ export function GameScreen() {
             <TitleSection
               id="media"
               label="Media"
-              show={
-                hasTrailer(detail.trailer) || detail.screenshotUrls.length > 0
-              }
+              show={trailers.length > 0 || detail.screenshotUrls.length > 0}
               className="gap-6 pt-9"
             >
-              {hasTrailer(detail.trailer) ? (
+              {trailers.length > 0 ? (
                 <View className="gap-3">
-                  <SectionHeading>Trailer</SectionHeading>
-                  <TrailerCard
-                    trailer={detail.trailer}
+                  <SectionHeading>
+                    {trailerHeading(trailers.length)}
+                  </SectionHeading>
+                  <Trailers
+                    trailers={trailers}
                     title={detail.name}
                     imageUrl={detail.artUrl}
                   />

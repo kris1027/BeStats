@@ -29,7 +29,11 @@ import {
 } from "@/features/titles/title-extras";
 import { TitleScroll } from "@/features/titles/title-header";
 import { TitleHero } from "@/features/titles/title-hero";
-import { hasTrailer, TrailerCard } from "@/features/titles/trailer-card";
+import {
+  Trailers,
+  titleTrailers,
+  trailerHeading,
+} from "@/features/titles/trailer-card";
 import { fetchTitleState, trackingKeys } from "@/features/tracking/tracking";
 import { useSession } from "@/lib/session";
 
@@ -80,6 +84,7 @@ export function ShowScreen() {
           (season) => !season.isSpecials,
         );
         const facts = showFacts(detail);
+        const trailers = titleTrailers(extras.data);
         // Aired regular episodes, the progress total (decision 6); none
         // signed out, before it loads or with nothing aired.
         const progress = session !== null ? state.data?.progress : null;
@@ -153,13 +158,13 @@ export function ShowScreen() {
             </TitleSection>
             <TitleSection
               id="media"
-              label="Trailer"
-              show={hasTrailer(extras.data?.trailer)}
+              label={trailerHeading(trailers.length)}
+              show={trailers.length > 0}
               className="gap-3 pt-9"
             >
-              <SectionHeading>Trailer</SectionHeading>
-              <TrailerCard
-                trailer={extras.data?.trailer}
+              <SectionHeading>{trailerHeading(trailers.length)}</SectionHeading>
+              <Trailers
+                trailers={trailers}
                 title={detail.name}
                 imageUrl={detail.backdropUrl}
               />

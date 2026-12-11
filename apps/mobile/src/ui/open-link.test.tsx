@@ -10,7 +10,7 @@ import {
 import * as Linking from "expo-linking";
 
 import { WhereToWatch } from "@/features/titles/title-extras";
-import { TrailerCard } from "@/features/titles/trailer-card";
+import { Trailers } from "@/features/titles/trailer-card";
 import { testQueryClient, titleWrapper } from "@/test-utils/title-harness";
 
 import { OPEN_LINK_FAILED, useOpenLink } from "./open-link";
@@ -29,6 +29,7 @@ const WATCH_LINK = "https://www.themoviedb.org/movie/1/watch?locale=GB";
 const extras: V1TitleExtras = {
   region: { code: "GB", name: "United Kingdom" },
   trailer: { key: TRAILER_KEY, name: "Trailer" },
+  trailers: [{ key: TRAILER_KEY, name: "Trailer" }],
   ageRating: null,
   watch: {
     link: WATCH_LINK,
@@ -101,7 +102,7 @@ test("a URL built from a missing config fails into the toast, not a throw", asyn
 test("an opened link shows no toast", async () => {
   jest.mocked(Linking.openURL).mockResolvedValueOnce(true);
   await render(
-    <TrailerCard trailer={extras.trailer} title="Heat" imageUrl={null} />,
+    <Trailers trailers={extras.trailers} title="Heat" imageUrl={null} />,
     {
       wrapper: titleWrapper(testQueryClient()),
     },
@@ -121,7 +122,7 @@ test("an opened link shows no toast", async () => {
 test("the Trailer card says so when the phone cannot open YouTube", async () => {
   jest.mocked(Linking.openURL).mockRejectedValueOnce(new Error("no handler"));
   await render(
-    <TrailerCard trailer={extras.trailer} title="Heat" imageUrl={null} />,
+    <Trailers trailers={extras.trailers} title="Heat" imageUrl={null} />,
     {
       wrapper: titleWrapper(testQueryClient()),
     },

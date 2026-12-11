@@ -141,6 +141,33 @@ test("shows the trailer, age pill, Where to watch and More like this", async () 
   expect(Linking.openURL).toHaveBeenLastCalledWith(EXTRAS.watch.link);
 });
 
+/** covers: prompts/more-trailers.md, AC-5, AC-7 */
+test("two trailers show as a row, each opening its own video", async () => {
+  const trailers = [
+    { key: "vKQi3bBA1y8", name: "Official Trailer" },
+    { key: "m8e-FF8MsqU", name: "Teaser" },
+  ];
+  mockApi.on("GET", EXTRAS_PATH, () => ({
+    ...EXTRAS,
+    trailer: trailers[0],
+    trailers,
+  }));
+  await openMovie();
+  const second = await screen.findByRole("link", {
+    name: "Play Teaser, The Matrix, on YouTube",
+  });
+  expect(
+    screen.getByRole("link", {
+      name: "Play Official Trailer, The Matrix, on YouTube",
+    }),
+  ).toBeOnTheScreen();
+  expect(screen.getAllByText("Trailers").length).toBeGreaterThan(0);
+  await userEvent.setup().press(second);
+  expect(Linking.openURL).toHaveBeenCalledWith(
+    "https://www.youtube.com/watch?v=m8e-FF8MsqU",
+  );
+});
+
 test("says the country has nothing and leaves out what TMDB lacks", async () => {
   mockApi.on("GET", EXTRAS_PATH, () => ({
     ...EXTRAS,

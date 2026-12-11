@@ -25,7 +25,11 @@ import {
 } from "@/features/titles/title-extras";
 import { TitleScroll } from "@/features/titles/title-header";
 import { TitleHero } from "@/features/titles/title-hero";
-import { hasTrailer, TrailerCard } from "@/features/titles/trailer-card";
+import {
+  Trailers,
+  titleTrailers,
+  trailerHeading,
+} from "@/features/titles/trailer-card";
 import { fetchMovie } from "@/features/tracking/movies";
 import { fetchTitleState, trackingKeys } from "@/features/tracking/tracking";
 import { useSession } from "@/lib/session";
@@ -73,6 +77,7 @@ export function MovieScreen() {
     >
       {(detail) => {
         const facts = movieFacts(detail);
+        const trailers = titleTrailers(extras.data);
         return (
           <TitleScroll
             title={detail.title}
@@ -130,13 +135,13 @@ export function MovieScreen() {
             </TitleSection>
             <TitleSection
               id="media"
-              label="Trailer"
-              show={hasTrailer(extras.data?.trailer)}
+              label={trailerHeading(trailers.length)}
+              show={trailers.length > 0}
               className="gap-3 pt-9"
             >
-              <SectionHeading>Trailer</SectionHeading>
-              <TrailerCard
-                trailer={extras.data?.trailer}
+              <SectionHeading>{trailerHeading(trailers.length)}</SectionHeading>
+              <Trailers
+                trailers={trailers}
                 title={detail.title}
                 imageUrl={detail.backdropUrl}
               />
