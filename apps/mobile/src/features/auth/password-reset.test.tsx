@@ -149,6 +149,25 @@ describe("Forgot password", () => {
     expect(screen.queryByText(RESET_REQUESTED_MESSAGE)).not.toBeOnTheScreen();
   });
 
+  // covers: prompts/react-compiler-expo-image.md, R5 (a throw shows the
+  // unexpected error and drops the busy state).
+  it("shows the unexpected error when the request throws, claims nothing was sent, and unlocks", async () => {
+    mockReset.mockRejectedValue(new Error("network down"));
+    await open("/forgot-password");
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText("Email"), "a@example.test");
+    await user.press(
+      screen.getByRole("button", { name: "Send the reset link" }),
+    );
+    expect(
+      await screen.findByText(AUTH_MESSAGES[AUTH_OUTCOME.unexpected]),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(RESET_REQUESTED_MESSAGE)).not.toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: "Send the reset link" }),
+    ).toBeEnabled();
+  });
+
   it("refuses an invalid address before asking Supabase", async () => {
     await open("/forgot-password");
     const user = userEvent.setup();
@@ -267,6 +286,31 @@ describe("/reset-password/app", () => {
     ).toBeOnTheScreen();
     expect(screen.getByLabelText("New password")).toBeOnTheScreen();
     expect(mockSignOut).not.toHaveBeenCalled();
+  });
+
+  // covers: prompts/react-compiler-expo-image.md, R5 (the save's result now
+  // comes back from `whileBusy`, so a throw must still stop before sign out).
+  it("keeps the form, signs nothing out and unlocks when the save throws", async () => {
+    mockExchange.mockResolvedValue({ data: {}, error: null });
+    mockUpdateUser.mockRejectedValue(new Error("network down"));
+    await open("/reset-password/app?code=abc");
+    const user = userEvent.setup();
+    await user.type(
+      await screen.findByLabelText("New password"),
+      "a new long password",
+    );
+    await user.press(screen.getByRole("button", { name: "Set new password" }));
+
+    expect(
+      await screen.findByText(AUTH_MESSAGES[AUTH_OUTCOME.unexpected]),
+    ).toBeOnTheScreen();
+    expect(mockSignOut).not.toHaveBeenCalled();
+    expect(
+      screen.queryByText(SIGN_IN_NOTICES[SIGN_IN_NOTICE.passwordReset]),
+    ).not.toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: "Set new password" }),
+    ).toBeEnabled();
   });
 
   it("shows the notice and exchanges nothing while email delivery is off", async () => {
