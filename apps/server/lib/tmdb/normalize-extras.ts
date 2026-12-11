@@ -1,4 +1,7 @@
-import { YOUTUBE_VIDEO_KEY } from "@bestats/core/catalog/trailer";
+import {
+  TRAILER_LIMIT,
+  YOUTUBE_VIDEO_KEY,
+} from "@bestats/core/catalog/trailer";
 import { TMDB_WATCH_LINK } from "@bestats/core/catalog/where-to-watch";
 import type {
   MovieExtras,
@@ -37,14 +40,15 @@ import {
  */
 
 /**
- * The one trailer a title page offers (AC-11): a YouTube `Trailer`, else a
- * YouTube `Teaser`; within the type, an official video first, then the newest
- * `published_at`. A video with an unusable key is dropped before choosing, so
- * a bad key never hides a good one; with none left there is no trailer.
+ * The trailers a title page offers (prompts/more-trailers.md, decision 2,
+ * replacing spec 0022 AC-11's single pick): YouTube `Trailer`s, then
+ * `Teaser`s; within each type, official first, then the newest
+ * `published_at`; at most `TRAILER_LIMIT`, each key once. A video with an
+ * unusable key is dropped before choosing, so a bad key never hides a good
+ * one. Clips and featurettes are not trailers and stay out. The head is the
+ * trailer the page offered before, so `trailer` keeps its meaning.
  */
-export function pickTrailer(
-  items: unknown[] | null | undefined,
-): Trailer | null {
+export function pickTrailers(items: unknown[] | null | undefined): Trailer[] {
   const videos = [];
   for (const item of items ?? []) {
     const parsed = videoSchema.safeParse(item);
@@ -55,6 +59,8 @@ export function pickTrailer(
     videos.push(video);
   }
 
+  const picked: Trailer[] = [];
+  const seen = new Set<string>();
   for (const type of ["Trailer", "Teaser"]) {
     const candidates = videos
       .filter((video) => video.type === type)
@@ -63,12 +69,14 @@ export function pickTrailer(
           Number(b.official === true) - Number(a.official === true) ||
           publishedAt(b.published_at) - publishedAt(a.published_at),
       );
-    const chosen = candidates[0];
-    if (chosen !== undefined) {
-      return { key: chosen.key, name: chosen.name?.trim() || type };
+    for (const video of candidates) {
+      if (picked.length === TRAILER_LIMIT) return picked;
+      if (seen.has(video.key)) continue;
+      seen.add(video.key);
+      picked.push({ key: video.key, name: video.name?.trim() || type });
     }
   }
-  return null;
+  return picked;
 }
 
 /** `Date.parse` of `published_at`; a missing or unreadable date sorts oldest. */
@@ -213,10 +221,16 @@ function tvRecommendation(item: unknown): TvShowSummary | null {
   return normalizeTvSummary(parsed.data);
 }
 
+/** The trailer list and its head, the single trailer older apps read. */
+function trailersOf(items: unknown[] | null | undefined) {
+  const trailers = pickTrailers(items);
+  return { trailer: trailers[0] ?? null, trailers };
+}
+
 /** A movie's extras, every country at once (AC-8). */
 export function normalizeMovieExtras(raw: RawMovieExtras): MovieExtras {
   return {
-    trailer: pickTrailer(raw.videos?.results),
+    ...trailersOf(raw.videos?.results),
     recommendations: {
       mediaType: "movie",
       paged: recommendationsPage(raw.recommendations, movieRecommendation),
@@ -229,7 +243,7 @@ export function normalizeMovieExtras(raw: RawMovieExtras): MovieExtras {
 /** A show's extras, every country at once (AC-8). */
 export function normalizeTvExtras(raw: RawTvExtras): TvExtras {
   return {
-    trailer: pickTrailer(raw.videos?.results),
+    ...trailersOf(raw.videos?.results),
     recommendations: {
       mediaType: "tv",
       paged: recommendationsPage(raw.recommendations, tvRecommendation),

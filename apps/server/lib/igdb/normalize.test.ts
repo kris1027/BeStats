@@ -5,7 +5,7 @@ import {
   coverUrl,
   normalizeGame,
   normalizeSummary,
-  pickGameTrailer,
+  pickGameTrailers,
   platformReleases,
   releaseDay,
   screenshotUrls,
@@ -283,6 +283,10 @@ describe("a game's hero backdrop (spec 0031, AC-3)", () => {
   });
 });
 
+/** The head of the list, the one trailer AC-4 picked and `trailer` keeps. */
+const pickGameTrailer = (values: readonly unknown[] | null) =>
+  pickGameTrailers(values)[0] ?? null;
+
 describe("pickGameTrailer (spec 0031, AC-4)", () => {
   const video = (id: number, name: string, video_id = "abcdefghijk") => ({
     id,
@@ -334,6 +338,37 @@ describe("pickGameTrailer (spec 0031, AC-4)", () => {
         video(2, "  Launch Trailer  ", "launch12345"),
       ]),
     ).toEqual({ key: "launch12345", name: "Launch Trailer" });
+  });
+});
+
+/** covers: prompts/more-trailers.md, AC-3 */
+describe("pickGameTrailers (prompts/more-trailers.md)", () => {
+  const video = (id: number, name: string, video_id: string) => ({
+    id,
+    name,
+    video_id,
+  });
+
+  it("lists every trailer by id, each key once, without gameplay", () => {
+    expect(
+      pickGameTrailers([
+        video(30, "Launch Trailer", "launch12345"),
+        video(5, "Gameplay Trailer", "gameplay123"),
+        video(20, "Reveal Trailer", "reveal12345"),
+        video(10, "Developer Diary", "diary123456"),
+        video(40, "Launch Trailer (copy)", "launch12345"),
+      ]),
+    ).toEqual([
+      { key: "reveal12345", name: "Reveal Trailer" },
+      { key: "launch12345", name: "Launch Trailer" },
+    ]);
+  });
+
+  it("keeps at most five", () => {
+    const many = Array.from({ length: 8 }, (_, index) =>
+      video(index, "Trailer", `trailerkey${index}`),
+    );
+    expect(pickGameTrailers(many)).toHaveLength(5);
   });
 });
 

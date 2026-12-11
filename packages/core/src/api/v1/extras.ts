@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { YOUTUBE_VIDEO_KEY } from "../../catalog/trailer";
+import { TRAILER_LIMIT, YOUTUBE_VIDEO_KEY } from "../../catalog/trailer";
 import { TMDB_WATCH_LINK } from "../../catalog/where-to-watch";
 import { v1CatalogItemSchema } from "./browse";
 
@@ -13,6 +13,25 @@ import { v1CatalogItemSchema } from "./browse";
 
 /** The most recommendations or similar games a title shows, as the web's row. */
 export const V1_MORE_LIKE_THIS_LIMIT = 12;
+
+/**
+ * One trailer in a v1 answer: its key must be a YouTube key, so the app
+ * refuses an answer that would open any other URL (AGENTS.md section 11).
+ */
+export const v1TrailerSchema = z.object({
+  key: z.string().regex(YOUTUBE_VIDEO_KEY),
+  name: z.string(),
+});
+
+/**
+ * A title's trailers (prompts/more-trailers.md, decision 1): additive, so an
+ * older server's answer without them reads as none and the app falls back
+ * to `trailer`.
+ */
+export const v1TrailersSchema = z
+  .array(v1TrailerSchema)
+  .max(TRAILER_LIMIT)
+  .default([]);
 
 const providerSchema = z.object({
   id: z.number(),
@@ -35,9 +54,8 @@ export type V1Provider = z.infer<typeof providerSchema>;
  */
 export const v1TitleExtrasSchema = z.object({
   region: z.object({ code: z.string(), name: z.string() }),
-  trailer: z
-    .object({ key: z.string().regex(YOUTUBE_VIDEO_KEY), name: z.string() })
-    .nullable(),
+  trailer: v1TrailerSchema.nullable(),
+  trailers: v1TrailersSchema,
   ageRating: z.string().nullable(),
   watch: z
     .object({

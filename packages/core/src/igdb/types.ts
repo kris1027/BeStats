@@ -45,7 +45,10 @@ export type Game = {
   artUrl: string | null;
   /** At most 12, built at `t_1080p`, by `image_id` ascending (AC-6). */
   screenshotUrls: string[];
+  /** The first of `trailers`, kept for answers older apps read. */
   trailer: GameVideo | null;
+  /** At most `TRAILER_LIMIT`, by IGDB id (prompts/more-trailers.md). */
+  trailers: GameVideo[];
   /** IGDB's `similar_games` in order, deduplicated, without this game. */
   similarGameIds: number[];
   developers: string[];
@@ -61,7 +64,7 @@ export type Game = {
   platformReleases: PlatformRelease[];
 };
 
-/** The trailer a game page offers: a YouTube id and IGDB's name (AC-4). */
+/** A trailer a game page offers: a YouTube id and IGDB's name (AC-4). */
 export type GameVideo = { key: string; name: string };
 
 /**
