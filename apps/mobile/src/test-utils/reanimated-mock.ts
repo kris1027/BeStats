@@ -48,6 +48,9 @@ export const interpolate = (
 
 export const cancelAnimation = () => {};
 
+/** A reaction that never fires: Jest never moves a shared value on the UI thread. */
+export const useAnimatedReaction = () => {};
+
 /** A scroll handler that does nothing: Jest never scrolls a title screen. */
 export const useAnimatedScrollHandler = () => undefined;
 

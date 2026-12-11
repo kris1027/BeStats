@@ -46,12 +46,23 @@ export function stretchTransform(
 }
 
 /**
- * The full bleed artwork, washed into the page at its bottom and left clear
+ * The full bleed artwork, faded into the page under the hero's text and left clear
  * at its top (prompts/mobile-backdrop-clear-top.md at v0.0.105). Pulled down past the top
  * (iOS bounce), it grows from its bottom edge so its top stays at the
  * screen's top; it never moves at another speed than the content. It is
  * decoration, hidden from screen readers (AGENTS.md section 3).
  */
+/** Where the hero's text may start: the fade is at full strength below it. */
+export const HERO_TEXT_FROM = 0.62;
+
+/**
+ * The fade under the hero's title, meta line and chips
+ * (prompts/media-detail-redesign.md, decision 5): clear at the top, then
+ * the background at `hero-fade-alpha` from `HERO_TEXT_FROM` down, the
+ * strength `tokens-contrast.test.ts` holds every text colour at 4.5:1 over.
+ */
+const HERO_FADE = `linear-gradient(to bottom, ${tokenColorAlpha("color-background", 0)} 30%, ${tokenColorAlpha("color-background", fractionToken("hero-fade-alpha"))} ${HERO_TEXT_FROM * 100}%, ${tokenColorAlpha("color-background", fractionToken("hero-fade-alpha"))} 100%)`;
+
 export function Backdrop({
   uri,
   height,
@@ -84,7 +95,7 @@ export function Backdrop({
         style={[
           StyleSheet.absoluteFill,
           {
-            backgroundImage: `linear-gradient(to bottom, ${tokenColorAlpha("color-background", 0)} 60%, ${tokenColorAlpha("color-background", fractionToken("page-wash-alpha"))} 100%)`,
+            backgroundImage: HERO_FADE,
           },
         ]}
       />
