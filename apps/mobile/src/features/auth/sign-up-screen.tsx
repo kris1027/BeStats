@@ -27,6 +27,7 @@ import { newPasswordFailure } from "@/features/auth/auth-errors";
 import { ApiError } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase";
+import { whileBusy } from "@/lib/while-busy";
 import { formAlert, refusalWords, useAnnounceRefusal } from "@/ui/form-alert";
 import { NativeForm } from "@/ui/native/native-form";
 
@@ -69,56 +70,55 @@ export function SignUpScreen() {
       setState(fromZodError(parsed.error));
       return;
     }
-    setBusy(true);
-    try {
-      const supabase = getSupabase();
-      const { data: available, error: availabilityError } = await supabase.rpc(
-        "username_available",
-        { p_username: parsed.data.username },
-      );
-      if (availabilityError) {
-        setState(failure(AUTH_OUTCOME.signUpUnavailable));
-        return;
-      }
-      if (!available) {
-        setState(failure(AUTH_OUTCOME.usernameTaken, ["username"]));
-        return;
-      }
+    await whileBusy(
+      setBusy,
+      async () => {
+        const supabase = getSupabase();
+        const { data: available, error: availabilityError } =
+          await supabase.rpc("username_available", {
+            p_username: parsed.data.username,
+          });
+        if (availabilityError) {
+          setState(failure(AUTH_OUTCOME.signUpUnavailable));
+          return;
+        }
+        if (!available) {
+          setState(failure(AUTH_OUTCOME.usernameTaken, ["username"]));
+          return;
+        }
 
-      const { data, error: authError } = await supabase.auth.signUp({
-        email: parsed.data.email,
-        password: parsed.data.password,
-      });
-      if (isAlreadyRegistered(authError, data.user)) {
-        setState(failure(AUTH_OUTCOME.alreadyRegistered));
-        setRegistered(true);
-        return;
-      }
-      if (authError) {
-        setState(newPasswordFailure(authError));
-        return;
-      }
-      if (!data.session) {
-        setState(failure(AUTH_OUTCOME.signUpUnavailable));
-        return;
-      }
+        const { data, error: authError } = await supabase.auth.signUp({
+          email: parsed.data.email,
+          password: parsed.data.password,
+        });
+        if (isAlreadyRegistered(authError, data.user)) {
+          setState(failure(AUTH_OUTCOME.alreadyRegistered));
+          setRegistered(true);
+          return;
+        }
+        if (authError) {
+          setState(newPasswordFailure(authError));
+          return;
+        }
+        if (!data.session) {
+          setState(failure(AUTH_OUTCOME.signUpUnavailable));
+          return;
+        }
 
-      clearNotice();
-      const notice = await claimName(parsed.data.username);
-      // The Account tab under this modal reads the profile as soon as the
-      // session appears, before the claim lands, so read it again now.
-      await queryClient.invalidateQueries({ queryKey: profileKey });
-      if (router.canDismiss()) router.dismissAll();
-      router.navigate(
-        notice
-          ? { pathname: "/account", params: { notice } }
-          : { pathname: "/account" },
-      );
-    } catch {
-      setState(failure(AUTH_OUTCOME.unexpected));
-    } finally {
-      setBusy(false);
-    }
+        clearNotice();
+        const notice = await claimName(parsed.data.username);
+        // The Account tab under this modal reads the profile as soon as the
+        // session appears, before the claim lands, so read it again now.
+        await queryClient.invalidateQueries({ queryKey: profileKey });
+        if (router.canDismiss()) router.dismissAll();
+        router.navigate(
+          notice
+            ? { pathname: "/account", params: { notice } }
+            : { pathname: "/account" },
+        );
+      },
+      () => setState(failure(AUTH_OUTCOME.unexpected)),
+    );
   }
 
   return (

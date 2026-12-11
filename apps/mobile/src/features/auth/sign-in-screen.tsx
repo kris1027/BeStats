@@ -18,6 +18,7 @@ import { authErrorOutcome } from "@/features/auth/auth-errors";
 import { getPublicEnv } from "@/lib/env";
 import { useSession } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase";
+import { whileBusy } from "@/lib/while-busy";
 import { formAlert, refusalWords, useAnnounceRefusal } from "@/ui/form-alert";
 import { NativeForm } from "@/ui/native/native-form";
 
@@ -56,20 +57,18 @@ export function SignInScreen() {
       setState(fromZodError(parsed.error));
       return;
     }
-    setBusy(true);
-    try {
-      const { error: authError } = await getSupabase().auth.signInWithPassword(
-        parsed.data,
-      );
-      // The web's sign in marks no field on a refusal: naming the wrong one
-      // would tell a stranger which half matched (spec 0005, AC-2).
-      if (authError) setState(failure(authErrorOutcome(authError)));
-      else clearNotice();
-    } catch {
-      setState(failure(AUTH_OUTCOME.unexpected));
-    } finally {
-      setBusy(false);
-    }
+    await whileBusy(
+      setBusy,
+      async () => {
+        const { error: authError } =
+          await getSupabase().auth.signInWithPassword(parsed.data);
+        // The web's sign in marks no field on a refusal: naming the wrong one
+        // would tell a stranger which half matched (spec 0005, AC-2).
+        if (authError) setState(failure(authErrorOutcome(authError)));
+        else clearNotice();
+      },
+      () => setState(failure(AUTH_OUTCOME.unexpected)),
+    );
   }
 
   return (

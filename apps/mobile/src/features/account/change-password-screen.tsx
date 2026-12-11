@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import { BackHandler } from "react-native";
 import { changePassword } from "@/features/account/password";
 import { useSession } from "@/lib/session";
+import { whileBusy } from "@/lib/while-busy";
 import { LoadingState, SignedOutState } from "@/ui/centered-state";
 import { formAlert, refusalWords, useAnnounceRefusal } from "@/ui/form-alert";
 import { NativeForm } from "@/ui/native/native-form";
@@ -60,20 +61,16 @@ export function ChangePasswordScreen() {
 
   async function submit() {
     if (submitting.current) return;
-    submitting.current = true;
     setState(IDLE_STATE);
-    setBusy(true);
-    let result: AuthActionState;
-    try {
-      result = await changePassword({
-        currentPassword,
-        password,
-        confirmPassword,
-      });
-    } finally {
-      submitting.current = false;
-      setBusy(false);
-    }
+    // `whileBusy` releases the form and its submit guard however the change
+    // ends; a throw still passes on, as it did before React Compiler.
+    const result = await whileBusy(
+      (on) => {
+        submitting.current = on;
+        setBusy(on);
+      },
+      () => changePassword({ currentPassword, password, confirmPassword }),
+    );
     if (result.status !== "success") {
       setState(result);
       return;

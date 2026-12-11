@@ -3,7 +3,6 @@ import {
   createContext,
   type PropsWithChildren,
   useContext,
-  useMemo,
   useState,
 } from "react";
 
@@ -21,7 +20,7 @@ const MediaTypeContext = createContext<MediaTypeState | null>(null);
  */
 export function MediaTypeProvider({ children }: PropsWithChildren) {
   const [mediaType, setMediaType] = useState<LibraryType>("tv");
-  const value = useMemo(() => ({ mediaType, setMediaType }), [mediaType]);
+  const value = { mediaType, setMediaType };
   return (
     <MediaTypeContext.Provider value={value}>
       {children}

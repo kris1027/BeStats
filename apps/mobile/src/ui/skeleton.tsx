@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import {
   Animated,
+  useAnimatedValue,
   useWindowDimensions,
   View,
   type ViewStyle,
@@ -39,7 +40,7 @@ export function Skeleton({
   style?: ViewStyle;
 }) {
   const reduceMotion = useReduceMotion();
-  const opacity = useRef(new Animated.Value(1)).current;
+  const opacity = useAnimatedValue(1);
   useEffect(() => {
     if (reduceMotion) {
       opacity.setValue(1);

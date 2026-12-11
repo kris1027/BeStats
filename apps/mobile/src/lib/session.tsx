@@ -3,10 +3,9 @@ import type { Session } from "@supabase/supabase-js";
 import {
   createContext,
   type PropsWithChildren,
-  useCallback,
   useContext,
   useEffect,
-  useMemo,
+  useEffectEvent,
   useRef,
   useState,
 } from "react";
@@ -18,6 +17,7 @@ import {
   signOutLocally,
   watchAppStateForRefresh,
 } from "./supabase";
+import { whileBusy } from "./while-busy";
 
 type SessionState = {
   session: Session | null;
@@ -61,17 +61,22 @@ export function SessionProvider({ children }: PropsWithChildren) {
 
   // Every sign out the app starts goes through here. It ends signed out
   // itself rather than waiting for SIGNED_OUT, which a refused sign out
-  // never sends.
-  const signOutQuietly = useCallback(async (run: () => Promise<void>) => {
-    signingOut.current += 1;
-    try {
-      await run();
-    } finally {
-      signingOut.current -= 1;
-    }
+  // never sends. `whileBusy` raises and always lowers the guard; a throw
+  // still skips the rest.
+  const signOutQuietly = async (run: () => Promise<void>) => {
+    await whileBusy((on) => {
+      signingOut.current += on ? 1 : -1;
+    }, run);
     setSession(null);
     void clearPrivateQueries();
-  }, []);
+  };
+
+  // An event, not a dependency: the listener the effect registers once
+  // always reaches the current sign out.
+  const onSessionExpired = useEffectEvent(async () => {
+    await signOutQuietly(signOutLocally);
+    setNotice(V1_ERROR_MESSAGES.unauthenticated);
+  });
 
   useEffect(() => {
     const supabase = getSupabase();
@@ -94,18 +99,15 @@ export function SessionProvider({ children }: PropsWithChildren) {
       },
     );
     const stopWatching = watchAppStateForRefresh();
-    setSessionExpiredHandler(async () => {
-      await signOutQuietly(signOutLocally);
-      setNotice(V1_ERROR_MESSAGES.unauthenticated);
-    });
+    setSessionExpiredHandler(() => onSessionExpired());
     return () => {
       active = false;
       listener.subscription.unsubscribe();
       stopWatching();
     };
-  }, [signOutQuietly]);
+  }, []);
 
-  const signOut = useCallback(async () => {
+  const signOut = async () => {
     // Global, said out loud like the web's action: a password reset relies
     // on it to end every other session. A refused global sign out returns
     // its error rather than throwing, so both outcomes fall back to the
@@ -116,26 +118,22 @@ export function SessionProvider({ children }: PropsWithChildren) {
         .catch((caught: unknown) => ({ error: caught }));
       if (error) await signOutLocally();
     });
-  }, [signOutQuietly]);
+  };
 
-  const endLocalSession = useCallback(
-    () => signOutQuietly(signOutLocally),
-    [signOutQuietly],
-  );
+  const endLocalSession = () => signOutQuietly(signOutLocally);
 
-  const clearNotice = useCallback(() => setNotice(null), []);
+  const clearNotice = () => setNotice(null);
 
-  const value = useMemo(
-    () => ({
-      session,
-      loading,
-      notice,
-      clearNotice,
-      signOut,
-      endLocalSession,
-    }),
-    [session, loading, notice, clearNotice, signOut, endLocalSession],
-  );
+  // React Compiler keeps `value` the same object until the session, loading
+  // or notice changes, so every screen that reads it renders only then.
+  const value = {
+    session,
+    loading,
+    notice,
+    clearNotice,
+    signOut,
+    endLocalSession,
+  };
   return (
     <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
   );

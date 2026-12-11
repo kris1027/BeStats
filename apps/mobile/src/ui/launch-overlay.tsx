@@ -112,6 +112,9 @@ export function LaunchOverlay({
   const laidOut = measured && line !== null;
   // The lockup's offsets live in shared values, set in the same layout pass
   // that shows it, so its first visible frame is already centred on the bars.
+  // They are written with `.set()`, never `.value =`, which React Compiler
+  // reads as changing a hook's result and then skips the whole overlay
+  // (prompts/react-compiler-expo-image.md, decision 4).
   const centreShift = useSharedValue(0);
   const endScale = useSharedValue(1);
   const clock = useSharedValue(0);
@@ -134,16 +137,18 @@ export function LaunchOverlay({
         if (!live) return;
         setPhase("playing");
         if (reduceMotion) {
-          clock.value = HOLD_UNTIL;
+          clock.set(HOLD_UNTIL);
           setHeld(true);
           return;
         }
-        clock.value = withTiming(
-          HOLD_UNTIL,
-          { duration: HOLD_UNTIL, easing: Easing.linear },
-          (finished) => {
-            if (finished) scheduleOnRN(setHeld, true);
-          },
+        clock.set(
+          withTiming(
+            HOLD_UNTIL,
+            { duration: HOLD_UNTIL, easing: Easing.linear },
+            (finished) => {
+              if (finished) scheduleOnRN(setHeld, true);
+            },
+          ),
         );
       });
     return () => {
@@ -158,7 +163,7 @@ export function LaunchOverlay({
     if (phase !== "measuring" || laidOut) return;
     const timer = setTimeout(() => {
       SplashScreen.hideAsync().catch(() => {});
-      clock.value = HOLD_UNTIL;
+      clock.set(HOLD_UNTIL);
       setPhase("playing");
       setHeld(true);
     }, LAYOUT_TIMEOUT_MS);
@@ -169,15 +174,17 @@ export function LaunchOverlay({
   useEffect(() => {
     if (phase !== "playing" || !held || !ready) return;
     setPhase("leaving");
-    leave.value = withTiming(
-      1,
-      {
-        duration: APP.duration,
-        easing: Easing.bezier(...APP.curve),
-      },
-      (finished) => {
-        if (finished) scheduleOnRN(setPhase, "gone");
-      },
+    leave.set(
+      withTiming(
+        1,
+        {
+          duration: APP.duration,
+          easing: Easing.bezier(...APP.curve),
+        },
+        (finished) => {
+          if (finished) scheduleOnRN(setPhase, "gone");
+        },
+      ),
     );
   }, [phase, held, ready, leave]);
 
@@ -185,7 +192,7 @@ export function LaunchOverlay({
   const skip = () => {
     if (phase !== "playing" || held) return;
     cancelAnimation(clock);
-    clock.value = HOLD_UNTIL;
+    clock.set(HOLD_UNTIL);
     setHeld(true);
   };
 
@@ -223,8 +230,8 @@ export function LaunchOverlay({
   const onLockupLayout = (event: LayoutChangeEvent) => {
     if (measured) return;
     const { width } = event.nativeEvent.layout;
-    centreShift.value = (width - BAR_GROUP_WIDTH) / 2;
-    endScale.value = finalLockupScale(width, screenWidth);
+    centreShift.set((width - BAR_GROUP_WIDTH) / 2);
+    endScale.set(finalLockupScale(width, screenWidth));
     setMeasured(true);
   };
 
@@ -368,7 +375,7 @@ function Word({
         marginBottom: -(line?.baseline ?? 0),
       }}
       onLayout={(event) => {
-        width.value = event.nativeEvent.layout.width;
+        width.set(event.nativeEvent.layout.width);
       }}
     >
       <Animated.Text

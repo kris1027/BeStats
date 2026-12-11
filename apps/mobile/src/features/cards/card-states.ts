@@ -6,7 +6,7 @@ import {
 } from "@bestats/core/api/v1/titles";
 import { idsKey } from "@bestats/core/tracking/ids-key";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useRef } from "react";
+import { useState } from "react";
 import {
   fetchTitleState,
   fetchTitleStates,
@@ -56,11 +56,16 @@ export function cardStateChunks(ids: readonly number[]): number[][] {
  * `useQueries`' input were rebuilt every render; the batch read is how the
  * cards stay within the catalog's request budget (AGENTS.md section 12,
  * rate limits; prompts/mobile-look-review-fixes.md at v0.0.105, decision 4).
+ * The last ids live in state, set during render when they change (React's
+ * pattern for keeping a value from the previous render), rather than in a
+ * ref, which React Compiler refuses to read during render
+ * (prompts/react-compiler-expo-image.md, decision 3).
  */
 export function useStableIds(ids: readonly number[]): readonly number[] {
-  const kept = useRef(ids);
-  if (idsKey(kept.current) !== idsKey(ids)) kept.current = ids;
-  return kept.current;
+  const [kept, setKept] = useState(ids);
+  const unchanged = idsKey(kept) === idsKey(ids);
+  if (!unchanged) setKept(ids);
+  return unchanged ? kept : ids;
 }
 
 /**
@@ -89,7 +94,7 @@ export function useCardStates(
   const { session } = useSession();
   const queries = useQueryClient();
   const stableIds = useStableIds(ids);
-  const chunks = useMemo(() => cardStateChunks(stableIds), [stableIds]);
+  const chunks = cardStateChunks(stableIds);
 
   const results = useQueries({
     queries: chunks.map((chunk) => ({

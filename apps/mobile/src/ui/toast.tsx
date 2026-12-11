@@ -2,10 +2,8 @@ import { UNDO_TOAST_MS } from "@bestats/core/tracking/messages";
 import {
   createContext,
   type PropsWithChildren,
-  useCallback,
   useContext,
   useEffect,
-  useMemo,
   useRef,
   useState,
 } from "react";
@@ -75,7 +73,7 @@ export function ToastProvider({ children }: PropsWithChildren) {
   const [toasts, setToasts] = useState<ShownToast[]>([]);
   const next = useRef(0);
 
-  const show = useCallback((value: Toast) => {
+  const show = (value: Toast) => {
     next.current += 1;
     const key = next.current;
     setToasts((current) => {
@@ -87,18 +85,20 @@ export function ToastProvider({ children }: PropsWithChildren) {
     });
     AccessibilityInfo.announceForAccessibility(value.message);
     return key;
-  }, []);
-  const busy = useCallback((key: number) => {
+  };
+  const busy = (key: number) => {
     setToasts((current) =>
       current.map((toast) =>
         toast.key === key ? { ...toast, busy: true } : toast,
       ),
     );
-  }, []);
-  const dismiss = useCallback((key: number) => {
+  };
+  const dismiss = (key: number) => {
     setToasts((current) => current.filter((toast) => toast.key !== key));
-  }, []);
-  const api = useMemo(() => ({ show, busy, dismiss }), [show, busy, dismiss]);
+  };
+  // React Compiler keeps `api` the same object across renders, so the
+  // screens that read it do not render again when a toast changes.
+  const api = { show, busy, dismiss };
 
   return (
     <ToastContext.Provider value={api}>

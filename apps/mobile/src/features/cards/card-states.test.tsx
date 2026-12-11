@@ -217,3 +217,45 @@ test("the same ids in a new array keep the first array", async () => {
   await rerender({ ids: next });
   expect(result.current).toBe(next);
 });
+
+// covers: prompts/react-compiler-expo-image.md, R7 and decision 3 (the ids
+// now live in state, set during render, so the new ones must be the kept ones).
+test("after the ids change, the new array is the one kept on the next redraw", async () => {
+  const { result, rerender } = await renderHook(
+    ({ ids }: { ids: number[] }) => useStableIds(ids),
+    { initialProps: { ids: [1, 2, 3] } },
+  );
+  const next = [1, 2, 4];
+  await rerender({ ids: next });
+  await rerender({ ids: [1, 2, 4] });
+  expect(result.current).toBe(next);
+});
+
+test("an empty list stays the same array across redraws", async () => {
+  const first: number[] = [];
+  const { result, rerender } = await renderHook(
+    ({ ids }: { ids: number[] }) => useStableIds(ids),
+    { initialProps: { ids: first } },
+  );
+  await rerender({ ids: [] });
+  expect(result.current).toBe(first);
+});
+
+// covers: prompts/react-compiler-expo-image.md, R7 (the chunks are no longer
+// memoized by hand, so a redraw must not change their keys or reads).
+test("a redraw with the same ids in a new array sends no new read", async () => {
+  const first = page(1);
+  answer(first);
+  const queries = client();
+  const { result, rerender } = await renderHook(
+    ({ ids }: { ids: number[] }) => useCardStates("movie", ids),
+    { initialProps: { ids: first }, wrapper: titleWrapper(queries) },
+  );
+  await waitFor(() => expect(result.current(1)).toBe("known"));
+
+  await rerender({ ids: [...first] });
+  await rerender({ ids: [...first] });
+
+  expect(result.current(1)).toBe("known");
+  expect(titleReads().map((call) => call.path)).toEqual([pathFor(first)]);
+});

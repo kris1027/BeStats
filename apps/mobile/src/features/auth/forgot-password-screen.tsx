@@ -17,6 +17,7 @@ import { useState } from "react";
 import { authErrorOutcome } from "@/features/auth/auth-errors";
 import { getPublicEnv } from "@/lib/env";
 import { getSupabase } from "@/lib/supabase";
+import { whileBusy } from "@/lib/while-busy";
 import { formAlert, refusalWords, useAnnounceRefusal } from "@/ui/form-alert";
 import { NativeForm } from "@/ui/native/native-form";
 
@@ -73,22 +74,24 @@ export function ForgotPasswordScreen() {
       setState(failure(AUTH_OUTCOME.unexpected));
       return;
     }
-    setBusy(true);
-    try {
-      const { error: authError } =
-        await getSupabase().auth.resetPasswordForEmail(parsed.data.email, {
-          redirectTo,
-        });
-      // Only a rate limit is shown, exactly as on the web, so the answer
-      // never reveals whether the address has an account.
-      if (authError && authErrorOutcome(authError) === AUTH_OUTCOME.rateLimited)
-        setState(failure(AUTH_OUTCOME.rateLimited));
-      else setSent(true);
-    } catch {
-      setState(failure(AUTH_OUTCOME.unexpected));
-    } finally {
-      setBusy(false);
-    }
+    await whileBusy(
+      setBusy,
+      async () => {
+        const { error: authError } =
+          await getSupabase().auth.resetPasswordForEmail(parsed.data.email, {
+            redirectTo,
+          });
+        // Only a rate limit is shown, exactly as on the web, so the answer
+        // never reveals whether the address has an account.
+        if (
+          authError &&
+          authErrorOutcome(authError) === AUTH_OUTCOME.rateLimited
+        )
+          setState(failure(AUTH_OUTCOME.rateLimited));
+        else setSent(true);
+      },
+      () => setState(failure(AUTH_OUTCOME.unexpected)),
+    );
   }
 
   return (

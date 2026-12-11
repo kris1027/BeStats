@@ -393,6 +393,35 @@ describe("Sign up", () => {
     );
   });
 
+  // covers: prompts/react-compiler-expo-image.md, R5 (a refusal that returns
+  // early inside `whileBusy` still unlocks the form).
+  it("unlocks the form after a refusal so you can pick another name", async () => {
+    mockRpc.mockResolvedValue({ data: false, error: null });
+    await open("/sign-up");
+    await fill();
+    await screen.findByText(AUTH_MESSAGES[AUTH_OUTCOME.usernameTaken]);
+    expect(
+      screen.getByRole("button", { name: "Create account" }),
+    ).toBeEnabled();
+    expect(screen.getByLabelText("Username")).toBeEnabled();
+  });
+
+  // covers: prompts/react-compiler-expo-image.md, R5 (a throw shows the
+  // unexpected error and drops the busy state).
+  it("shows the unexpected error when sign up throws, claims no name, and unlocks", async () => {
+    mockRpc.mockResolvedValue({ data: true, error: null });
+    mockSignUp.mockRejectedValue(new Error("network down"));
+    await open("/sign-up");
+    await fill();
+    expect(
+      await screen.findByText(AUTH_MESSAGES[AUTH_OUTCOME.unexpected]),
+    ).toBeOnTheScreen();
+    expect(mockApi.callsTo("PUT", PROFILE)).toEqual([]);
+    expect(
+      screen.getByRole("button", { name: "Create account" }),
+    ).toBeEnabled();
+  });
+
   it("offers Sign in instead for an address that already has an account", async () => {
     mockRpc.mockResolvedValue({ data: true, error: null });
     mockSignUp.mockResolvedValue({

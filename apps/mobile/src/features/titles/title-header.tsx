@@ -90,7 +90,7 @@ export function TitleScroll({ title, backdropUrl, children }: Props) {
   const scrollY = useSharedValue(0);
   const [laidOut, setLaidOut] = useState(false);
   const onScroll = useAnimatedScrollHandler((event) => {
-    scrollY.value = event.contentOffset.y;
+    scrollY.set(event.contentOffset.y);
   });
   const isPreview = useIsPreview();
   // The contexts, not `useHeaderHeight` and `useSafeAreaInsets`, which throw

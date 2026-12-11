@@ -14,6 +14,7 @@ import {
 import { renderRouter } from "expo-router/testing-library";
 import { AccountScreen } from "@/features/account/account-screen";
 import { ChangePasswordScreen } from "@/features/account/change-password-screen";
+import { deferred } from "@/test-utils/deferred";
 import {
   createApiMock,
   testQueryClient,
@@ -171,12 +172,8 @@ describe("Change password", () => {
   });
 
   it("sends one change when Return and the button land in the same frame", async () => {
-    let settle: (value: unknown) => void = () => {};
-    mockChangePassword.mockReturnValue(
-      new Promise((resolve) => {
-        settle = resolve;
-      }),
-    );
+    const { promise, settle } = deferred();
+    mockChangePassword.mockReturnValue(promise);
     await open("/account/password");
     const confirm = screen.getByLabelText(CHANGE_PASSWORD_COPY.confirmLabel);
     const button = screen.getByRole("button", {
@@ -189,6 +186,37 @@ describe("Change password", () => {
     });
     expect(mockChangePassword).toHaveBeenCalledTimes(1);
     await act(async () => settle(failure(AUTH_OUTCOME.rateLimited)));
+  });
+
+  // covers: prompts/react-compiler-expo-image.md, R5 and decision 2
+  // (`whileBusy` releases the form and its one submit guard).
+  it("unlocks the form after a refusal, so a second press sends again", async () => {
+    mockChangePassword.mockResolvedValue(failure(AUTH_OUTCOME.rateLimited));
+    await open("/account/password");
+    await fill();
+    await screen.findByText(AUTH_MESSAGES[AUTH_OUTCOME.rateLimited]);
+    const button = screen.getByRole("button", {
+      name: CHANGE_PASSWORD_COPY.button,
+    });
+    expect(button).toBeEnabled();
+    await userEvent.press(button);
+    expect(mockChangePassword).toHaveBeenCalledTimes(2);
+  });
+
+  it("locks the form while the change is out", async () => {
+    const { promise, settle } = deferred();
+    mockChangePassword.mockReturnValue(promise);
+    await open("/account/password");
+    await fill();
+    const button = screen.getByRole("button", {
+      name: CHANGE_PASSWORD_COPY.button,
+    });
+    expect(button).toBeDisabled();
+    await act(async () => settle(failure(AUTH_OUTCOME.unexpected)));
+    expect(button).toBeEnabled();
+    expect(
+      screen.getByText(AUTH_MESSAGES[AUTH_OUTCOME.unexpected]),
+    ).toBeOnTheScreen();
   });
 
   it("asks you to sign in when there is no session", async () => {

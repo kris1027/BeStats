@@ -22,6 +22,7 @@ import { newPasswordFailure } from "@/features/auth/auth-errors";
 import { getPublicEnv } from "@/lib/env";
 import { useSession } from "@/lib/session";
 import { getSupabase } from "@/lib/supabase";
+import { whileBusy } from "@/lib/while-busy";
 import { LoadingState } from "@/ui/centered-state";
 import { formAlert, refusalWords, useAnnounceRefusal } from "@/ui/form-alert";
 import { NativeForm } from "@/ui/native/native-form";
@@ -113,21 +114,22 @@ export function ResetPasswordScreen() {
       setState(fromZodError(parsed.error));
       return;
     }
-    setBusy(true);
-    try {
-      const { error: authError } = await getSupabase().auth.updateUser({
-        password: parsed.data.password,
-      });
-      if (authError) {
+    const saved = await whileBusy(
+      setBusy,
+      async () => {
+        const { error: authError } = await getSupabase().auth.updateUser({
+          password: parsed.data.password,
+        });
+        if (!authError) return true;
         setState(newPasswordFailure(authError));
-        return;
-      }
-    } catch {
-      setState(failure(AUTH_OUTCOME.unexpected));
-      return;
-    } finally {
-      setBusy(false);
-    }
+        return false;
+      },
+      () => {
+        setState(failure(AUTH_OUTCOME.unexpected));
+        return false;
+      },
+    );
+    if (!saved) return;
     // The password is saved, so a refused sign out cannot undo it; `signOut`
     // falls back to the local one and always ends signed out.
     await signOut();
