@@ -21,16 +21,18 @@ const GRAIN = require("../../assets/images/grain.png");
  */
 export const GRAIN_TILE = 192;
 
+/** Where one grain tile's top left corner sits, in points. */
+type TileOrigin = { x: number; y: number };
+
 /**
  * The top left corner of every grain tile that covers a window, row by row.
- * `expo-image` cannot tile an image (it has no `repeat` mode), so the page
- * lays the tile out itself (prompts/react-compiler-expo-image.md, decision 6).
+ * Every image is `expo-image` (apps/mobile/AGENTS.md, Rules), which cannot
+ * tile an image (it has no `repeat` mode), so the page lays the tile out
+ * itself and keeps the web's still grain (AGENTS.md section 3;
+ * prompts/react-compiler-expo-image.md, decision 6).
  */
-export function grainTiles(
-  width: number,
-  height: number,
-): { x: number; y: number }[] {
-  const tiles: { x: number; y: number }[] = [];
+export function grainTiles(width: number, height: number): TileOrigin[] {
+  const tiles: TileOrigin[] = [];
   for (let y = 0; y < height; y += GRAIN_TILE) {
     for (let x = 0; x < width; x += GRAIN_TILE) tiles.push({ x, y });
   }

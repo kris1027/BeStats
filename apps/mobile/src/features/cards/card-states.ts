@@ -63,9 +63,9 @@ export function cardStateChunks(ids: readonly number[]): number[][] {
  */
 export function useStableIds(ids: readonly number[]): readonly number[] {
   const [kept, setKept] = useState(ids);
-  const same = idsKey(kept) === idsKey(ids);
-  if (!same) setKept(ids);
-  return same ? kept : ids;
+  const unchanged = idsKey(kept) === idsKey(ids);
+  if (!unchanged) setKept(ids);
+  return unchanged ? kept : ids;
 }
 
 /**
