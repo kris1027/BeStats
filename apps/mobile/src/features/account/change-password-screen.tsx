@@ -63,17 +63,17 @@ export function ChangePasswordScreen() {
     submitting.current = true;
     setState(IDLE_STATE);
     setBusy(true);
-    let result: AuthActionState;
-    try {
-      result = await changePassword({
-        currentPassword,
-        password,
-        confirmPassword,
-      });
-    } finally {
+    // The promise's own `finally` releases the form, since React Compiler
+    // cannot compile a `try` with no `catch`
+    // (prompts/react-compiler-expo-image.md, decision 2).
+    const result = await changePassword({
+      currentPassword,
+      password,
+      confirmPassword,
+    }).finally(() => {
       submitting.current = false;
       setBusy(false);
-    }
+    });
     if (result.status !== "success") {
       setState(result);
       return;
