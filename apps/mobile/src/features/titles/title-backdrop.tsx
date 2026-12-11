@@ -1,32 +1,10 @@
 import { Image } from "expo-image";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Animated, {
   type SharedValue,
   useAnimatedStyle,
 } from "react-native-reanimated";
-import { PageBackground } from "@/ui/page-background";
 import { fractionToken, tokenColorAlpha } from "@/ui/theme/token-vars";
-
-/**
- * The page background, inside the scroll view and moved with the offset so it
- * stays still on screen. It is the pushed screen's opaque backing, and it
- * cannot sit beside the scroll view: any view before that one hides it from
- * iOS (prompts/mobile-backdrop-clear-top.md at v0.0.105; AGENTS.md section 3).
- */
-export function StillBackground({ scrollY }: { scrollY: SharedValue<number> }) {
-  const { height } = useWindowDimensions();
-  const style = useAnimatedStyle(() => ({
-    transform: [{ translateY: scrollY.value }],
-  }));
-  return (
-    <Animated.View
-      pointerEvents="none"
-      style={[styles.background, { height }, style]}
-    >
-      <PageBackground />
-    </Animated.View>
-  );
-}
 
 /**
  * The backdrop's transform for a scroll offset: pulled past the top, it
@@ -61,7 +39,7 @@ const HERO_TAIL = 96;
 
 /**
  * Carries the fade past the artwork's bottom edge to clear, so the artwork
- * dissolves into the page background's tint instead of ending in a line.
+ * dissolves into the page's black instead of ending in a line.
  */
 const HERO_TAIL_FADE = `linear-gradient(to bottom, ${tokenColorAlpha("color-background", fractionToken("hero-fade-alpha"))} 0%, ${tokenColorAlpha("color-background", 0)} 100%)`;
 
@@ -117,6 +95,5 @@ export function Backdrop({
 }
 
 const styles = StyleSheet.create({
-  background: { position: "absolute", top: 0, left: 0, right: 0 },
   tail: { position: "absolute", left: 0, right: 0, height: HERO_TAIL },
 });

@@ -19,7 +19,7 @@ import {
 import { LaunchOverlay } from "@/ui/launch-overlay";
 import { OfflineBanner } from "@/ui/offline-banner";
 import { RouteErrorState } from "@/ui/route-error";
-import { STACK_SCREEN_OPTIONS, screenLayout } from "@/ui/theme/stack-options";
+import { STACK_SCREEN_OPTIONS } from "@/ui/theme/stack-options";
 import { TOKEN_VARS, tokenColor } from "@/ui/theme/token-vars";
 import { ToastProvider } from "@/ui/toast";
 
@@ -80,7 +80,7 @@ function Navigator() {
   }, [notice, router]);
 
   return (
-    <Stack screenOptions={STACK_SCREEN_OPTIONS} screenLayout={screenLayout}>
+    <Stack screenOptions={STACK_SCREEN_OPTIONS}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen
         name="sign-in"
