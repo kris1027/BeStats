@@ -1,5 +1,4 @@
 import * as Linking from "expo-linking";
-import { useCallback } from "react";
 
 import { useToast } from "@/ui/toast";
 
@@ -16,14 +15,11 @@ export const OPEN_LINK_FAILED = "Could not open the link.";
  */
 export function useOpenLink(): (url: string | (() => string)) => void {
   const toast = useToast();
-  return useCallback(
-    (url: string | (() => string)) => {
-      Promise.resolve()
-        .then(() => Linking.openURL(typeof url === "function" ? url() : url))
-        .catch(() => {
-          toast.show({ id: "open-link", message: OPEN_LINK_FAILED });
-        });
-    },
-    [toast],
-  );
+  return (url) => {
+    Promise.resolve()
+      .then(() => Linking.openURL(typeof url === "function" ? url() : url))
+      .catch(() => {
+        toast.show({ id: "open-link", message: OPEN_LINK_FAILED });
+      });
+  };
 }
