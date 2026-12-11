@@ -38,16 +38,23 @@ Done when (scope M11): no manual memo is left where the compiler handles it; no 
    - `src/ui/theme/react-compiler.test.ts` runs the same compiler (1.0.0) over every source file and fails on any compile error, naming the file and reason. This needs `babel-plugin-react-compiler` (pinned to 1.0.0, matching `babel-preset-expo`) and `@babel/core` as `devDependencies` of `@bestats/mobile`, since pnpm does not let a test import a transitive package. The plugin runs on the TypeScript source before types are stripped, as in the Metro pipeline.
    - `ui-boundary.test.ts` gains two scans: no `useMemo`, `useCallback` or `memo(` from React in `src/`, and no `Image` imported from `react-native`.
 8. **No visual change, no API change.** No server code, no migration, no deploy.
+9. **Review follow ups (2026-12-11, after the code review).**
+   - `whileBusy` moved to `src/lib/while-busy.ts`, since apps/mobile/AGENTS.md says code two areas share goes in the lower layer. Its `onError` is optional: without it, a throw passes on once the flag is down, as a `try` with only a `finally` does. Change password and `signOutQuietly` now use it too, in place of the promise's own `.finally()` (decision 2), so one helper holds the rule.
+   - `session.tsx` registers its expired session handler through `useEffectEvent` (`onSessionExpired`), so the effect that installs it runs once and the handler always reaches the current sign out. It replaces the `useCallback` the compiler made redundant.
+   - A third devDependency, `@types/babel__core`, gives the compiler test its `transformSync` types under strict TypeScript.
+   - The compiler rule went into apps/mobile/AGENTS.md and `features/auth/AGENTS.md` through `/sync` on this branch.
+   - `react-compiler.test.ts` also fails on `PipelineError` (a compiler crash) and `CompileSkip` (an opt out such as `"use no memo"`); `ui-boundary.test.ts` also finds a memo reached through a namespace import.
+   - `title-header.tsx`'s scroll handler writes its shared value with `.set()`, as decision 4 asks of every write.
 
 ## Expected files
 
 - `apps/mobile/src/ui/open-link.ts`, `src/ui/toast.tsx`, `src/features/catalog/media-type.tsx`, `src/features/cards/card-states.ts`, `src/lib/session.tsx`: memos removed (and the `try/finally` and `useStableIds` changes).
-- `apps/mobile/src/features/auth/while-busy.ts` (new) and `while-busy.test.ts` (new).
+- `apps/mobile/src/lib/while-busy.ts` (new) and `while-busy.test.ts` (new); first written in `features/auth/` (decision 9).
 - `apps/mobile/src/features/auth/sign-in-screen.tsx`, `sign-up-screen.tsx`, `reset-password-screen.tsx`, `forgot-password-screen.tsx`, `src/features/account/change-password-screen.tsx`.
 - `apps/mobile/src/ui/launch-overlay.tsx`, `src/ui/skeleton.tsx`.
 - `apps/mobile/src/ui/page-background.tsx`, plus a `page-background.test.tsx` (new) for the tile count and size.
 - `apps/mobile/src/ui/theme/react-compiler.test.ts` (new), `src/ui/theme/ui-boundary.test.ts`.
-- `apps/mobile/package.json`, `pnpm-lock.yaml` (two devDependencies).
+- `apps/mobile/package.json`, `pnpm-lock.yaml` (three devDependencies, decision 9).
 - `docs/scope/scope.md` (M11 status and Build it box). `apps/mobile/AGENTS.md` gets the compiler rule through `/sync` later, if you want it.
 
 ## Requirements
