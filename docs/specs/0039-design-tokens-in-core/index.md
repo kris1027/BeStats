@@ -3,6 +3,8 @@
 **Date**: 2026-12-01
 **Status**: Accepted
 
+**Amended**: 2026-12-13. Two colour tokens join `tokens.ts`, `color-rating-low` and `color-rating-high`, and `src/rating-scale.ts` (`communityRatingColor`) blends a community rating through them and `color-rating-tmdb` by its value. It is pure, reads only `TOKENS`, and writes no colour literal. See the meaning colours line below and [prompts/community-rating-scale.md](../../../prompts/community-rating-scale.md).
+
 ## Summary
 
 The colours, corner sizes, blurs and glass paint that both apps draw with move out of the web's `globals.css` into a hand written TypeScript file in `packages/core` (scope feature M3). The mobile app imports that file directly, and `pnpm tokens` writes a small CSS file from it that the three web pages import. Tokens and web styles that neither app reads any more are deleted in the same move. Both apps must look exactly the same afterwards.
@@ -90,7 +92,7 @@ Written by `packages/core/scripts/tokens.ts` (`pnpm tokens`), never by hand, wit
 - A colour, gradient or shadow value is written in exactly one hand written file, `packages/core/src/tokens.ts`.
 - `tokens.ts` stays pure (`purity.test.ts`): no `process.env`, no framework import.
 - The committed CSS always equals what `pnpm tokens` would write (drift test).
-- The three meaning colours keep their rule (components/AGENTS.md): amber community rating, cyan personal score, green Planned.
+- The three meaning colours keep their rule (components/AGENTS.md): amber community rating, cyan personal score, green Planned. (Amended 2026-12-13: the community rating is now the red, amber, yellow-green scale `rating-low`, `rating-tmdb`, `rating-high`, blended by `communityRatingColor`; the rule now lives in `packages/core/AGENTS.md`, Design rules.)
 
 ### Security model
 
