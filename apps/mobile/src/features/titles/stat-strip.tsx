@@ -2,86 +2,15 @@ import { formatVoteCountCompact } from "@bestats/core/format";
 import { DETAIL_PAGE_COPY } from "@bestats/core/tracking/messages";
 import { Children, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
-import Svg, { Circle } from "react-native-svg";
 import { formatCommunityRating } from "@/lib/community-rating";
 import { GroupedSurface } from "@/ui/grouped-surface";
+import { SCORE_RING_SIZES, ScoreRing } from "@/ui/score-ring";
 import { Skeleton } from "@/ui/skeleton";
 import { Text } from "@/ui/text";
-import { tokenColor, tokenColorAlpha } from "@/ui/theme/token-vars";
 
-const RING = 50;
-const STROKE = 4.5;
-const RADIUS = (RING - STROKE) / 2;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+const RING = SCORE_RING_SIZES.strip.ring;
 /** The cells' labels share the strip's fixed height, so they cap like pills. */
 const LABEL_FONT_SCALE_CAP = 1.4;
-
-type RingTone = "community" | "personal";
-
-/**
- * A score as a ring filled to its share of 10 (prompts/media-detail-redesign.md,
- * decisions 3 and 6): amber for a community rating and cyan for the user's
- * own, never a scale of colours, so the two stay distinct (AGENTS.md
- * section 9; packages/core/AGENTS.md, the three meaning colours). With no
- * value it is a dashed outline around `text`, the "Rate it" invitation.
- */
-export function ScoreRing({
-  value,
-  tone,
-  text,
-}: {
-  value: number | null;
-  tone: RingTone;
-  text: string;
-}) {
-  const color = tokenColor(
-    tone === "community" ? "color-rating-tmdb" : "color-score-personal",
-  );
-  const share = value === null ? 0 : Math.min(Math.max(value / 10, 0), 1);
-  return (
-    <View style={{ width: RING, height: RING }} className="justify-center">
-      <Svg width={RING} height={RING} style={{ position: "absolute" }}>
-        <Circle
-          cx={RING / 2}
-          cy={RING / 2}
-          r={RADIUS}
-          stroke={tokenColorAlpha(
-            "color-foreground",
-            value === null ? 0.35 : 0.14,
-          )}
-          strokeWidth={value === null ? 2 : STROKE}
-          strokeDasharray={value === null ? "4 4" : undefined}
-          fill="none"
-        />
-        {value === null ? null : (
-          <Circle
-            cx={RING / 2}
-            cy={RING / 2}
-            r={RADIUS}
-            stroke={color}
-            strokeWidth={STROKE}
-            strokeLinecap="round"
-            strokeDasharray={`${CIRCUMFERENCE * share} ${CIRCUMFERENCE}`}
-            // From twelve o'clock, clockwise.
-            transform={`rotate(-90 ${RING / 2} ${RING / 2})`}
-            fill="none"
-          />
-        )}
-      </Svg>
-      <Text
-        maxFontSizeMultiplier={1.2}
-        className={
-          value === null
-            ? "text-center text-[22px] text-text-secondary"
-            : "text-center text-base font-bold text-foreground"
-        }
-        style={{ fontVariant: ["tabular-nums"] }}
-      >
-        {text}
-      </Text>
-    </View>
-  );
-}
 
 function CellLabel({ children }: { children: string }) {
   return (
