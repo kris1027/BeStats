@@ -81,6 +81,7 @@ export function MovieTracking({
       <View className="gap-2">
         <SegmentFrame label={`Status for ${movie.title}`}>
           <PlatformButton
+            fill
             label={
               data.planned
                 ? MOVIE_TRACKING_LABELS.planned
@@ -98,6 +99,7 @@ export function MovieTracking({
           />
           {planOnly ? null : (
             <PlatformButton
+              fill
               label={
                 isWatched
                   ? MOVIE_TRACKING_LABELS.watched

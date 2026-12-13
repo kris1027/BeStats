@@ -50,6 +50,7 @@ export function ShowTracking({
         <View className="gap-3">
           <SegmentFrame label={`Tracking for ${show.name}`}>
             <PlatformButton
+              fill
               label={
                 data.tracked
                   ? SHOW_TRACKING_COPY.tracking
