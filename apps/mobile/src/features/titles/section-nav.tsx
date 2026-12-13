@@ -5,6 +5,7 @@ import {
   use,
   useEffect,
   useRef,
+  useState,
 } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import Animated, {
@@ -13,6 +14,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useReduceMotion } from "@/lib/reduce-motion";
 import { Text } from "@/ui/text";
+import { PILL_FONT_SCALE_CAP } from "@/ui/theme/pill";
 import { HEADER_BACKGROUND } from "@/ui/theme/stack-options";
 import { tokenColorAlpha } from "@/ui/theme/token-vars";
 
@@ -45,7 +47,10 @@ export const TitleScrollContext = createContext<TitleScrollApi | null>(null);
 /**
  * The bar's pin offset: zero while it sits in its place, then exactly the
  * distance it has scrolled under the header, so it stays put below it.
- * Pulling down past the top (a negative offset) never moves it.
+ * Pulling down past the top (a negative offset) never moves it. A worklet,
+ * so pinning runs on the UI thread and scrolling renders no React frame
+ * (prompts/media-detail-redesign.md, requirement 8; AGENTS.md section 3,
+ * phone size performance).
  */
 export function pinOffset(
   scrollY: number,
@@ -60,6 +65,10 @@ export function pinOffset(
  * Which section is in view: the last one whose top has passed under the
  * pinned bar, or the last one once the page is scrolled to its end, so a
  * short final section can still light its tab (decision 9). -1 with none.
+ * Pure and a worklet, so the UI thread works it out per frame and React
+ * renders only when the answer changes (requirement 8), and a screen reader
+ * hears the same tab as selected that the eye sees lit (AGENTS.md
+ * section 3).
  */
 export function activeSectionIndex(
   tops: readonly number[],
@@ -116,7 +125,9 @@ export function TitleSection({
 
 /**
  * The bar's scroll offset that centres a tab, never before the start
- * (decision 9: the lit tab stays visible however many sections there are).
+ * (decision 9: the lit tab stays visible however many sections there are),
+ * so the selected tab is never off screen at phone size (AGENTS.md
+ * section 3).
  */
 export function centredTabOffset(
   tab: { x: number; width: number },
@@ -161,6 +172,9 @@ export function SectionBar() {
   const tabsRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const tabFrames = useRef(new Map<string, { x: number; width: number }>());
   const barWidth = useRef(0);
+  // A hardware keyboard on Android moves focus between the tabs; the focused
+  // one draws the ring token's outline (AGENTS.md section 3, visible focus).
+  const [focused, setFocused] = useState<string | null>(null);
   const active = api?.active ?? null;
   useEffect(() => {
     const frame = active ? tabFrames.current.get(active) : undefined;
@@ -201,6 +215,12 @@ export function SectionBar() {
               accessibilityState={{ selected }}
               accessibilityHint="Scrolls to this section"
               onPress={() => api.scrollToSection(section.id)}
+              onFocus={() => setFocused(section.id)}
+              onBlur={() =>
+                setFocused((current) =>
+                  current === section.id ? null : current,
+                )
+              }
               onLayout={(event) => {
                 const { x, width } = event.nativeEvent.layout;
                 tabFrames.current.set(section.id, { x, width });
@@ -213,16 +233,27 @@ export function SectionBar() {
                 ),
               }}
             >
-              <Text
-                maxFontSizeMultiplier={1.4}
-                className={
-                  selected
-                    ? "text-[15px] font-semibold text-foreground"
-                    : "text-[15px] font-semibold text-muted-foreground"
-                }
+              <View
+                testID={`section-tab-focus-${section.id}`}
+                className="rounded-md border-2 px-1"
+                style={{
+                  borderColor: tokenColorAlpha(
+                    "color-ring",
+                    focused === section.id ? 1 : 0,
+                  ),
+                }}
               >
-                {section.label}
-              </Text>
+                <Text
+                  maxFontSizeMultiplier={PILL_FONT_SCALE_CAP}
+                  className={
+                    selected
+                      ? "text-[15px] font-semibold text-foreground"
+                      : "text-[15px] font-semibold text-muted-foreground"
+                  }
+                >
+                  {section.label}
+                </Text>
+              </View>
             </Pressable>
           );
         })}
