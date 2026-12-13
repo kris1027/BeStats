@@ -18,7 +18,9 @@ const PEEK = 48;
 /**
  * The trailers a page can open (prompts/more-trailers.md, decision 1): the
  * answer's `trailers`, or with none (an older server) its one `trailer`,
- * keeping only keys `youtubeWatchUrl` accepts.
+ * keeping only keys `youtubeWatchUrl` accepts, so a key the server should
+ * have refused never becomes a link (AGENTS.md section 11, validate what
+ * the app opens).
  */
 export function titleTrailers(
   source:
@@ -36,7 +38,11 @@ export function titleTrailers(
   return list.filter((trailer) => youtubeWatchUrl(trailer.key) !== null);
 }
 
-/** The section's tab and heading: one trailer, or several (decision 5). */
+/**
+ * The section's tab and heading: one trailer, or several (decision 5). One
+ * word for both, so the tab names the heading it scrolls to and a screen
+ * reader's rotor hears the same name (AGENTS.md section 3).
+ */
 export function trailerHeading(count: number): string {
   return count > 1 ? "Trailers" : "Trailer";
 }
@@ -47,7 +53,8 @@ export function trailerHeading(count: number): string {
  * card, or a row whose next card peeks in. Each shows the title's own
  * artwork with a play glyph and the trailer's name, and opens YouTube
  * through `useOpenLink`, never an embed; no YouTube thumbnail loads, since
- * nothing reaches YouTube before a press. With none, nothing.
+ * nothing reaches YouTube before a press (AGENTS.md section 11, no
+ * needless personal data leaves the phone). With none, nothing.
  */
 export function Trailers({
   trailers,

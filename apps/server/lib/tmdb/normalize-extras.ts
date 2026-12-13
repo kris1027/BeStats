@@ -46,7 +46,8 @@ import {
  * `published_at`; at most `TRAILER_LIMIT`, each key once. A video with an
  * unusable key is dropped before choosing, so a bad key never hides a good
  * one. Clips and featurettes are not trailers and stay out. The head is the
- * trailer the page offered before, so `trailer` keeps its meaning.
+ * trailer the page offered before, so `trailer` keeps its meaning. The key
+ * check is AGENTS.md section 11 (validate what a page links to).
  */
 export function pickTrailers(items: unknown[] | null | undefined): Trailer[] {
   const videos = [];

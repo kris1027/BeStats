@@ -230,7 +230,9 @@ function ids(values: readonly unknown[] | null | undefined): number[] {
  * id, by IGDB id ascending, since IGDB promises no array order; each key
  * once, at most `TRAILER_LIMIT`. A gameplay trailer is left out on purpose:
  * it shows play, not the game's pitch. The head is the trailer the page
- * offered before.
+ * offered before. The key check is AGENTS.md section 11 (validate what a
+ * page links to); the order is AGENTS.md section 12 (handle the catalog's
+ * shape, never assume it).
  */
 export function pickGameTrailers(
   values: readonly unknown[] | null | undefined,
