@@ -31,7 +31,6 @@
   --color-glass-plate: #101416;
   --color-glass-plate-panel: #08090c;
   --color-glass-plate-sheet: #090a0d;
-  --color-glass-plate-score: #0c1419;
   --color-ambient-base: #0b0b0e;
   --color-ambient-glow-a: oklch(0.55 0.06 255);
   --color-ambient-glow-b: oklch(0.5 0.05 300);
@@ -59,7 +58,6 @@
   --frost-control: 65%;
   --frost-panel: 60%;
   --frost-float: 90%;
-  --frost-score: 65%;
   --page-blob-red-alpha: 60%;
   --page-blob-amber-alpha: 30%;
   --page-blob-deep-alpha: 60%;

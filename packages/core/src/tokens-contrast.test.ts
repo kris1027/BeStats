@@ -111,7 +111,7 @@ const TEXT: TokenName[] = [
 ];
 
 /**
- * What can sit behind each role. Panels, controls and the score sit on the
+ * What can sit behind each role. Panels and controls sit on the
  * page; a float (the toast) lands on screen content, artwork included, with
  * no dimming at all, so its worst case is bare white.
  */
@@ -119,11 +119,6 @@ const ROLES: { role: PlateRole; behind: Rgb; text: TokenName[] }[] = [
   { role: "control", behind: PEAK, text: TEXT },
   { role: "panel", behind: PEAK, text: TEXT },
   { role: "float", behind: WHITE, text: TEXT },
-  {
-    role: "score",
-    behind: PEAK,
-    text: ["color-score-personal", "color-foreground"],
-  },
 ];
 
 /** The weakest contrast of any text on the surface, at any sheen stop. */

@@ -3,7 +3,6 @@ import type { ComponentProps } from "react";
 import { StyleSheet, View } from "react-native";
 import { useReduceTransparency } from "@/lib/reduce-transparency";
 import { GlassPlate } from "@/ui/glass/plate";
-import { tokenColor } from "@/ui/theme/token-vars";
 
 import { systemGlass } from "./system-glass";
 
@@ -61,20 +60,10 @@ export function LiquidSurface({
     shadow: _shadow,
     ...view
   } = plate;
-  // The personal score keeps its cyan rim on the glass too, the one
-  // coloured rim, so it is never mistaken for a community rating
-  // (AGENTS.md section 9).
-  const ring =
-    _rim === "score"
-      ? {
-          borderWidth: StyleSheet.hairlineWidth * 2,
-          borderColor: tokenColor("color-score-personal"),
-        }
-      : null;
   return (
     <View
       {...view}
-      style={[{ borderRadius: radius, overflow: "hidden" }, ring, style]}
+      style={[{ borderRadius: radius, overflow: "hidden" }, style]}
     >
       <GlassView
         pointerEvents="none"

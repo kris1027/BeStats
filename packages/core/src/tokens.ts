@@ -98,7 +98,6 @@ export const TOKENS = {
   "color-glass-plate": "#101416",
   "color-glass-plate-panel": "#08090c",
   "color-glass-plate-sheet": "#090a0d",
-  "color-glass-plate-score": "#0c1419",
 
   /*
    * The page background (prompts/warm-page-background.md at v0.0.105): the warm
@@ -153,14 +152,13 @@ export const TOKENS = {
    * How opaque each frosted plate is (prompts/frosted-glass.md at v0.0.105). Every text
    * colour on that surface must keep 4.5:1 over the worst pixel that can sit
    * behind it: the page background's brightest stack for controls, panels
-   * and the score, and bare white for a float, which can land on a poster.
+   * and bare white for a float, which can land on a poster.
    * `tokens-contrast.test.ts` recomputes all of it from this file, so
    * lowering one of these fails the suite rather than the reader.
    */
   "frost-control": "65%",
   "frost-panel": "60%",
   "frost-float": "90%",
-  "frost-score": "65%",
 
   /*
    * The page background's strengths (prompts/warm-page-background.md at v0.0.105,
@@ -318,14 +316,6 @@ export const GLASS = {
         { color: "rgb(226 233 255 / 0.26)", at: 1 },
       ],
     },
-    /* The personal score badge is the one surface with a coloured rim. */
-    "glass-rim-score": {
-      angle: 166,
-      stops: [
-        { color: rgbaCss(mix(cyan, 0.65, "transparent")), at: 0 },
-        { color: rgbaCss(mix(cyan, 0.65, "transparent")), at: 1 },
-      ],
-    },
   },
   /*
    * `feDropShadow dy=5 stdDeviation=5` in the original designs. An SVG
@@ -358,11 +348,6 @@ export const PLATE_ROLES = {
     color: "color-glass-plate-sheet",
     frost: "frost-float",
     blur: "blur-overlay",
-  },
-  score: {
-    color: "color-glass-plate-score",
-    frost: "frost-score",
-    blur: "blur-control",
   },
 } as const satisfies Record<
   string,

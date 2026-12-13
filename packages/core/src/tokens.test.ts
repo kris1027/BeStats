@@ -154,10 +154,4 @@ describe("derived glass values keep their v0.0.107 strings (covers: AC-5)", () =
       ),
     ).toEqual(["133 215 237 / 0.95", "80 198 229 / 0.8", "106 207 233 / 0.9"]);
   });
-
-  it("mixes the score rim to the old single cyan at 65%", () => {
-    expect(
-      GLASS.gradients["glass-rim-score"].stops.map((s) => numbers(s.color)),
-    ).toEqual(["80 198 229 / 0.65", "80 198 229 / 0.65"]);
-  });
 });
