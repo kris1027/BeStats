@@ -93,7 +93,12 @@ describe("movie card menu", () => {
         ),
       ),
     ).toEqual({
-      badge: { tone: "community", text: "7.4", label: "TMDB rating 7.4" },
+      badge: {
+        tone: "community",
+        value: 7.4,
+        text: "7.4",
+        label: "TMDB rating 7.4",
+      },
       pill: null,
     });
     expect(
@@ -105,7 +110,7 @@ describe("movie card menu", () => {
         ),
       ),
     ).toEqual({
-      badge: { tone: "personal", text: "8", label: "Your score 8" },
+      badge: { tone: "personal", value: 8, text: "8", label: "Your score 8" },
       pill: null,
     });
     // Watched with no score: TMDB's rating, as on the Watched page.
@@ -118,7 +123,12 @@ describe("movie card menu", () => {
         ),
       ),
     ).toEqual({
-      badge: { tone: "community", text: "7.4", label: "TMDB rating 7.4" },
+      badge: {
+        tone: "community",
+        value: 7.4,
+        text: "7.4",
+        label: "TMDB rating 7.4",
+      },
       pill: null,
     });
     // No state: on no page, so the card stays the catalog card.
@@ -187,6 +197,7 @@ describe("show card menu", () => {
     ).toEqual({
       badge: {
         tone: "personal",
+        value: 7.5,
         text: "7.5",
         label: "Your show rating 7.5",
       },
@@ -233,7 +244,12 @@ describe("show card menu", () => {
           8.4,
         ),
       )?.badge,
-    ).toEqual({ tone: "community", text: "8.4", label: "TMDB rating 8.4" });
+    ).toEqual({
+      tone: "community",
+      value: 8.4,
+      text: "8.4",
+      label: "TMDB rating 8.4",
+    });
     // Not placed (untracked, or its catalog read failed): the catalog card.
     expect(faceOf(showCardFace(show, 8.4))).toBeNull();
   });
@@ -278,6 +294,7 @@ describe("game card menu", () => {
   it("draws a game's library page face", () => {
     const igdb = {
       tone: "community",
+      value: 81,
       text: "81.0",
       label: "IGDB community rating 81.0",
     };
@@ -304,7 +321,7 @@ describe("game card menu", () => {
         gameCardFace({ status: "finished", rating: 9 }, game(RELEASED), TODAY),
       ),
     ).toEqual({
-      badge: { tone: "personal", text: "9", label: "Your score 9" },
+      badge: { tone: "personal", value: 9, text: "9", label: "Your score 9" },
       pill: null,
     });
     expect(

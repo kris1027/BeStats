@@ -30,6 +30,9 @@ import {
  */
 export type CardBadge = {
   tone: "community" | "personal";
+  /** The score at full precision, which fills the ring (AGENTS.md section 9). */
+  value: number;
+  /** The score as printed: one decimal, or a personal score's integer. */
   text: string;
   /** What a screen reader says: the value with whose it is. */
   label: string;
@@ -85,7 +88,7 @@ export function cardPill(pill: CardPillText): CardPill {
 }
 
 /**
- * The amber community badge: the amber star and the value, with the source
+ * The amber community badge: the amber ring and the value, with the source
  * named in what a screen reader hears, so a game reads "IGDB community
  * rating" everywhere (AGENTS.md section 9). Printing the source too pushed
  * the value under a card's corner button (prompts/mobile-look-library.md at v0.0.105,
@@ -98,7 +101,12 @@ export function communityBadge(
   const label = communityRatingLabel(type, value);
   return value === null || label === null
     ? null
-    : { tone: "community", text: formatCommunityRating(value), label };
+    : {
+        tone: "community",
+        value,
+        text: formatCommunityRating(value),
+        label,
+      };
 }
 
 function personalBadge(value: number | null): CardBadge | null {
@@ -106,6 +114,7 @@ function personalBadge(value: number | null): CardBadge | null {
   const text = formatPersonalScore(value);
   return {
     tone: "personal",
+    value,
     text,
     label: `${LIBRARY_CARD_MESSAGES.yourScore} ${text}`,
   };
@@ -189,9 +198,10 @@ export function showFace(
   const badge: CardBadge | null =
     libraryCardBadge("tv", place.page) !== "show-rating-else-community"
       ? null
-      : text !== null
+      : showRating !== null && text !== null
         ? {
             tone: "personal",
+            value: showRating,
             text,
             label: `${LIBRARY_CARD_MESSAGES.yourShowRating} ${text}`,
           }
