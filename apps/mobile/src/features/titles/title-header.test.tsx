@@ -5,6 +5,7 @@ import { renderRouter } from "expo-router/testing-library";
 import { Dimensions } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 
+import { posterHeroHeight } from "@/lib/images";
 import { Text } from "@/ui/text";
 import { BACKDROP_HEADER_OPTIONS } from "@/ui/theme/stack-options";
 
@@ -41,21 +42,28 @@ afterEach(() => {
  * does not drive; they are checked in the simulator.
  */
 
-function screenWith(backdropUrl: string | null) {
+function screenWith(backdropUrl: string | null, posterUrl: string | null) {
   return function Title() {
     return (
-      <TitleScroll title="Dune: Part Two" backdropUrl={backdropUrl}>
+      <TitleScroll
+        title="Dune: Part Two"
+        backdropUrl={backdropUrl}
+        posterUrl={posterUrl}
+      >
         <Text>Hero</Text>
       </TitleScroll>
     );
   };
 }
 
-async function open(backdropUrl: string | null) {
+async function open(
+  backdropUrl: string | null,
+  posterUrl: string | null = null,
+) {
   await renderRouter(
     {
       _layout: () => <Stack />,
-      index: screenWith(backdropUrl),
+      index: screenWith(backdropUrl, posterUrl),
     },
     { initialUrl: "/" },
   );
@@ -102,7 +110,38 @@ test("a title with a backdrop clears the stack's solid bar colour", async () => 
   }
 });
 
-test("a title with no backdrop draws no artwork", async () => {
+/**
+ * covers: prompts/media-detail-redesign.md, decision 5: with no backdrop the
+ * poster stands in at a shorter height, under the solid header, so the
+ * header never fades over it.
+ */
+test("a title with only a poster draws it shorter, under the solid header", async () => {
+  const screenSpy = jest.spyOn(Stack, "Screen");
+  try {
+    await open(null, "https://image.tmdb.org/t/p/original/poster.jpg");
+    expect(await screen.findByText("Hero")).toBeOnTheScreen();
+    const { width } = Dimensions.get("window");
+    expect(
+      screen.getByTestId("title-backdrop", { includeHiddenElements: true }),
+    ).toHaveStyle({ height: Math.round(posterHeroHeight(width)) });
+    const clearHeader = screenSpy.mock.calls.some(([{ options }]) =>
+      expect.objectContaining(BACKDROP_HEADER_OPTIONS).asymmetricMatch(options),
+    );
+    expect(clearHeader).toBe(true);
+    const fading = screenSpy.mock.calls.some(
+      ([{ options }]) =>
+        typeof options === "object" &&
+        options !== null &&
+        "headerTitle" in options &&
+        typeof options.headerTitle === "function",
+    );
+    expect(fading).toBe(false);
+  } finally {
+    screenSpy.mockRestore();
+  }
+});
+
+test("a title with no backdrop and no poster draws no artwork", async () => {
   await open(null);
   expect(await screen.findByText("Hero")).toBeOnTheScreen();
   expect(
@@ -146,7 +185,10 @@ test("Reduce Transparency: the artwork starts under the solid header", async () 
 });
 
 async function openWithInsets() {
-  const Title = screenWith("https://image.tmdb.org/t/p/original/backdrop.jpg");
+  const Title = screenWith(
+    "https://image.tmdb.org/t/p/original/backdrop.jpg",
+    null,
+  );
   await renderRouter(
     {
       _layout: () => <Stack />,

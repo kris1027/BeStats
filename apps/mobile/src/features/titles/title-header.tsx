@@ -28,7 +28,11 @@ import {
   HeaderSolid,
   HeaderTitle,
 } from "@/features/titles/title-header-fade";
-import { heroArtworkHeight, sizedImageUri } from "@/lib/images";
+import {
+  heroArtworkHeight,
+  posterHeroHeight,
+  sizedImageUri,
+} from "@/lib/images";
 import { useReduceMotion } from "@/lib/reduce-motion";
 import { useReduceTransparency } from "@/lib/reduce-transparency";
 import { BACKDROP_HEADER_OPTIONS } from "@/ui/theme/stack-options";
@@ -55,6 +59,11 @@ const END_SLACK = 4;
 type Props = {
   title: string;
   backdropUrl: string | null;
+  /**
+   * The poster or cover, drawn as the hero only when there is no backdrop:
+   * shorter, under the solid header (decision 5).
+   */
+  posterUrl: string | null;
   children: ReactNode;
 };
 
@@ -95,7 +104,12 @@ function HeaderOptions(props: ComponentProps<typeof Stack.Screen>) {
  * renders no React frame. Reduce Motion and Reduce Transparency both keep
  * the header usable without the effect (AGENTS.md section 3, accessibility).
  */
-export function TitleScroll({ title, backdropUrl, children }: Props) {
+export function TitleScroll({
+  title,
+  backdropUrl,
+  posterUrl,
+  children,
+}: Props) {
   const scrollY = useSharedValue(0);
   const [laidOut, setLaidOut] = useState(false);
   const onScroll = useAnimatedScrollHandler((event) => {
@@ -115,8 +129,14 @@ export function TitleScroll({ title, backdropUrl, children }: Props) {
   // Reduce Transparency keeps the solid header: the artwork starts under it,
   // nothing shows through the bar, and nothing stretches (decision 4,
   // requirement 6).
+  // With no backdrop the poster stands in, shorter and under the solid
+  // header, so the header never fades over a poster (decision 5).
+  const artworkUrl = backdropUrl ?? posterUrl;
   const underHeader = backdropUrl !== null && !reduceTransparency;
-  const height = backdropHeight(width, underHeader ? headerHeight : 0);
+  const height =
+    backdropUrl === null
+      ? Math.round(posterHeroHeight(width))
+      : backdropHeight(width, underHeader ? headerHeight : 0);
   const solidAt = height - headerHeight;
 
   // The section bar (prompts/media-detail-redesign.md, decision 9): where
@@ -217,14 +237,10 @@ export function TitleScroll({ title, backdropUrl, children }: Props) {
             : undefined,
         }}
       />
-      <StillAmbient
-        artworkUrl={backdropUrl}
-        scrollY={scrollY}
-        dimAt={solidAt}
-      />
-      {backdropUrl ? (
+      <StillAmbient artworkUrl={artworkUrl} scrollY={scrollY} dimAt={solidAt} />
+      {artworkUrl ? (
         <Backdrop
-          uri={sizedImageUri(backdropUrl, width)}
+          uri={sizedImageUri(artworkUrl, width)}
           height={height}
           scrollY={scrollY}
           stretch={underHeader && !reduceMotion}
@@ -232,7 +248,7 @@ export function TitleScroll({ title, backdropUrl, children }: Props) {
       ) : null}
       <TitleScrollContext
         value={{
-          heroHeight: backdropUrl ? height : null,
+          heroHeight: artworkUrl ? height : null,
           scrollY,
           headerHeight,
           sections,

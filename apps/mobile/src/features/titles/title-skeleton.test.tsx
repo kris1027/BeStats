@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react-native";
 import { HeaderHeightContext } from "expo-router/react-navigation";
-import { Dimensions } from "react-native";
+import { Dimensions, StyleSheet } from "react-native";
 import { heroArtworkHeight } from "@/lib/images";
 import { LoadingState } from "@/ui/centered-state";
 import { TitleSkeleton } from "./title-skeleton";
@@ -15,7 +15,7 @@ jest.mock("expo-router", () => ({
  * once, hidden from screen readers, one pill per status button)
  */
 
-async function renderSkeleton(controls: number) {
+async function renderSkeleton(controls: number | readonly string[]) {
   await render(
     <HeaderHeightContext value={100}>
       <LoadingState label="Loading the movie">
@@ -46,8 +46,7 @@ test("a title page loads behind its hero shaped skeleton, announced once", async
 test.each([
   [1, "a show"],
   [2, "a movie"],
-  [3, "a game"],
-])("draws %i status button pills for %s", async (controls) => {
+])("draws %i full width status button pills for %s", async (controls) => {
   await renderSkeleton(controls);
   const row = screen.getByTestId("title-skeleton-controls", {
     includeHiddenElements: true,
@@ -57,4 +56,20 @@ test.each([
       .getAllByTestId("skeleton", { includeHiddenElements: true })
       .filter((node) => row.children.includes(node)),
   ).toHaveLength(controls);
+});
+
+test("a game's pills share the row by label length, as its buttons do", async () => {
+  await renderSkeleton(["Want to play", "Playing", "Finished"]);
+  const row = screen.getByTestId("title-skeleton-controls", {
+    includeHiddenElements: true,
+  });
+  const pills = screen
+    .getAllByTestId("skeleton", { includeHiddenElements: true })
+    .filter((node) => row.children.includes(node));
+  expect(pills).toHaveLength(3);
+  const grow = pills.map(
+    (pill) => StyleSheet.flatten(pill.props.style).flexGrow,
+  );
+  expect(grow[0]).toBeGreaterThan(grow[2] ?? 0);
+  expect(grow[2]).toBeGreaterThan(grow[1] ?? 0);
 });

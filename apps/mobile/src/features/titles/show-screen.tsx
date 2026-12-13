@@ -85,6 +85,12 @@ export function ShowScreen() {
         const regularSeasons = detail.seasons.filter(
           (season) => !season.isSpecials,
         );
+        // The meta line counts regular seasons' episodes only, never
+        // specials (decision 5; AGENTS.md section 7).
+        const regularEpisodes = regularSeasons.reduce(
+          (sum, season) => sum + season.episodeCount,
+          0,
+        );
         const facts = showFacts(detail);
         const trailers = titleTrailers(extras.data);
         // Aired regular episodes, the progress total (decision 6); none
@@ -95,7 +101,8 @@ export function ShowScreen() {
         return (
           <TitleScroll
             title={detail.name}
-            backdropUrl={detail.backdropUrl ?? detail.posterUrl}
+            backdropUrl={detail.backdropUrl}
+            posterUrl={detail.posterUrl}
           >
             <TitleHero
               title={detail.name}
@@ -110,8 +117,8 @@ export function ShowScreen() {
                 regularSeasons.length > 0
                   ? `${regularSeasons.length} ${regularSeasons.length === 1 ? "season" : "seasons"}`
                   : null,
-                detail.numberOfEpisodes > 0
-                  ? formatEpisodeCount(detail.numberOfEpisodes)
+                regularEpisodes > 0
+                  ? formatEpisodeCount(regularEpisodes)
                   : null,
               ]}
               chips={[
@@ -168,7 +175,7 @@ export function ShowScreen() {
               <Trailers
                 trailers={trailers}
                 title={detail.name}
-                imageUrl={detail.backdropUrl}
+                imageUrl={detail.backdropUrl ?? detail.posterUrl}
               />
             </TitleSection>
             <TitleSection id="cast" label="Cast" className="pt-9">

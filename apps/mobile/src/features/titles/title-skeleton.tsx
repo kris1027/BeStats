@@ -11,6 +11,12 @@ import { Skeleton } from "@/ui/skeleton";
 const RING = SCORE_RING_SIZES.strip.ring;
 
 /**
+ * A button's padding counted in characters of its label, so a short label's
+ * pill keeps the button's padded width rather than shrinking to its text.
+ */
+const LABEL_PADDING_CHARS = 4;
+
+/**
  * Fixed keys for a run of identical placeholders: they never reorder, so a
  * stable name per slot is all React needs.
  */
@@ -39,10 +45,17 @@ function CellSkeleton() {
  * header, so the artwork runs from under it and ends where the loaded
  * artwork does (its height plus the header's), and the text sits in the
  * same area `TitleHero` uses, so nothing jumps when the detail arrives
- * (AGENTS.md section 3, loading states). `controls` is how many buttons the
- * page draws: two on a movie, one on a show, three on a game.
+ * (AGENTS.md section 3, loading states). `controls` is the page's status
+ * buttons: a count of buttons that fill the row (two on a movie, one on a
+ * show), or the labels of buttons that keep their own width (a game's three
+ * statuses), whose pills share the row by label length so each lands near
+ * its button.
  */
-export function TitleSkeleton({ controls }: { controls: number }) {
+export function TitleSkeleton({
+  controls,
+}: {
+  controls: number | readonly string[];
+}) {
   const { width } = useWindowDimensions();
   const headerHeight = use(HeaderHeightContext) ?? 0;
   const artwork = heroArtworkHeight(width);
@@ -78,9 +91,25 @@ export function TitleSkeleton({ controls }: { controls: number }) {
           <CellSkeleton />
         </StatStrip>
         <View testID="title-skeleton-controls" className="flex-row gap-2 px-4">
-          {slotKeys("control", controls).map((key) => (
-            <Skeleton key={key} shape="pill" style={{ flex: 1, height: 44 }} />
-          ))}
+          {typeof controls === "number"
+            ? slotKeys("control", controls).map((key) => (
+                <Skeleton
+                  key={key}
+                  shape="pill"
+                  style={{ flex: 1, height: 44 }}
+                />
+              ))
+            : controls.map((label) => (
+                <Skeleton
+                  key={label}
+                  shape="pill"
+                  style={{
+                    flexBasis: 0,
+                    flexGrow: label.length + LABEL_PADDING_CHARS,
+                    height: 44,
+                  }}
+                />
+              ))}
         </View>
       </View>
       <View className="mt-6 h-12 flex-row items-center gap-6 border-b border-border px-4">

@@ -30,6 +30,16 @@ export function heroArtworkHeight(width: number): number {
 }
 
 /**
+ * The hero's height when the title has no backdrop and its poster stands in
+ * (prompts/media-detail-redesign.md, decision 5): shorter than the backdrop
+ * hero, since a portrait poster cropped to a landscape band shows little, and
+ * it sits under the solid header, not behind it.
+ */
+export function posterHeroHeight(width: number): number {
+  return width * 0.75;
+}
+
+/**
  * The image URL for a slot `points` wide on this screen: the catalog's
  * ceiling sized URL stepped down by core's `imageUrlForWidth`, with the pixel
  * width as points times the device's density, so a small tile never loads a

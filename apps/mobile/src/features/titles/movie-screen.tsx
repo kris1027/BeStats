@@ -83,7 +83,8 @@ export function MovieScreen() {
         return (
           <TitleScroll
             title={detail.title}
-            backdropUrl={detail.backdropUrl ?? detail.posterUrl}
+            backdropUrl={detail.backdropUrl}
+            posterUrl={detail.posterUrl}
           >
             <TitleHero
               title={detail.title}
@@ -145,7 +146,7 @@ export function MovieScreen() {
               <Trailers
                 trailers={trailers}
                 title={detail.title}
-                imageUrl={detail.backdropUrl}
+                imageUrl={detail.backdropUrl ?? detail.posterUrl}
               />
             </TitleSection>
             <TitleSection id="cast" label="Cast" className="pt-9">

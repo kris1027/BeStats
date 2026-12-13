@@ -1,5 +1,7 @@
 import { gameIdParamSchema, type V1Game } from "@bestats/core/api/v1/game";
 import { formatAirDate, formatGameReleaseDate } from "@bestats/core/format";
+import { GAME_STATUS_LABELS } from "@bestats/core/tracking/messages";
+import { GAME_STATUSES } from "@bestats/core/tracking/types";
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
@@ -75,7 +77,11 @@ export function GameScreen() {
       valid={parsed.success}
       read={game}
       loadingLabel="Loading the game"
-      skeleton={<TitleSkeleton controls={3} />}
+      skeleton={
+        <TitleSkeleton
+          controls={GAME_STATUSES.map((status) => GAME_STATUS_LABELS[status])}
+        />
+      }
     >
       {(detail) => {
         const facts = gameFacts(detail);
@@ -84,7 +90,8 @@ export function GameScreen() {
         return (
           <TitleScroll
             title={detail.name}
-            backdropUrl={detail.artUrl ?? detail.coverUrl}
+            backdropUrl={detail.artUrl}
+            posterUrl={detail.coverUrl}
           >
             <TitleHero
               title={detail.name}
@@ -145,7 +152,7 @@ export function GameScreen() {
                   <Trailers
                     trailers={trailers}
                     title={detail.name}
-                    imageUrl={detail.artUrl}
+                    imageUrl={detail.artUrl ?? detail.coverUrl}
                   />
                 </View>
               ) : null}
