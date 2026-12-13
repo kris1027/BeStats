@@ -12,6 +12,7 @@ import {
   formatShortDate,
   formatUsdCompact,
   formatVoteCount,
+  formatVoteCountCompact,
   languageName,
   parseTmdbDate,
   seasonMetaParts,
@@ -319,5 +320,17 @@ describe("formatGameReleaseDate · covers spec 0031 AC-10", () => {
     [{ precision: "tba" }, "TBA"],
   ] as const)("formats %o as %s", (release, text) => {
     expect(formatGameReleaseDate(release)).toBe(text);
+  });
+});
+
+describe("formatVoteCountCompact", () => {
+  it("keeps small counts whole and compacts the rest to one decimal", () => {
+    expect(formatVoteCountCompact(1)).toBe("1 vote");
+    expect(formatVoteCountCompact(999)).toBe("999 votes");
+    expect(formatVoteCountCompact(5575)).toBe("5.6K votes");
+    expect(formatVoteCountCompact(19_300)).toBe("19.3K votes");
+    expect(formatVoteCountCompact(40_978)).toBe("41K votes");
+    expect(formatVoteCountCompact(999_960)).toBe("1M votes");
+    expect(formatVoteCountCompact(1_234_567)).toBe("1.2M votes");
   });
 });

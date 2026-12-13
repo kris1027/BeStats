@@ -5,10 +5,18 @@ import {
   formatUsdCompact,
   languageName,
 } from "@bestats/core/format";
-import { View } from "react-native";
+import { DETAIL_PAGE_COPY } from "@bestats/core/tracking/messages";
+import { useState } from "react";
+import { Pressable, View } from "react-native";
 
 import { GroupedSurface } from "@/ui/grouped-surface";
 import { Text } from "@/ui/text";
+
+/** An overview longer than this gets More / Less (decision 11). */
+const CLAMP_CHARACTERS = 320;
+const CLAMP_LINES = 6;
+/** A fact value longer than this takes the whole row. */
+const LONG_FACT = 28;
 
 type CrewLine = { label: string; names: readonly string[] };
 
@@ -16,20 +24,29 @@ type CrewLine = { label: string; names: readonly string[] };
  * The key crew under the overview, the web's `CrewLines` (spec 0022,
  * AC-15): each line only when it has a name, nothing when none does, since
  * the app shows only real metadata (AGENTS.md sections 3 and 14). A line
- * reads as one sentence to VoiceOver, "Directed by Denis Villeneuve".
+ * reads as one sentence to VoiceOver, "Directed by Denis Villeneuve", and
+ * draws as a label and name column (prompts/media-detail-redesign.md,
+ * decision 11).
  */
 export function CrewLines({ lines }: { lines: readonly CrewLine[] }) {
   const shown = lines.filter((line) => line.names.length > 0);
   if (shown.length === 0) return null;
   return (
-    <View className="gap-1">
+    <View className="gap-2">
       {shown.map((line) => (
-        <Text key={line.label} className="text-[15px] text-muted-foreground">
-          {line.label}{" "}
-          <Text className="font-semibold text-foreground">
+        <View
+          key={line.label}
+          accessible
+          accessibilityLabel={`${line.label} ${line.names.join(", ")}`}
+          className="flex-row gap-3"
+        >
+          <Text className="w-[104px] text-[15px] text-text-secondary">
+            {line.label}
+          </Text>
+          <Text className="flex-1 text-[15px] font-semibold text-foreground">
             {line.names.join(", ")}
           </Text>
-        </Text>
+        </View>
       ))}
     </View>
   );
@@ -38,21 +55,76 @@ export function CrewLines({ lines }: { lines: readonly CrewLine[] }) {
 /**
  * A title's overview as body text under the actions, or the `missing` line
  * when the catalog has none and the screen names that, so no title shows an
- * empty block or invented text (AGENTS.md sections 3 and 14).
+ * empty block or invented text (AGENTS.md sections 3 and 14). A long one
+ * clamps to six lines with More / Less, and a game's story (`extra`) shows
+ * under its heading once expanded, or whole when there is no summary
+ * (prompts/media-detail-redesign.md, decision 11).
  */
 export function Overview({
   text,
   missing,
+  extra = null,
 }: {
   text: string | null;
   missing?: string;
+  extra?: { heading: string; text: string | null } | null;
 }) {
-  if (text) {
-    return <Text className="text-base leading-6 text-foreground">{text}</Text>;
+  const [expanded, setExpanded] = useState(false);
+  const extraText = extra?.text
+    ? { heading: extra.heading, text: extra.text }
+    : null;
+  if (!text) {
+    // With no summary, the story is the overview, shown whole.
+    if (extraText) {
+      return <Body>{extraText.text}</Body>;
+    }
+    return missing ? (
+      <Text className="text-text-secondary">{missing}</Text>
+    ) : null;
   }
-  return missing ? (
-    <Text className="text-text-secondary">{missing}</Text>
-  ) : null;
+  const canExpand = text.length > CLAMP_CHARACTERS || extraText !== null;
+  return (
+    <View className="gap-3">
+      <Body lines={canExpand && !expanded ? CLAMP_LINES : undefined}>
+        {text}
+      </Body>
+      {expanded && extraText ? (
+        <View className="gap-2">
+          <Text
+            accessibilityRole="header"
+            className="text-[17px] font-bold text-foreground"
+          >
+            {extraText.heading}
+          </Text>
+          <Body>{extraText.text}</Body>
+        </View>
+      ) : null}
+      {canExpand ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded }}
+          accessibilityLabel={
+            expanded ? DETAIL_PAGE_COPY.less : DETAIL_PAGE_COPY.more
+          }
+          onPress={() => setExpanded(!expanded)}
+          hitSlop={12}
+          className="self-start py-1"
+        >
+          <Text className="text-[15px] font-bold text-foreground underline">
+            {expanded ? DETAIL_PAGE_COPY.less : DETAIL_PAGE_COPY.more}
+          </Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+function Body({ children, lines }: { children: string; lines?: number }) {
+  return (
+    <Text numberOfLines={lines} className="text-base leading-6 text-foreground">
+      {children}
+    </Text>
+  );
 }
 
 /**
@@ -87,39 +159,50 @@ function namesFact(
     : { label, value: companies.map((company) => company.name).join(", ") };
 }
 
+/** Whether any fact has a value, so the screen can leave its section out. */
+export function hasFacts(facts: ReadonlyArray<Fact | null>): boolean {
+  return facts.some((fact) => fact !== null);
+}
+
 /**
- * The Facts panel at the end of a title screen, the web's `FactsPanel`
- * (spec 0022, AC-16) on the flat grouped surface, the native grouped
- * lists' material (prompts/mobile-grouped-surfaces.md, decision 3):
- * labelled values, each only when the catalog has one, never Unknown or 0,
- * and no panel at all when none has a value (AGENTS.md section 14).
+ * The Details grid at the end of a title screen, the web's `FactsPanel`
+ * (spec 0022, AC-16) as two columns of flat grouped tiles, a long value
+ * across both (prompts/media-detail-redesign.md, decision 14; the grouped
+ * surface is prompts/mobile-grouped-surfaces.md, decision 3): labelled
+ * values, each only when the catalog has one, never Unknown or 0, and
+ * nothing at all when none has a value (AGENTS.md section 14). The screen's
+ * Details section names it.
  */
 export function FactsPanel({ facts }: { facts: ReadonlyArray<Fact | null> }) {
   const shown = facts.filter((fact): fact is Fact => fact !== null);
   if (shown.length === 0) return null;
   return (
-    <View className="gap-3 px-4">
-      <Text
-        accessibilityRole="header"
-        className="text-lg font-semibold text-foreground"
-      >
-        Facts
-      </Text>
-      <GroupedSurface className="gap-4 p-4">
-        {shown.map((fact) => (
-          <View
-            key={fact.label}
-            accessible
-            accessibilityLabel={`${fact.label}: ${fact.value}`}
-            className="gap-1"
-          >
-            <Text className="text-sm text-muted-foreground">{fact.label}</Text>
-            <Text className="text-[15px] text-foreground">{fact.value}</Text>
-          </View>
-        ))}
-      </GroupedSurface>
+    <View className="flex-row flex-wrap gap-2">
+      {shown.map((fact) => (
+        <GroupedSurface
+          key={fact.label}
+          accessible
+          accessibilityLabel={`${fact.label}: ${fact.value}`}
+          className="gap-1 px-3.5 py-3"
+          // Two tiles a row, a long value across both (decision 14).
+          style={{
+            flexBasis: isLongFact(fact) ? "100%" : "48%",
+            flexGrow: 1,
+          }}
+        >
+          <Text className="text-xs text-text-secondary">{fact.label}</Text>
+          <Text className="text-[15px] font-medium leading-5 text-foreground">
+            {fact.value}
+          </Text>
+        </GroupedSurface>
+      ))}
     </View>
   );
+}
+
+/** A fact whose value would wrap badly in half the width. */
+function isLongFact(fact: Fact): boolean {
+  return fact.value.length > LONG_FACT || fact.value.includes("\n");
 }
 
 /**

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { showProgress } from "./progress";
+import { seasonProgress, showProgress } from "./progress";
 
 /**
  * covers: spec 0013, AC-9
@@ -105,5 +105,38 @@ describe("showProgress (AC-9)", () => {
         today,
       ),
     ).toEqual({ kind: "none_aired" });
+  });
+});
+
+describe("seasonProgress (prompts/media-detail-redesign.md, decision 13)", () => {
+  it("counts aired episodes per regular season and leaves unaired seasons out", () => {
+    expect(
+      seasonProgress(episodes, new Set([101, 201, 205]), 0, today),
+    ).toEqual([
+      { seasonNumber: 1, watched: 1, aired: 2 },
+      { seasonNumber: 2, watched: 1, aired: 1 },
+    ]);
+  });
+
+  it("sums to showProgress for the regular seasons", () => {
+    const watched = new Set([101, 102, 201]);
+    const seasons = seasonProgress(episodes, watched, 0, today);
+    const show = showProgress(episodes, watched, today);
+    expect(show).toMatchObject({
+      watched: seasons.reduce((sum, s) => sum + s.watched, 0),
+      total: seasons.reduce((sum, s) => sum + (s.aired ?? 0), 0),
+    });
+  });
+
+  it("reports watched specials alone, with no aired count", () => {
+    expect(seasonProgress(episodes, new Set([1]), 2, today)[0]).toEqual({
+      seasonNumber: 0,
+      watched: 2,
+      aired: null,
+    });
+  });
+
+  it("is empty when nothing has aired", () => {
+    expect(seasonProgress([], new Set(), 0, today)).toEqual([]);
   });
 });

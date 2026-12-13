@@ -48,7 +48,7 @@ function block(css: string, selector: string): string[] {
 const KINDS = [
   { prefix: /^color-/, form: /^(#[0-9a-f]{6}|rgb\(.+\)|oklch\(.+\))$/i },
   { prefix: /^(radius$|radius-|blur-)/, form: /^[\d.]+(rem|px)$/ },
-  { prefix: /^(frost-|page-.+-alpha$)/, form: /^[\d.]+%$/ },
+  { prefix: /^(frost-|(page|hero|ambient)-.+-alpha$)/, form: /^[\d.]+%$/ },
 ];
 
 describe("token kinds", () => {
@@ -153,11 +153,5 @@ describe("derived glass values keep their v0.0.107 strings (covers: AC-5)", () =
         numbers(s.color),
       ),
     ).toEqual(["133 215 237 / 0.95", "80 198 229 / 0.8", "106 207 233 / 0.9"]);
-  });
-
-  it("mixes the score rim to the old single cyan at 65%", () => {
-    expect(
-      GLASS.gradients["glass-rim-score"].stops.map((s) => numbers(s.color)),
-    ).toEqual(["80 198 229 / 0.65", "80 198 229 / 0.65"]);
   });
 });

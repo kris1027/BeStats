@@ -53,11 +53,19 @@ export const TOKENS = {
   "color-ring": "#f6f7f8",
 
   /*
-   * The three colours that carry meaning (packages/core/AGENTS.md, Design rules): amber for
-   * the community rating, cyan for the personal score, green for Planned.
-   * Nothing else may borrow them.
+   * The three colours that carry meaning (packages/core/AGENTS.md, Design rules): the
+   * community rating scale, cyan for the personal score, green for Planned.
+   * Nothing else may borrow them. A community rating blends from
+   * `rating-low` through the `rating-tmdb` amber to `rating-high` by its
+   * value (`communityRatingColor`, prompts/community-rating-scale.md): the
+   * red is not `destructive`, so a low score never reads as an error, and
+   * the green (`oklch(0.79 0.21 145)`, owner's call 2026-12-13: a true green,
+   * not yellow-green) sits 25 degrees of hue from the teal Planned and far
+   * from the cyan score.
    */
+  "color-rating-low": "#f2655a",
   "color-rating-tmdb": "#ffc526",
+  "color-rating-high": "#4cdc5c",
   "color-score-personal": "#50c6e5",
   "color-status-planned": "#29cea3",
   "color-status-planned-mark": "#06251d",
@@ -90,7 +98,6 @@ export const TOKENS = {
   "color-glass-plate": "#101416",
   "color-glass-plate-panel": "#08090c",
   "color-glass-plate-sheet": "#090a0d",
-  "color-glass-plate-score": "#0c1419",
 
   /*
    * The page background (prompts/warm-page-background.md at v0.0.105): the warm
@@ -99,6 +106,16 @@ export const TOKENS = {
    * only: no surface or text may use them, and the amber blob is not the
    * TMDB rating amber. Each one's strength is a `page-*-alpha` below.
    */
+  /*
+   * The app's ambient background (prompts/ambient-background.md, from the
+   * design's Media Detail 1b `ambient()` layer): a near-black base every
+   * screen sits on, and two neutral glows for the screens that have no
+   * title artwork to wash behind them. The glow hues stay clear of the
+   * three meaning colours (rating scale, cyan score, teal Planned).
+   */
+  "color-ambient-base": "#0b0b0e",
+  "color-ambient-glow-a": "oklch(0.55 0.06 255)",
+  "color-ambient-glow-b": "oklch(0.5 0.05 300)",
   "color-page-top": "oklch(0.3 0.12 22)",
   "color-page-mid": "oklch(0.16 0.05 20)",
   "color-page-deep": "oklch(0.1 0.01 40)",
@@ -135,14 +152,13 @@ export const TOKENS = {
    * How opaque each frosted plate is (prompts/frosted-glass.md at v0.0.105). Every text
    * colour on that surface must keep 4.5:1 over the worst pixel that can sit
    * behind it: the page background's brightest stack for controls, panels
-   * and the score, and bare white for a float, which can land on a poster.
+   * and bare white for a float, which can land on a poster.
    * `tokens-contrast.test.ts` recomputes all of it from this file, so
    * lowering one of these fails the suite rather than the reader.
    */
   "frost-control": "65%",
   "frost-panel": "60%",
   "frost-float": "90%",
-  "frost-score": "65%",
 
   /*
    * The page background's strengths (prompts/warm-page-background.md at v0.0.105,
@@ -157,6 +173,29 @@ export const TOKENS = {
   "page-wash-alpha": "60%",
   "page-shade-alpha": "75%",
   "page-grain-alpha": "7%",
+
+  /*
+   * The ambient background's strengths (prompts/ambient-background.md): the
+   * glows' centres, the artwork wash's breathing range and the grain. The
+   * design breathes the wash from 32% to 46%, but over white artwork muted
+   * text then falls to 1.7:1, so the wash keeps the design's ratio and tops
+   * out at 20%, where it still holds 4.5:1 over pure white
+   * (`tokens-contrast.test.ts`).
+   */
+  "ambient-glow-a-alpha": "38%",
+  "ambient-glow-b-alpha": "45%",
+  "ambient-wash-low-alpha": "14%",
+  "ambient-wash-high-alpha": "20%",
+  "ambient-grain-alpha": "6%",
+
+  /*
+   * The detail page hero's fade (prompts/media-detail-redesign.md, decision
+   * 5): the title, meta line and chips sit over the artwork's lower part,
+   * where the background colour covers it at this strength, so every text
+   * colour keeps 4.5:1 over a pure white artwork pixel
+   * (`tokens-contrast.test.ts`).
+   */
+  "hero-fade-alpha": "85%",
 } as const;
 
 /** A token's name, the key both apps read it by. */
@@ -182,7 +221,10 @@ export type LengthTokenName = Extract<
 /** A percentage token: a plate's frost or a page layer's strength. */
 export type FractionTokenName = Extract<
   TokenName,
-  `frost-${string}` | `page-${string}-alpha`
+  | `frost-${string}`
+  | `page-${string}-alpha`
+  | `hero-${string}-alpha`
+  | `ambient-${string}-alpha`
 >;
 
 /**
@@ -274,14 +316,6 @@ export const GLASS = {
         { color: "rgb(226 233 255 / 0.26)", at: 1 },
       ],
     },
-    /* The personal score badge is the one surface with a coloured rim. */
-    "glass-rim-score": {
-      angle: 166,
-      stops: [
-        { color: rgbaCss(mix(cyan, 0.65, "transparent")), at: 0 },
-        { color: rgbaCss(mix(cyan, 0.65, "transparent")), at: 1 },
-      ],
-    },
   },
   /*
    * `feDropShadow dy=5 stdDeviation=5` in the original designs. An SVG
@@ -314,11 +348,6 @@ export const PLATE_ROLES = {
     color: "color-glass-plate-sheet",
     frost: "frost-float",
     blur: "blur-overlay",
-  },
-  score: {
-    color: "color-glass-plate-score",
-    frost: "frost-score",
-    blur: "blur-control",
   },
 } as const satisfies Record<
   string,

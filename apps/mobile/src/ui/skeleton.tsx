@@ -7,19 +7,28 @@ import {
   type ViewStyle,
 } from "react-native";
 
-import { artworkHeight, DETAIL_POSTER_WIDTH } from "@/lib/images";
 import { useReduceMotion } from "@/lib/reduce-motion";
 import { PILL_RADIUS } from "@/ui/theme/pill";
-import { lengthToken } from "@/ui/theme/token-vars";
+import { lengthToken, tokenColorAlpha } from "@/ui/theme/token-vars";
 import { GRID, gridCardWidth } from "./grid-layout";
 import { GroupedSurface } from "./grouped-surface";
 
-/** The web's skeleton shapes: a 2:3 poster, a pill and a text line. */
+/**
+ * The web's skeleton shapes: a 2:3 poster, a pill and a text line, plus a
+ * square cornered artwork block for a title page's hero.
+ */
 const SHAPES = {
   poster: { aspectRatio: 2 / 3, borderRadius: lengthToken("radius-lg") },
   pill: { height: 28, width: 64, borderRadius: PILL_RADIUS },
   line: { height: 16, borderRadius: lengthToken("radius-sm") },
+  artwork: { borderRadius: 0 },
 } as const satisfies Record<string, ViewStyle>;
+
+/**
+ * An inset skeleton's fill: the score ring's own track (`ScoreRing`), so a
+ * placeholder ring in the stat strip reads as the ring it stands for.
+ */
+const INSET_FILL = tokenColorAlpha("color-foreground", 0.14);
 
 /** One pulse, as long as the web's `skeleton-pulse`. */
 const PULSE_MS = 1000;
@@ -35,9 +44,16 @@ const PULSE_MS = 1000;
 export function Skeleton({
   shape,
   style,
+  inset = false,
 }: {
   shape: keyof typeof SHAPES;
   style?: ViewStyle;
+  /**
+   * Drawn inside a grouped panel (the title page's stat strip), where the
+   * grouped fill would vanish, so
+   * it takes the ring track's translucent white and reads lighter.
+   */
+  inset?: boolean;
 }) {
   const reduceMotion = useReduceMotion();
   const opacity = useAnimatedValue(1);
@@ -72,11 +88,18 @@ export function Skeleton({
       importantForAccessibility="no-hide-descendants"
       style={[size, style, { opacity }]}
     >
-      <GroupedSurface
-        testID="skeleton-surface"
-        radius={borderRadius}
-        style={{ flex: 1 }}
-      />
+      {inset ? (
+        <View
+          testID="skeleton-surface"
+          style={{ flex: 1, borderRadius, backgroundColor: INSET_FILL }}
+        />
+      ) : (
+        <GroupedSurface
+          testID="skeleton-surface"
+          radius={borderRadius}
+          style={{ flex: 1 }}
+        />
+      )}
     </Animated.View>
   );
 }
@@ -148,36 +171,6 @@ export function PageSkeleton() {
         {slotKeys("page", 3).map((key) => (
           <PosterCardSkeleton key={key} width={100} />
         ))}
-      </View>
-    </View>
-  );
-}
-
-/**
- * A title screen's footprint while it loads (feature 29, slice 2,
- * decision 12): the backdrop, the poster beside two lines, and the action
- * row, so the hero does not jump when the detail arrives, as the web's
- * detail skeletons do (AGENTS.md section 3, every view has a loading state).
- */
-export function TitleSkeleton() {
-  const { width } = useWindowDimensions();
-  return (
-    <View className="gap-4">
-      <Skeleton shape="line" style={{ width, height: artworkHeight(width) }} />
-      <View className="flex-row gap-4 px-4">
-        <Skeleton shape="poster" style={{ width: DETAIL_POSTER_WIDTH }} />
-        <View className="flex-1 gap-3 pt-2">
-          <Skeleton shape="line" style={{ width: "80%", height: 24 }} />
-          <Skeleton shape="line" style={{ width: "60%" }} />
-          <View className="flex-row gap-2">
-            <Skeleton shape="pill" />
-            <Skeleton shape="pill" />
-          </View>
-        </View>
-      </View>
-      <View className="flex-row gap-2 px-4">
-        <Skeleton shape="pill" style={{ width: 110, height: 44 }} />
-        <Skeleton shape="pill" style={{ width: 140, height: 44 }} />
       </View>
     </View>
   );

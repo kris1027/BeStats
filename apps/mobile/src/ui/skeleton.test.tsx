@@ -33,15 +33,6 @@ test("grid cards fill three columns inside the gutters", () => {
   expect(gridCardWidth(375)).toBe(106);
 });
 
-test("a title screen loads behind its hero shaped skeleton, not a spinner", async () => {
-  await render(<LoadingState layout="title" label="Loading the movie" />);
-  expect(screen.getByLabelText("Loading the movie")).toBeOnTheScreen();
-  // Backdrop, poster, two lines, two genre pills, and two action pills.
-  expect(
-    screen.getAllByTestId("skeleton", { includeHiddenElements: true }),
-  ).toHaveLength(8);
-});
-
 test("Account loads behind its panel and rows, with no posters", async () => {
   // prompts/mobile-look-verify-extras.md at v0.0.105, decision 5
   await render(<LoadingState layout="account" label="Loading your account" />);
@@ -60,7 +51,7 @@ test("Account loads behind its panel and rows, with no posters", async () => {
 
 test("a skeleton is the flat grouped fill, with no glass", async () => {
   // prompts/mobile-grouped-surfaces.md, requirement 2
-  await render(<LoadingState layout="title" label="Loading the movie" />);
+  await render(<LoadingState layout="page" label="Loading the page" />);
   const [surface] = screen.getAllByTestId("skeleton-surface", {
     includeHiddenElements: true,
   });

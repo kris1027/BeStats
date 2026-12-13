@@ -36,6 +36,23 @@ export function formatVoteCount(count: number): string {
 }
 
 /**
+ * A vote count in a few characters for the detail page's stat strip
+ * (prompts/media-detail-redesign.md, decision 6): `999 votes`, `5.6K votes`,
+ * `41K votes`, `1.2M votes`, one decimal at most and none when it is 0.
+ * Built by hand rather than with `Intl`'s compact notation, whose output
+ * differs between Node and Hermes ICU builds (as `formatShortDate`).
+ */
+export function formatVoteCountCompact(count: number): string {
+  const noun = count === 1 ? "vote" : "votes";
+  if (count < 1000) return `${count} ${noun}`;
+  const [value, unit] =
+    count < 999_950 ? [count / 1000, "K"] : [count / 1_000_000, "M"];
+  const rounded = Math.round(value * 10) / 10;
+  const text = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+  return `${text}${unit} ${noun}`;
+}
+
+/**
  * The English name of an ISO 639-1 language code, for example `French` for
  * `fr` (spec 0006, AC-5).
  *
@@ -91,17 +108,24 @@ export function truncateAtWord(text: string, max: number): string {
 }
 
 /**
+ * What every rating surface says when no eligible rating exists, never a
+ * zero (AGENTS.md section 9). One constant, so the formatters below and the
+ * detail page's stat strip can never word it differently.
+ */
+export const NOT_RATED = "Not rated";
+
+/**
  * A personal score as the badge shows it: "Not rated" for none, an integer
  * with no decimal (`8`, never `8.0`), a calculated average to one decimal
  * (AGENTS.md section 9, spec 0007 AC-10).
  *
- * Shared by `PersonalScoreBadge` and the movie page score pill, so the two can
+ * Shared by the app's score ring on cards and the title pages, so the two can
  * never format the same score differently.
  *
  * @param value The score, or null when there is none.
  */
 export function formatPersonalScore(value: number | null): string {
-  if (value === null) return "Not rated";
+  if (value === null) return NOT_RATED;
   return Number.isInteger(value) ? String(value) : value.toFixed(1);
 }
 
@@ -118,7 +142,7 @@ export function formatPersonalScore(value: number | null): string {
  * @param value The unrounded mean, or null when nothing is rated.
  */
 export function formatCalculatedRating(value: number | null): string {
-  if (value === null) return "Not rated";
+  if (value === null) return NOT_RATED;
   return (Math.round(value * 10 + 1e-9) / 10).toFixed(1);
 }
 

@@ -148,6 +148,23 @@ export const v1ShowTitleStateSchema = z.object({
    * new build reading an older server gets null, so neither side breaks.
    */
   place: showPlaceSchema.nullable().default(null),
+  /**
+   * Per season progress for the show page's season rows, from core's
+   * `seasonProgress` (prompts/media-detail-redesign.md, decision 13): aired
+   * regular seasons with their counts, and season 0 with only its watched
+   * count. Empty when the catalog read failed. Added after the first build
+   * as `place` was: an old build strips it, and a new build reading an older
+   * server gets `[]` and draws rows without counts.
+   */
+  seasonProgress: z
+    .array(
+      z.object({
+        seasonNumber: z.number().int().min(0),
+        watched: z.number().int().min(0),
+        aired: z.number().int().min(1).nullable(),
+      }),
+    )
+    .default([]),
 });
 
 export type V1ShowPlace = z.infer<typeof showPlaceSchema>;

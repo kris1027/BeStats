@@ -22,6 +22,7 @@ import {
   accessibilityLabel,
   font,
   foregroundStyle,
+  frame,
   lineLimit,
   listRowBackground,
   listRowInsets,
@@ -32,6 +33,7 @@ import {
   tint,
 } from "@expo/ui/swift-ui/modifiers";
 import { NATIVE_COPY } from "@/ui/native/native-copy";
+import { ScoreRing } from "@/ui/score-ring";
 import { tokenColor, tokenColorAlpha } from "@/ui/theme/token-vars";
 import type {
   EpisodeActions,
@@ -41,6 +43,11 @@ import type {
 
 const SECONDARY = { type: "hierarchical", style: "secondary" } as const;
 const PERSONAL = tokenColor("color-score-personal");
+/**
+ * The trailing marks share one column as wide as the inline score ring, so
+ * the watched check and the ring stack on one centre line in every row.
+ */
+const MARK_COLUMN = frame({ width: 32 });
 const CLEAR_ROW = listRowBackground(tokenColorAlpha("color-background", 0));
 /** The header and the empty panel sit on the page, not in a row card. */
 const BARE_ROW = [
@@ -237,7 +244,7 @@ function RowContent({ row }: { row: EpisodeListRow }) {
       </VStack>
       <Spacer />
       {actions ? (
-        <VStack alignment="trailing" spacing={6}>
+        <VStack alignment="center" spacing={6} modifiers={[MARK_COLUMN]}>
           {actions.watched ? (
             <Image
               systemName="checkmark.circle.fill"
@@ -245,18 +252,17 @@ function RowContent({ row }: { row: EpisodeListRow }) {
               color={tokenColor("color-foreground")}
             />
           ) : null}
-          {actions.rated ? (
-            <HStack spacing={3}>
-              <Image systemName="star.fill" size={11} color={PERSONAL} />
-              <Text
-                modifiers={[
-                  font({ textStyle: "subheadline", weight: "semibold" }),
-                  foregroundStyle(PERSONAL),
-                ]}
-              >
-                {actions.score}
-              </Text>
-            </HStack>
+          {actions.rating !== null ? (
+            // The app's one score mark, hosted from React Native
+            // (prompts/score-ring-everywhere.md, decision 5).
+            <RNHostView matchContents>
+              <ScoreRing
+                value={actions.rating}
+                tone="personal"
+                text={actions.score}
+                size="inline"
+              />
+            </RNHostView>
           ) : null}
         </VStack>
       ) : null}

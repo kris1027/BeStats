@@ -7,6 +7,13 @@
 export const YOUTUBE_VIDEO_KEY = /^[A-Za-z0-9_-]{6,20}$/;
 
 /**
+ * The most trailers a title page offers (prompts/more-trailers.md, decisions
+ * 2, 3 and 7): enough for the trailers and teasers a release usually has,
+ * few enough that the row stays a row.
+ */
+export const TRAILER_LIMIT = 5;
+
+/**
  * The YouTube watch page the app's Trailer button opens (prompts/
  * mobile-look-title-extras.md, decision 2): the phone hands it to the YouTube
  * app or the browser, so nothing reaches YouTube until the button is pressed.

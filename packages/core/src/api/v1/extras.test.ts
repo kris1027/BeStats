@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { TRAILER_LIMIT } from "../../catalog/trailer";
+
 import {
   V1_MORE_LIKE_THIS_LIMIT,
   v1SimilarGamesSchema,
@@ -24,7 +26,42 @@ describe("v1TitleExtrasSchema", () => {
       watch: null,
       recommendations: [],
     };
-    expect(v1TitleExtrasSchema.parse(body)).toEqual(body);
+    expect(v1TitleExtrasSchema.parse(body)).toEqual({ ...body, trailers: [] });
+  });
+
+  /** covers: prompts/more-trailers.md, AC-4 */
+  it("caps the trailers and refuses a key that is not YouTube's", () => {
+    const base = {
+      region: { code: "US", name: "United States" },
+      trailer: null,
+      ageRating: null,
+      watch: null,
+      recommendations: [],
+    };
+    const trailer = (index: number) => ({
+      key: `trailer${index}0000`,
+      name: "T",
+    });
+    expect(
+      v1TitleExtrasSchema.safeParse({
+        ...base,
+        trailers: Array.from({ length: TRAILER_LIMIT }, (_, i) => trailer(i)),
+      }).success,
+    ).toBe(true);
+    expect(
+      v1TitleExtrasSchema.safeParse({
+        ...base,
+        trailers: Array.from({ length: TRAILER_LIMIT + 1 }, (_, i) =>
+          trailer(i),
+        ),
+      }).success,
+    ).toBe(false);
+    expect(
+      v1TitleExtrasSchema.safeParse({
+        ...base,
+        trailers: [{ key: "bad/key?x=1", name: "T" }],
+      }).success,
+    ).toBe(false);
   });
 
   it("refuses more recommendations than the row shows", () => {

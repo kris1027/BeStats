@@ -8,7 +8,7 @@ import {
   Text,
   TextButton,
 } from "@expo/ui/jetpack-compose";
-import { semantics } from "@expo/ui/jetpack-compose/modifiers";
+import { fillMaxWidth, semantics } from "@expo/ui/jetpack-compose/modifiers";
 import type { ReactNode } from "react";
 
 import { ExternalLinkIcon } from "@/ui/icons";
@@ -40,6 +40,7 @@ export function PlatformButton({
   icon,
   iconAfter,
   score,
+  fill: stretch,
 }: PlatformButtonProps) {
   const filled = variant === "primary" || Boolean(pressed) || Boolean(score);
   const enabled = !(off || busy);
@@ -51,9 +52,16 @@ export function PlatformButton({
       {icon && iconAfter ? <Icon>{icon}</Icon> : null}
     </Row>
   );
-  const modifiers = spoken ? [semantics({ contentDescription: spoken })] : [];
+  const modifiers = [
+    ...(spoken ? [semantics({ contentDescription: spoken })] : []),
+    ...(stretch ? [fillMaxWidth()] : []),
+  ];
   return (
-    <Host colorScheme="dark" matchContents>
+    <Host
+      colorScheme="dark"
+      matchContents={stretch ? { vertical: true } : true}
+      style={stretch ? { flex: 1 } : undefined}
+    >
       {variant === "link" ? (
         <TextButton
           enabled={enabled}

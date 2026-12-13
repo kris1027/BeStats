@@ -125,12 +125,14 @@ beforeEach(() => {
 test("shows the movie with TMDB's rating labelled, crew and cast", async () => {
   await open();
   expect(await screen.findByText("Mark watched")).toBeOnTheScreen();
-  expect(screen.getByLabelText("TMDB rating 8.2")).toBeOnTheScreen();
+  expect(
+    screen.getByLabelText(/^TMDB rating 8\.2 out of 10/),
+  ).toBeOnTheScreen();
   expect(
     screen.getByText(`${formatAirDate("1999-03-31")} · 2h 16m`),
   ).toBeOnTheScreen();
-  expect(screen.getByLabelText("Action, Released")).toBeOnTheScreen();
-  expect(screen.getByText(formatVoteCount(1000))).toBeOnTheScreen();
+  expect(screen.getByLabelText("Action")).toBeOnTheScreen();
+  expect(screen.getByText("TMDB · 1K votes")).toBeOnTheScreen();
   expect(screen.getByText("Lana Wachowski")).toBeOnTheScreen();
   expect(screen.getByText("Lilly Wachowski")).toBeOnTheScreen();
   expect(
@@ -147,16 +149,14 @@ test("shows the movie with TMDB's rating labelled, crew and cast", async () => {
   expect(screen.getByLabelText("Keanu Reeves as Neo")).toBeOnTheScreen();
 });
 
-test("shows every genre, as the web does, then the status", async () => {
+test("shows every genre, as the web does (prompts/media-detail-redesign.md, 5)", async () => {
   const genres = ["Action", "Science Fiction", "Thriller", "Adventure"];
   mockApi.on("GET", MOVIE_PATH, () => ({
     ...MOVIE,
     genres: genres.map((name, index) => ({ id: index + 1, name })),
   }));
   await open();
-  expect(
-    await screen.findByLabelText(`${genres.join(", ")}, Released`),
-  ).toBeOnTheScreen();
+  expect(await screen.findByLabelText(genres.join(", "))).toBeOnTheScreen();
 });
 
 test("leaves out the crew lines and Facts TMDB has no value for", async () => {
@@ -216,12 +216,14 @@ test("picking a score sends it and shows it as yours", async () => {
   });
   const user = userEvent.setup();
   await open();
-  await user.press(await pill("Your score for The Matrix: Not rated"));
+  await user.press(await pill("Rate it: The Matrix"));
   await user.press(await pill("Score The Matrix 8"));
   expect(
     mockApi.callsTo("PUT", "/api/v1/me/movies/603/rating")[0].body,
   ).toEqual({ rating: 8 });
-  expect(await pill("Your score for The Matrix: 8")).toBeOnTheScreen();
+  expect(
+    await pill("Your score for The Matrix: 8 out of 10. Change it"),
+  ).toBeOnTheScreen();
 });
 
 test("planning a scored, watched movie offers Undo that restores both", async () => {
@@ -251,7 +253,9 @@ test("planning a scored, watched movie offers Undo that restores both", async ()
       rating: 8,
     },
   });
-  expect(await pill("Your score for The Matrix: 8")).toBeOnTheScreen();
+  expect(
+    await pill("Your score for The Matrix: 8 out of 10. Change it"),
+  ).toBeOnTheScreen();
   expect(screen.queryByText(MOVIE_CLEARED_MESSAGES.planned(true))).toBeNull();
 });
 
@@ -380,7 +384,9 @@ test("a forced sign out keeps the movie and asks to sign in", async () => {
     clearPrivateQueries(client);
   });
   expect(await screen.findByText("Sign in to track")).toBeOnTheScreen();
-  expect(screen.getByLabelText("TMDB rating 8.2")).toBeOnTheScreen();
+  expect(
+    screen.getByLabelText(/^TMDB rating 8\.2 out of 10/),
+  ).toBeOnTheScreen();
   expect(client.getQueryData(["me", "titles", "movie:603"])).toBeUndefined();
 });
 

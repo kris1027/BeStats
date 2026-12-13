@@ -22,7 +22,6 @@
   --color-foreground: var(--bs-color-foreground);
   --color-glass-plate: var(--bs-color-glass-plate);
   --color-glass-plate-panel: var(--bs-color-glass-plate-panel);
-  --color-glass-plate-score: var(--bs-color-glass-plate-score);
   --color-glass-plate-sheet: var(--bs-color-glass-plate-sheet);
   --color-grouped: var(--bs-color-grouped);
   --color-muted: var(--bs-color-muted);
@@ -34,12 +33,17 @@
   --color-page-mid: var(--bs-color-page-mid);
   --color-page-shade: var(--bs-color-page-shade);
   --color-page-stripe: var(--bs-color-page-stripe);
+  --color-ambient-base: var(--bs-color-ambient-base);
+  --color-ambient-glow-a: var(--bs-color-ambient-glow-a);
+  --color-ambient-glow-b: var(--bs-color-ambient-glow-b);
   --color-page-top: var(--bs-color-page-top);
   --color-page-wash: var(--bs-color-page-wash);
   --color-popover: var(--bs-color-popover);
   --color-popover-foreground: var(--bs-color-popover-foreground);
   --color-primary: var(--bs-color-primary);
+  --color-rating-low: var(--bs-color-rating-low);
   --color-rating-tmdb: var(--bs-color-rating-tmdb);
+  --color-rating-high: var(--bs-color-rating-high);
   --color-ring: var(--bs-color-ring);
   --color-score-personal: var(--bs-color-score-personal);
   --color-secondary: var(--bs-color-secondary);

@@ -32,22 +32,27 @@ export function TitleReadError({
 }
 
 /**
- * A movie, show or game page's read: a bad id, loading and a failed read,
- * then the loaded page. Title pages get no background from the stack's layout
- * (`tabScreenLayout`), so every state here draws it and a pushed screen is
- * never see through (AGENTS.md section 3, every state). The loaded page stays
- * unwrapped: its `TitleScroll` must be the screen's first view and draws the
- * background itself (prompts/mobile-backdrop-clear-top.md at v0.0.105).
+ * A movie, show or game page's read: a bad id, loading (the page's
+ * `skeleton`, `TitleSkeleton` in its shape) and a failed read, then the
+ * loaded page. Title pages get no background from the stack's
+ * layout (`tabScreenLayout`), so every state here draws it and a pushed
+ * screen is never see through (AGENTS.md section 3, every state). The loaded
+ * page stays unwrapped: its `TitleScroll` must be the screen's first view and
+ * draws the background itself, with its artwork
+ * (prompts/ambient-background.md, decision 7).
  */
 export function TitleRead<T>({
   valid,
   read,
   loadingLabel,
+  skeleton,
   children,
 }: {
   valid: boolean;
   read: UseQueryResult<T>;
   loadingLabel: string;
+  /** The page's own loading shape; a generic page without one. */
+  skeleton?: ReactNode;
   children: (detail: T) => ReactNode;
 }) {
   if (!valid) {
@@ -57,7 +62,7 @@ export function TitleRead<T>({
   }
   if (read.isPending) {
     return screenLayout({
-      children: <LoadingState label={loadingLabel} layout="title" />,
+      children: <LoadingState label={loadingLabel}>{skeleton}</LoadingState>,
     });
   }
   if (read.isError) {

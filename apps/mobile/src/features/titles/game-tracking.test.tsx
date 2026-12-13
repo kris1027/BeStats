@@ -98,7 +98,9 @@ beforeEach(() => {
 test("shows IGDB's rating labelled, Facts, and no score before a start", async () => {
   await open();
   expect(await button("Want to play: The Witcher 3")).toBeOnTheScreen();
-  expect(screen.getByLabelText("IGDB community rating 9.1")).toBeOnTheScreen();
+  expect(
+    screen.getByLabelText(/^IGDB rating 9\.1 out of 10/),
+  ).toBeOnTheScreen();
   expect(screen.getByText("Single player")).toBeOnTheScreen();
   expect(screen.queryByRole("button", { name: /^Your score for/ })).toBeNull();
 });
@@ -120,9 +122,7 @@ test("Playing never opens the sheet", async () => {
   await open();
   await user.press(await button("Playing: The Witcher 3"));
   expect(screen.queryByText("Your score")).toBeNull();
-  expect(
-    await button("Your score for The Witcher 3: Not rated"),
-  ).toBeOnTheScreen();
+  expect(await button("Rate it: The Witcher 3")).toBeOnTheScreen();
 });
 
 test("tapping the pressed status removes the game, with Undo", async () => {
@@ -155,7 +155,9 @@ test("tapping the pressed status removes the game, with Undo", async () => {
       removedAt: "2026-02-01T00:00:00+00:00",
     },
   });
-  expect(await button("Your score for The Witcher 3: 9")).toBeOnTheScreen();
+  expect(
+    await button("Your score for The Witcher 3: 9 out of 10. Change it"),
+  ).toBeOnTheScreen();
 });
 
 test("Want to play clears the score, with Undo", async () => {
@@ -179,7 +181,9 @@ test("Want to play clears the score, with Undo", async () => {
   expect(mockApi.callsTo("POST", `${WRITE_PATH}/restore`)[0].body).toEqual({
     cleared: { kind: "game_status", gameId: 1942, previous: PREVIOUS },
   });
-  expect(await button("Your score for The Witcher 3: 9")).toBeOnTheScreen();
+  expect(
+    await button("Your score for The Witcher 3: 9 out of 10. Change it"),
+  ).toBeOnTheScreen();
 });
 
 test("before release, Playing and Finished are off", async () => {

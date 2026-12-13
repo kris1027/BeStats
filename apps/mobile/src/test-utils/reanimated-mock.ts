@@ -48,6 +48,9 @@ export const interpolate = (
 
 export const cancelAnimation = () => {};
 
+/** A reaction that never fires: Jest never moves a shared value on the UI thread. */
+export const useAnimatedReaction = () => {};
+
 /** A scroll handler that does nothing: Jest never scrolls a title screen. */
 export const useAnimatedScrollHandler = () => undefined;
 
@@ -58,6 +61,14 @@ export function withTiming<T>(
 ): T {
   if (callback) setTimeout(() => callback(true), config?.duration ?? 300);
   return toValue;
+}
+
+/**
+ * A repeating animation settles on the one it repeats, so a looping value
+ * (the ambient background's drift and breathing) reads its end state.
+ */
+export function withRepeat<T>(animation: T): T {
+  return animation;
 }
 
 const Animated = { View, Text, ScrollView };

@@ -108,7 +108,7 @@ async function openMovie() {
 test("shows the trailer, age pill, Where to watch and More like this", async () => {
   await openMovie();
   expect(
-    await screen.findByLabelText("Age rating in Poland: 16, Action, Released"),
+    await screen.findByLabelText("Age rating in Poland: 16, Action"),
   ).toBeOnTheScreen();
   expect(screen.getByText("16")).toBeOnTheScreen();
 
@@ -116,7 +116,7 @@ test("shows the trailer, age pill, Where to watch and More like this", async () 
   expect(screen.getByText("Stream")).toBeOnTheScreen();
   expect(screen.getByText("Netflix")).toBeOnTheScreen();
   expect(screen.getByText("Rent or buy")).toBeOnTheScreen();
-  expect(screen.getByLabelText("Apple TV")).toBeOnTheScreen();
+  expect(screen.getByText("Apple TV")).toBeOnTheScreen();
   expect(screen.queryByText("Free")).toBeNull();
   expect(screen.getByText(JUSTWATCH_ATTRIBUTION)).toBeOnTheScreen();
   expect(screen.getByText("More like this")).toBeOnTheScreen();
@@ -126,7 +126,7 @@ test("shows the trailer, age pill, Where to watch and More like this", async () 
 
   const user = userEvent.setup();
   await user.press(
-    screen.getByRole("button", {
+    screen.getByRole("link", {
       name: "Play the The Matrix trailer on YouTube",
     }),
   );
@@ -141,6 +141,33 @@ test("shows the trailer, age pill, Where to watch and More like this", async () 
   expect(Linking.openURL).toHaveBeenLastCalledWith(EXTRAS.watch.link);
 });
 
+/** covers: prompts/more-trailers.md, AC-5, AC-7 */
+test("two trailers show as a row, each opening its own video", async () => {
+  const trailers = [
+    { key: "vKQi3bBA1y8", name: "Official Trailer" },
+    { key: "m8e-FF8MsqU", name: "Teaser" },
+  ];
+  mockApi.on("GET", EXTRAS_PATH, () => ({
+    ...EXTRAS,
+    trailer: trailers[0],
+    trailers,
+  }));
+  await openMovie();
+  const second = await screen.findByRole("link", {
+    name: "Play Teaser, The Matrix, on YouTube",
+  });
+  expect(
+    screen.getByRole("link", {
+      name: "Play Official Trailer, The Matrix, on YouTube",
+    }),
+  ).toBeOnTheScreen();
+  expect(screen.getAllByText("Trailers").length).toBeGreaterThan(0);
+  await userEvent.setup().press(second);
+  expect(Linking.openURL).toHaveBeenCalledWith(
+    "https://www.youtube.com/watch?v=m8e-FF8MsqU",
+  );
+});
+
 test("says the country has nothing and leaves out what TMDB lacks", async () => {
   mockApi.on("GET", EXTRAS_PATH, () => ({
     ...EXTRAS,
@@ -153,7 +180,8 @@ test("says the country has nothing and leaves out what TMDB lacks", async () => 
   expect(
     await screen.findByText("Not streaming in Poland right now."),
   ).toBeOnTheScreen();
-  expect(screen.getByLabelText("Action, Released")).toBeOnTheScreen();
+  // A movie's chips are its genres (prompts/media-detail-redesign.md, 5).
+  expect(screen.getByLabelText("Action")).toBeOnTheScreen();
   expect(screen.queryByText("Trailer")).toBeNull();
   expect(screen.queryByText("More like this")).toBeNull();
   expect(screen.queryByText("All options on TMDB")).toBeNull();
@@ -232,7 +260,7 @@ test("a game opens its trailer and shows its similar games", async () => {
   ).toBeOnTheScreen();
   const user = userEvent.setup();
   await user.press(
-    screen.getByRole("button", {
+    screen.getByRole("link", {
       name: "Play the The Witcher 3 trailer on YouTube",
     }),
   );

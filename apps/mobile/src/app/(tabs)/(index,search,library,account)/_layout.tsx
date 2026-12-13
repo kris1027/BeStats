@@ -2,7 +2,7 @@ import { CHANGE_PASSWORD_COPY } from "@bestats/core/auth/messages";
 import { Stack, ThemeProvider, useTheme } from "expo-router";
 import { View } from "react-native";
 
-import { PageBackground } from "@/ui/page-background";
+import { AmbientBackground } from "@/ui/ambient-background";
 import {
   ACCOUNT_SCREEN_OPTIONS,
   HOME_SCREEN_OPTIONS,
@@ -13,11 +13,12 @@ import {
 } from "@/ui/theme/stack-options";
 
 /**
- * Search, Library and Account have no background layer of their own: Account
- * for its large title, Search and Library because they once had one and the
- * shared layer behind them looks the same
- * (prompts/mobile-media-switch-glass.md at v0.0.105, decision 5). `tabScreenLayout` also
- * leaves the layer off movie, show and game pages, which draw their own.
+ * Search, Library and Account show the background the tab stack draws once
+ * behind its screens: Account for its large title, which collapses only
+ * with its scroll view first in the screen, and Search and Library with it,
+ * since the shared layer looks the same. `tabScreenLayout` also leaves the
+ * layer off movie, show and game pages, which draw their own with their
+ * artwork (prompts/ambient-background.md, decision 7).
  */
 const TAB_SCREEN_LAYOUT = tabScreenLayout(["search", "library", "account"]);
 
@@ -37,18 +38,17 @@ export const unstable_settings = {
 /**
  * The stack inside every tab (prompts/mobile-app-shell-catalog.md at v0.0.105, decision
  * 3). Each tab root sets its own title; title screens set theirs once their
- * data loads. The stack draws the still background once behind its screens
- * for Search, Library and Account, whose screens have none of their own
- * (`tabScreenLayout`), so Account's large title can collapse; every other
- * screen keeps its own layer.
+ * data loads. The stack draws the ambient background once behind its
+ * screens for the bare tab roots (`TAB_SCREEN_LAYOUT`); every other screen
+ * draws its own, so a pushed screen is never see through.
  */
 export default function TabStack() {
   const theme = useTheme();
   return (
     <View style={{ flex: 1 }}>
-      <PageBackground />
+      <AmbientBackground />
       {/* The native stack paints its container in the theme's background,
-          which would hide the still background behind a bare screen. */}
+          which would hide the background behind a bare screen. */}
       <ThemeProvider
         value={{
           ...theme,

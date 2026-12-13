@@ -9,7 +9,8 @@ import {
 } from "@testing-library/react-native";
 import * as Linking from "expo-linking";
 
-import { TrailerButton, WhereToWatch } from "@/features/titles/title-extras";
+import { WhereToWatch } from "@/features/titles/title-extras";
+import { Trailers } from "@/features/titles/trailer-card";
 import { testQueryClient, titleWrapper } from "@/test-utils/title-harness";
 
 import { OPEN_LINK_FAILED, useOpenLink } from "./open-link";
@@ -28,6 +29,7 @@ const WATCH_LINK = "https://www.themoviedb.org/movie/1/watch?locale=GB";
 const extras: V1TitleExtras = {
   region: { code: "GB", name: "United Kingdom" },
   trailer: { key: TRAILER_KEY, name: "Trailer" },
+  trailers: [{ key: TRAILER_KEY, name: "Trailer" }],
   ageRating: null,
   watch: {
     link: WATCH_LINK,
@@ -99,11 +101,16 @@ test("a URL built from a missing config fails into the toast, not a throw", asyn
 
 test("an opened link shows no toast", async () => {
   jest.mocked(Linking.openURL).mockResolvedValueOnce(true);
-  await render(<TrailerButton trailer={extras.trailer} title="Heat" />, {
-    wrapper: titleWrapper(testQueryClient()),
-  });
+  await render(
+    <Trailers trailers={extras.trailers} title="Heat" imageUrl={null} />,
+    {
+      wrapper: titleWrapper(testQueryClient()),
+    },
+  );
 
-  await userEvent.press(screen.getByText("Trailer"));
+  await userEvent.press(
+    screen.getByRole("link", { name: "Play the Heat trailer on YouTube" }),
+  );
   await settle();
 
   expect(Linking.openURL).toHaveBeenCalledWith(
@@ -112,13 +119,18 @@ test("an opened link shows no toast", async () => {
   expect(screen.queryByText(OPEN_LINK_FAILED)).toBeNull();
 });
 
-test("the Trailer button says so when the phone cannot open YouTube", async () => {
+test("the Trailer card says so when the phone cannot open YouTube", async () => {
   jest.mocked(Linking.openURL).mockRejectedValueOnce(new Error("no handler"));
-  await render(<TrailerButton trailer={extras.trailer} title="Heat" />, {
-    wrapper: titleWrapper(testQueryClient()),
-  });
+  await render(
+    <Trailers trailers={extras.trailers} title="Heat" imageUrl={null} />,
+    {
+      wrapper: titleWrapper(testQueryClient()),
+    },
+  );
 
-  await userEvent.press(screen.getByText("Trailer"));
+  await userEvent.press(
+    screen.getByRole("link", { name: "Play the Heat trailer on YouTube" }),
+  );
 
   expect(await screen.findByText(OPEN_LINK_FAILED)).toBeOnTheScreen();
   await settle();

@@ -25,7 +25,7 @@ const ACTION_ICON_SIZE = 11;
  * (prompts/mobile-web-parity-foundation.md at v0.0.105, decision 9). The green is only
  * ever the Planned bookmark (packages/core/AGENTS.md, Design
  * rules); the others stay neutral, never the personal cyan or the
- * community amber. Watched takes the brighter selected glass, as the web's
+ * community rating scale. Watched takes the brighter selected glass, as the web's
  * pressed toggle does.
  */
 const LOOKS: Record<

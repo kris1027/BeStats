@@ -28,6 +28,7 @@ export function extrasForRegion(
   return {
     region: { code: region.code, name: region.name },
     trailer: extras.trailer,
+    trailers: extras.trailers,
     ageRating: extras.ageRatings[region.code] ?? null,
     watch: extras.watchProviders[region.code] ?? null,
     recommendations: recommendations.slice(0, V1_MORE_LIKE_THIS_LIMIT),

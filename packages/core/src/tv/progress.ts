@@ -118,3 +118,55 @@ function eligibleEpisodes<T extends ProgressEpisode>(
         a.seasonNumber - b.seasonNumber || a.episodeNumber - b.episodeNumber,
     );
 }
+
+/** One season's progress, as the show page's season rows draw it. */
+export type SeasonProgress = {
+  seasonNumber: number;
+  /** Watched episodes: aired ones for a regular season, every watched special for season 0. */
+  watched: number;
+  /** Aired episodes of a regular season (at least 1); null for season 0, whose list the server never reads. */
+  aired: number | null;
+};
+
+/**
+ * Per season progress for the show page's season rows (prompts/media-detail-redesign.md,
+ * decision 13). A regular season counts exactly what `showProgress` counts
+ * for it (aired regular episodes, matched by id, each id once), so the
+ * seasons always sum to the show's numbers; a season with nothing aired is
+ * left out rather than reported as 0 of 0 (AGENTS.md section 9). Specials
+ * count toward no progress (AGENTS.md section 7), so season 0 reports only
+ * how many the user watched, from their own rows, and only when that is at
+ * least one.
+ *
+ * @param episodes The show's regular episodes, from `getShowEpisodes(...).episodes`.
+ * @param watchedEpisodeIds The user's watched episode ids for this show.
+ * @param watchedSpecials How many of the user's season 0 rows are watched.
+ * @param today `requestTodayUtc()`, read once per request, outside any cache.
+ */
+export function seasonProgress(
+  episodes: readonly ProgressEpisode[],
+  watchedEpisodeIds: ReadonlySet<number>,
+  watchedSpecials: number,
+  today: string,
+): SeasonProgress[] {
+  const bySeason = new Map<number, { watched: number; aired: number }>();
+  const seen = new Set<number>();
+  for (const episode of eligibleEpisodes(episodes, today)) {
+    if (seen.has(episode.id)) continue;
+    seen.add(episode.id);
+    const season = bySeason.get(episode.seasonNumber) ?? {
+      watched: 0,
+      aired: 0,
+    };
+    season.aired += 1;
+    if (watchedEpisodeIds.has(episode.id)) season.watched += 1;
+    bySeason.set(episode.seasonNumber, season);
+  }
+
+  const seasons: SeasonProgress[] = [...bySeason]
+    .sort(([a], [b]) => a - b)
+    .map(([seasonNumber, season]) => ({ seasonNumber, ...season }));
+  return watchedSpecials > 0
+    ? [{ seasonNumber: 0, watched: watchedSpecials, aired: null }, ...seasons]
+    : seasons;
+}

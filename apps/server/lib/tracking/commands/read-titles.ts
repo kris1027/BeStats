@@ -13,7 +13,7 @@ import {
   classifyShow,
   watchedRegularKeys,
 } from "@bestats/core/tv/library-page";
-import { showProgress } from "@bestats/core/tv/progress";
+import { seasonProgress, showProgress } from "@bestats/core/tv/progress";
 import { ratingsBySeason, showRating } from "@bestats/core/tv/ratings";
 
 import { getShowEpisodesSettled, getTvShowsSettled } from "@/lib/tmdb";
@@ -32,7 +32,7 @@ const EPISODE_PAGE_SIZE = 1000;
  * under RLS (AGENTS.md section 11).
  *
  * Show progress and ratings are derived here, per request, with core's
- * `showProgress`, `ratingsBySeason` and `showRating` over the cached TMDB
+ * `showProgress`, `seasonProgress`, `ratingsBySeason` and `showRating` over the cached TMDB
  * episode list, exactly as the web show page derives them (AGENTS.md
  * section 9). A tracked show also gets its library `place` from core's
  * `classifyShow`, as the library tab places it, so a catalog card can show
@@ -209,6 +209,17 @@ function showState(
             today,
           )
         : null,
+    // Per season counts for the season rows (prompts/media-detail-redesign.md,
+    // decision 13); empty, like progress is null, when the catalog failed.
+    seasonProgress: catalog
+      ? seasonProgress(
+          catalog.episodes,
+          watched,
+          rows.filter((row) => row.season_number === 0 && row.watched_at)
+            .length,
+          today,
+        )
+      : [],
   };
 }
 

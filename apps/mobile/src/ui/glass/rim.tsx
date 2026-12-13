@@ -71,23 +71,15 @@ export function rimRadius(radius: number, width: number, height: number) {
 }
 
 /**
- * The glass rim: the web's 1.5px gradient stroke (`glass-rim`, or the
- * personal score's cyan `glass-rim-score`), drawn as an SVG outline over its
+ * The glass rim: the web's 1.5px gradient stroke (`glass-rim`), drawn as an SVG outline over its
  * parent because React Native has no gradient border (apps/mobile/AGENTS.md,
  * Styling; packages/core/AGENTS.md, Design rules). It is decorative,
  * takes no touches and is hidden from screen readers.
  */
-export function Rim({
-  radius,
-  tone = "default",
-}: {
-  radius: number;
-  tone?: "default" | "score";
-}) {
+export function Rim({ radius }: { radius: number }) {
   const id = useId().replace(/:/g, "");
   const [size, setSize] = useState({ width: 0, height: 0 });
-  const gradient =
-    GLASS.gradients[tone === "score" ? "glass-rim-score" : "glass-rim"];
+  const gradient = GLASS.gradients["glass-rim"];
   const inset = RIM_WIDTH / 2;
   const corner = rimRadius(radius, size.width, size.height);
 

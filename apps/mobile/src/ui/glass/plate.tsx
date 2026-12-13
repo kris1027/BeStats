@@ -19,18 +19,15 @@ import { Rim } from "./rim";
 import { SolidPlates, useFrosted } from "./use-frosted";
 
 /**
- * The plate and rim that travel together: a control's, and the personal
- * score's darker plate with the cyan rim, the only coloured rim, so a
- * personal score is never mistaken for a community rating (AGENTS.md
- * section 9). Spread one into `GlassPlate` rather than picking each prop.
+ * The plate and rim that travel together on a control. Spread it into
+ * `GlassPlate` rather than picking each prop, so a control can never pair a
+ * plate with the wrong rim (packages/core/AGENTS.md, the plate rule). A
+ * score is a `ScoreRing`, never a glass surface (prompts/score-ring-
+ * everywhere.md), so there is no score pairing.
  */
 export const SURFACES = {
   neutral: { plate: "control", rim: "default" },
-  score: { plate: "score", rim: "score" },
-} as const satisfies Record<
-  string,
-  { plate: PlateRole; rim: "default" | "score" }
->;
+} as const satisfies Record<string, { plate: PlateRole; rim: "default" }>;
 
 /**
  * UIKit's blur intensity for a web blur radius. `expo-blur` takes 1 to 100
@@ -47,15 +44,15 @@ const SHEENS = {
 } as const;
 
 type Props = ViewProps & {
-  /** Which plate: controls and badges, panels, floating, score. */
+  /** Which plate: controls and badges, panels, floating. */
   plate?: PlateRole;
   /**
    * The sheen over the plate: the glass gradient, the brighter selected one,
    * the personal cyan selected tab's, or none.
    */
   sheen?: "glass" | "selected" | "personal" | "none";
-  /** The 1.5px gradient rim, the personal score's cyan rim, or none. */
-  rim?: "default" | "score" | "none";
+  /** The 1.5px gradient rim, or none. */
+  rim?: "default" | "none";
   /** The web's `glass-shadow`. */
   shadow?: boolean;
   /** Corner radius in points; defaults to the web's `--radius` (12pt). */
@@ -124,7 +121,7 @@ export function GlassPlate({
         />
       )}
       {children}
-      {rim === "none" ? null : <Rim radius={radius} tone={rim} />}
+      {rim === "none" ? null : <Rim radius={radius} />}
     </View>
   );
 }

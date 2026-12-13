@@ -38,11 +38,10 @@ describe("GlassPill", () => {
     expect(pill()).toHaveClass("glass-plate", "absolute", "top-0");
   });
 
-  it("draws the plain rim, never the personal score's cyan one", () => {
+  it("draws the plain glass rim", () => {
     render(<GlassPill>8.2</GlassPill>);
 
     expect(pill()).toHaveClass("glass-rim");
-    expect(pill()).not.toHaveClass("glass-rim-score");
   });
 
   it("is fully rounded, so the rim follows the corner rather than squaring off", () => {

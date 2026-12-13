@@ -53,8 +53,8 @@ const NAV_THEME = {
   ...DarkTheme,
   colors: {
     ...DarkTheme.colors,
-    background: tokenColor("color-background"),
-    card: tokenColor("color-background"),
+    background: tokenColor("color-ambient-base"),
+    card: tokenColor("color-ambient-base"),
     text: tokenColor("color-foreground"),
     border: tokenColor("color-background"),
     primary: tokenColor("color-primary"),
@@ -133,7 +133,7 @@ export default function RootLayout() {
                 <ToastProvider>
                   <StatusBar style="light" />
                   <LaunchGate>
-                    <View className="flex-1 bg-background">
+                    <View className="flex-1 bg-ambient-base">
                       <OfflineBanner />
                       <Navigator />
                     </View>

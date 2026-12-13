@@ -4,16 +4,26 @@ import Animated, {
   type SharedValue,
   useAnimatedStyle,
 } from "react-native-reanimated";
-import { PageBackground } from "@/ui/page-background";
+import { AmbientBackground } from "@/ui/ambient-background";
 import { fractionToken, tokenColorAlpha } from "@/ui/theme/token-vars";
 
 /**
- * The page background, inside the scroll view and moved with the offset so it
- * stays still on screen. It is the pushed screen's opaque backing, and it
- * cannot sit beside the scroll view: any view before that one hides it from
- * iOS (prompts/mobile-backdrop-clear-top.md at v0.0.105; AGENTS.md section 3).
+ * The title page's ambient background, with its artwork washed behind the
+ * page (prompts/ambient-background.md, decisions 2 and 8). It sits inside
+ * the scroll view, moved with the offset so it stays still on screen: it is
+ * the pushed screen's opaque backing, and it cannot sit beside the scroll
+ * view, since any view before that one hides it from iOS
+ * (prompts/mobile-backdrop-clear-top.md at v0.0.105; AGENTS.md section 3).
  */
-export function StillBackground({ scrollY }: { scrollY: SharedValue<number> }) {
+export function StillAmbient({
+  artworkUrl,
+  scrollY,
+  dimAt,
+}: {
+  artworkUrl: string | null;
+  scrollY: SharedValue<number>;
+  dimAt: number;
+}) {
   const { height } = useWindowDimensions();
   const style = useAnimatedStyle(() => ({
     transform: [{ translateY: scrollY.value }],
@@ -21,9 +31,16 @@ export function StillBackground({ scrollY }: { scrollY: SharedValue<number> }) {
   return (
     <Animated.View
       pointerEvents="none"
-      style={[styles.background, { height }, style]}
+      style={[
+        { position: "absolute", top: 0, left: 0, right: 0, height },
+        style,
+      ]}
     >
-      <PageBackground />
+      <AmbientBackground
+        artworkUrl={artworkUrl}
+        scrollY={scrollY}
+        dimAt={dimAt}
+      />
     </Animated.View>
   );
 }
@@ -45,8 +62,30 @@ export function stretchTransform(
   return [{ translateY: pull / 2 }, { scale: 1 - pull / height }];
 }
 
+/** Where the hero's text may start: the fade is at full strength below it. */
+export const HERO_TEXT_FROM = 0.62;
+
 /**
- * The full bleed artwork, washed into the page at its bottom and left clear
+ * The fade under the hero's title, meta line and chips
+ * (prompts/media-detail-redesign.md, decision 5): clear at the top, then
+ * the background at `hero-fade-alpha` from `HERO_TEXT_FROM` down, the
+ * strength `tokens-contrast.test.ts` holds every text colour at 4.5:1 over.
+ * `TitleSkeleton` lays it over its artwork block, so the wait fades the same.
+ */
+export const HERO_FADE = `linear-gradient(to bottom, ${tokenColorAlpha("color-ambient-base", 0)} 30%, ${tokenColorAlpha("color-ambient-base", fractionToken("hero-fade-alpha"))} ${HERO_TEXT_FROM * 100}%, ${tokenColorAlpha("color-ambient-base", 1)} 100%)`;
+
+/** How far below the artwork the fade runs on, down to clear. */
+const HERO_TAIL = 200;
+
+/**
+ * The hero ends in the solid base, and this carries it on past the
+ * artwork's bottom edge down to clear, so neither the sharp artwork nor the
+ * dimmer blurred wash below it shows a line where they meet.
+ */
+const HERO_TAIL_FADE = `linear-gradient(to bottom, ${tokenColorAlpha("color-ambient-base", 1)} 0%, ${tokenColorAlpha("color-ambient-base", 0)} 100%)`;
+
+/**
+ * The full bleed artwork, faded into the page under the hero's text and left clear
  * at its top (prompts/mobile-backdrop-clear-top.md at v0.0.105). Pulled down past the top
  * (iOS bounce), it grows from its bottom edge so its top stays at the
  * screen's top; it never moves at another speed than the content. It is
@@ -84,14 +123,18 @@ export function Backdrop({
         style={[
           StyleSheet.absoluteFill,
           {
-            backgroundImage: `linear-gradient(to bottom, ${tokenColorAlpha("color-background", 0)} 60%, ${tokenColorAlpha("color-background", fractionToken("page-wash-alpha"))} 100%)`,
+            backgroundImage: HERO_FADE,
           },
         ]}
+      />
+      <View
+        pointerEvents="none"
+        style={[styles.tail, { top: height, backgroundImage: HERO_TAIL_FADE }]}
       />
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  background: { position: "absolute", top: 0, left: 0, right: 0 },
+  tail: { position: "absolute", left: 0, right: 0, height: HERO_TAIL },
 });

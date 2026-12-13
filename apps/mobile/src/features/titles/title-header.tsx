@@ -2,51 +2,68 @@ import { Stack, useIsPreview } from "expo-router";
 import { HeaderHeightContext } from "expo-router/react-navigation";
 import {
   type ComponentProps,
-  createContext,
+  type ComponentRef,
   type ReactNode,
   use,
+  useEffect,
+  useRef,
   useState,
 } from "react";
 import { StyleSheet, useWindowDimensions } from "react-native";
 import Animated, {
+  useAnimatedReaction,
   useAnimatedScrollHandler,
   useSharedValue,
 } from "react-native-reanimated";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
-import { Backdrop, StillBackground } from "@/features/titles/title-backdrop";
+import { scheduleOnRN } from "react-native-worklets";
+import {
+  activeSectionIndex,
+  type SectionEntry,
+  TitleScrollContext,
+} from "@/features/titles/section-nav";
+import { Backdrop, StillAmbient } from "@/features/titles/title-backdrop";
 import {
   HeaderFade,
   HeaderSolid,
   HeaderTitle,
 } from "@/features/titles/title-header-fade";
-import { artworkHeight, sizedImageUri } from "@/lib/images";
+import {
+  heroArtworkHeight,
+  posterHeroHeight,
+  sizedImageUri,
+} from "@/lib/images";
 import { useReduceMotion } from "@/lib/reduce-motion";
 import { useReduceTransparency } from "@/lib/reduce-transparency";
 import { BACKDROP_HEADER_OPTIONS } from "@/ui/theme/stack-options";
 
-/** How much of the poster hangs over the backdrop's lower edge. */
-export const POSTER_OVERLAP = 64;
-
 /**
- * The backdrop's height: the 16:9 artwork plus the header it runs under.
- * Shared with `TitleSkeleton`, so the hero does not jump when the detail
- * arrives (AGENTS.md section 3, loading states).
+ * The backdrop's height: the hero's artwork plus the header it runs under,
+ * tall enough for the title to sit over its lower part
+ * (prompts/media-detail-redesign.md, decision 5). `TitleSkeleton` places
+ * its hero text from it, so the title does not jump when the detail arrives
+ * (AGENTS.md section 3, loading states).
  */
 export function backdropHeight(width: number, headerHeight: number): number {
-  return Math.round(artworkHeight(width) + headerHeight);
+  return Math.round(heroArtworkHeight(width) + headerHeight);
 }
 
 /**
- * Whether the hero sits under a backdrop, so its poster hangs over the
- * artwork's lower edge. `TitleScroll` provides it, since it alone knows
- * whether it drew one, so no screen passes the same fact twice
- * (feature 29, slice 2, decision 5).
+ * How close to the end of the page counts as scrolled to it. The end is
+ * measured short of the tab bar's inset, since iOS adds that inset only to a
+ * scroll view present when the screen was pushed; without it, the offset
+ * stops that much sooner.
  */
-export const OverBackdrop = createContext(false);
+const END_SLACK = 4;
 
 type Props = {
   title: string;
   backdropUrl: string | null;
+  /**
+   * The poster or cover, drawn as the hero only when there is no backdrop:
+   * shorter, under the solid header (decision 5).
+   */
+  posterUrl: string | null;
   children: ReactNode;
 };
 
@@ -68,8 +85,9 @@ function HeaderOptions(props: ComponentProps<typeof Stack.Screen>) {
  * not stretch and the header switches at once. Without a backdrop, and under
  * Reduce Transparency, the header is solid and the content starts under it.
  *
- * The scroll view is the screen's first view, with the page background inside
- * it, which is how `react-native-screens` finds it to hide iOS's top edge
+ * The scroll view is the screen's first view, with the ambient background
+ * (its artwork washed behind the page) inside it, which is how
+ * `react-native-screens` finds it to hide iOS's top edge
  * effect. That setting is applied only when it changes, and a change that
  * arrives with the scroll view is applied before the view is inserted, so it
  * is sent once the scroll view has laid out. Being found also lets
@@ -86,7 +104,12 @@ function HeaderOptions(props: ComponentProps<typeof Stack.Screen>) {
  * renders no React frame. Reduce Motion and Reduce Transparency both keep
  * the header usable without the effect (AGENTS.md section 3, accessibility).
  */
-export function TitleScroll({ title, backdropUrl, children }: Props) {
+export function TitleScroll({
+  title,
+  backdropUrl,
+  posterUrl,
+  children,
+}: Props) {
   const scrollY = useSharedValue(0);
   const [laidOut, setLaidOut] = useState(false);
   const onScroll = useAnimatedScrollHandler((event) => {
@@ -106,12 +129,70 @@ export function TitleScroll({ title, backdropUrl, children }: Props) {
   // Reduce Transparency keeps the solid header: the artwork starts under it,
   // nothing shows through the bar, and nothing stretches (decision 4,
   // requirement 6).
+  // With no backdrop the poster stands in, shorter and under the solid
+  // header, so the header never fades over a poster (decision 5).
+  const artworkUrl = backdropUrl ?? posterUrl;
   const underHeader = backdropUrl !== null && !reduceTransparency;
-  const height = backdropHeight(width, underHeader ? headerHeight : 0);
+  const height =
+    backdropUrl === null
+      ? Math.round(posterHeroHeight(width))
+      : backdropHeight(width, underHeader ? headerHeight : 0);
   const solidAt = height - headerHeight;
+
+  // The section bar (prompts/media-detail-redesign.md, decision 9): where
+  // each section laid out, which one is in view, and a way to scroll to one.
+  const scrollRef = useRef<ComponentRef<typeof Animated.ScrollView>>(null);
+  const [sections, setSections] = useState<readonly SectionEntry[]>([]);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const tops = useSharedValue<number[]>([]);
+  const barY = useSharedValue(0);
+  const barHeight = useSharedValue(0);
+  const contentHeight = useSharedValue(0);
+  const viewportHeight = useSharedValue(0);
+  useEffect(() => {
+    tops.set(sections.map((section) => section.y));
+  }, [sections, tops]);
+  useAnimatedReaction(
+    () =>
+      activeSectionIndex(
+        tops.value,
+        scrollY.value + headerHeight + barHeight.value + 1,
+        contentHeight.value > 0 &&
+          scrollY.value + viewportHeight.value >=
+            contentHeight.value - bottomInset - END_SLACK,
+      ),
+    (index, previous) => {
+      if (index !== previous) scheduleOnRN(setActiveIndex, index);
+    },
+  );
+  const place = (entry: SectionEntry) =>
+    setSections((current) => {
+      const same = current.find((section) => section.id === entry.id);
+      if (same && same.y === entry.y && same.label === entry.label) {
+        return current;
+      }
+      return [...current.filter((section) => section.id !== entry.id), entry]
+        .slice()
+        .sort((a, b) => a.y - b.y);
+    });
+  const remove = (id: string) =>
+    setSections((current) =>
+      current.some((section) => section.id === id)
+        ? current.filter((section) => section.id !== id)
+        : current,
+    );
+  const scrollToSection = (id: string) => {
+    const section = sections.find((entry) => entry.id === id);
+    if (!section) return;
+    scrollRef.current?.scrollTo({
+      y: Math.max(0, section.y - headerHeight - barHeight.get()),
+      animated: !reduceMotion,
+    });
+  };
 
   return (
     <Animated.ScrollView
+      ref={scrollRef}
       testID="title-scroll"
       style={styles.fill}
       contentContainerStyle={[
@@ -122,9 +203,12 @@ export function TitleScroll({ title, backdropUrl, children }: Props) {
       contentInset={{ top: -headerHeight, bottom: -bottomInset }}
       scrollEventThrottle={16}
       onScroll={onScroll}
-      onLayout={() => setLaidOut(true)}
+      onLayout={(event) => {
+        setLaidOut(true);
+        viewportHeight.set(event.nativeEvent.layout.height);
+      }}
+      onContentSizeChange={(_, contentSize) => contentHeight.set(contentSize)}
     >
-      <StillBackground scrollY={scrollY} />
       <HeaderOptions
         options={{
           title,
@@ -153,15 +237,31 @@ export function TitleScroll({ title, backdropUrl, children }: Props) {
             : undefined,
         }}
       />
-      {backdropUrl ? (
+      <StillAmbient artworkUrl={artworkUrl} scrollY={scrollY} dimAt={solidAt} />
+      {artworkUrl ? (
         <Backdrop
-          uri={sizedImageUri(backdropUrl, width)}
+          uri={sizedImageUri(artworkUrl, width)}
           height={height}
           scrollY={scrollY}
           stretch={underHeader && !reduceMotion}
         />
       ) : null}
-      <OverBackdrop value={backdropUrl !== null}>{children}</OverBackdrop>
+      <TitleScrollContext
+        value={{
+          heroHeight: artworkUrl ? height : null,
+          scrollY,
+          headerHeight,
+          sections,
+          active: sections[activeIndex]?.id ?? null,
+          place,
+          remove,
+          scrollToSection,
+          barY,
+          barHeight,
+        }}
+      >
+        {children}
+      </TitleScrollContext>
     </Animated.ScrollView>
   );
 }

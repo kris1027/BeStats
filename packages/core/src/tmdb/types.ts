@@ -199,7 +199,7 @@ export type Company = {
   logoUrl: string | null;
 };
 
-/** The one trailer a title page offers (spec 0022, AC-11). */
+/** One trailer a title page offers (prompts/more-trailers.md, decision 2). */
 export type Trailer = {
   /** A YouTube video key, already checked against `[A-Za-z0-9_-]{6,20}`. */
   key: string;
@@ -235,7 +235,10 @@ export type RegionProviders = {
  * entry after the cached read returns, so no request state enters the cache.
  */
 type TitleExtras<Recommendations> = {
+  /** The first of `trailers`, kept for answers older apps read. */
   trailer: Trailer | null;
+  /** At most `TRAILER_LIMIT`, trailers before teasers. */
+  trailers: Trailer[];
   recommendations: Recommendations;
   watchProviders: Record<string, RegionProviders>;
   /** The certification already picked per country by the AC-13 rule. */
