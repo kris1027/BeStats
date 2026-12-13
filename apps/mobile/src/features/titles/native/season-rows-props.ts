@@ -13,8 +13,11 @@ export type SeasonRowItem = {
    * Null with no count to show (signed out, nothing aired, an older server).
    */
   progress: { count: string; share: number | null } | null;
-  /** Your season rating, rounded for display, or null when unrated. */
-  rating: string | null;
+  /**
+   * Your season rating: `value` at full precision fills the ring, `text` is
+   * it rounded for display (AGENTS.md section 9). Null when unrated.
+   */
+  rating: { value: number; text: string } | null;
   /** The whole row read as one sentence. */
   spokenLabel: string;
   /** The poster or its "S1" plate, drawn by React Native. */

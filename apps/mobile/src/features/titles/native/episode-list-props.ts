@@ -10,6 +10,8 @@ export type EpisodeActions = {
   canMark: boolean;
   /** Your score as the app prints it, "Not rated" when there is none. */
   score: string;
+  /** Your score at full precision, which fills the ring; null when unrated. */
+  rating: number | null;
   rated: boolean;
   /** "Mark Pilot watched" or "Mark Pilot unwatched", for screen readers. */
   toggleLabel: string;

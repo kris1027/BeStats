@@ -1,6 +1,6 @@
 import { formatCalculatedRating } from "@bestats/core/format";
 import { View } from "react-native";
-import { RatingStar } from "@/ui/glass-pill";
+import { ScoreRing } from "@/ui/score-ring";
 import { Text } from "@/ui/text";
 
 /**
@@ -16,8 +16,9 @@ export function ratedCount(count: number, noun: "episode" | "season"): string {
  * A calculated season or show rating with its visible label and what it
  * rests on, as the web's `CalculatedRatingLine` reads: "Your season rating
  * 7.4 from 5 rated episodes". One decimal for display only, "Not rated" when
- * nothing is rated, never 0, and the personal colour, so it is never taken
- * for TMDB's rating (AGENTS.md section 9).
+ * nothing is rated, never 0, and the app's one cyan `ScoreRing`
+ * (prompts/score-ring-everywhere.md), so it is never taken for TMDB's
+ * rating (AGENTS.md section 9).
  */
 export function RatingLine({
   label,
@@ -41,12 +42,7 @@ export function RatingLine({
           {shown}
         </Text>
       ) : (
-        <View className="flex-row items-center gap-1">
-          <RatingStar tone="personal" />
-          <Text className="text-sm font-semibold text-score-personal">
-            {shown}
-          </Text>
-        </View>
+        <ScoreRing value={value} tone="personal" text={shown} size="inline" />
       )}
       {basis ? (
         <Text className="text-sm text-text-secondary">{basis}</Text>

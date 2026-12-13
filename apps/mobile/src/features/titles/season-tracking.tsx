@@ -198,6 +198,7 @@ export function useSeasonTracking(
       watched: shown.watched,
       canMark: view.kind !== "upcoming" && view.canMark,
       score,
+      rating: shown.rating,
       rated: shown.rating !== null,
       toggleLabel: SEASON_PAGE_COPY.toggleWatchedLabel(label, shown.watched),
       scoreLabel: `Your score for ${label}: ${score}`,

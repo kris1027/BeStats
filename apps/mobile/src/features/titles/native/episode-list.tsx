@@ -32,6 +32,7 @@ import {
   tint,
 } from "@expo/ui/swift-ui/modifiers";
 import { NATIVE_COPY } from "@/ui/native/native-copy";
+import { ScoreRing } from "@/ui/score-ring";
 import { tokenColor, tokenColorAlpha } from "@/ui/theme/token-vars";
 import type {
   EpisodeActions,
@@ -245,18 +246,17 @@ function RowContent({ row }: { row: EpisodeListRow }) {
               color={tokenColor("color-foreground")}
             />
           ) : null}
-          {actions.rated ? (
-            <HStack spacing={3}>
-              <Image systemName="star.fill" size={11} color={PERSONAL} />
-              <Text
-                modifiers={[
-                  font({ textStyle: "subheadline", weight: "semibold" }),
-                  foregroundStyle(PERSONAL),
-                ]}
-              >
-                {actions.score}
-              </Text>
-            </HStack>
+          {actions.rating !== null ? (
+            // The app's one score mark, hosted from React Native
+            // (prompts/score-ring-everywhere.md, decision 5).
+            <RNHostView matchContents>
+              <ScoreRing
+                value={actions.rating}
+                tone="personal"
+                text={actions.score}
+                size="inline"
+              />
+            </RNHostView>
           ) : null}
         </VStack>
       ) : null}

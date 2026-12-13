@@ -4,11 +4,15 @@ import { SEASON_PAGE_COPY } from "@bestats/core/tracking/messages";
 import { Image } from "expo-image";
 import type { ReactNode } from "react";
 import { useWindowDimensions, View } from "react-native";
+import {
+  communityRatingLabel,
+  formatCommunityRating,
+} from "@/lib/community-rating";
 import { SEASON_HEADER_POSTER_WIDTH, sizedImageUri } from "@/lib/images";
 import { GlassPlate, PlateSolid } from "@/ui/glass/plate";
 import { Rim } from "@/ui/glass/rim";
-import { CommunityRatingBadge } from "@/ui/glass-pill";
 import { FilmIcon } from "@/ui/icons";
+import { ScoreRing } from "@/ui/score-ring";
 import { Skeleton } from "@/ui/skeleton";
 import { Kicker, Text } from "@/ui/text";
 import { lengthToken, tokenColor } from "@/ui/theme/token-vars";
@@ -24,7 +28,8 @@ export type SeasonEpisodeDetail = V1Season["episodes"][number];
  * layout (feature 29, slice 2, decision 9): the still full width with the
  * image rim, or the film tile when TMDB has none; the `S1 · E3` kicker, the
  * bold name, the UTC air date or "Air date not announced" with the runtime,
- * TMDB's rating labelled TMDB (AGENTS.md sections 3 and 9), three lines of
+ * TMDB's rating as the amber `ScoreRing`, heard as TMDB's (AGENTS.md
+ * sections 3 and 9; prompts/score-ring-everywhere.md), three lines of
  * overview, then the row's controls. No plate of its own: rows sit on the
  * page, as the web's do. An unnamed episode is called by its number.
  */
@@ -89,7 +94,22 @@ export function EpisodeRow({
             .filter(Boolean)
             .join(" · ")}
         </Text>
-        <CommunityRatingBadge source="TMDB" value={episode.tmdbRating} />
+        {episode.tmdbRating === null ? null : (
+          <View
+            accessible
+            accessibilityLabel={
+              communityRatingLabel("tv", episode.tmdbRating) ?? undefined
+            }
+            className="self-start"
+          >
+            <ScoreRing
+              value={episode.tmdbRating}
+              tone="community"
+              text={formatCommunityRating(episode.tmdbRating)}
+              size="inline"
+            />
+          </View>
+        )}
       </View>
       {episode.overview ? (
         <Text

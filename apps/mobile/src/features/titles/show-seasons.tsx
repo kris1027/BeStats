@@ -51,7 +51,12 @@ export function ShowSeasons({
                 name: season.name,
                 progress: progress ? seasonProgressView(progress) : null,
                 meta: meta.length > 0 ? meta.join(" · ") : null,
-                rating: rating ? formatCalculatedRating(rating.mean) : null,
+                rating: rating
+                  ? {
+                      value: rating.mean,
+                      text: formatCalculatedRating(rating.mean),
+                    }
+                  : null,
                 spokenLabel: [
                   season.name,
                   meta.join(", "),
