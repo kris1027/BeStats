@@ -112,7 +112,7 @@ export function truncateAtWord(text: string, max: number): string {
  * with no decimal (`8`, never `8.0`), a calculated average to one decimal
  * (AGENTS.md section 9, spec 0007 AC-10).
  *
- * Shared by `PersonalScoreBadge` and the movie page score pill, so the two can
+ * Shared by the app's score ring on cards and the title pages, so the two can
  * never format the same score differently.
  *
  * @param value The score, or null when there is none.

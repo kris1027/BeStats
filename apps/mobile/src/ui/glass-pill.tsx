@@ -1,10 +1,5 @@
-import {
-  formatCalculatedRating,
-  formatPersonalScore,
-} from "@bestats/core/format";
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { formatCommunityRating } from "@/lib/community-rating";
 import { SURFACES } from "@/ui/glass/plate";
 import { StarIcon } from "@/ui/icons";
 import { LiquidSurface } from "@/ui/native/liquid-surface";
@@ -14,12 +9,6 @@ import { Text } from "./text";
 
 type PillProps = {
   icon?: ReactNode;
-  /**
-   * `score` is the personal rating look: its own darker plate and the cyan
-   * rim, the only coloured rim, so a personal score is never mistaken for a
-   * community rating (AGENTS.md section 9).
-   */
-  tone?: "neutral" | "score";
   /** What a screen reader hears for the whole pill. */
   accessibilityLabel?: string;
   /**
@@ -51,7 +40,6 @@ type PillProps = {
  */
 export function GlassPill({
   icon,
-  tone = "neutral",
   accessibilityLabel,
   fitDate = false,
   fill = false,
@@ -62,16 +50,12 @@ export function GlassPill({
   const sides = fitDate || compact ? "px-2" : "px-2.5";
   return (
     // Liquid Glass where the phone has it, tinted its plate's dark so the
-    // white text and the star keep their contrast over bright artwork. A
-    // personal score takes its own darker plate and the cyan rim, so it
-    // never reads as a community rating (AGENTS.md section 9). A cyan tint
-    // hid the cyan star and washed out the number, so the owner moved the
-    // cyan back to the rim on 2026-11-30.
+    // white text and the icon keep their contrast over bright artwork.
+    // Scores are never pills: they draw `ScoreRing`
+    // (prompts/score-ring-everywhere.md, decision 7).
     <LiquidSurface
-      {...SURFACES[tone]}
-      tint={tokenColor(
-        tone === "score" ? "color-glass-plate-score" : "color-glass-plate",
-      )}
+      {...SURFACES.neutral}
+      tint={tokenColor("color-glass-plate")}
       shadow
       radius={PILL_RADIUS}
       accessible={accessibilityLabel !== undefined}
@@ -92,9 +76,9 @@ export function GlassPill({
 }
 
 /**
- * The filled star a rating pill leads with, amber or cyan by whose it is, so
- * the two ratings stay visibly distinct (AGENTS.md section 9). 14pt in a
- * pill; the icon key draws it at its own size, beside the other marks.
+ * The filled star a Rate button leads with, amber or cyan by whose score it
+ * sets, so the two ratings stay visibly distinct (AGENTS.md section 9). A
+ * score itself is shown as `ScoreRing` (prompts/score-ring-everywhere.md).
  */
 export function RatingStar({
   tone,
@@ -107,71 +91,4 @@ export function RatingStar({
     tone === "community" ? "color-rating-tmdb" : "color-score-personal",
   );
   return <StarIcon size={size} color={color} fill={color} />;
-}
-
-/**
- * A community rating in amber, named by its catalog for screen readers
- * ("TMDB rating 7.4", "IGDB community rating 81.0"), as the web's
- * `TmdbRatingBadge` and `IgdbRatingBadge`. Renders nothing with no rating:
- * absent is not zero (AGENTS.md section 3).
- */
-export function CommunityRatingBadge({
-  source,
-  value,
-}: {
-  source: "TMDB" | "IGDB";
-  value: number | null;
-}) {
-  if (value === null) return null;
-  const noun = source === "IGDB" ? "community rating" : "rating";
-  const text = formatCommunityRating(value);
-  return (
-    <GlassPill
-      icon={<RatingStar tone="community" />}
-      accessibilityLabel={`${source} ${noun} ${text}`}
-    >
-      {text}
-    </GlassPill>
-  );
-}
-
-/**
- * The user's own score in cyan on the score plate. It still renders with no
- * score, as "Not rated", since that is a state the user can act on.
- */
-export function PersonalScoreBadge({ value }: { value: number | null }) {
-  const text = formatPersonalScore(value);
-  return (
-    <GlassPill
-      tone="score"
-      icon={<RatingStar tone="personal" />}
-      accessibilityLabel={`Your score ${text}`}
-    >
-      {text}
-    </GlassPill>
-  );
-}
-
-/**
- * A calculated season or show rating, cyan because it is still the user's,
- * always to one decimal (AGENTS.md section 9). `label` names it for screen
- * readers where no visible label does.
- */
-export function CalculatedRatingBadge({
-  value,
-  label,
-}: {
-  value: number | null;
-  label?: string;
-}) {
-  const text = formatCalculatedRating(value);
-  return (
-    <GlassPill
-      tone="score"
-      icon={<RatingStar tone="personal" />}
-      accessibilityLabel={label ? `${label} ${text}` : text}
-    >
-      {text}
-    </GlassPill>
-  );
 }

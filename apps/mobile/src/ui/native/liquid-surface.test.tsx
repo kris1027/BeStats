@@ -3,7 +3,7 @@ import {
   isGlassEffectAPIAvailable,
   isLiquidGlassAvailable,
 } from "expo-glass-effect";
-import { PersonalScoreBadge } from "@/ui/glass-pill";
+import { SURFACES } from "@/ui/glass/plate";
 import { Text } from "@/ui/text";
 import { tokenColor } from "@/ui/theme/token-vars";
 import { LiquidSurface } from "./liquid-surface";
@@ -42,10 +42,17 @@ test("draws Liquid Glass behind the children where the phone has it", async () =
   );
 });
 
-test("a personal score's glass is dark with the cyan rim, so its star shows", async () => {
+test("the score surface's glass is dark with the cyan rim", async () => {
   jest.mocked(isLiquidGlassAvailable).mockReturnValue(true);
   jest.mocked(isGlassEffectAPIAvailable).mockReturnValue(true);
-  await render(<PersonalScoreBadge value={8} />);
+  await render(
+    <LiquidSurface
+      {...SURFACES.score}
+      tint={tokenColor("color-glass-plate-score")}
+    >
+      <Text>8</Text>
+    </LiquidSurface>,
+  );
   expect(screen.getByTestId("liquid-glass").props.tintColor).toBe(
     tokenColor("color-glass-plate-score"),
   );
