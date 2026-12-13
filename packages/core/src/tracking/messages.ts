@@ -5,6 +5,7 @@ import {
   libraryPageName,
 } from "../catalog/library-list";
 import type { LibraryType } from "../catalog/media-type";
+import { NOT_RATED } from "../format";
 
 import type {
   EpisodeTrackingError,
@@ -240,13 +241,22 @@ export const SHOW_TRACKING_MESSAGES: Record<ShowTrackingError, string> = {
 };
 
 /**
+ * "18 of 62 episodes": the one wording of a watched count over aired
+ * episodes, shared by the progress line and the Up next card so the two
+ * never count differently (AGENTS.md section 9, progress).
+ */
+function episodesOf(watched: number, total: number): string {
+  return `${watched} of ${total} ${total === 1 ? "episode" : "episodes"}`;
+}
+
+/**
  * The progress line under the show hero's tracking toggle (spec 0013, AC-10,
  * AC-11). Counts only aired regular episodes, so it never says "0%" for a
  * show with nothing aired, and never shows a number from a partial read.
  */
 export const SHOW_PROGRESS_MESSAGES = {
   counted: (watched: number, total: number) =>
-    `${watched} of ${total} ${total === 1 ? "episode" : "episodes"} watched`,
+    `${episodesOf(watched, total)} watched`,
   noneAired: "No episodes have aired yet",
   unavailable: "Progress unavailable right now",
   barLabel: "Aired episodes watched",
@@ -600,23 +610,21 @@ export const DETAIL_PAGE_COPY = {
   rateIt: "Rate it",
   yourRating: "Your rating",
   showRating: "Your show rating",
-  notRated: "Not rated",
+  notRated: NOT_RATED,
   signInToRate: "Sign in to rate",
   watchToRate: "Watch to rate",
   playToRate: "Play to rate",
   notReleased: "Not released",
   noVotes: "No votes",
   upNext: "Up next",
-  upcoming: "Upcoming",
-  caughtUp: "Caught up",
-  finished: "Finished",
-  noneAired: "No episodes have aired yet",
-  progressUnavailable: "Progress unavailable",
+  // The Up next card names the Library's own pages, so the two agree.
+  upcoming: libraryPageName("upcoming", "tv"),
+  caughtUp: WATCHED_SHOW_LABELS.caught_up,
+  finished: WATCHED_SHOW_LABELS.finished,
   dateTba: "Date TBA",
   more: "More",
   less: "Less",
-  episodesOf: (watched: number, total: number) =>
-    `${watched} of ${total} ${total === 1 ? "episode" : "episodes"}`,
+  episodesOf,
   watchedSpecials: (count: number) => `${count} watched`,
   markNextLabel: (code: string, show: string) =>
     `Mark ${code} of ${show} watched`,

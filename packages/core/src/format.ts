@@ -108,6 +108,13 @@ export function truncateAtWord(text: string, max: number): string {
 }
 
 /**
+ * What every rating surface says when no eligible rating exists, never a
+ * zero (AGENTS.md section 9). One constant, so the formatters below and the
+ * detail page's stat strip can never word it differently.
+ */
+export const NOT_RATED = "Not rated";
+
+/**
  * A personal score as the badge shows it: "Not rated" for none, an integer
  * with no decimal (`8`, never `8.0`), a calculated average to one decimal
  * (AGENTS.md section 9, spec 0007 AC-10).
@@ -118,7 +125,7 @@ export function truncateAtWord(text: string, max: number): string {
  * @param value The score, or null when there is none.
  */
 export function formatPersonalScore(value: number | null): string {
-  if (value === null) return "Not rated";
+  if (value === null) return NOT_RATED;
   return Number.isInteger(value) ? String(value) : value.toFixed(1);
 }
 
@@ -135,7 +142,7 @@ export function formatPersonalScore(value: number | null): string {
  * @param value The unrounded mean, or null when nothing is rated.
  */
 export function formatCalculatedRating(value: number | null): string {
-  if (value === null) return "Not rated";
+  if (value === null) return NOT_RATED;
   return (Math.round(value * 10 + 1e-9) / 10).toFixed(1);
 }
 
