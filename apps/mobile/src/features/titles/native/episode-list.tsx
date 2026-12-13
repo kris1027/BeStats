@@ -22,6 +22,7 @@ import {
   accessibilityLabel,
   font,
   foregroundStyle,
+  frame,
   lineLimit,
   listRowBackground,
   listRowInsets,
@@ -42,6 +43,11 @@ import type {
 
 const SECONDARY = { type: "hierarchical", style: "secondary" } as const;
 const PERSONAL = tokenColor("color-score-personal");
+/**
+ * The trailing marks share one column as wide as the inline score ring, so
+ * the watched check and the ring stack on one centre line in every row.
+ */
+const MARK_COLUMN = frame({ width: 32 });
 const CLEAR_ROW = listRowBackground(tokenColorAlpha("color-background", 0));
 /** The header and the empty panel sit on the page, not in a row card. */
 const BARE_ROW = [
@@ -238,7 +244,7 @@ function RowContent({ row }: { row: EpisodeListRow }) {
       </VStack>
       <Spacer />
       {actions ? (
-        <VStack alignment="trailing" spacing={6}>
+        <VStack alignment="center" spacing={6} modifiers={[MARK_COLUMN]}>
           {actions.watched ? (
             <Image
               systemName="checkmark.circle.fill"
