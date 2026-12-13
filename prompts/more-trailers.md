@@ -34,7 +34,7 @@ None beyond the repo's AGENTS.md files. No schema, migration or Supabase work.
    - Each card is a link named "Play {name}, {title}, on YouTube".
    - The section tab and heading read "Trailers" (movie and show). On a game, the Media section's heading reads "Trailers".
 6. **Artwork.** Every card shows the title's own artwork (backdrop, else poster or cover), as today. A per-video YouTube thumbnail would contact YouTube before a press, which `youtubeWatchUrl`'s rule forbids (nothing reaches YouTube until the button is pressed). The cards differ by name only.
-7. **Limit lives in core** as `V1_TRAILER_LIMIT`, next to `V1_MORE_LIKE_THIS_LIMIT`, and the schema enforces it with `.max`.
+7. **Limit lives in core** as `V1_TRAILER_LIMIT`, next to `V1_MORE_LIKE_THIS_LIMIT`, and the schema enforces it with `.max`. *As built:* it is `TRAILER_LIMIT` in `packages/core/src/catalog/trailer.ts`, beside `YOUTUBE_VIDEO_KEY`, because the TMDB and IGDB normalizers that pick the trailers read it as well as the v1 schema, and `catalog/trailer.ts` is core's one home of the trailer rules (packages/core/AGENTS.md, API contracts).
 8. **Specs 0022 AC-11 and 0031 AC-4** said "one trailer". This plan replaces that rule; the JSDoc on the pickers cites this plan.
 
 ## Expected files

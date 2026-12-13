@@ -117,3 +117,15 @@ From the repo root: `pnpm typecheck`, `pnpm lint`, `pnpm test` (new component te
 ## Rollout note
 
 `seasonProgress` is additive with `.default([])`, so server and app can ship in any order; still, deploy the server first so the app shows counts from day one. Deployment is not part of this work unless asked.
+
+## Amendment (as built, 2026-12-13)
+
+Settled with the owner while building, or found in review; the code follows these where they differ from the decisions above.
+
+- **Decision 3**: reversed by [community-rating-scale.md](community-rating-scale.md): community rings take the red, amber, green scale.
+- **Decision 5**: with no backdrop the poster (a game's cover) is the hero at `posterHeroHeight` (0.75 × width) under the solid header; trailer cards fall back to the same poster or cover.
+- **Decision 6**: "No votes" shows no ring at all, and a show with no calculated rating reads "Not rated" with no ring; the dashed "+" ring is only the "Rate it" invitation ([score-ring-everywhere.md](score-ring-everywhere.md), decision 6). A game that is not Playing or Finished reads "Play to rate", the game's own form of "Watch to rate" (`lib/tracking/AGENTS.md`, Games). The compact vote count is built by hand (`formatVoteCountCompact`), not with `Intl`'s compact notation, whose output differs between Node and Hermes ICU builds.
+- **Decision 7**: the owner's calls on 2026-12-13: the movie and show buttons fill the row (`PlatformButton` `fill`), the game's three keep their labels' widths, and no panel sits behind the buttons (`StatusButtons` in `tracking-block.tsx`, renamed from the planned `status-control.tsx`).
+- **Decision 8**: the ✓ is not optimistic. The next episode is the server's `place`, so the card waits for the answer, then reloads the title state and the season; it still never shows a false success. It shares `useEpisodeMarkWrite` with the season screen's rows.
+- **Decision 9**: the section bar lives in `section-nav.tsx` (one file, not `section-bar.tsx` and `section-nav.ts`); a tab focused by a hardware keyboard draws the `color-ring` outline.
+- **Expected tests**: `stat-strip.test.tsx`, `tracking-block.test.tsx`, `up-next-card.test.tsx`, `section-bar.test.tsx`, `title-hero.test.tsx`, plus `section-nav.test.ts` for the worklets.

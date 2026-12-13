@@ -5,6 +5,8 @@
 
 **Amended**: 2026-12-13. Two colour tokens join `tokens.ts`, `color-rating-low` and `color-rating-high`, and `src/rating-scale.ts` (`communityRatingColor`) blends a community rating through them and `color-rating-tmdb` by its value. It is pure, reads only `TOKENS`, and writes no colour literal. See the meaning colours line below and [prompts/community-rating-scale.md](../../../prompts/community-rating-scale.md).
 
+**Amended**: 2026-12-13, same PR. The app's Immersive title pages and ambient background add tokens: `hero-fade-alpha` (the hero's fade into the page, held at 4.5:1 for hero text), and `color-ambient-base` with the two ambient glow colours and the `ambient-*-alpha` strengths ([prompts/media-detail-redesign.md](../../../prompts/media-detail-redesign.md), [prompts/ambient-background.md](../../../prompts/ambient-background.md)). `FractionTokenName` widens to the `hero-*-alpha` and `ambient-*-alpha` names, and `tokens-contrast.test.ts` checks text over each glow and the wash. The score plate (`color-glass-plate-score`, `frost-score`, `glass-rim-score` and the `score` entry of `PLATE_ROLES`) is deleted, since every score is now a ring ([prompts/score-ring-everywhere.md](../../../prompts/score-ring-everywhere.md)).
+
 ## Summary
 
 The colours, corner sizes, blurs and glass paint that both apps draw with move out of the web's `globals.css` into a hand written TypeScript file in `packages/core` (scope feature M3). The mobile app imports that file directly, and `pnpm tokens` writes a small CSS file from it that the three web pages import. Tokens and web styles that neither app reads any more are deleted in the same move. Both apps must look exactly the same afterwards.

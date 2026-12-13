@@ -1,5 +1,7 @@
 # Black page background in the app
 
+> **Superseded 2026-12-13 by [ambient-background.md](ambient-background.md)**, on the same branch: the plain black page gave way to the design's ambient background, which brings the grain tile, `screenLayout` and a title page layer (`StillAmbient`) back. This plan's requirement that none of them remain no longer holds; its decisions 1 and 5 (mobile only, plates unchanged) still do.
+
 ## Goal
 
 Replace the app's warm page background (gradient, three blobs, pinstripe, wash, vignette and grain) with plain black, and delete every file that only served it. The three web pages keep their background. Same branch and PR as the Immersive title pages (`feat/media-detail-redesign`, PR #144).
