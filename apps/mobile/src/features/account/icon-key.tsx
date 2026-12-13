@@ -5,7 +5,6 @@ import {
 } from "@bestats/core/catalog/icon-key";
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { RatingStar } from "@/ui/glass-pill";
 import {
   CalendarIcon,
   NextEpisodeIcon,
@@ -14,19 +13,27 @@ import {
   WatchedIcon,
   XIcon,
 } from "@/ui/icons";
+import { ScoreRing } from "@/ui/score-ring";
 import { Text } from "@/ui/text";
 import { tokenColor } from "@/ui/theme/token-vars";
 
 /** The size the key draws every mark at, the web key's `size-4`. */
 const SIZE = 16;
 
+/** The key's rings are drawn two thirds full, a score without a number. */
+const KEY_RING_VALUE = 6.7;
+
 /**
  * The app's own icon for each mark core lists: the same icons and meaning
  * colours the cards and pills draw, so the key can never drift from them.
  */
 const ICONS: Record<IconKeyMark, ReactNode> = {
-  communityRating: <RatingStar tone="community" size={SIZE} />,
-  personalScore: <RatingStar tone="personal" size={SIZE} />,
+  communityRating: (
+    <ScoreRing value={KEY_RING_VALUE} tone="community" size="key" />
+  ),
+  personalScore: (
+    <ScoreRing value={KEY_RING_VALUE} tone="personal" size="key" />
+  ),
   plan: <PlanIcon size={SIZE} />,
   planned: <PlannedIcon size={SIZE} />,
   markWatched: <WatchedIcon filled={false} size={SIZE} />,
@@ -46,7 +53,7 @@ const ICONS: Record<IconKeyMark, ReactNode> = {
 /**
  * The key to the card marks on About, the web footer's `IconKey`
  * (prompts/mobile-look-account.md at v0.0.105, decision 9), with core's words and order,
- * so the community and personal stars are named apart as on the web (AGENTS.md
+ * so the community and personal rings are named apart as on the web (AGENTS.md
  * section 9). Icons are decorative; each entry is read by its label alone,
  * and the header names the list (AGENTS.md section 3).
  */

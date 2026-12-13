@@ -6,9 +6,13 @@ import { Pressable, useWindowDimensions, View } from "react-native";
 import { useCardStates } from "@/features/cards/card-states";
 import { cardHref, PosterCard } from "@/features/cards/poster-card";
 import { catalogKeys, fetchList } from "@/features/catalog/catalog";
-import { communityRatingText } from "@/lib/community-rating";
+import {
+  communityRatingText,
+  formatCommunityRating,
+} from "@/lib/community-rating";
 import { HorizontalRow } from "@/ui/horizontal-row";
 import { PlatformButton } from "@/ui/native/platform-button";
+import { ScoreRing } from "@/ui/score-ring";
 import { PosterRowSkeleton } from "@/ui/skeleton";
 import { Text } from "@/ui/text";
 import { isAccessibilityTextSize } from "@/ui/theme/font-scale";
@@ -137,7 +141,11 @@ export function LandingSection({ list, count, variant, label, blurb }: Props) {
   );
 }
 
-/** Top rated: the web's numbered list, one row per title. */
+/**
+ * Top rated: the web's numbered list, one row per title, each ending in the
+ * amber `ScoreRing` (prompts/score-ring-everywhere.md); the row's label still
+ * names the source, "TMDB 7.4" (AGENTS.md section 9).
+ */
 function RankedList({
   list,
   items,
@@ -181,11 +189,14 @@ function RankedList({
                   </Text>
                 ) : null}
               </View>
-              {rating ? (
-                <Text className="text-sm font-semibold text-rating-tmdb">
-                  {rating}
-                </Text>
-              ) : null}
+              {item.communityRating === null ? null : (
+                <ScoreRing
+                  value={item.communityRating}
+                  tone="community"
+                  text={formatCommunityRating(item.communityRating)}
+                  size="inline"
+                />
+              )}
             </Pressable>
           </Link>
         );
