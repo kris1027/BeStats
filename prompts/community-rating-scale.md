@@ -24,8 +24,8 @@ None beyond the repo's `AGENTS.md` files (root, `packages/core`, `apps/mobile`, 
    - `color-rating-high`: a new yellow-green, about `#8bd450` (owner's choice), clearly apart from the cyan score and the teal Planned green
 2. **The anchors sit where scores actually fall.** Most TMDB ratings land between 6 and 8, so a straight 0 to 10 ramp would make nearly everything amber. Assumed anchors:
    - 4.0 and below: red
-   - 6.5: amber
-   - 8.5 and above: yellow-green
+   - 5.5: amber
+   - 7 and above: green
    - linear in between
 3. **The maths is a pure function in core:** `communityRatingColor(value)` in `packages/core/src/rating-scale.ts`. It reads the three tokens and blends in sRGB, returning hex. It imports no framework (`purity.test.ts`), and the app never copies it.
 4. **Only the arc takes the colour.** The number inside stays white, so text contrast doesn't change. A new test samples the scale every 0.1 from 0 to 10 and holds the arc at 3:1 (WCAG non-text contrast) on `color-glass-plate` (posters) and `color-grouped` (strip, rows).
@@ -43,7 +43,7 @@ None beyond the repo's `AGENTS.md` files (root, `packages/core`, `apps/mobile`, 
 
 ## Requirements
 
-- R1: A community ring's arc colour is `communityRatingColor(value)`: red at 4 and below, amber at 6.5, yellow-green at 8.5 and above, smoothly blended in between.
+- R1: A community ring's arc colour is `communityRatingColor(value)`: red at 4 and below, amber at 5.5, green at 7 and above, smoothly blended in OKLab in between.
 - R2: Personal and calculated rings stay cyan.
 - R3: The arc keeps 3:1 against the plates it sits on, at every value.
 - R4: The colours live only in `tokens.ts` (`design-tokens-boundary.test.ts`).
@@ -54,7 +54,7 @@ UI only. No data, API or schema change.
 
 ## Acceptance criteria
 
-- AC-1: Posters rated around 8.5+ show yellow-green rings, around 6.5 amber, and 4 or below red. Values in between blend.
+- AC-1: Posters rated 7+ show green rings, around 5.5 amber, and 4 or below red. Values in between blend.
 - AC-2: The stat strip's TMDB/IGDB ring follows the same scale. "Your rating" stays cyan.
 - AC-3: Top rated rows, Android episode rows and the icon key use the scale.
 - AC-4: `pnpm test` holds the arc at 3:1 across the whole scale.
@@ -66,7 +66,11 @@ UI only. No data, API or schema change.
 ## Manual test steps (iOS simulator)
 
 1. `pnpm dev:docker`, then in `apps/mobile` run `npx expo start --dev-client --clear`.
-2. Home: compare a high rated show (8.5+, yellow-green), a middling one (about 6.5, amber) and a low one (red, if a list has one; Search with a low minimum rating helps).
-3. Open Inception (8.4): the TMDB ring is nearly yellow-green, and "Your rating" stays cyan.
+2. Home: compare a high rated show (7+, green), a middling one (about 5.5, amber) and a low one (red, if a list has one; Search with a low minimum rating helps).
+3. Open Inception (8.4): the TMDB ring is green, and "Your rating" stays cyan.
 4. Open Breaking Bad S1 and the show page: the personal rings stay cyan.
 5. Account › About: the icon key's community ring is amber.
+
+## Amendment 2026-12-13
+
+At the owner's request a good 7 reads green: `color-rating-high` moved from the yellow-green `#8bd450` to `#4cdc5c` (`oklch(0.79 0.21 145)`, 25 degrees of hue from the teal Planned), the stops moved from 4, 6.5, 8.5 to 4, 5.5, 7 (the TMDB and Metacritic reading of green from 7), and the blend runs in OKLab instead of sRGB so the amber to green middle stays clean, not olive.

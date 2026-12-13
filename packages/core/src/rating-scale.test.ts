@@ -6,7 +6,7 @@ import { TOKENS } from "./tokens";
 
 /**
  * covers: prompts/community-rating-scale.md, R1, R3 and AC-4: the community
- * rating blends red, amber, yellow-green by value, and its ring arc keeps
+ * rating blends red, amber, green by value, and its ring arc keeps
  * 3:1 (WCAG non-text contrast) on every surface it sits on.
  */
 describe("communityRatingColor", () => {
@@ -23,7 +23,7 @@ describe("communityRatingColor", () => {
   });
 
   it("blends between stops", () => {
-    const blend = communityRatingColor(7.5);
+    const blend = communityRatingColor(6.25);
     expect(blend).toMatch(/^#[0-9a-f]{6}$/);
     expect(blend).not.toBe(TOKENS["color-rating-tmdb"]);
     expect(blend).not.toBe(TOKENS["color-rating-high"]);

@@ -92,7 +92,7 @@ Written by `packages/core/scripts/tokens.ts` (`pnpm tokens`), never by hand, wit
 - A colour, gradient or shadow value is written in exactly one hand written file, `packages/core/src/tokens.ts`.
 - `tokens.ts` stays pure (`purity.test.ts`): no `process.env`, no framework import.
 - The committed CSS always equals what `pnpm tokens` would write (drift test).
-- The three meaning colours keep their rule (components/AGENTS.md): amber community rating, cyan personal score, green Planned. (Amended 2026-12-13: the community rating is now the red, amber, yellow-green scale `rating-low`, `rating-tmdb`, `rating-high`, blended by `communityRatingColor`; the rule now lives in `packages/core/AGENTS.md`, Design rules.)
+- The three meaning colours keep their rule (components/AGENTS.md): amber community rating, cyan personal score, green Planned. (Amended 2026-12-13: the community rating is now the red, amber, green scale `rating-low`, `rating-tmdb`, `rating-high`, blended by `communityRatingColor`; the rule now lives in `packages/core/AGENTS.md`, Design rules.)
 
 ### Security model
 

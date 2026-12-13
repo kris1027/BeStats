@@ -59,11 +59,13 @@ export const TOKENS = {
    * `rating-low` through the `rating-tmdb` amber to `rating-high` by its
    * value (`communityRatingColor`, prompts/community-rating-scale.md): the
    * red is not `destructive`, so a low score never reads as an error, and
-   * the yellow-green stays clear of the cyan score and the teal Planned.
+   * the green (`oklch(0.79 0.21 145)`, owner's call 2026-12-13: a true green,
+   * not yellow-green) sits 25 degrees of hue from the teal Planned and far
+   * from the cyan score.
    */
   "color-rating-low": "#f2655a",
   "color-rating-tmdb": "#ffc526",
-  "color-rating-high": "#8bd450",
+  "color-rating-high": "#4cdc5c",
   "color-score-personal": "#50c6e5",
   "color-status-planned": "#29cea3",
   "color-status-planned-mark": "#06251d",

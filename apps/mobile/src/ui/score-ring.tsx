@@ -38,7 +38,7 @@ export function ringShare(value: number | null): number {
 /**
  * The app's one score mark (prompts/score-ring-everywhere.md): a ring filled
  * to the score's share of 10. A community rating's arc takes core's
- * `communityRatingColor`, red through amber to yellow-green by its value
+ * `communityRatingColor`, red through amber to green by its value
  * (prompts/community-rating-scale.md); the user's own or calculated rating
  * is always cyan, which the scale never reaches, so the two stay distinct
  * (AGENTS.md section 9; packages/core/AGENTS.md, the meaning colours). With no value it is a dashed outline around `text`, the stat
