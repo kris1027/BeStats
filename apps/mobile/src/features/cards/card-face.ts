@@ -25,7 +25,7 @@ import {
 
 /**
  * The badge in a card's top left corner: a community rating named by its
- * catalog (amber) or the user's own value (cyan), never both, so the two can
+ * catalog (the red to green scale) or the user's own value (cyan), never both, so the two can
  * never be mistaken for each other (AGENTS.md section 9; spec 0033, AC-14).
  */
 export type CardBadge = {
@@ -88,7 +88,7 @@ export function cardPill(pill: CardPillText): CardPill {
 }
 
 /**
- * The amber community badge: the amber ring and the value, with the source
+ * The community badge: the ring on the red to green scale and the value, with the source
  * named in what a screen reader hears, so a game reads "IGDB community
  * rating" everywhere (AGENTS.md section 9). Printing the source too pushed
  * the value under a card's corner button (prompts/mobile-look-library.md at v0.0.105,
@@ -187,7 +187,7 @@ export function gameFace(
  * Upcoming the air date or Date TBA (the episode goes under the name on a
  * library card, as a three column card cuts a longer pill short), and on
  * every page the calculated show rating at one decimal once a season is
- * rated, else TMDB's rating in amber (AGENTS.md section 9).
+ * rated, else TMDB's rating on the community scale (AGENTS.md section 9).
  */
 export function showFace(
   place: V1ShowPlace,

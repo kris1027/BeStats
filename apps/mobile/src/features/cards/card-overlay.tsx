@@ -18,8 +18,9 @@ export const CARD_INSET = 10;
  * What every card draws over its poster (prompts/mobile-card-parity.md,
  * decision 2): the badge at the top left, the app's one `ScoreRing` at its
  * 30pt card size on an opaque plate (prompts/score-ring-everywhere.md,
- * decisions 1 and 2), cyan for the user's own value and amber for a
- * community rating, never the same tone (AGENTS.md section 9), and the
+ * decisions 1 and 2), cyan for the user's own value and the red to
+ * green scale for a community rating (prompts/community-rating-scale.md),
+ * never the same tone (AGENTS.md section 9), and the
  * pill at the foot, led by the icon key's
  * mark (the TV for the next episode, the calendar for a date). The catalog
  * cards and the library cards both draw it from a `CardFace`, so a title

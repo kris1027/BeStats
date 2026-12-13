@@ -44,7 +44,7 @@ import { TitleRead } from "./title-states";
  * Details. The trailer, age chip, Where to watch and Similar come from the
  * extras read, its own query, so slow or failed extras never hold up the
  * movie (prompts/mobile-look-title-extras.md at v0.0.105, decision 5).
- * TMDB's score is an amber ring named TMDB, apart from the user's own
+ * TMDB's score is a ring on the community scale named TMDB, apart from the user's own cyan
  * (AGENTS.md section 9).
  */
 export function MovieScreen() {

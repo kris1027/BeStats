@@ -143,7 +143,8 @@ export function LandingSection({ list, count, variant, label, blurb }: Props) {
 
 /**
  * Top rated: the web's numbered list, one row per title, each ending in the
- * amber `ScoreRing` (prompts/score-ring-everywhere.md); the row's label still
+ * community `ScoreRing` on the red to green scale
+ * (prompts/score-ring-everywhere.md, prompts/community-rating-scale.md); the row's label still
  * names the source, "TMDB 7.4" (AGENTS.md section 9).
  */
 function RankedList({

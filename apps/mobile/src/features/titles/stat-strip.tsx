@@ -27,7 +27,8 @@ function CellLabel({ children }: { children: string }) {
 const CELL = "flex-1 items-center justify-center gap-1.5 px-1.5 py-3";
 
 /**
- * The community cell: the catalog's rating as an amber ring with its vote
+ * The community cell: the catalog's rating as a ring on the red to green
+ * scale (prompts/community-rating-scale.md) with its vote
  * count, named by source for screen readers. No rating reads as no votes,
  * never a zero ring (AGENTS.md section 9).
  */

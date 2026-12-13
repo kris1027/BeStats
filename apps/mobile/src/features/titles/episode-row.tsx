@@ -28,7 +28,7 @@ export type SeasonEpisodeDetail = V1Season["episodes"][number];
  * layout (feature 29, slice 2, decision 9): the still full width with the
  * image rim, or the film tile when TMDB has none; the `S1 · E3` kicker, the
  * bold name, the UTC air date or "Air date not announced" with the runtime,
- * TMDB's rating as the amber `ScoreRing`, heard as TMDB's (AGENTS.md
+ * TMDB's rating as the community `ScoreRing` on the red to green scale, heard as TMDB's (AGENTS.md
  * sections 3 and 9; prompts/score-ring-everywhere.md), three lines of
  * overview, then the row's controls. No plate of its own: rows sit on the
  * page, as the web's do. An unnamed episode is called by its number.
