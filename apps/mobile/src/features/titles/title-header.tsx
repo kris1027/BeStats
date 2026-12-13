@@ -36,8 +36,8 @@ import { BACKDROP_HEADER_OPTIONS } from "@/ui/theme/stack-options";
 /**
  * The backdrop's height: the hero's artwork plus the header it runs under,
  * tall enough for the title to sit over its lower part
- * (prompts/media-detail-redesign.md, decision 5). Shared with
- * `TitleSkeleton`, so the hero does not jump when the detail arrives
+ * (prompts/media-detail-redesign.md, decision 5). `TitleSkeleton` places
+ * its hero text from it, so the title does not jump when the detail arrives
  * (AGENTS.md section 3, loading states).
  */
 export function backdropHeight(width: number, headerHeight: number): number {

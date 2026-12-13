@@ -13,25 +13,20 @@ import {
 import type { StatePanelTone } from "@/ui/native/state-panel-props";
 import { Text } from "@/ui/text";
 import { tokenColor } from "@/ui/theme/token-vars";
-import {
-  AccountSkeleton,
-  PageSkeleton,
-  PosterGridSkeleton,
-  TitleSkeleton,
-} from "./skeleton";
+import { AccountSkeleton, PageSkeleton, PosterGridSkeleton } from "./skeleton";
 
 /** Each loading layout's skeleton, so a new screen shape is one entry. */
 const SKELETONS = {
   page: PageSkeleton,
   grid: PosterGridSkeleton,
-  title: TitleSkeleton,
   account: AccountSkeleton,
 } as const;
 
 /**
  * A whole screen's loading state: skeletons in the shape of what is coming,
- * a grid of posters for a list or search, a title's hero, Account's panels,
- * or a generic page
+ * a grid of posters for a list or search, Account's panels, a generic page,
+ * or a feature's own skeleton passed as `children` (a title page's hero,
+ * `TitleSkeleton`, which `ui/` cannot import)
  * (prompts/mobile-web-parity-foundation.md at v0.0.105, AC-5). The skeletons are hidden
  * from screen readers; this view announces the wait once by its label, so it
  * is never silent (AGENTS.md section 3).
@@ -39,9 +34,12 @@ const SKELETONS = {
 export function LoadingState({
   label,
   layout = "page",
+  children,
 }: {
   label: string;
   layout?: keyof typeof SKELETONS;
+  /** A skeleton drawn in place of the layout's own. */
+  children?: ReactNode;
 }) {
   const Skeleton = SKELETONS[layout];
   return (
@@ -51,7 +49,7 @@ export function LoadingState({
       accessibilityLabel={label}
       className="flex-1"
     >
-      <Skeleton />
+      {children ?? <Skeleton />}
     </View>
   );
 }

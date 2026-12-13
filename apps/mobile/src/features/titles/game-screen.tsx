@@ -23,6 +23,7 @@ import {
 import { MoreLikeThis, WhereToPlay } from "@/features/titles/title-extras";
 import { TitleScroll } from "@/features/titles/title-header";
 import { TitleHero } from "@/features/titles/title-hero";
+import { TitleSkeleton } from "@/features/titles/title-skeleton";
 import {
   Trailers,
   titleTrailers,
@@ -74,6 +75,7 @@ export function GameScreen() {
       valid={parsed.success}
       read={game}
       loadingLabel="Loading the game"
+      skeleton={<TitleSkeleton controls={3} />}
     >
       {(detail) => {
         const facts = gameFacts(detail);

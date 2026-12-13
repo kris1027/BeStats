@@ -89,8 +89,8 @@ export function PersonalCell({ view }: { view: PersonalCellView }) {
           accessibilityLabel="Loading your rating"
           className={CELL}
         >
-          <Skeleton shape="pill" style={{ width: RING, height: RING }} />
-          <Skeleton shape="line" style={{ width: 64, height: 12 }} />
+          <Skeleton inset shape="pill" style={{ width: RING, height: RING }} />
+          <Skeleton inset shape="line" style={{ width: 64, height: 12 }} />
         </View>
       );
     case "calculated":

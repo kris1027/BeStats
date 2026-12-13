@@ -29,6 +29,7 @@ import {
 } from "@/features/titles/title-extras";
 import { TitleScroll } from "@/features/titles/title-header";
 import { TitleHero } from "@/features/titles/title-hero";
+import { TitleSkeleton } from "@/features/titles/title-skeleton";
 import {
   Trailers,
   titleTrailers,
@@ -78,6 +79,7 @@ export function ShowScreen() {
       valid={parsed.success}
       read={show}
       loadingLabel="Loading the show"
+      skeleton={<TitleSkeleton controls={1} />}
     >
       {(detail) => {
         const regularSeasons = detail.seasons.filter(

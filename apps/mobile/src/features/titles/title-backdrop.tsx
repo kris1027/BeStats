@@ -70,8 +70,9 @@ export const HERO_TEXT_FROM = 0.62;
  * (prompts/media-detail-redesign.md, decision 5): clear at the top, then
  * the background at `hero-fade-alpha` from `HERO_TEXT_FROM` down, the
  * strength `tokens-contrast.test.ts` holds every text colour at 4.5:1 over.
+ * `TitleSkeleton` lays it over its artwork block, so the wait fades the same.
  */
-const HERO_FADE = `linear-gradient(to bottom, ${tokenColorAlpha("color-ambient-base", 0)} 30%, ${tokenColorAlpha("color-ambient-base", fractionToken("hero-fade-alpha"))} ${HERO_TEXT_FROM * 100}%, ${tokenColorAlpha("color-ambient-base", 1)} 100%)`;
+export const HERO_FADE = `linear-gradient(to bottom, ${tokenColorAlpha("color-ambient-base", 0)} 30%, ${tokenColorAlpha("color-ambient-base", fractionToken("hero-fade-alpha"))} ${HERO_TEXT_FROM * 100}%, ${tokenColorAlpha("color-ambient-base", 1)} 100%)`;
 
 /** How far below the artwork the fade runs on, down to clear. */
 const HERO_TAIL = 200;

@@ -25,6 +25,7 @@ import {
 } from "@/features/titles/title-extras";
 import { TitleScroll } from "@/features/titles/title-header";
 import { TitleHero } from "@/features/titles/title-hero";
+import { TitleSkeleton } from "@/features/titles/title-skeleton";
 import {
   Trailers,
   titleTrailers,
@@ -74,6 +75,7 @@ export function MovieScreen() {
       valid={parsedId.success}
       read={movie}
       loadingLabel="Loading the movie"
+      skeleton={<TitleSkeleton controls={2} />}
     >
       {(detail) => {
         const facts = movieFacts(detail);
