@@ -14,6 +14,7 @@ The title pages' new `ScoreRing` (the amber or cyan ring filled to its share of 
 - `apps/mobile/src/features/titles/native/season-rows.tsx` and `.android.tsx`: an SF Symbol star with the text in SwiftUI, and a `★ 7.4` `Text` in Compose. Both already host React Native in `RNHostView matchContents` (the poster). `season-rows-props.ts`: `rating: string | null`.
 - `apps/mobile/src/features/catalog/landing-section.tsx` (`RankedList`): "TMDB 7.4" as amber text.
 - `apps/mobile/src/features/account/icon-key.tsx`: the amber and cyan stars for "community rating" and "your score".
+- `apps/mobile/src/features/titles/native/episode-list.tsx`: each iOS episode row's own score as an SF Symbol star and cyan text (found during the runtime check; it gets the `inline` ring too, through a new `rating` field on `EpisodeActions`).
 - Not changed: the Rate buttons (`season-episode.tsx` `PlatformButton` with the star icon, the iOS episode list's swipe and button). They are controls that open the score sheet, not score displays.
 
 ## Skills used
@@ -36,6 +37,7 @@ None beyond the repo's `AGENTS.md` files (root, `apps/mobile`, `features/cards`,
 6. **Null stays null.** No rating draws no ring on cards, season rows, the episode row and Top rated (absent is not zero). The rating line keeps its "Not rated" text. The dashed "+" ring stays only on the stat strip's "Rate it" cell.
 7. **The old pills go.** `CommunityRatingBadge`, `PersonalScoreBadge`, `CalculatedRatingBadge` and `GlassPill`'s `score` tone are removed, along with `SURFACES.score` if nothing else reads it. `RatingStar` stays, for the Rate buttons only. `GlassPill` stays for the date and next episode pills.
 8. **The icon key** shows a small amber ring and a small cyan ring, each two thirds full. Core's words don't change.
+9. **A ring that gains a score remounts its track.** react-native-svg keeps a dash pattern once set, so the stat strip's dashed "Rate it" ring kept dashes after scoring (seen in the simulator). The track circle is keyed by its state.
 
 ## Expected files
 
