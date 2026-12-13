@@ -63,5 +63,13 @@ export function withTiming<T>(
   return toValue;
 }
 
+/**
+ * A repeating animation settles on the one it repeats, so a looping value
+ * (the ambient background's drift and breathing) reads its end state.
+ */
+export function withRepeat<T>(animation: T): T {
+  return animation;
+}
+
 const Animated = { View, Text, ScrollView };
 export default Animated;
