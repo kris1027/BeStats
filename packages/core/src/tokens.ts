@@ -53,11 +53,17 @@ export const TOKENS = {
   "color-ring": "#f6f7f8",
 
   /*
-   * The three colours that carry meaning (packages/core/AGENTS.md, Design rules): amber for
-   * the community rating, cyan for the personal score, green for Planned.
-   * Nothing else may borrow them.
+   * The three colours that carry meaning (packages/core/AGENTS.md, Design rules): the
+   * community rating scale, cyan for the personal score, green for Planned.
+   * Nothing else may borrow them. A community rating blends from
+   * `rating-low` through the `rating-tmdb` amber to `rating-high` by its
+   * value (`communityRatingColor`, prompts/community-rating-scale.md): the
+   * red is not `destructive`, so a low score never reads as an error, and
+   * the yellow-green stays clear of the cyan score and the teal Planned.
    */
+  "color-rating-low": "#f2655a",
   "color-rating-tmdb": "#ffc526",
+  "color-rating-high": "#8bd450",
   "color-score-personal": "#50c6e5",
   "color-status-planned": "#29cea3",
   "color-status-planned-mark": "#06251d",

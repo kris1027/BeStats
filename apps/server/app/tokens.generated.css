@@ -16,7 +16,9 @@
   --color-destructive: #fb8a8a;
   --color-border: rgb(255 255 255 / 12%);
   --color-ring: #f6f7f8;
+  --color-rating-low: #f2655a;
   --color-rating-tmdb: #ffc526;
+  --color-rating-high: #8bd450;
   --color-score-personal: #50c6e5;
   --color-status-planned: #29cea3;
   --color-status-planned-mark: #06251d;
