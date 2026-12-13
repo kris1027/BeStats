@@ -1,36 +1,42 @@
+import { isCatalogListSlug } from "@bestats/core/catalog/lists";
+import type { LibraryType } from "@bestats/core/catalog/media-type";
+import type { ReactElement, ReactNode } from "react";
+import { View } from "react-native";
+
+import { AmbientBackground } from "@/ui/ambient-background";
 import { FONT_FAMILY } from "@/ui/text";
 
 import { tokenColor } from "./token-vars";
 
 /**
- * The page's colour: plain black behind every screen
- * (prompts/black-page-background.md, decisions 2 and 4). Each stack paints
- * it as the screen's own background colour rather than a view, so no view
- * sits before a screen's scroll view and iOS large titles and the title
- * pages' top edge still track it (AGENTS.md section 3).
+ * The page's base colour: the ambient background's near-black
+ * (prompts/ambient-background.md, decision 6). The background itself is a
+ * view (`AmbientBackground`), drawn by the stacks (`screenLayout`,
+ * `tabScreenLayout`) and by the title pages, never before a screen's scroll
+ * view (apps/mobile/AGENTS.md, Styling).
  */
-export const PAGE_BACKGROUND = tokenColor("color-background");
+export const PAGE_BACKGROUND = tokenColor("color-ambient-base");
 
 /**
- * The solid header's colour: the page's own black, so bar and page meet
- * without a seam. Its own name so the title header's fade, the pinned
- * switch's fade, the section bar and the link preview paint exactly this
- * colour (prompts/black-page-background.md, decision 3).
+ * The solid header's colour: the page's base, so bar and page meet without
+ * a seam. Its own name so the title header's fade, the pinned switch's
+ * fade, the section bar and the link preview paint exactly this colour.
  */
 export const HEADER_BACKGROUND = PAGE_BACKGROUND;
 
 /**
  * Every stack's header and screen look (apps/mobile/AGENTS.md, Styling):
- * each screen is painted the page's black and the native header takes the
- * same colour, with no rule under it, so bar and page meet without a seam.
- * The headers stay the platform's own; the screens that give themselves
- * large titles or a backdrop under the bar change them per screen.
+ * each screen is transparent so the ambient background drawn behind it
+ * shows, and the native header takes the page's base colour, with no rule
+ * under it, so bar and page meet without a seam. The headers stay the
+ * platform's own; the screens that give themselves large titles or a
+ * backdrop under the bar change them per screen.
  */
 export const STACK_SCREEN_OPTIONS = {
   headerStyle: { backgroundColor: HEADER_BACKGROUND },
   headerTintColor: tokenColor("color-foreground"),
   headerShadowVisible: false,
-  contentStyle: { backgroundColor: PAGE_BACKGROUND },
+  contentStyle: { backgroundColor: "transparent" },
 } as const;
 
 /**
@@ -108,3 +114,58 @@ export const HOME_SCREEN_OPTIONS = pinnedSwitchScreenOptions("BeStats");
 
 /** Account's header (prompts/mobile-look-account.md at v0.0.105, decision 7). */
 export const ACCOUNT_SCREEN_OPTIONS = largeTitleScreenOptions("Account");
+
+/**
+ * Draws the ambient background under a screen, so a pushed screen is
+ * opaque while it slides in (prompts/ambient-background.md, decision 7).
+ */
+export function screenLayout({ children }: { children: ReactNode }) {
+  return (
+    <View style={{ flex: 1 }}>
+      <AmbientBackground />
+      {children}
+    </View>
+  );
+}
+
+/** The routes that open a title, or a catalog list when named by its slug. */
+const TITLE_ROUTES: Partial<Record<string, LibraryType>> = {
+  "movies/[id]": "movie",
+  "shows/[id]": "tv",
+  "games/[id]": "game",
+};
+
+/**
+ * True when a route is showing a title: its segment is not one of core's
+ * list slugs, the same split the route file makes.
+ */
+function isTitlePage(route: { name: string; params?: object }): boolean {
+  const type = TITLE_ROUTES[route.name];
+  if (!type) return false;
+  const id = (route.params as { id?: unknown } | undefined)?.id;
+  return !(typeof id === "string" && isCatalogListSlug(type, id));
+}
+
+/**
+ * The tab stacks' screen layout: `screenLayout` for every screen except
+ * those named in `bare` and the title pages (apps/mobile/AGENTS.md,
+ * Styling). A large title collapses only when its scroll view is first in
+ * the screen's view chain, so a screen named in `bare` shows the background
+ * its tab stack draws once behind every screen instead. A title page has its
+ * scroll view first too, so that iOS finds it to hide the top edge effect,
+ * and draws its own background with its artwork (`TitleScroll`,
+ * `TitleRead`). The catalog lists share the title routes and keep the layer.
+ */
+export function tabScreenLayout(bare: readonly string[]) {
+  return function layout({
+    route,
+    children,
+  }: {
+    route: { name: string; params?: object };
+    children: ReactElement;
+  }) {
+    return bare.includes(route.name) || isTitlePage(route)
+      ? children
+      : screenLayout({ children });
+  };
+}

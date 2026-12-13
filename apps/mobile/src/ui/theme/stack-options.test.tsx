@@ -2,12 +2,13 @@ import { HEADER_BACKGROUND, STACK_SCREEN_OPTIONS } from "./stack-options";
 import { tokenColor } from "./token-vars";
 
 /**
- * covers: prompts/black-page-background.md, AC-1 and AC-2: every screen and
- * its header are the page's black, so bar and page meet without a seam.
+ * covers: prompts/ambient-background.md, decision 6 and AC-4: screens are
+ * transparent over the ambient background, and the header takes the
+ * page's base colour, so bar and page meet without a seam.
  */
-test("screens and headers are painted the background token's black", () => {
-  const black = tokenColor("color-background");
-  expect(STACK_SCREEN_OPTIONS.contentStyle.backgroundColor).toBe(black);
-  expect(STACK_SCREEN_OPTIONS.headerStyle.backgroundColor).toBe(black);
-  expect(HEADER_BACKGROUND).toBe(black);
+test("screens are clear and headers take the ambient base", () => {
+  const base = tokenColor("color-ambient-base");
+  expect(STACK_SCREEN_OPTIONS.contentStyle.backgroundColor).toBe("transparent");
+  expect(STACK_SCREEN_OPTIONS.headerStyle.backgroundColor).toBe(base);
+  expect(HEADER_BACKGROUND).toBe(base);
 });

@@ -126,6 +126,15 @@ export function centredTabOffset(
 }
 
 /**
+ * The section bar's fill: clear while it sits in the page, so the ambient
+ * wash runs on behind it with no band (prompts/ambient-background.md), and
+ * the header's solid base once it pins, so the content scrolling under it
+ * never shows through its labels.
+ */
+const SECTION_BAR_PINNED = HEADER_BACKGROUND;
+const SECTION_BAR_IN_PAGE = tokenColorAlpha("color-ambient-base", 0);
+
+/**
  * The section bar under the hero (decision 9): text tabs for the page's
  * sections that pin under the native header with a transform on the UI
  * thread, since a ScrollView sticky header has no offset for a header that
@@ -138,16 +147,14 @@ export function SectionBar() {
   const scrollY = api?.scrollY;
   const barY = api?.barY;
   const headerHeight = api?.headerHeight ?? 0;
-  const pinned = useAnimatedStyle(() => ({
-    transform: [
-      {
-        translateY:
-          scrollY && barY
-            ? pinOffset(scrollY.value, headerHeight, barY.value)
-            : 0,
-      },
-    ],
-  }));
+  const pinned = useAnimatedStyle(() => {
+    const offset =
+      scrollY && barY ? pinOffset(scrollY.value, headerHeight, barY.value) : 0;
+    return {
+      transform: [{ translateY: offset }],
+      backgroundColor: offset > 0 ? SECTION_BAR_PINNED : SECTION_BAR_IN_PAGE,
+    };
+  });
   // Keeps the lit tab in view when the page scrolls to a section whose tab
   // sits past the bar's edge; the frames are read only in the effect.
   const reduceMotion = useReduceMotion();
@@ -172,10 +179,7 @@ export function SectionBar() {
         api.barY.set(event.nativeEvent.layout.y);
         api.barHeight.set(event.nativeEvent.layout.height);
       }}
-      style={[
-        { zIndex: 10, elevation: 10, backgroundColor: HEADER_BACKGROUND },
-        pinned,
-      ]}
+      style={[{ zIndex: 10, elevation: 10 }, pinned]}
       className="border-b border-border"
     >
       <ScrollView

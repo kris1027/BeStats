@@ -1,13 +1,26 @@
 import { CHANGE_PASSWORD_COPY } from "@bestats/core/auth/messages";
-import { Stack } from "expo-router";
+import { Stack, ThemeProvider, useTheme } from "expo-router";
+import { View } from "react-native";
 
+import { AmbientBackground } from "@/ui/ambient-background";
 import {
   ACCOUNT_SCREEN_OPTIONS,
   HOME_SCREEN_OPTIONS,
   LIBRARY_SCREEN_OPTIONS,
   SEARCH_SCREEN_OPTIONS,
   STACK_SCREEN_OPTIONS,
+  tabScreenLayout,
 } from "@/ui/theme/stack-options";
+
+/**
+ * Search, Library and Account show the background the tab stack draws once
+ * behind its screens: Account for its large title, which collapses only
+ * with its scroll view first in the screen, and Search and Library with it,
+ * since the shared layer looks the same. `tabScreenLayout` also leaves the
+ * layer off movie, show and game pages, which draw their own with their
+ * artwork (prompts/ambient-background.md, decision 7).
+ */
+const TAB_SCREEN_LAYOUT = tabScreenLayout(["search", "library", "account"]);
 
 /**
  * Each tab's first screen. The four tabs share this folder, so a movie,
@@ -25,37 +38,56 @@ export const unstable_settings = {
 /**
  * The stack inside every tab (prompts/mobile-app-shell-catalog.md at v0.0.105, decision
  * 3). Each tab root sets its own title; title screens set theirs once their
- * data loads. `STACK_SCREEN_OPTIONS` paints every screen the page's black.
+ * data loads. The stack draws the ambient background once behind its
+ * screens for the bare tab roots (`TAB_SCREEN_LAYOUT`); every other screen
+ * draws its own, so a pushed screen is never see through.
  */
 export default function TabStack() {
+  const theme = useTheme();
   return (
-    <Stack
-      screenOptions={{
-        ...STACK_SCREEN_OPTIONS,
-        headerBackButtonDisplayMode: "minimal",
-      }}
-    >
-      <Stack.Screen name="index" options={HOME_SCREEN_OPTIONS} />
-      <Stack.Screen name="search" options={SEARCH_SCREEN_OPTIONS} />
-      <Stack.Screen name="library" options={LIBRARY_SCREEN_OPTIONS} />
-      <Stack.Screen name="account" options={ACCOUNT_SCREEN_OPTIONS} />
-      <Stack.Screen
-        name="account/delete"
-        options={{ title: "Delete account" }}
-      />
-      <Stack.Screen
-        name="account/password"
-        options={{ title: CHANGE_PASSWORD_COPY.heading }}
-      />
-      <Stack.Screen name="account/about" options={{ title: "About" }} />
-      <Stack.Screen name="movies/[id]" options={{ title: "" }} />
-      <Stack.Screen name="shows/[id]" options={{ title: "" }} />
-      <Stack.Screen name="shows/[id]/season/[number]" options={{ title: "" }} />
-      <Stack.Screen name="games/[id]" options={{ title: "" }} />
-      <Stack.Screen
-        name="games/[id]/screenshots"
-        options={{ presentation: "fullScreenModal", title: "" }}
-      />
-    </Stack>
+    <View style={{ flex: 1 }}>
+      <AmbientBackground />
+      {/* The native stack paints its container in the theme's background,
+          which would hide the background behind a bare screen. */}
+      <ThemeProvider
+        value={{
+          ...theme,
+          colors: { ...theme.colors, background: "transparent" },
+        }}
+      >
+        <Stack
+          screenOptions={{
+            ...STACK_SCREEN_OPTIONS,
+            headerBackButtonDisplayMode: "minimal",
+          }}
+          screenLayout={TAB_SCREEN_LAYOUT}
+        >
+          <Stack.Screen name="index" options={HOME_SCREEN_OPTIONS} />
+          <Stack.Screen name="search" options={SEARCH_SCREEN_OPTIONS} />
+          <Stack.Screen name="library" options={LIBRARY_SCREEN_OPTIONS} />
+          <Stack.Screen name="account" options={ACCOUNT_SCREEN_OPTIONS} />
+          <Stack.Screen
+            name="account/delete"
+            options={{ title: "Delete account" }}
+          />
+          <Stack.Screen
+            name="account/password"
+            options={{ title: CHANGE_PASSWORD_COPY.heading }}
+          />
+          <Stack.Screen name="account/about" options={{ title: "About" }} />
+          <Stack.Screen name="movies/[id]" options={{ title: "" }} />
+          <Stack.Screen name="shows/[id]" options={{ title: "" }} />
+          <Stack.Screen
+            name="shows/[id]/season/[number]"
+            options={{ title: "" }}
+          />
+          <Stack.Screen name="games/[id]" options={{ title: "" }} />
+          <Stack.Screen
+            name="games/[id]/screenshots"
+            options={{ presentation: "fullScreenModal", title: "" }}
+          />
+        </Stack>
+      </ThemeProvider>
+    </View>
   );
 }

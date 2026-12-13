@@ -22,7 +22,7 @@ import {
   type SectionEntry,
   TitleScrollContext,
 } from "@/features/titles/section-nav";
-import { Backdrop } from "@/features/titles/title-backdrop";
+import { Backdrop, StillAmbient } from "@/features/titles/title-backdrop";
 import {
   HeaderFade,
   HeaderSolid,
@@ -76,8 +76,9 @@ function HeaderOptions(props: ComponentProps<typeof Stack.Screen>) {
  * not stretch and the header switches at once. Without a backdrop, and under
  * Reduce Transparency, the header is solid and the content starts under it.
  *
- * The scroll view is the screen's first view (the stack paints the page's
- * black as the screen's colour, never a view before it), which is how `react-native-screens` finds it to hide iOS's top edge
+ * The scroll view is the screen's first view, with the ambient background
+ * (its artwork washed behind the page) inside it, which is how
+ * `react-native-screens` finds it to hide iOS's top edge
  * effect. That setting is applied only when it changes, and a change that
  * arrives with the scroll view is applied before the view is inserted, so it
  * is sent once the scroll view has laid out. Being found also lets
@@ -215,6 +216,11 @@ export function TitleScroll({ title, backdropUrl, children }: Props) {
               )
             : undefined,
         }}
+      />
+      <StillAmbient
+        artworkUrl={backdropUrl}
+        scrollY={scrollY}
+        dimAt={solidAt}
       />
       {backdropUrl ? (
         <Backdrop

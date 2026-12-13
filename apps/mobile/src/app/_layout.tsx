@@ -19,7 +19,7 @@ import {
 import { LaunchOverlay } from "@/ui/launch-overlay";
 import { OfflineBanner } from "@/ui/offline-banner";
 import { RouteErrorState } from "@/ui/route-error";
-import { STACK_SCREEN_OPTIONS } from "@/ui/theme/stack-options";
+import { STACK_SCREEN_OPTIONS, screenLayout } from "@/ui/theme/stack-options";
 import { TOKEN_VARS, tokenColor } from "@/ui/theme/token-vars";
 import { ToastProvider } from "@/ui/toast";
 
@@ -53,8 +53,8 @@ const NAV_THEME = {
   ...DarkTheme,
   colors: {
     ...DarkTheme.colors,
-    background: tokenColor("color-background"),
-    card: tokenColor("color-background"),
+    background: tokenColor("color-ambient-base"),
+    card: tokenColor("color-ambient-base"),
     text: tokenColor("color-foreground"),
     border: tokenColor("color-background"),
     primary: tokenColor("color-primary"),
@@ -80,7 +80,7 @@ function Navigator() {
   }, [notice, router]);
 
   return (
-    <Stack screenOptions={STACK_SCREEN_OPTIONS}>
+    <Stack screenOptions={STACK_SCREEN_OPTIONS} screenLayout={screenLayout}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen
         name="sign-in"
@@ -133,7 +133,7 @@ export default function RootLayout() {
                 <ToastProvider>
                   <StatusBar style="light" />
                   <LaunchGate>
-                    <View className="flex-1 bg-background">
+                    <View className="flex-1 bg-ambient-base">
                       <OfflineBanner />
                       <Navigator />
                     </View>
