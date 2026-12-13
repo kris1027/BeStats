@@ -6,8 +6,6 @@ import type {
 import { formatAirDate } from "@bestats/core/format";
 import {
   DETAIL_PAGE_COPY,
-  EPISODE_MARK_MESSAGES,
-  EPISODE_TRACKING_MESSAGES,
   episodeCode,
   SHOW_PROGRESS_MESSAGES,
 } from "@bestats/core/tracking/messages";
@@ -20,12 +18,8 @@ import {
 } from "@/features/catalog/catalog";
 import { episodeName } from "@/features/titles/season-episode";
 import { SeasonPoster } from "@/features/titles/season-poster";
-import { putEpisodeWatched, restoreEpisode } from "@/features/tracking/shows";
-import {
-  trackingKeys,
-  useTrackingWrite,
-  useUndoToast,
-} from "@/features/tracking/tracking";
+import { useEpisodeMarkWrite } from "@/features/tracking/title-writes";
+import { trackingKeys } from "@/features/tracking/tracking";
 import { GroupedSurface } from "@/ui/grouped-surface";
 import { CheckIcon } from "@/ui/icons";
 import { Text } from "@/ui/text";
@@ -38,13 +32,13 @@ type EpisodePlace = { season: number; episode: number };
 
 /**
  * Marks the Up next episode watched, the write a season screen row sends,
- * with its Undo (prompts/media-detail-redesign.md, decision 8). The card
- * knows the episode only by its season and number, as the Library does, so
- * it reads the public season the Library's Mark watched reads too
+ * with its Undo (prompts/media-detail-redesign.md, decision 8, as amended).
+ * The card knows the episode only by its season and number, as the Library
+ * does, so it reads the public season the Library's Mark watched reads too
  * (`catalogKeys.season`, one cached request) for its id and name. Nothing
- * moves before the server answers, then the title state and that season's
- * rows reload, so the card never shows a false success (AGENTS.md
- * section 11).
+ * moves before the server answers, since the next episode is the server's
+ * `place`, then the title state and that season's rows reload, so the card
+ * never shows a false success (AGENTS.md section 11).
  */
 function useMarkNext(show: V1Show, next: EpisodePlace | null) {
   const season = useQuery({
@@ -53,45 +47,12 @@ function useMarkNext(show: V1Show, next: EpisodePlace | null) {
     enabled: next !== null,
   });
   const episode = next && season.data ? findEpisode(season.data, next) : null;
-  const stateKey = trackingKeys.title("tv", show.id);
-  const control = `up-next-${show.id}`;
-  const offerUndo = useUndoToast();
-  const alsoInvalidate = next
-    ? [trackingKeys.season(show.id, next.season)]
-    : [];
-
-  const restore = useTrackingWrite({
-    stateKey,
-    control: `${control}-undo`,
-    alsoInvalidate,
+  const mark = useEpisodeMarkWrite({
+    showId: show.id,
+    stateKey: trackingKeys.title("tv", show.id),
+    alsoInvalidate: next ? [trackingKeys.season(show.id, next.season)] : [],
+    control: () => `up-next-${show.id}`,
     apply: (current: V1ShowTitleState) => current,
-    write: (mark: { episodeId: number; markedAt: string }) =>
-      restoreEpisode({ kind: "episode", showId: show.id, ...mark }),
-    failure: EPISODE_TRACKING_MESSAGES.write_failed,
-    expired: EPISODE_TRACKING_MESSAGES.undo_expired,
-  });
-  const mark = useTrackingWrite({
-    stateKey,
-    control,
-    alsoInvalidate,
-    apply: (current: V1ShowTitleState) => current,
-    write: (target: { episodeId: number; season: number; name: string }) =>
-      putEpisodeWatched(target.episodeId, {
-        showId: show.id,
-        season: target.season,
-        watched: true,
-      }),
-    failure: EPISODE_TRACKING_MESSAGES.write_failed,
-    onSuccess: (result, target) => {
-      const markedAt = result.markedAt;
-      if (!result.newlyMarked || markedAt === null) return;
-      offerUndo(EPISODE_MARK_MESSAGES.marked(target.name), control, (done) =>
-        restore.mutate(
-          { episodeId: target.episodeId, markedAt },
-          { onSettled: done },
-        ),
-      );
-    },
   });
 
   return {
@@ -102,6 +63,7 @@ function useMarkNext(show: V1Show, next: EpisodePlace | null) {
       mark.mutate({
         episodeId: episode.id,
         season: next.season,
+        value: true,
         name: episodeName(episode),
       });
     },
@@ -182,7 +144,9 @@ function ProgressLine({
  * aired episode after the furthest one watched with a ✓ that marks it,
  * Upcoming names the next air date (a UTC day, or Date TBA), and Watched
  * says Finished or Caught up. Only a tracked show the server could place
- * gets a card.
+ * gets a card, since placement needs episode data the phone never reads
+ * (AGENTS.md section 9, library pages; apps/mobile/AGENTS.md, BeStats
+ * rules).
  */
 export function UpNextCard({
   show,

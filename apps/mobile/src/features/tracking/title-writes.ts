@@ -12,6 +12,8 @@ import {
   type TrackingIntent,
 } from "@bestats/core/tracking/intent";
 import {
+  EPISODE_MARK_MESSAGES,
+  EPISODE_TRACKING_MESSAGES,
   GAME_TRACKING_MESSAGES,
   GAME_UNDO_MESSAGES,
   MOVIE_CLEARED_MESSAGES,
@@ -20,12 +22,19 @@ import {
   TRACKING_MESSAGES,
 } from "@bestats/core/tracking/messages";
 import type { GameUndo } from "@bestats/core/tracking/types";
+import type { QueryKey } from "@tanstack/react-query";
 
 import { useToast } from "@/ui/toast";
 
 import { restoreGame, writeGameIntent } from "./games";
 import { restoreMovie, writeMovieIntent } from "./movies";
-import { restoreShowTracking, trackShow, untrackShow } from "./shows";
+import {
+  putEpisodeWatched,
+  restoreEpisode,
+  restoreShowTracking,
+  trackShow,
+  untrackShow,
+} from "./shows";
 import { trackingKeys, useTrackingWrite, useUndoToast } from "./tracking";
 
 /** What a write that removed a watch mark returned, for its Undo. */
@@ -224,6 +233,80 @@ export function useGameWrite(id: number, onFailure?: () => void) {
           : GAME_UNDO_MESSAGES.scoreCleared,
         `${control}-${intent.kind}`,
         (done) => settleThen(restore.mutateAsync(undo), done),
+      );
+    },
+  });
+}
+
+/** One episode's watched toggle, with the name its Undo toast speaks. */
+export type EpisodeMark = {
+  episodeId: number;
+  season: number;
+  value: boolean;
+  name: string;
+};
+
+/**
+ * Marks or unmarks one episode, and offers Undo for a new mark only: an
+ * unmark keeps the score, so nothing is lost (AGENTS.md section 7). Shared by
+ * the season screen's rows and the show page's Up next card, so the two
+ * send, toast and take back a mark exactly alike. `apply` is the screen's
+ * optimistic guess over its own cached state (the identity where the state
+ * holds a server derived page, as the Up next card's `place` is); `control`
+ * names the toast per episode, and its Undo takes the same name plus
+ * `-undo`.
+ */
+export function useEpisodeMarkWrite<TState>({
+  showId,
+  stateKey,
+  alsoInvalidate,
+  control,
+  apply,
+}: {
+  showId: number;
+  stateKey: QueryKey;
+  alsoInvalidate: QueryKey[];
+  control: (episodeId: number) => string;
+  apply: (
+    current: TState,
+    mark: { episodeId: number; value: boolean },
+  ) => TState;
+}) {
+  const offerUndo = useUndoToast();
+  const restore = useTrackingWrite({
+    stateKey,
+    control: (mark: { episodeId: number }) => `${control(mark.episodeId)}-undo`,
+    alsoInvalidate,
+    apply: (current: TState, mark: { episodeId: number }) =>
+      apply(current, { episodeId: mark.episodeId, value: false }),
+    write: (mark: { episodeId: number; markedAt: string }) =>
+      restoreEpisode({ kind: "episode", showId, ...mark }),
+    failure: EPISODE_TRACKING_MESSAGES.write_failed,
+    expired: EPISODE_TRACKING_MESSAGES.undo_expired,
+  });
+  return useTrackingWrite({
+    stateKey,
+    control: (mark: EpisodeMark) => control(mark.episodeId),
+    alsoInvalidate,
+    apply: (current: TState, mark: EpisodeMark) => apply(current, mark),
+    write: (mark: EpisodeMark) =>
+      putEpisodeWatched(mark.episodeId, {
+        showId,
+        season: mark.season,
+        watched: mark.value,
+      }),
+    failure: EPISODE_TRACKING_MESSAGES.write_failed,
+    onSuccess: (result, mark) => {
+      const markedAt = result.markedAt;
+      if (!result.newlyMarked || markedAt === null) return;
+      offerUndo(
+        EPISODE_MARK_MESSAGES.marked(mark.name),
+        control(mark.episodeId),
+        (done) =>
+          restore.mutate(
+            { episodeId: mark.episodeId, markedAt },
+            { onSettled: done },
+          ),
       );
     },
   });

@@ -6,7 +6,6 @@ import {
   episodeRowView,
 } from "@bestats/core/tracking/episode-intent";
 import {
-  EPISODE_MARK_MESSAGES,
   EPISODE_TRACKING_MESSAGES,
   SEASON_MESSAGES,
   SEASON_PAGE_COPY,
@@ -27,11 +26,10 @@ import {
 } from "@/features/titles/season-episode";
 import {
   putEpisodeRating,
-  putEpisodeWatched,
   putSeasonWatched,
-  restoreEpisode,
   restoreSeason,
 } from "@/features/tracking/shows";
+import { useEpisodeMarkWrite } from "@/features/tracking/title-writes";
 import {
   type SeasonState,
   trackingKeys,
@@ -112,52 +110,13 @@ export function useSeasonTracking(
     },
   });
 
-  const unmarkEpisode = useTrackingWrite({
+  const markEpisode = useEpisodeMarkWrite({
+    showId,
     stateKey: key,
-    control: (mark: { episodeId: number }) =>
-      `${control}-episode-${mark.episodeId}-undo`,
     alsoInvalidate,
-    apply: (current: SeasonState, mark: { episodeId: number }) =>
-      apply(current, {
-        kind: "watched",
-        episodeId: mark.episodeId,
-        value: false,
-      }),
-    write: (mark: { episodeId: number; markedAt: string }) =>
-      restoreEpisode({ kind: "episode", showId, ...mark }),
-    failure: EPISODE_TRACKING_MESSAGES.write_failed,
-    expired: EPISODE_TRACKING_MESSAGES.undo_expired,
-  });
-
-  const markEpisode = useTrackingWrite({
-    stateKey: key,
-    control: (intent: WatchedIntent) =>
-      `${control}-episode-${intent.episodeId}-watched`,
-    alsoInvalidate,
-    apply,
-    write: (intent: WatchedIntent) =>
-      putEpisodeWatched(intent.episodeId, {
-        showId,
-        season: seasonNumber,
-        watched: intent.value,
-      }),
-    failure: EPISODE_TRACKING_MESSAGES.write_failed,
-    onSuccess: (result, intent) => {
-      const markedAt = result.markedAt;
-      if (!result.newlyMarked || markedAt === null) return;
-      const episode = season.episodes.find(({ id }) => id === intent.episodeId);
-      if (!episode) return;
-      const name = episodeName(episode);
-      offerUndo(
-        EPISODE_MARK_MESSAGES.marked(name),
-        `${control}-episode-${intent.episodeId}-watched`,
-        (done) =>
-          unmarkEpisode.mutate(
-            { episodeId: intent.episodeId, markedAt },
-            { onSettled: done },
-          ),
-      );
-    },
+    control: (episodeId) => `${control}-episode-${episodeId}-watched`,
+    apply: (current: SeasonState, mark) =>
+      apply(current, { kind: "watched", ...mark }),
   });
 
   const rateEpisode = useTrackingWrite({
@@ -204,9 +163,10 @@ export function useSeasonTracking(
       scoreLabel: `Your score for ${label}: ${score}`,
       onToggleWatched: () =>
         markEpisode.mutate({
-          kind: "watched",
           episodeId: episode.id,
+          season: seasonNumber,
           value: !shown.watched,
+          name: label,
         }),
       onRate: () => setScoring(episode),
       onClearRating: () =>
@@ -245,7 +205,6 @@ export function useSeasonTracking(
   return { controls, actionsFor, sheet };
 }
 
-type WatchedIntent = Extract<EpisodeIntent, { kind: "watched" }>;
 type RatingIntent = Extract<EpisodeIntent, { kind: "rating" }>;
 
 /** The optimistic guess for an Undo: the reverse of the write it takes back. */
