@@ -8,11 +8,11 @@ import {
   StatStrip,
 } from "@/features/titles/stat-strip";
 import { TrackingGate } from "@/features/titles/tracking-gate";
-import { GroupedSurface } from "@/ui/grouped-surface";
 
 /**
  * The status control's frame (prompts/media-detail-redesign.md, decision 7):
- * the platform's own buttons, one pressed, on one flat panel. Not the
+ * the platform's own buttons, one pressed, in one labelled row straight on
+ * the page, with no panel behind them (the owner's call, 2026-12-13). Not the
  * native segmented picker, since tapping the pressed status removes it,
  * which a segmented control cannot do.
  */
@@ -24,12 +24,12 @@ export function SegmentFrame({
   children: ReactNode;
 }) {
   return (
-    <GroupedSurface
+    <View
       accessibilityLabel={label}
-      className="flex-row flex-wrap items-center justify-center gap-2 p-1.5"
+      className="flex-row flex-wrap items-center justify-center gap-2"
     >
       {children}
-    </GroupedSurface>
+    </View>
   );
 }
 
