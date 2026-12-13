@@ -2,10 +2,12 @@ import type { V1Show } from "@bestats/core/api/v1/show";
 import type { V1ShowTitleState } from "@bestats/core/api/v1/titles";
 import { formatCalculatedRating } from "@bestats/core/format";
 import { SHOW_TRACKING_COPY } from "@bestats/core/tracking/messages";
-import type { UseQueryResult } from "@tanstack/react-query";
-import type { ReactNode } from "react";
 import { View } from "react-native";
-import { SegmentFrame, TrackingBlock } from "@/features/titles/status-control";
+import {
+  StatusButtons,
+  type TitleTrackingProps,
+  TrackingBlock,
+} from "@/features/titles/tracking-block";
 import { UpNextCard } from "@/features/titles/up-next-card";
 import { useShowTrackingWrite } from "@/features/tracking/title-writes";
 import { PlatformButton } from "@/ui/native/platform-button";
@@ -22,25 +24,13 @@ import { PlatformButton } from "@/ui/native/platform-button";
  */
 export function ShowTracking({
   show,
-  signedIn,
-  state,
-  community,
-  size,
-}: {
-  show: V1Show;
-  signedIn: boolean;
-  state: UseQueryResult<V1ShowTitleState>;
-  community: ReactNode;
-  size: ReactNode;
-}) {
+  ...block
+}: { show: V1Show } & TitleTrackingProps<V1ShowTitleState>) {
   const toggle = useShowTrackingWrite(show.id, show.name);
 
   return (
     <TrackingBlock
-      signedIn={signedIn}
-      state={state}
-      community={community}
-      size={size}
+      {...block}
       personal={(data) => ({
         kind: "calculated",
         value: data.showRating,
@@ -48,7 +38,7 @@ export function ShowTracking({
       })}
       controls={(data) => (
         <View className="gap-3">
-          <SegmentFrame label={`Tracking for ${show.name}`}>
+          <StatusButtons label={`Tracking for ${show.name}`}>
             <PlatformButton
               fill
               label={
@@ -64,7 +54,7 @@ export function ShowTracking({
               pressed={data.tracked}
               onPress={() => toggle.mutate(!data.tracked)}
             />
-          </SegmentFrame>
+          </StatusButtons>
           <UpNextCard show={show} state={data} />
         </View>
       )}

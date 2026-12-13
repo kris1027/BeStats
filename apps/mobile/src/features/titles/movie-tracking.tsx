@@ -10,15 +10,19 @@ import {
   MOVIE_TRACKING_LABELS,
 } from "@bestats/core/tracking/messages";
 import { todayUtc } from "@bestats/core/tv/air-status";
-import type { UseQueryResult } from "@tanstack/react-query";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import { View } from "react-native";
-import { ScoreSheet } from "@/features/titles/native/score-sheet";
 import type { PersonalCellView } from "@/features/titles/stat-strip";
-import { SegmentFrame, TrackingBlock } from "@/features/titles/status-control";
+import {
+  lockedCell,
+  ReleaseNote,
+  StatusButtons,
+  TitleScoreSheet,
+  type TitleTrackingProps,
+  TrackingBlock,
+} from "@/features/titles/tracking-block";
 import { useMovieWrite } from "@/features/tracking/title-writes";
 import { PlatformButton } from "@/ui/native/platform-button";
-import { Text } from "@/ui/text";
 
 /**
  * A movie's stat strip and status control (prompts/media-detail-redesign.md,
@@ -37,17 +41,9 @@ import { Text } from "@/ui/text";
  */
 export function MovieTracking({
   movie,
-  signedIn,
-  state,
-  community,
-  size,
-}: {
-  movie: V1Movie;
-  signedIn: boolean;
-  state: UseQueryResult<V1MovieTitleState>;
-  community: ReactNode;
-  size: ReactNode;
-}) {
+  ...block
+}: { movie: V1Movie } & TitleTrackingProps<V1MovieTitleState>) {
+  const { state } = block;
   const [sheetOpen, setSheetOpen] = useState(false);
   const write = useMovieWrite(movie.id, () => setSheetOpen(false));
   const released = isMovieReleased(movie.releaseDate, todayUtc(new Date()));
@@ -63,12 +59,7 @@ export function MovieTracking({
         onPress: () => setSheetOpen(true),
       };
     }
-    return {
-      kind: "locked",
-      reason: released
-        ? DETAIL_PAGE_COPY.watchToRate
-        : DETAIL_PAGE_COPY.notReleased,
-    };
+    return lockedCell(released, DETAIL_PAGE_COPY.watchToRate);
   };
 
   const controls = (data: V1MovieTitleState) => {
@@ -79,7 +70,7 @@ export function MovieTracking({
     });
     return (
       <View className="gap-2">
-        <SegmentFrame label={`Status for ${movie.title}`}>
+        <StatusButtons label={`Status for ${movie.title}`}>
           <PlatformButton
             fill
             label={
@@ -119,39 +110,21 @@ export function MovieTracking({
               }}
             />
           )}
-        </SegmentFrame>
-        {releaseNote ? (
-          <Text className="text-center text-sm text-text-secondary">
-            {releaseNote}
-          </Text>
-        ) : null}
+        </StatusButtons>
+        <ReleaseNote note={releaseNote} />
       </View>
     );
   };
 
   return (
-    <TrackingBlock
-      signedIn={signedIn}
-      state={state}
-      community={community}
-      size={size}
-      personal={personal}
-      controls={controls}
-    >
-      <ScoreSheet
+    <TrackingBlock {...block} personal={personal} controls={controls}>
+      <TitleScoreSheet
         visible={sheetOpen && watched}
         title={movie.title}
         rating={state.data?.rating ?? null}
-        unavailableNote={releaseNote}
+        note={releaseNote}
         onClose={() => setSheetOpen(false)}
-        onPick={(value) => {
-          setSheetOpen(false);
-          write.mutate({ kind: "rating", value });
-        }}
-        onClear={() => {
-          setSheetOpen(false);
-          write.mutate({ kind: "rating", value: null });
-        }}
+        onRate={(value) => write.mutate({ kind: "rating", value })}
       />
     </TrackingBlock>
   );
