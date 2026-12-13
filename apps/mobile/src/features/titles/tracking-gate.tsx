@@ -11,8 +11,11 @@ import { PlatformButton } from "@/ui/native/platform-button";
 import { Notice } from "@/ui/notice";
 import { Skeleton } from "@/ui/skeleton";
 
-/** A tracking button's footprint: 44pt tall, about two words wide. */
-const BUTTON_SKELETON = { height: 44, width: 140 } as const;
+/**
+ * A tracking button's footprint: 44pt tall, sharing the row's width, as the
+ * status buttons fill it (prompts/title-skeleton.md, decision 6).
+ */
+const BUTTON_SKELETON = { height: 44, flex: 1 } as const;
 
 /**
  * What a title screen shows where its tracking controls go, before it has
