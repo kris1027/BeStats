@@ -15,6 +15,7 @@ import {
   disabled,
   dynamicTypeSize,
   font,
+  frame,
   tint,
 } from "@expo/ui/swift-ui/modifiers";
 import type { ReactNode } from "react";
@@ -54,6 +55,7 @@ export function PlatformButton({
   icon,
   iconAfter,
   score,
+  fill: stretch,
 }: PlatformButtonProps) {
   const prominent = variant === "primary" || Boolean(pressed);
   const link = variant === "link";
@@ -65,7 +67,11 @@ export function PlatformButton({
         ? tokenColor("color-text-link")
         : null;
   return (
-    <Host colorScheme="dark" matchContents>
+    <Host
+      colorScheme="dark"
+      matchContents={stretch ? { vertical: true } : true}
+      style={stretch ? { flex: 1 } : undefined}
+    >
       <Button
         role={variant === "destructive" ? "destructive" : undefined}
         onPress={onPress}
@@ -80,7 +86,10 @@ export function PlatformButton({
           ...(link ? [accessibilityAddTraits(["isLink"])] : []),
         ]}
       >
-        <HStack spacing={8}>
+        <HStack
+          spacing={8}
+          modifiers={stretch ? [frame({ maxWidth: 10000 })] : []}
+        >
           {busy ? <ProgressView /> : null}
           {icon && !iconAfter ? <Icon>{icon}</Icon> : null}
           <Text modifiers={[font({ weight: "semibold" })]}>{label}</Text>

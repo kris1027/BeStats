@@ -24,4 +24,9 @@ export type PlatformButtonProps = {
    * (AGENTS.md section 9).
    */
   score?: boolean;
+  /**
+   * Stretch to share the row's width with its siblings, so a lone toggle or
+   * a pair reads as one full width control, as the game's three statuses do.
+   */
+  fill?: boolean;
 };
