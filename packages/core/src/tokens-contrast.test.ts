@@ -241,13 +241,43 @@ describe("page background", () => {
   });
 });
 
+describe("ambient background", () => {
+  // prompts/ambient-background.md, R6: text sits straight on the ambient
+  // background, so muted text keeps 4.5:1 over the brightest pixel its
+  // layers stack to. The vignette only darkens, so it is left out.
+  const base = rgb("color-ambient-base");
+  const grain = (pixel: Rgb) =>
+    brightestOverlay(fraction("ambient-grain-alpha"), pixel);
+  // Each glow at its centre. Their centres sit half a screen apart (top
+  // left and lower right, drifting a tenth of their size), so one's centre
+  // only ever meets the other's faded edge.
+  const GLOW_A = grain(
+    over(rgb("color-ambient-glow-a"), fraction("ambient-glow-a-alpha"), base),
+  );
+  const GLOW_B = grain(
+    over(rgb("color-ambient-glow-b"), fraction("ambient-glow-b-alpha"), base),
+  );
+  // A title page's wash at its brightest breath over pure white artwork.
+  const WASH = grain(over(WHITE, fraction("ambient-wash-high-alpha"), base));
+
+  it.each([
+    ["the first glow", GLOW_A],
+    ["the second glow", GLOW_B],
+    ["the artwork wash", WASH],
+  ] as const)("keeps muted text at 4.5:1 over %s", (_, pixel) => {
+    expect(
+      contrast(rgb("color-muted-foreground"), pixel),
+    ).toBeGreaterThanOrEqual(TEXT_CONTRAST);
+  });
+});
+
 describe("detail page hero", () => {
   // prompts/media-detail-redesign.md, AC-8: the worst artwork under the
   // title block is pure white, covered by the background at the fade's
   // strength.
   const WHITE: Rgb = [1, 1, 1];
   const UNDER_TITLE = over(
-    rgb("color-background"),
+    rgb("color-ambient-base"),
     fraction("hero-fade-alpha"),
     WHITE,
   );

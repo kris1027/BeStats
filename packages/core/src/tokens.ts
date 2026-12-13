@@ -107,6 +107,16 @@ export const TOKENS = {
    * only: no surface or text may use them, and the amber blob is not the
    * TMDB rating amber. Each one's strength is a `page-*-alpha` below.
    */
+  /*
+   * The app's ambient background (prompts/ambient-background.md, from the
+   * design's Media Detail 1b `ambient()` layer): a near-black base every
+   * screen sits on, and two neutral glows for the screens that have no
+   * title artwork to wash behind them. The glow hues stay clear of the
+   * three meaning colours (rating scale, cyan score, teal Planned).
+   */
+  "color-ambient-base": "#0b0b0e",
+  "color-ambient-glow-a": "oklch(0.55 0.06 255)",
+  "color-ambient-glow-b": "oklch(0.5 0.05 300)",
   "color-page-top": "oklch(0.3 0.12 22)",
   "color-page-mid": "oklch(0.16 0.05 20)",
   "color-page-deep": "oklch(0.1 0.01 40)",
@@ -167,6 +177,20 @@ export const TOKENS = {
   "page-grain-alpha": "7%",
 
   /*
+   * The ambient background's strengths (prompts/ambient-background.md): the
+   * glows' centres, the artwork wash's breathing range and the grain. The
+   * design breathes the wash from 32% to 46%, but over white artwork muted
+   * text then falls to 1.7:1, so the wash keeps the design's ratio and tops
+   * out at 20%, where it still holds 4.5:1 over pure white
+   * (`tokens-contrast.test.ts`).
+   */
+  "ambient-glow-a-alpha": "38%",
+  "ambient-glow-b-alpha": "45%",
+  "ambient-wash-low-alpha": "14%",
+  "ambient-wash-high-alpha": "20%",
+  "ambient-grain-alpha": "6%",
+
+  /*
    * The detail page hero's fade (prompts/media-detail-redesign.md, decision
    * 5): the title, meta line and chips sit over the artwork's lower part,
    * where the background colour covers it at this strength, so every text
@@ -199,7 +223,10 @@ export type LengthTokenName = Extract<
 /** A percentage token: a plate's frost or a page layer's strength. */
 export type FractionTokenName = Extract<
   TokenName,
-  `frost-${string}` | `page-${string}-alpha` | `hero-${string}-alpha`
+  | `frost-${string}`
+  | `page-${string}-alpha`
+  | `hero-${string}-alpha`
+  | `ambient-${string}-alpha`
 >;
 
 /**

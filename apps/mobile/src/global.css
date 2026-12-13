@@ -34,6 +34,9 @@
   --color-page-mid: var(--bs-color-page-mid);
   --color-page-shade: var(--bs-color-page-shade);
   --color-page-stripe: var(--bs-color-page-stripe);
+  --color-ambient-base: var(--bs-color-ambient-base);
+  --color-ambient-glow-a: var(--bs-color-ambient-glow-a);
+  --color-ambient-glow-b: var(--bs-color-ambient-glow-b);
   --color-page-top: var(--bs-color-page-top);
   --color-page-wash: var(--bs-color-page-wash);
   --color-popover: var(--bs-color-popover);

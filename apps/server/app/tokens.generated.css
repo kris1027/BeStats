@@ -32,6 +32,9 @@
   --color-glass-plate-panel: #08090c;
   --color-glass-plate-sheet: #090a0d;
   --color-glass-plate-score: #0c1419;
+  --color-ambient-base: #0b0b0e;
+  --color-ambient-glow-a: oklch(0.55 0.06 255);
+  --color-ambient-glow-b: oklch(0.5 0.05 300);
   --color-page-top: oklch(0.3 0.12 22);
   --color-page-mid: oklch(0.16 0.05 20);
   --color-page-deep: oklch(0.1 0.01 40);
@@ -64,6 +67,11 @@
   --page-wash-alpha: 60%;
   --page-shade-alpha: 75%;
   --page-grain-alpha: 7%;
+  --ambient-glow-a-alpha: 38%;
+  --ambient-glow-b-alpha: 45%;
+  --ambient-wash-low-alpha: 14%;
+  --ambient-wash-high-alpha: 20%;
+  --ambient-grain-alpha: 6%;
   --hero-fade-alpha: 85%;
   --gradient-glass: linear-gradient(169deg, rgb(255 255 255 / 0.12) 0%, rgb(213 217 241 / 0.037) 45%, rgb(179 188 216 / 0.067) 100%);
   --gradient-glass-rim: linear-gradient(166deg, rgb(255 255 255 / 0.62) 0%, rgb(255 255 255 / 0.1) 42%, rgb(226 233 255 / 0.26) 100%);
