@@ -1,9 +1,13 @@
+import { communityRatingColor } from "@bestats/core/rating-scale";
 import { View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import { Text } from "@/ui/text";
 import { tokenColor, tokenColorAlpha } from "@/ui/theme/token-vars";
 
-/** Whose score a ring shows: amber for the catalog's, cyan for the user's. */
+/**
+ * Whose score a ring shows: the catalog's on the red to green scale, the
+ * user's in cyan.
+ */
 export type ScoreRingTone = "community" | "personal";
 
 /**
@@ -33,10 +37,11 @@ export function ringShare(value: number | null): number {
 
 /**
  * The app's one score mark (prompts/score-ring-everywhere.md): a ring filled
- * to the score's share of 10, amber for a community rating and cyan for the
- * user's own or calculated rating, never a scale of colours, so the two stay
- * distinct (AGENTS.md section 9; packages/core/AGENTS.md, the three meaning
- * colours). With no value it is a dashed outline around `text`, the stat
+ * to the score's share of 10. A community rating's arc takes core's
+ * `communityRatingColor`, red through amber to yellow-green by its value
+ * (prompts/community-rating-scale.md); the user's own or calculated rating
+ * is always cyan, which the scale never reaches, so the two stay distinct
+ * (AGENTS.md section 9; packages/core/AGENTS.md, the meaning colours). With no value it is a dashed outline around `text`, the stat
  * strip's "Rate it" invitation; every other caller draws no ring for no
  * value, since absent is not zero. `plate` fills the inside with the opaque
  * plate for a ring over artwork (the plate rule). The caller names the
@@ -60,10 +65,11 @@ export function ScoreRing({
   const radius = (ring - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
   const centre = ring / 2;
-  const color = tokenColor(
-    tone === "community" ? "color-rating-tmdb" : "color-score-personal",
-  );
   const empty = value === null;
+  const color =
+    tone === "community" && value !== null
+      ? communityRatingColor(value)
+      : tokenColor("color-score-personal");
   return (
     <View
       testID="score-ring"

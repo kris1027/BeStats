@@ -1,3 +1,4 @@
+import { communityRatingColor } from "@bestats/core/rating-scale";
 import { render, screen } from "@testing-library/react-native";
 import { processColor } from "react-native";
 import { tokenColor } from "@/ui/theme/token-vars";
@@ -5,12 +6,17 @@ import { ringShare, SCORE_RING_SIZES, ScoreRing } from "./score-ring";
 
 /** react-native-svg keeps a colour as its processed ARGB number. */
 function svgColor(name: Parameters<typeof tokenColor>[0]) {
-  return { type: 0, payload: processColor(tokenColor(name)) };
+  return svgHex(tokenColor(name));
+}
+
+function svgHex(color: string) {
+  return { type: 0, payload: processColor(color) };
 }
 
 /**
  * covers: prompts/score-ring-everywhere.md, decisions 1 to 3 and 6: one ring
- * in four sizes, amber for a community rating and cyan for the user's own,
+ * in four sizes, the red to green scale for a community rating
+ * (prompts/community-rating-scale.md) and cyan for the user's own,
  * filled to the full precision share of 10, and an outline for no value.
  */
 
@@ -33,7 +39,7 @@ test.each(Object.keys(SCORE_RING_SIZES) as (keyof typeof SCORE_RING_SIZES)[])(
   },
 );
 
-test("a community ring is amber and a personal ring is cyan", async () => {
+test("a community ring takes the scale's colour and a personal ring is cyan", async () => {
   await render(
     <>
       <ScoreRing value={7.4} tone="community" text="7.4" size="card" />
@@ -41,7 +47,7 @@ test("a community ring is amber and a personal ring is cyan", async () => {
     </>,
   );
   const [community, personal] = screen.getAllByTestId("score-ring-arc");
-  expect(community?.props.stroke).toEqual(svgColor("color-rating-tmdb"));
+  expect(community?.props.stroke).toEqual(svgHex(communityRatingColor(7.4)));
   expect(personal?.props.stroke).toEqual(svgColor("color-score-personal"));
   expect(screen.getByText("7.4")).toBeOnTheScreen();
 });
@@ -70,4 +76,16 @@ test("the key size prints no number", async () => {
     <ScoreRing value={6.7} tone="community" text="6.7" size="key" />,
   );
   expect(screen.queryByText("6.7")).toBeNull();
+});
+
+test("a low and a high community rating draw different colours", async () => {
+  await render(
+    <>
+      <ScoreRing value={3} tone="community" text="3.0" size="card" />
+      <ScoreRing value={9} tone="community" text="9.0" size="card" />
+    </>,
+  );
+  const [low, high] = screen.getAllByTestId("score-ring-arc");
+  expect(low?.props.stroke).toEqual(svgColor("color-rating-low"));
+  expect(high?.props.stroke).toEqual(svgColor("color-rating-high"));
 });
