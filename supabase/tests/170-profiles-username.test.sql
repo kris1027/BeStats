@@ -7,7 +7,7 @@
 -- `session_replication_role = replica`, which skips the triggers.
 
 begin;
-select plan(31);
+select plan(32);
 
 -- Shape
 
@@ -31,9 +31,17 @@ select ok(
 select ok(
   not has_table_privilege('authenticated', 'public.profiles', 'delete')
   and has_table_privilege('authenticated', 'public.profiles', 'select')
-  and has_table_privilege('authenticated', 'public.profiles', 'insert')
-  and has_table_privilege('authenticated', 'public.profiles', 'update'),
-  'authenticated may select, insert and update, but never delete'
+  and has_column_privilege('authenticated', 'public.profiles', 'username', 'insert')
+  and has_column_privilege('authenticated', 'public.profiles', 'username', 'update'),
+  'authenticated may select, and insert and update the username, but never delete'
+);
+-- Spec 0042 AC-2: the write grant is by column, and these two are left out.
+select is_empty(
+  $$select c || ' ' || p
+    from unnest(array['visibility', 'visibility_chosen_at']) as c
+    cross join unnest(array['INSERT', 'UPDATE']) as p
+    where has_column_privilege('authenticated', 'public.profiles', c, p)$$,
+  'authenticated may write neither visibility column'
 );
 
 -- User B already has a name.
