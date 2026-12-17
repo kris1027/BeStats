@@ -5,7 +5,7 @@
 -- count on as it is. Everything is rolled back.
 
 begin;
-select plan(56);
+select plan(61);
 
 -- Fixed ids by name, so a test reads as people rather than uuids.
 create function pg_temp.uid(p_name text) returns uuid language sql immutable
@@ -281,6 +281,16 @@ select is(
   'and the weekly lock still holds'
 );
 select is(
+  (select visibility::text || ' ' || coalesce(visibility_chosen_at::text, 'not chosen') from public.profiles where user_id = pg_temp.uid('nameless')),
+  'private not chosen',
+  'a name claimed that way starts private with no choice made (AC-1)'
+);
+select is(
+  pg_temp.seen(pg_temp.uid('stranger'), 'nameless'),
+  'not found',
+  'so claiming a name does not let anyone find it'
+);
+select is(
   pg_temp.run_as(pg_temp.uid('nameless'), $$select public.set_profile_visibility(null)$$),
   '22004',
   'a null choice is refused'
@@ -340,6 +350,16 @@ select is(
 );
 
 -- AC-3: going public settles the waiting requests, going private keeps followers.
+-- Three requests that are not Owner's to settle stand beside them: one Owner
+-- sent, and two sent to someone else. The old follower's time is aged, because
+-- `now()` stands still inside this transaction.
+insert into public.user_follows (user_id, followed_id, status)
+values
+  (pg_temp.uid('Owner'), pg_temp.uid('removed'), 'pending'),
+  (pg_temp.uid('stranger'), pg_temp.uid('removed'), 'pending'),
+  (pg_temp.uid('blocker'), pg_temp.uid('removed'), 'declined');
+update public.user_follows set approved_at = now() - interval '1 day'
+where user_id = pg_temp.uid('approved') and followed_id = pg_temp.uid('Owner');
 select is(
   pg_temp.run_as(pg_temp.uid('Owner'), $$select public.set_profile_visibility('public')$$),
   '',
@@ -349,6 +369,21 @@ select is(
   (select string_agg(u.n || ' ' || f.status::text || ' ' || (f.approved_at is not null)::text, ', ' order by u.n) from public.user_follows as f join unnest(array['waiting', 'declined', 'approved']) as u(n) on f.user_id = pg_temp.uid(u.n) where f.followed_id = pg_temp.uid('Owner')),
   'approved approved true, waiting approved true',
   'the waiting request is approved and the declined one is gone'
+);
+select is(
+  (select string_agg(u.n || ' ' || f.status::text, ', ' order by u.n) from public.user_follows as f join unnest(array['Owner', 'stranger', 'blocker']) as u(n) on f.user_id = pg_temp.uid(u.n) where f.followed_id = pg_temp.uid('removed')),
+  (select string_agg(v.t, ', ' order by v.n) from (values ('Owner', 'Owner pending'), ('stranger', 'stranger pending'), ('blocker', 'blocker declined')) as v(n, t)),
+  'the request Owner sent, and those sent to someone else, are left as they were'
+);
+select is(
+  (select f.approved_at from public.user_follows as f where f.user_id = pg_temp.uid('approved') and f.followed_id = pg_temp.uid('Owner')),
+  now() - interval '1 day',
+  'a follower approved before keeps their place in the list'
+);
+select is(
+  (select string_agg(p.username, ' ' order by p.username) from public.profiles as p where p.visibility = 'public' and p.user_id in (select pg_temp.uid(n) from unnest(array['Owner', 'stranger', 'waiting', 'declined', 'approved', 'removed', 'blocked', 'blocker', 'nameless']) as n)),
+  'Owner',
+  'and nobody else went public with Owner'
 );
 select is(
   pg_temp.seen(pg_temp.uid('declined'), 'Owner'),

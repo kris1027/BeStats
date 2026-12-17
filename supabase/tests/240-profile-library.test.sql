@@ -5,7 +5,7 @@
 -- count on as it is. Everything is rolled back.
 
 begin;
-select plan(28);
+select plan(30);
 
 -- Fixed ids by name, so a test reads as people rather than uuids.
 create function pg_temp.uid(p_name text) returns uuid language sql immutable
@@ -33,7 +33,7 @@ $$;
 
 insert into auth.users (id, aud, role, email)
 select pg_temp.uid(n), 'authenticated', 'authenticated', n || '@social.test'
-from unnest(array['owner', 'stranger', 'waiting', 'declined', 'approved', 'removed', 'blocked', 'blocker', 'open', 'new']) as n;
+from unnest(array['owner', 'stranger', 'waiting', 'declined', 'approved', 'removed', 'blocked', 'blocker', 'open', 'other', 'new']) as n;
 insert into public.profiles (user_id, username, visibility, visibility_chosen_at)
 values
   (pg_temp.uid('owner'), 'owner', 'private', now()),
@@ -45,6 +45,7 @@ values
   (pg_temp.uid('blocked'), 'blocked', 'private', now()),
   (pg_temp.uid('blocker'), 'blocker', 'private', now()),
   (pg_temp.uid('open'), 'open', 'public', now()),
+  (pg_temp.uid('other'), 'other', 'public', now()),
   (pg_temp.uid('new'), 'new', 'private', null);
 insert into public.user_follows (user_id, followed_id, status, approved_at)
 values
@@ -95,6 +96,21 @@ values
   (pg_temp.uid('owner'), 23, 'playing', null, now() - interval '9 days', now() - interval '1 day', null),
   (pg_temp.uid('owner'), 24, 'finished', 6, now(), now(), now() - interval '5 days'),
   (pg_temp.uid('owner'), 25, 'finished', null, now(), null, now() - interval '5 days');
+-- Someone else tracks the same titles, with other scores and later times. Each
+-- read runs past row level security, so its own filter is all that keeps these
+-- out of every result below.
+insert into public.user_movie_state (user_id, movie_id, in_watchlist, watched_at, rating)
+values (pg_temp.uid('other'), 1, false, now(), 2);
+insert into public.user_show_state (user_id, show_id, tracked_at)
+values (pg_temp.uid('other'), 10, now());
+insert into public.user_episode_state
+  (user_id, episode_id, show_id, season_number, episode_number, watched_at, rating)
+values
+  (pg_temp.uid('other'), 1001, 10, 1, 1, now(), 1),
+  (pg_temp.uid('other'), 1009, 10, 1, 9, now(), 1),
+  (pg_temp.uid('other'), 1031, 10, 3, 1, now(), 1);
+insert into public.user_game_state (user_id, game_id, status, rating, added_at, started_at)
+values (pg_temp.uid('other'), 22, 'playing', 1, now(), now());
 set local session_replication_role = origin;
 
 -- AC-5, AC-6: the access matrix, all three reads for each person. A refusal is an
@@ -252,6 +268,18 @@ select is(
   pg_temp.run_as(pg_temp.uid('stranger'), $$select string_agg(distinct k, ' ' order by k) from public.profile_shows(pg_temp.uid('owner')) as s, jsonb_array_elements(s.seasons) as e, jsonb_object_keys(e) as k$$),
   'furthest_episode rating_count rating_sum season_number watched_count',
   'and a season carries these five keys and no other'
+);
+
+-- The two libraries share titles and stay apart.
+select is(
+  pg_temp.library_of(pg_temp.uid('stranger'), pg_temp.uid('other')),
+  '1 1 1',
+  'another person on the same titles has only their own rows'
+);
+select is(
+  pg_temp.run_as(pg_temp.uid('stranger'), $$select s.seasons::text from public.profile_shows(pg_temp.uid('other')) as s where s.show_id = 10$$)::jsonb,
+  $$[{"season_number": 1, "watched_count": 2, "furthest_episode": 9, "rating_sum": 2, "rating_count": 2}, {"season_number": 3, "watched_count": 1, "furthest_episode": 1, "rating_sum": 1, "rating_count": 1}]$$::jsonb,
+  'and only their own episodes in the season summary'
 );
 
 select * from finish();

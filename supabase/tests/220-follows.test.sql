@@ -1,12 +1,12 @@
 -- Spec 0042 AC-9 to AC-13, AC-16 and AC-19: following, requests, the cap and the
 -- lists. Two sessions at once cannot be shown from one transaction, so the races
--- are in the spec's verify.md.
+-- are in 250.
 --
 -- The people are inserted here, not in supabase/seed.sql, which other suites
 -- count on as it is. Everything is rolled back.
 
 begin;
-select plan(73);
+select plan(87);
 
 -- Fixed ids by name, so a test reads as people rather than uuids.
 create function pg_temp.uid(p_name text) returns uuid language sql immutable
@@ -30,6 +30,16 @@ begin
 exception when others then
   return sqlstate;
 end;
+$$;
+
+-- Both directions between two people at once: what the first is to the second,
+-- then the second to the first. `~` is no row.
+create function pg_temp.between(p_one text, p_two text) returns text
+language sql as $$
+  select coalesce((select f.status::text from public.user_follows as f
+                   where f.user_id = pg_temp.uid(p_one) and f.followed_id = pg_temp.uid(p_two)), '~')
+    || '/' || coalesce((select f.status::text from public.user_follows as f
+                        where f.user_id = pg_temp.uid(p_two) and f.followed_id = pg_temp.uid(p_one)), '~')
 $$;
 
 insert into auth.users (id, aud, role, email)
@@ -307,6 +317,75 @@ select is(
   pg_temp.run_as(pg_temp.uid('ann'), $$select public.unfollow_user(pg_temp.uid('nobody'))$$),
   '',
   'and on nobody'
+);
+
+-- AC-10: cancelling a request that still waits takes it from the owner too.
+select is(
+  pg_temp.run_as(pg_temp.uid('ann'), $$select public.follow_user(pg_temp.uid('private'))$$),
+  'requested',
+  'ann asks once more'
+);
+select is(
+  pg_temp.run_as(pg_temp.uid('ann'), $$select public.unfollow_user(pg_temp.uid('private'))$$),
+  '',
+  'and cancels while it waits'
+);
+select is(
+  pg_temp.run_as(pg_temp.uid('private'), $$select coalesce(string_agg(l.username || ' ' || l.list_position, ', ' order by l.list_position), 'empty') from public.my_follow_requests() as l$$),
+  'empty',
+  'so the owner has nothing to answer'
+);
+
+-- Following is one way. With a row in each direction, every action touches the
+-- one it names and leaves the other alone (AC-13).
+insert into public.user_follows (user_id, followed_id, status)
+values
+  (pg_temp.uid('ann'), pg_temp.uid('cat'), 'pending'),
+  (pg_temp.uid('cat'), pg_temp.uid('ann'), 'pending');
+select is(
+  pg_temp.run_as(pg_temp.uid('ann'), $$select public.decline_follow(pg_temp.uid('cat'))$$),
+  '',
+  'ann declines cat, after asking cat too'
+);
+select is(pg_temp.between('ann', 'cat'), 'pending/declined', 'and ann''s own request still waits');
+select is(
+  pg_temp.run_as(pg_temp.uid('cat'), $$select public.approve_follow(pg_temp.uid('ann'))$$),
+  '',
+  'cat approves ann'
+);
+select is(pg_temp.between('ann', 'cat'), 'approved/declined', 'which does not approve cat in return');
+update public.user_follows set status = 'approved', approved_at = now()
+where user_id = pg_temp.uid('cat') and followed_id = pg_temp.uid('ann');
+select is(
+  pg_temp.run_as(pg_temp.uid('ann'), $$select public.unfollow_user(pg_temp.uid('cat'))$$),
+  '',
+  'two people who follow each other: ann unfollows cat'
+);
+select is(pg_temp.between('ann', 'cat'), '~/approved', 'and cat still follows ann');
+insert into public.user_follows (user_id, followed_id, status, approved_at)
+values (pg_temp.uid('ann'), pg_temp.uid('cat'), 'approved', now() - interval '1 day');
+select is(
+  pg_temp.run_as(pg_temp.uid('ann'), $$select public.remove_follower(pg_temp.uid('cat'))$$),
+  '',
+  'ann removes cat as a follower'
+);
+select is(pg_temp.between('ann', 'cat'), 'approved/~', 'and still follows cat');
+
+-- AC-19: a repeat keeps the time of the first, and so the place in both lists.
+select is(
+  pg_temp.run_as(pg_temp.uid('cat'), $$select public.approve_follow(pg_temp.uid('ann'))$$),
+  '',
+  'cat approves ann again, a day later'
+);
+select is(
+  pg_temp.run_as(pg_temp.uid('ann'), $$select public.follow_user(pg_temp.uid('cat'))$$),
+  'following',
+  'and ann follows cat again'
+);
+select is(
+  (select f.approved_at from public.user_follows as f where f.user_id = pg_temp.uid('ann') and f.followed_id = pg_temp.uid('cat')),
+  now() - interval '1 day',
+  'neither moves the follow to the top'
 );
 
 -- AC-12: 100 in any rolling 24 hours. `now()` stands still here, so the log is

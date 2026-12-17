@@ -5,7 +5,7 @@
 -- count on as it is. Everything is rolled back.
 
 begin;
-select plan(38);
+select plan(45);
 
 -- Fixed ids by name, so a test reads as people rather than uuids.
 create function pg_temp.uid(p_name text) returns uuid language sql immutable
@@ -252,6 +252,59 @@ select is(
   pg_temp.run_as(pg_temp.uid('nameless'), $$select public.block_user(pg_temp.uid('bob'))$$),
   '',
   'a person with no username can block'
+);
+select is(
+  pg_temp.run_as(pg_temp.uid('nameless'), $$select public.follow_user(pg_temp.uid('bob'))$$),
+  'BS007',
+  'and is told to finish their own profile before they hear of the block (AC-11)'
+);
+
+-- AC-14: a declined request goes too. Left behind, it would read `requested` to
+-- its sender after an unblock.
+insert into public.user_follows (user_id, followed_id, status)
+values
+  (pg_temp.uid('bob'), pg_temp.uid('cat'), 'declined'),
+  (pg_temp.uid('cat'), pg_temp.uid('bob'), 'declined');
+select is(
+  pg_temp.run_as(pg_temp.uid('bob'), $$select public.block_user(pg_temp.uid('cat'))$$),
+  '',
+  'bob blocks cat, each having declined the other'
+);
+select is(
+  (select count(*) from public.user_follows as f where pg_temp.uid('cat') in (f.user_id, f.followed_id)),
+  0::bigint,
+  'and neither request is left'
+);
+
+-- AC-6, AC-14, AC-15: no function at all gives a blocked person an answer that
+-- an account that does not exist would not give.
+create function pg_temp.answers(p_viewer uuid, p_target uuid) returns text
+language sql as $$
+  select string_agg(f || ' ' || coalesce(nullif(pg_temp.run_as(p_viewer,
+    format('select x::text from public.%I(%L) as x', f, p_target)), ''), 'ok'), ', ' order by f)
+  from unnest(array['approve_follow', 'block_user', 'decline_follow', 'follow_user',
+                    'profile_games', 'profile_movies', 'profile_shows',
+                    'remove_follower', 'unblock_user', 'unfollow_user']) as f
+$$;
+select is(
+  pg_temp.run_as(pg_temp.uid('ann'), $$select public.block_user(pg_temp.uid('bob'))$$),
+  '',
+  'ann, public and followed by bob, blocks bob again'
+);
+select is(
+  pg_temp.answers(pg_temp.uid('bob'), pg_temp.uid('ann')),
+  'approve_follow BS005, block_user BS005, decline_follow ok, follow_user BS005, profile_games BS005, profile_movies BS005, profile_shows BS005, remove_follower ok, unblock_user ok, unfollow_user ok',
+  'what bob gets from every function that names a person'
+);
+select is(
+  pg_temp.answers(pg_temp.uid('bob'), pg_temp.uid('ann')),
+  pg_temp.answers(pg_temp.uid('bob'), pg_temp.uid('nobody')),
+  'is word for word what a made up account gives'
+);
+select is(
+  (select count(*) from public.user_blocks as b where b.user_id = pg_temp.uid('ann') and b.blocked_id = pg_temp.uid('bob')),
+  1::bigint,
+  'and none of it lifted the block'
 );
 select is(
   pg_temp.run_as(null, $$select count(*) from public.my_blocked()$$),
