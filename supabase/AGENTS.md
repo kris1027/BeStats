@@ -1,6 +1,6 @@
 # supabase
 
-The database: declarative schema in `schemas/` (`schema_paths` in `config.toml`), the migrations generated from it in `migrations/`, pgTAP suites in `tests/`. Load the `supabase-postgres-best-practices` skill before changing any of it. Governed by specs 0001 and 0024.
+The database: declarative schema in `schemas/` (`schema_paths` in `config.toml`), the migrations copied from it in `migrations/`, pgTAP suites in `tests/`. Load the `supabase-postgres-best-practices` skill before changing any of it. Governed by specs 0001, 0024 and 0042.
 
 ## Data model
 
@@ -10,15 +10,25 @@ The database: declarative schema in `schemas/` (`schema_paths` in `config.toml`)
 - `user_show_state`: `user_id`, `show_id`, `tracked_at` and timestamps, nothing more. The spec 0020 contract migration (`20261010120000_show_tracking_contract.sql`) dropped the status columns, the `tv_status`, `status_source` and `show_hold` enums and every status function; `user_tracked_shows` is the one view.
 - `user_game_state`: one row per user and game with `status` (`game_status` enum), `rating`, and `added_at`, `started_at`, `finished_at`. Checks: a rating only on Playing or Finished, and each of those has its timestamp.
 - No catalog metadata and no season or show rating is stored; both are derived at read time.
-- `profiles` holds only the username: unique ignoring case, changeable once per rolling week, both enforced in the database (trigger `guard_username_change`, SQLSTATE `BS002`). Only its owner sees it. `public.username_available(text)` is a `security definer` function and the one `anon` may call, a named exception in `tests/140-security-sweep.test.sql`.
-- `public.delete_own_account()` is the other `security definer` function (spec 0033, child 0036): no argument, it deletes `auth.uid()`'s auth user and the cascade removes every row of theirs. Only `authenticated` may execute it; it is the second named exception in `140-security-sweep` and is proven by `tests/200-delete-own-account.test.sql`. The project still never uses the service role key.
+- `profiles` holds the username and the visibility (Social, below). The username is unique ignoring case, changeable once per rolling week, both enforced in the database (trigger `guard_username_change`, SQLSTATE `BS002`). Only its owner reads the row. `public.username_available(text)` is a `security definer` function and the one `anon` may call, a named exception in `tests/140-security-sweep.test.sql`.
+- `public.delete_own_account()` is `security definer` too (spec 0033, child 0036): no argument, it deletes `auth.uid()`'s auth user and the cascade removes every row of theirs. Only `authenticated` may execute it; it is also a named exception in `140-security-sweep` and is proven by `tests/200-delete-own-account.test.sql`. The project still never uses the service role key.
+
+## Social (spec 0042)
+
+- `profiles.visibility` (`public`, `private`) and `visibility_chosen_at`, null until the owner chooses. `authenticated` writes `profiles` by column grant (`user_id`, `username`, `username_changed_at`), so a new client written column needs its own grant; only `set_profile_visibility` writes the visibility.
+- `user_follows` (`user_id` follows `followed_id`; `pending`, `approved` or `declined`), `user_blocks` (`user_id` blocked `blocked_id`) and `user_follow_log` (bare times for the cap of 100 new follows in 24 hours). No client role holds any grant on them; the owner policies are only the second lock.
+- 17 `security definer` functions are the only way in: `get_profile`, `profile_movies`, `profile_shows`, `profile_games`, `my_followers`, `my_following`, `my_follow_requests`, `my_sent_requests`, `my_blocked`, `set_profile_visibility`, `follow_user`, `unfollow_user`, `approve_follow`, `decline_follow`, `remove_follower`, `block_user`, `unblock_user`.
+- `profile_access(viewer, owner)` alone decides who sees what (`self`, `full`, `limited`, `blocked`, `none`); it is `security invoker` and no client can run it. A function that returns another person's data calls it first.
+- No function returns a time, a date or the `declined` status: lists carry positions, and a declined sender reads `requested`.
+- App errors: `BS005` not found (missing, blocked and not chosen alike), `BS006` follow limit, `BS007` the caller has no username or no visibility choice, `BS008` the caller blocked this person.
+- Every action between two people first locks both `profiles` rows in `user_id` order, in a statement of its own, before it reads anything. Keep that in any new one: it is what stops a follow from slipping past a block. The races in spec 0042's `verify.md` need two sessions, so pgTAP cannot cover them.
 
 ## Security
 
-RLS is on for every user-owned table; policies constrain select, insert, update and delete to `auth.uid()`, including the `with check` on new rows. `tests/030-cross-user-isolation` and `140-security-sweep` prove it; extend them with every new table or function.
+RLS is on for every user-owned table; policies constrain select, insert, update and delete to `auth.uid()`, including the `with check` on new rows. `tests/030-cross-user-isolation` and `140-security-sweep` prove it; extend them with every new table or function. A new `security definer` function fails 140 until it is named there on purpose.
 
 ## Workflow
 
-- Change `schemas/`, add the matching migration, then regenerate types with `pnpm db:types` (`pnpm db:types:check` confirms they match).
+- Change `schemas/`, add the matching migration, then regenerate types with `pnpm db:types` (`pnpm db:types:check` confirms they match). The CLI's `db diff` reads neither `schemas/` nor grants, so copy the change into the migration by hand. `supabase migration new` waits on stdin in an unattended shell: add `</dev/null`.
 - `pnpm test:db` runs pgTAP against the local stack (`pnpm dev:docker`). Leftover verify fixtures fail 030 and 040, so `supabase db reset` first.
 - Remote pushes (`db push`, `config push`): root `AGENTS.md` "Commands and repo facts" and [docs/deploy.md](../docs/deploy.md).

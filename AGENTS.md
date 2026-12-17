@@ -8,7 +8,7 @@ Code comments cite this file by section number ("AGENTS.md section 11"), so keep
 
 ## 1. Product
 
-In the app. Public: the movie, TV and game catalogs, title pages (cast, seasons, episodes), and search with filters. Private (Google or email/password sign-in): planned and watched movies, episode and season marks, tracked shows, game statuses, and 1 to 10 ratings. Every tracked show, planned movie and listed game sits on one library page (section 9). No public profiles, no social features.
+In the app. Public: the movie, TV and game catalogs, title pages (cast, seasons, episodes), and search with filters. Private (Google or email/password sign-in): planned and watched movies, episode and season marks, tracked shows, game statuses, and 1 to 10 ratings. Every tracked show, planned movie and listed game sits on one library page (section 9). Shared inside the app, with signed in users only and only as the owner chose: a profile (username, counts, ratings, library), follows and blocks ([docs/scope/social.md](docs/scope/social.md)). The database rules exist (spec 0042); no route or screen uses them yet. No web profile, no activity feed, no comments or other user written content.
 
 ## 2. Workflow
 
@@ -54,7 +54,10 @@ The app: Expo SDK 58 with Expo Router, NativeWind v5, TanStack Query and Jest (`
 
 ## 7. Product rules
 
-- Catalog, search and title pages are public; lists, history, tracking, ratings and library pages are private to their owner.
+- Catalog, search and title pages are public; lists, history, tracking, ratings and library pages are private to their owner, except what a profile shows.
+- A profile is public or private, chosen by its owner; until they choose, nobody else can find it and they cannot follow. Public shows counts, ratings and library pages to anyone signed in, private only to approved followers; everyone else sees the username and follow counts. Never a time, a watch date or a single episode's mark.
+- Following is one way: at once on a public profile, by request on a private one. A decline is silent, so the sender still reads "requested". Going public approves waiting requests, going private keeps followers. At most 100 new follows in any rolling 24 hours.
+- Blocking ends follows both ways and hides the person who blocked as if their account did not exist; unblocking restores nothing.
 - TMDB and IGDB are the catalog source and Supabase the user state source. Catalog metadata is fetched and cached per request, never stored in Postgres.
 - A movie is planned or watched, never both; its score needs a watch mark; it can be watched or scored only from its release day (UTC). Planning a watched movie or removing its mark drops mark and score, with Undo.
 - An episode's watched mark and rating are independent: unmarking keeps the rating.
@@ -75,11 +78,11 @@ A title is identified by media type plus external ID, since a TMDB movie and sho
 
 ### User account
 
-Supabase Auth owns identity. A profile table exists only for fields the UI needs beyond the auth account: `profiles` holds the username and nothing else, and there are no public profile routes.
+Supabase Auth owns identity. A profile table exists only for fields the UI needs beyond the auth account: `profiles` holds the username and who may see the profile (`visibility`, and when it was chosen), and nothing else. No route shows another person's profile yet.
 
 ### Rows
 
-One row per user and movie, per user and episode, per user and tracked show, per user and game; derived values (season and show ratings, library page) are computed per request, never stored. Tables, constraints, RLS and migrations: [supabase/AGENTS.md](supabase/AGENTS.md).
+One row per user and movie, per user and episode, per user and tracked show, per user and game, per follower and followed person, per user and person they blocked; derived values (season and show ratings, library page, follower counts) are computed per request, never stored. Tables, constraints, RLS and migrations: [supabase/AGENTS.md](supabase/AGENTS.md).
 
 ## 9. Ratings, progress and library pages
 
@@ -99,7 +102,8 @@ One results page with a movie, TV or game selection, title query, genre, year (r
 
 ## 11. Security and privacy
 
-- RLS on every user-owned table; policies limit select, insert, update and delete to the authenticated owner, including the owner of a newly written row.
+- RLS on every user-owned table; policies limit select, insert, update and delete to the authenticated owner, including the owner of a newly written row. Tracking tables stay owner only.
+- Another person's data is reached only through the named `security definer` functions of spec 0042, which take the caller from the token and check `profile_access` first. Clients hold no grant on the follow and block tables or on the visibility columns. A block, a profile whose owner has not chosen and a missing account get the same "not found" ([supabase/AGENTS.md](supabase/AGENTS.md), Social).
 - Private page redirects are UX only. Every server operation rechecks the session, and Postgres enforces ownership. Tests prove one user cannot read or change another's data, including through direct requests.
 - Secrets live in env vars with placeholders in the committed `.env.example`. Only public Supabase config reaches the browser; the TMDB token and IGDB credentials are read only in `lib/tmdb/env.ts` and `lib/igdb/env.ts`, and `security-boundary.test.ts` fails on any other reader or a `NEXT_PUBLIC_` or `EXPO_PUBLIC_` prefix.
 - Private responses stay out of shared caches; public catalog data is cached apart from user state.
