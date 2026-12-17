@@ -47,10 +47,10 @@ The profile visibility setting, the follows (pending or approved) and blocks tab
   - [x] Blocks (AC-14, AC-15, AC-19)
   - [x] Library reads and the owner's five lists (AC-5 to AC-8, AC-10, AC-16)
   - [x] pgTAP suites, race check, types, `AGENTS.md` rules and the production migration (AC-1 to AC-20)
-- [ ] Verify it: `/check verify visibility, follow and block model`
-- [ ] Test it: `/test visibility, follow and block model`
-- [ ] Review it (fresh model): `/check review visibility, follow and block model`
-- [ ] Document it: `/document visibility, follow and block model`
+- [x] Verify it: `/check verify visibility, follow and block model`
+- [x] Test it: `/test visibility, follow and block model`
+- [x] Review it (fresh model): `/check review visibility, follow and block model`
+- [x] Document it: `/document visibility, follow and block model`
 
 ### S2. Visibility choice and legal update · planned · needs a decision · GA
 Sign up gains a Public (preselected) or Private step, existing accounts get the same choice once, and Account gets a visibility switch. The privacy policy, terms and store answers say what is public and why.
