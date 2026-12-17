@@ -11,20 +11,20 @@ _2026-12-11: the decisions came from a grilling session on this date (plan `prom
 
 ## Decisions every slice keeps
 
-- **Public by default, chosen by the user.** Sign up asks Public (preselected) or Private; S2's legal review checks the preselection against GDPR Art. 25 (data protection by default). Accounts made before Social stay private until a one time prompt asks them the same. A switch in Account changes it any time.
+- **Public by default, chosen by the user.** Sign up asks Public (preselected) or Private; S2's legal review checks the preselection against GDPR Art. 25 (data protection by default). Accounts made before Social cannot be found by anyone until a one time prompt asks them the same, and cannot follow until they answer. A switch in Account changes it any time.
 - **What a profile shows:** the username (the public handle, still changeable once a week), counts, personal ratings and library pages. Never a timestamp or a watch date. A private profile a viewer may not see shows only the username, follower and following counts and a "This profile is private" notice.
 - **Who sees it:** signed in users only, inside the app only. No web route, no SEO, the server keeps its three pages.
 - **Finding people:** exact username lookup only, never prefix or fuzzy search.
-- **Following:** one way. A public profile is followed at once; a private one gets a request the owner approves or declines (a decline is silent). The sender can cancel. Going private keeps current followers; going public approves every pending request. The owner can remove a follower. Follower and following lists are visible to their owner only. At most 100 follow requests per user per day, capped in Postgres (S1's spec fixes the window).
-- **Blocking:** removes follows both ways, silently refuses new requests, and hides the profile as if it did not exist.
-- **Data access:** tracking tables stay owner only. A `security definer` function returns the full projection (public profile, approved follower or owner) or the limited one, and is a named exception in the security sweep. RLS and triggers on follows and blocks enforce approval, the daily cap and blocks. Deleting an account cascades its follows and blocks. Counts are worked out per request, never stored.
+- **Following:** one way. A public profile is followed at once; a private one gets a request the owner approves or declines (a decline is silent). The sender can cancel. Going private keeps current followers; going public approves every pending request. The owner can remove a follower. Follower and following lists are visible to their owner only. At most 100 new follows per user in any rolling 24 hours, to public and private profiles together, capped in Postgres (spec 0042).
+- **Blocking:** removes follows both ways, silently refuses new requests, and hides the profile as if it did not exist. The person who blocked still sees the username with a blocked mark, so they can unblock.
+- **Data access:** tracking tables stay owner only. Narrow `security definer` functions return the full projection (public profile, approved follower or owner) or the limited one, and make every follow, block and visibility write, which enforces approval, the daily cap and blocks. Each is a named exception in the security sweep, and no client can read or write the follow and block tables (spec 0042). Deleting an account cascades its follows and blocks. Counts are worked out per request, never stored.
 - **Legal:** no new processor. `/privacy`, `/terms`, the store answers in `docs/store-privacy-labels.md` and `LEGAL_LAST_UPDATED` change before any user's data reaches another user.
 
 ## At a glance
 
 | # | Feature | Phase | Status |
 |---|---------|-------|--------|
-| S1 | Visibility, follow and block model | Foundation | planned |
+| S1 | Visibility, follow and block model | Foundation | in-progress |
 | S2 | Visibility choice and legal update | Foundation | planned |
 | S3 | Your own profile card | Profiles | planned |
 | S4 | People search and profile pages | Profiles | planned |
@@ -35,10 +35,22 @@ _2026-12-11: the decisions came from a grilling session on this date (plan `prom
 
 The data model and the user's consent come first, so no slice can show one user's data to another before the database enforces it and the user has chosen it.
 
-### S1. Visibility, follow and block model · planned · needs a decision · GA
+### S1. Visibility, follow and block model · in-progress · GA
+spec [0042](../specs/0042-profile-visibility-follow-block/index.md)
+
 The profile visibility setting, the follows (pending or approved) and blocks tables, and the function that returns a full or limited profile, all enforced in Postgres. Rewrites the `AGENTS.md` rules that rule out public profiles.
 **Done when:** pgTAP proves a stranger, a pending follower, a removed follower and a blocked user each see only what they may, through direct requests too; a request to a public profile is approved by the database, never the client; the 100 a day request cap and account deletion cascade hold; tracking tables stay owner only; `AGENTS.md` sections 1, 7, 8, 11 and `supabase/AGENTS.md` describe the new rules.
-- [ ] Design it (spec): `/architect visibility, follow and block model`
+- [x] Design it (spec): `/architect visibility, follow and block model`
+- [ ] Build it: `/develop visibility, follow and block model`
+  - [ ] Visibility and the profile read: columns, grants, access helper, `get_profile`, `set_profile_visibility` (AC-1 to AC-7)
+  - [ ] Follows: tables, cap, locks and the five follow actions (AC-9 to AC-13, AC-17 to AC-19)
+  - [ ] Blocks (AC-14, AC-15, AC-19)
+  - [ ] Library reads and the owner's five lists (AC-5 to AC-8, AC-10, AC-16)
+  - [ ] pgTAP suites, race check, types, `AGENTS.md` rules and the production migration (AC-1 to AC-20)
+- [ ] Verify it: `/check verify visibility, follow and block model`
+- [ ] Test it: `/test visibility, follow and block model`
+- [ ] Review it (fresh model): `/check review visibility, follow and block model`
+- [ ] Document it: `/document visibility, follow and block model`
 
 ### S2. Visibility choice and legal update · planned · needs a decision · GA
 Sign up gains a Public (preselected) or Private step, existing accounts get the same choice once, and Account gets a visibility switch. The privacy policy, terms and store answers say what is public and why.
