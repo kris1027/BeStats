@@ -1,7 +1,7 @@
 # 0042. Profile visibility, follow and block model
 
 **Date**: 2026-12-17
-**Status**: In Progress
+**Status**: Accepted
 
 Scope feature: [S1. Visibility, follow and block model](../../scope/social.md) · GA tier
 

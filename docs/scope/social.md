@@ -24,7 +24,7 @@ _2026-12-11: the decisions came from a grilling session on this date (plan `prom
 
 | # | Feature | Phase | Status |
 |---|---------|-------|--------|
-| S1 | Visibility, follow and block model | Foundation | in-progress |
+| S1 | Visibility, follow and block model | Foundation | done |
 | S2 | Visibility choice and legal update | Foundation | planned |
 | S3 | Your own profile card | Profiles | planned |
 | S4 | People search and profile pages | Profiles | planned |
@@ -35,7 +35,7 @@ _2026-12-11: the decisions came from a grilling session on this date (plan `prom
 
 The data model and the user's consent come first, so no slice can show one user's data to another before the database enforces it and the user has chosen it.
 
-### S1. Visibility, follow and block model · in-progress · GA
+### S1. Visibility, follow and block model · done · GA
 spec [0042](../specs/0042-profile-visibility-follow-block/index.md) · code in `supabase/`
 
 The profile visibility setting, the follows (pending or approved) and blocks tables, and the function that returns a full or limited profile, all enforced in Postgres. Rewrites the `AGENTS.md` rules that rule out public profiles.
