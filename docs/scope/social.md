@@ -41,12 +41,12 @@ spec [0042](../specs/0042-profile-visibility-follow-block/index.md) · code in `
 The profile visibility setting, the follows (pending or approved) and blocks tables, and the function that returns a full or limited profile, all enforced in Postgres. Rewrites the `AGENTS.md` rules that rule out public profiles.
 **Done when:** pgTAP proves a stranger, a pending follower, a removed follower and a blocked user each see only what they may, through direct requests too; a request to a public profile is approved by the database, never the client; the 100 a day request cap and account deletion cascade hold; tracking tables stay owner only; `AGENTS.md` sections 1, 7, 8, 11 and `supabase/AGENTS.md` describe the new rules.
 - [x] Design it (spec): `/architect visibility, follow and block model`
-- [ ] Build it: `/develop visibility, follow and block model`
+- [x] Build it: `/develop visibility, follow and block model`
   - [x] Visibility and the profile read: columns, grants, access helper, `get_profile`, `set_profile_visibility` (AC-1 to AC-7)
   - [x] Follows: tables, cap, locks and the five follow actions (AC-9 to AC-13, AC-17 to AC-19)
   - [x] Blocks (AC-14, AC-15, AC-19)
   - [x] Library reads and the owner's five lists (AC-5 to AC-8, AC-10, AC-16)
-  - [ ] pgTAP suites, race check, types, `AGENTS.md` rules and the production migration (AC-1 to AC-20)
+  - [x] pgTAP suites, race check, types, `AGENTS.md` rules and the production migration (AC-1 to AC-20)
 - [ ] Verify it: `/check verify visibility, follow and block model`
 - [ ] Test it: `/test visibility, follow and block model`
 - [ ] Review it (fresh model): `/check review visibility, follow and block model`
