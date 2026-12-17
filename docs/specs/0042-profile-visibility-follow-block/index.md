@@ -200,18 +200,19 @@ App error codes, continuing `BS001` to `BS004`: `BS005` `not_found`, `BS006` `fo
 - No follow exists between two accounts when either has blocked the other.
 - Only functions write follows, blocks, the log and visibility.
 - **Locks**: `follow_user`, `unfollow_user`, `approve_follow`, `decline_follow`, `remove_follower`, `block_user` and `unblock_user` first lock the `profiles` rows of both people with `for no key update`, always ordered by `user_id`, and only then read any state. `set_profile_visibility` locks the caller's row. The lock is its own statement, `perform 1 from public.profiles as p where p.user_id in (auth.uid(), p_user_id) order by p.user_id for no key update`, never part of a CTE with the reads: each later statement then sees what the other transaction committed. A missing row is simply not locked. One order means no deadlock between them.
-- Account deletion takes its locks in another order, so in a rare overlap Postgres may cancel one of the two. The cancelled call fails visibly and can be repeated.
+- `delete_own_account` locks the caller's `profiles` row first too, then deletes the `auth.users` row, so a follow and a deletion cannot deadlock. Still accepted: two people who follow each other and delete their accounts at the same moment, or a deletion made outside this function (the Supabase dashboard), can make Postgres cancel one of the two. The cancelled call fails visibly and can be repeated.
 - A declined request never becomes a follower without a new request.
 - Function bodies qualify every column with a table alias, because `returns table (user_id, username, status ...)` makes variables with the same names.
 - No function returns a `timestamptz` or `date` column, and nothing returns the `declined` status.
 - Counts and positions are worked out per request, never stored.
+- **Long lists**: the API cuts every response at `max_rows` (1000, `supabase/config.toml`) with no error, and the three library reads and five owner lists promise no row order. A caller reads them in pages, with a fixed order that ends in a unique column and `.range()`, until a page comes back short. Reading once would show a shorter library than `get_profile` counts.
 
 ### Security model
 
 - Public to signed in users, inside the app only. `anon` has nothing here.
 - Compliance scope: GDPR. Viewing history, ratings and the social graph are personal data. The season summary, the missing times and the closed tables are data minimisation. `visibility_chosen_at` records when the choice was made.
 - An account ID is returned to people who may see the profile. It grants nothing: every function checks access again.
-- Accepted limits: `username_available` still tells anyone that a name is taken, even one whose owner blocked them or has not chosen. Page order hints at what was recent. A declined sender who sees Requested turn into Follow when the owner goes public can guess the decline. Profile lookups have no rate limit yet (Follow-up).
+- Accepted limits: `username_available` still tells anyone that a name is taken, even one whose owner blocked them or has not chosen. Page order hints at what was recent. A declined sender who sees Requested turn into Follow when the owner goes public can guess the decline. A season summary names the furthest watched episode, and the score of a season with one rated episode is that episode's score; page placement and season means need both. Profile lookups have no rate limit yet (Follow-up).
 - The security sweep names each definer function by exact signature. A new one fails it until someone adds it on purpose.
 - Functions log nothing. Routes added later log an event and an outcome class only (AGENTS.md section 11).
 
@@ -267,5 +268,7 @@ Edit the schema files and the migration together: types and tables in `02-tables
 - [ ] S2: cover the follow graph, blocks and visibility choice in `/privacy`, `/terms` and `docs/store-privacy-labels.md`, and ship soon after S1.
 - [ ] S4: decide on a lookup rate limit at the route, and map `BS005` to `BS008` to `/api/v1` errors.
 - [ ] S4: the type generator marks function columns as never null, so parse `get_profile` rows with Zod.
+- [ ] S4: read the library in pages (Key invariants, Long lists), and keep the season summary on the server: the app gets only the library page and the ratings worked out from it.
+- [ ] S5: read the owner lists in pages too.
 - [ ] S5: decide where sent requests appear in the app.
 - [ ] S6: check whether the App Store needs a way to report a username, beside blocking.

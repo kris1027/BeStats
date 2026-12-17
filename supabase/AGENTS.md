@@ -21,7 +21,8 @@ The database: declarative schema in `schemas/` (`schema_paths` in `config.toml`)
 - `profile_access(viewer, owner)` alone decides who sees what (`self`, `full`, `limited`, `blocked`, `none`); it is `security invoker` and no client can run it. A function that returns another person's data calls it first.
 - No function returns a time, a date or the `declined` status: lists carry positions, and a declined sender reads `requested`.
 - App errors: `BS005` not found (missing, blocked and not chosen alike), `BS006` follow limit, `BS007` the caller has no username or no visibility choice, `BS008` the caller blocked this person.
-- Every action between two people first locks both `profiles` rows in `user_id` order, in a statement of its own, before it reads anything. Keep that in any new one: it is what stops a follow from slipping past a block. The races in spec 0042's `verify.md` need two sessions, so pgTAP cannot cover them.
+- Every action between two people first locks both `profiles` rows in `user_id` order, in a statement of its own, before it reads anything. Keep that in any new one: it is what stops a follow from slipping past a block. `delete_own_account` locks the caller's profile first for the same reason. `tests/250-social-races` proves both with two real sessions; unlike the other suites it commits, and deletes its accounts at the end.
+- Read `profile_movies`, `profile_shows`, `profile_games` and the `my_*` lists in pages, with a fixed order that ends in a unique column and `.range()`: the API cuts a response at `max_rows` (1000) with no error.
 
 ## Security
 

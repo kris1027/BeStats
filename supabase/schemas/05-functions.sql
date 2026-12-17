@@ -933,6 +933,11 @@ grant execute on function public.username_available(text) to anon, authenticated
 -- tracked show, game row, follow, block and the profile go with it. `anon` cannot execute it;
 -- a caller with no subject is refused by the body. `140-security-sweep` names
 -- this exact signature as an exception.
+--
+-- The caller's profile is locked first, like every action between two people
+-- (spec 0042, Locks). `follow_user` locks the profile and then, through its
+-- foreign key, the `auth.users` row; deleting in the other order could deadlock
+-- with it. An account with no profile has nothing to lock and deletes the same.
 create or replace function public.delete_own_account()
 returns void
 language plpgsql
@@ -943,6 +948,11 @@ begin
   if auth.uid() is null then
     raise exception 'not signed in' using errcode = '42501';
   end if;
+
+  perform 1 from public.profiles as p
+  where p.user_id = auth.uid()
+  for no key update;
+
   delete from auth.users where id = auth.uid();
 end;
 $$;
