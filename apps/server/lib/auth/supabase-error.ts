@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { VisibilityWriteError } from "@bestats/core/api/v1/profile";
 import { classifyAuthFailure } from "@bestats/core/auth/auth-error";
 import { AUTH_OUTCOME, type AuthOutcome } from "@bestats/core/auth/messages";
 import {
@@ -60,4 +61,23 @@ export function classifyProfileWriteError(error: {
     default:
       return AUTH_OUTCOME.unexpected;
   }
+}
+
+/**
+ * Maps a refused visibility write to its outcome (spec 0043, AC-10). Lives
+ * here so this file stays the only reader of a raw Supabase error
+ * (`lib/auth/AGENTS.md`), and matches on the SQLSTATE only:
+ *
+ * - `BS007`, raised by `set_profile_visibility`: the caller has no username
+ *   yet, so there is no profile to choose for.
+ *
+ * @param error Anything with an optional string `code`, as PostgREST returns.
+ * @returns The outcome to answer and log.
+ */
+export function classifyVisibilityWriteError(error: {
+  code?: string | null;
+}): VisibilityWriteError {
+  return error.code === "BS007"
+    ? AUTH_OUTCOME.usernameRequired
+    : AUTH_OUTCOME.unexpected;
 }

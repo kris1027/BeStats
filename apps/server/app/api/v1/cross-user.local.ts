@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 
 import { v1LibrarySchema } from "@bestats/core/api/v1/library";
-import { v1ProfileSchema } from "@bestats/core/api/v1/profile";
+import { type V1Profile, v1ProfileSchema } from "@bestats/core/api/v1/profile";
 import { v1SeasonStateSchema } from "@bestats/core/api/v1/show";
 import { v1TitlesSchema } from "@bestats/core/api/v1/titles";
 import { createClient } from "@supabase/supabase-js";
@@ -93,6 +93,8 @@ const tracking = await import("./me/shows/[id]/tracking/route");
 const trackingRestore = await import("./me/shows/[id]/tracking/restore/route");
 const profile = await import("./me/profile/route");
 const accountDelete = await import("./me/account/delete/route");
+const visibility = await import("./me/profile/visibility/route");
+const visibilityPrompt = await import("./me/profile/visibility-prompt/route");
 
 // Set by `scripts/api-local.sh` from `supabase status`, never from a file.
 const API_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
@@ -649,5 +651,98 @@ describe("a throwaway user deleting their own account", () => {
     await expect(tokenFor(email, password)).rejects.toThrow();
     expect(await titlesOf(tokenA)).toEqual(before);
     expect(await tokenFor("user-a@example.test", "password-a")).toBeTruthy();
+  });
+});
+
+describe("the visibility writes of a throwaway user (spec 0043)", () => {
+  // A fresh account with a name, since the seed has no profiles and must stay
+  // that way; deleting it at the end is the clean up.
+  it("writes only the caller's own row, and nobody else can set it", async () => {
+    const email = `visibility-${Date.now()}@example.test`;
+    const password = "a-throwaway-Passw0rd-for-tests";
+    const signUp = await createClient(API_URL, KEY, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    }).auth.signUp({ email, password });
+    const token = signUp.data.session?.access_token;
+    if (!token) throw new Error("sign up returned no session");
+
+    const profileOf = async (): Promise<V1Profile> => {
+      const { status, body } = await json(
+        await profile.GET(req("/api/v1/me/profile", auth(token)), ctx()),
+      );
+      expect(status).toBe(200);
+      return v1ProfileSchema.parse(body);
+    };
+    const put = (route: typeof visibility, path: string, body?: unknown) =>
+      route.PUT(req(path, auth(token), { method: "PUT", body }), ctx());
+
+    // No name yet: both writes are refused, and nothing is created.
+    expect(
+      (
+        await put(visibility, "/api/v1/me/profile/visibility", {
+          visibility: "public",
+        })
+      ).status,
+    ).toBe(409);
+    expect(
+      (await put(visibilityPrompt, "/api/v1/me/profile/visibility-prompt"))
+        .status,
+    ).toBe(409);
+
+    const claim = await profile.PUT(
+      req("/api/v1/me/profile", auth(token), {
+        method: "PUT",
+        body: { username: `vis_${Date.now() % 1_000_000}` },
+      }),
+      ctx(),
+    );
+    expect(claim.status).toBe(200);
+    expect(await profileOf()).toMatchObject({
+      visibility: "private",
+      visibilityChosen: false,
+      visibilityPromptDismissed: false,
+    });
+
+    // B reaches for the row directly: RLS gives zero rows and no error, and
+    // the visibility column is refused outright.
+    const { data: flagged } = await clientAs(tokenB)
+      .from("profiles")
+      .update({ visibility_prompt_dismissed: true })
+      .neq("user_id", "00000000-0000-0000-0000-000000000000")
+      .select("user_id");
+    expect(flagged).toEqual([]);
+    const own = await clientAs(token)
+      .from("profiles")
+      .update({ visibility: "public" } as never)
+      .neq("user_id", "00000000-0000-0000-0000-000000000000")
+      .select("user_id");
+    expect(own.error?.code).toBe("42501");
+    expect((await profileOf()).visibilityPromptDismissed).toBe(false);
+
+    expect(
+      (await put(visibilityPrompt, "/api/v1/me/profile/visibility-prompt"))
+        .status,
+    ).toBe(200);
+    expect(
+      (
+        await put(visibility, "/api/v1/me/profile/visibility", {
+          visibility: "public",
+        })
+      ).status,
+    ).toBe(200);
+    expect(await profileOf()).toMatchObject({
+      visibility: "public",
+      visibilityChosen: true,
+      visibilityPromptDismissed: true,
+    });
+
+    const deleted = await accountDelete.POST(
+      req("/api/v1/me/account/delete", auth(token), {
+        method: "POST",
+        body: { confirm: "DELETE" },
+      }),
+      ctx(),
+    );
+    expect(deleted.status).toBe(204);
   });
 });
