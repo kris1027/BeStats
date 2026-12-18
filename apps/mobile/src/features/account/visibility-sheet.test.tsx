@@ -163,6 +163,20 @@ describe("the one time sheet", () => {
     ).toBeOnTheScreen();
   });
 
+  it("reads again at launch even when the persisted copy is still fresh", async () => {
+    // The app's own stale time, which kept a restored copy from refetching.
+    client.setDefaultOptions({ queries: { retry: false, staleTime: 60_000 } });
+    client.setQueryData(["me", "profile"], {
+      ...UNCHOSEN,
+      visibilityChosen: true,
+    });
+    await launch();
+    expect(
+      await screen.findByText(VISIBILITY_COPY.sheetTitle),
+    ).toBeOnTheScreen();
+    expect(mockApi.callsTo("GET", PROFILE)).toHaveLength(1);
+  });
+
   it("shows both choices as equal buttons, the links and Not now", async () => {
     await launch();
     await screen.findByText(VISIBILITY_COPY.sheetTitle);

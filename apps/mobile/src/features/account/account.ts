@@ -27,12 +27,19 @@ export const profileKey = [PRIVATE_QUERY_ROOT, "profile"] as const;
  * may change again. Only asked while signed in; a failed read is an error the
  * screen shows with Retry, never an unclaimed name (AGENTS.md section 11).
  */
-export function useProfile(enabled: boolean) {
+export function useProfile(
+  enabled: boolean,
+  options: { fresh?: boolean } = {},
+) {
   return useQuery({
     queryKey: profileKey,
     queryFn: () =>
       apiRequest("/api/v1/me/profile", v1ProfileSchema, { auth: true }),
     enabled,
+    // The visibility sheet's gate decides only from a server read made after
+    // it mounted (spec 0043, AC-3), so it reads again even when the persisted
+    // copy is still inside the stale time.
+    ...(options.fresh ? { refetchOnMount: "always" as const } : {}),
   });
 }
 

@@ -6,15 +6,11 @@ import {
   TERMS_LABEL,
   TERMS_PATH,
 } from "@bestats/core/legal/operator";
-import { useQueryClient } from "@tanstack/react-query";
 import { Stack, useRouter } from "expo-router";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { BackHandler, Pressable, ScrollView, View } from "react-native";
-import {
-  dismissVisibilityPrompt,
-  profileKey,
-  useSetVisibility,
-} from "@/features/account/account";
+import { useSetVisibility } from "@/features/account/account";
+import { setSheetSettled } from "@/features/account/visibility-gate-signals";
 import { ApiError } from "@/lib/api";
 import { getPublicEnv } from "@/lib/env";
 import { useSession } from "@/lib/session";
@@ -22,7 +18,6 @@ import { useAnnounceRefusal } from "@/ui/form-alert";
 import { PlatformButton } from "@/ui/native/platform-button";
 import { useOpenLink } from "@/ui/open-link";
 import { Text } from "@/ui/text";
-import { useToast } from "@/ui/toast";
 
 /**
  * The one time visibility sheet for an account made before profiles existed
@@ -34,45 +29,19 @@ import { useToast } from "@/ui/toast";
  *
  * A choice closes the sheet only once the server confirmed it and the profile
  * reloaded; while it saves every action, the swipe and Android back are held.
- * Every other way out (Not now, a swipe, back) saves the dismissal when the
- * sheet unmounts, and a failed one only says the question comes back next
- * time. Signing out, including the 401 path in `apiRequest`, closes the sheet
- * with no dismissal (AGENTS.md section 11, never a false success).
+ * Every other way out (Not now, a swipe, back) is saved as a dismissal by
+ * `VisibilitySheetGate`, which sees the route leave the sheet; a confirmed
+ * choice marks the sheet settled first, so it never counts as one. Signing
+ * out, including the 401 path in `apiRequest`, closes the sheet with no
+ * dismissal (AGENTS.md section 11, never a false success).
  */
 export function VisibilityChoiceScreen() {
   const router = useRouter();
-  const client = useQueryClient();
-  const toast = useToast();
   const openLink = useOpenLink();
   const { session } = useSession();
   const save = useSetVisibility();
   const [error, setError] = useState<string | null>(null);
-  // Set once the sheet is settled (a confirmed choice, a sign out, a sent
-  // dismissal), so its removal never sends a dismissal of its own.
-  const settled = useRef(false);
   useAnnounceRefusal(error);
-
-  // Every way out removes the screen, so its unmount is where a close that
-  // no choice settled becomes a dismissal. (This router's native stack has
-  // no `beforeRemove` event to read; the swipe and back are held while a
-  // choice saves, and a choice still in flight is never a dismissal.)
-  const onRemove = useEffectEvent(() => {
-    if (settled.current || save.isPending) return;
-    settled.current = true;
-    dismissVisibilityPrompt().then(
-      () => client.invalidateQueries({ queryKey: profileKey }),
-      (failure: unknown) => {
-        if (failure instanceof ApiError && failure.code === "unauthenticated") {
-          return;
-        }
-        toast.show({
-          id: "visibility-prompt",
-          message: VISIBILITY_COPY.dismissFailed,
-        });
-      },
-    );
-  });
-  useEffect(() => () => onRemove(), []);
 
   useEffect(() => {
     if (!save.isPending) return;
@@ -85,9 +54,7 @@ export function VisibilityChoiceScreen() {
 
   const signedIn = Boolean(session);
   useEffect(() => {
-    if (signedIn) return;
-    settled.current = true;
-    if (router.canGoBack()) router.back();
+    if (!signedIn && router.canGoBack()) router.back();
   }, [signedIn, router]);
 
   function choose(visibility: V1Visibility) {
@@ -95,7 +62,7 @@ export function VisibilityChoiceScreen() {
     setError(null);
     save.mutate(visibility, {
       onSuccess: () => {
-        settled.current = true;
+        setSheetSettled(true);
         if (router.canGoBack()) router.back();
       },
       onError: (failure) =>

@@ -13,12 +13,15 @@ type Signals = {
   launchDone: boolean;
   signUpRunning: boolean;
   held: ReadonlySet<string>;
+  /** The open sheet was closed by a confirmed choice, not dismissed. */
+  sheetSettled: boolean;
 };
 
 let signals: Signals = {
   launchDone: false,
   signUpRunning: false,
   held: new Set(),
+  sheetSettled: false,
 };
 const listeners = new Set<() => void>();
 
@@ -49,6 +52,15 @@ export function setSignUpRunning(running: boolean): void {
 export function holdVisibilitySheet(userId: string): void {
   if (signals.held.has(userId)) return;
   update({ ...signals, held: new Set([...signals.held, userId]) });
+}
+
+/**
+ * Marks the open sheet settled by a confirmed choice, so its closing is not
+ * read as Not now (AC-5); the gate resets it each time it opens the sheet.
+ */
+export function setSheetSettled(settled: boolean): void {
+  if (signals.sheetSettled !== settled)
+    update({ ...signals, sheetSettled: settled });
 }
 
 /** Forgets every hold, on sign out (AC-5). */

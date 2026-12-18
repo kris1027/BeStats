@@ -1,13 +1,22 @@
 import type { V1Profile } from "@bestats/core/api/v1/profile";
+import { VISIBILITY_COPY } from "@bestats/core/auth/messages";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSegments } from "expo-router";
-import { useEffect } from "react";
-import { useProfile } from "@/features/account/account";
+import { useEffect, useEffectEvent, useState } from "react";
+import {
+  dismissVisibilityPrompt,
+  profileKey,
+  useProfile,
+} from "@/features/account/account";
 import {
   clearVisibilitySheetHolds,
   holdVisibilitySheet,
+  setSheetSettled,
   useVisibilityGateSignals,
 } from "@/features/account/visibility-gate-signals";
+import { ApiError } from "@/lib/api";
 import { useSession } from "@/lib/session";
+import { useToast } from "@/ui/toast";
 
 /**
  * Opens the one time visibility sheet (spec 0043, AC-3) for a signed in user
@@ -19,14 +28,23 @@ import { useSession } from "@/lib/session";
  * other modal is up), and sign up is not running. It checks again on every
  * route change, so the sheet follows a modal that closes. Signing out forgets
  * who has seen it. It draws nothing.
+ *
+ * It also turns every close that no choice settled (Not now, a swipe, a tap
+ * outside, Android back) into the saved dismissal (AC-5), by watching the
+ * route leave the sheet: an unmount is no such signal, since React may mount
+ * a screen twice in development. A failed dismissal only says the question
+ * comes back next time; a sign out sends none.
  */
 export function VisibilitySheetGate() {
   const router = useRouter();
   const segments = useSegments();
+  const client = useQueryClient();
+  const toast = useToast();
   const { session } = useSession();
   const userId = session?.user.id ?? null;
-  const profile = useProfile(Boolean(session));
-  const { signUpRunning, held, launchDone } = useVisibilityGateSignals();
+  const profile = useProfile(Boolean(session), { fresh: true });
+  const { signUpRunning, held, launchDone, sheetSettled } =
+    useVisibilityGateSignals();
   const data = profile.data;
 
   const due = visibilitySheetDue({
@@ -44,8 +62,36 @@ export function VisibilitySheetGate() {
   useEffect(() => {
     if (!due || userId === null) return;
     holdVisibilitySheet(userId);
+    setSheetSettled(false);
     router.push("/visibility-choice");
   }, [due, userId, router]);
+
+  const onSheet = segments[0] === "visibility-choice";
+  const [sheetUp, setSheetUp] = useState(false);
+  const onSheetClosed = useEffectEvent(() => {
+    if (sheetSettled || userId === null) return;
+    dismissVisibilityPrompt().then(
+      () => client.invalidateQueries({ queryKey: profileKey }),
+      (failure: unknown) => {
+        if (failure instanceof ApiError && failure.code === "unauthenticated") {
+          return;
+        }
+        toast.show({
+          id: "visibility-prompt",
+          message: VISIBILITY_COPY.dismissFailed,
+        });
+      },
+    );
+  });
+  useEffect(() => {
+    if (onSheet) {
+      setSheetUp(true);
+      return;
+    }
+    if (!sheetUp) return;
+    setSheetUp(false);
+    onSheetClosed();
+  }, [onSheet, sheetUp]);
 
   useEffect(() => {
     if (userId === null) clearVisibilitySheetHolds();
