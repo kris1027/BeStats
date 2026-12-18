@@ -21,7 +21,10 @@ import {
 import { LaunchOverlay } from "@/ui/launch-overlay";
 import { OfflineBanner } from "@/ui/offline-banner";
 import { RouteErrorState } from "@/ui/route-error";
-import { STACK_SCREEN_OPTIONS, screenLayout } from "@/ui/theme/stack-options";
+import {
+  rootScreenLayout,
+  STACK_SCREEN_OPTIONS,
+} from "@/ui/theme/stack-options";
 import { TOKEN_VARS, tokenColor } from "@/ui/theme/token-vars";
 import { ToastProvider } from "@/ui/toast";
 
@@ -63,6 +66,9 @@ const NAV_THEME = {
   },
 };
 
+/** The root stack's sheets, which keep the system's sheet background. */
+const ROOT_SCREEN_LAYOUT = rootScreenLayout(["visibility-choice"]);
+
 /**
  * The root stack: the tabs, with Sign in and Create account as modals over
  * them, and the one time visibility sheet its gate opens (spec 0043, AC-3),
@@ -85,7 +91,10 @@ function Navigator() {
   return (
     <>
       <VisibilitySheetGate />
-      <Stack screenOptions={STACK_SCREEN_OPTIONS} screenLayout={screenLayout}>
+      <Stack
+        screenOptions={STACK_SCREEN_OPTIONS}
+        screenLayout={ROOT_SCREEN_LAYOUT}
+      >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen
           name="sign-in"

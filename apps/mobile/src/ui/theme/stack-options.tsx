@@ -128,6 +128,25 @@ export function screenLayout({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * The root stack's screen layout: `screenLayout` for every screen except
+ * those named in `sheets`. A form sheet keeps the system's own sheet
+ * background, like every other sheet in the app (apps/mobile/AGENTS.md,
+ * Styling), and on iOS the ambient layer drew over the sheet's content
+ * (spec 0043, AC-4).
+ */
+export function rootScreenLayout(sheets: readonly string[]) {
+  return function layout({
+    route,
+    children,
+  }: {
+    route: { name: string };
+    children: ReactElement;
+  }) {
+    return sheets.includes(route.name) ? children : screenLayout({ children });
+  };
+}
+
 /** The routes that open a title, or a catalog list when named by its slug. */
 const TITLE_ROUTES: Partial<Record<string, LibraryType>> = {
   "movies/[id]": "movie",
