@@ -57,6 +57,11 @@ export const AUTH_OUTCOME = {
   usernameTaken: "username_taken",
   /** The username was changed less than a week ago. */
   usernameLocked: "username_locked",
+  /**
+   * A visibility choice or prompt dismissal arrived before the account has a
+   * username (spec 0043, AC-10, AC-11; the database's `BS007`).
+   */
+  usernameRequired: "username_required",
 } as const;
 
 export type AuthOutcome = (typeof AUTH_OUTCOME)[keyof typeof AUTH_OUTCOME];
@@ -112,6 +117,7 @@ export const AUTH_MESSAGES: Record<AuthOutcome, string> = {
   [AUTH_OUTCOME.emailUnavailable]: RECOVERY_UNAVAILABLE_MESSAGE,
   [AUTH_OUTCOME.usernameTaken]: "That username is taken.",
   [AUTH_OUTCOME.usernameLocked]: "You can change your username once a week.",
+  [AUTH_OUTCOME.usernameRequired]: "Choose a username first.",
 };
 
 /**
@@ -171,11 +177,17 @@ export function authMessage(outcome: AuthOutcome): string {
 /**
  * What `/account` shows when sign up created the account but lost its
  * username to someone who claimed it a moment earlier
- * (prompts/account-username.md at v0.0.105, Q16). Looked up by key from the query string,
+ * (prompts/account-username.md at v0.0.105, Q16), or could not save the
+ * visibility choice (spec 0043, AC-2). Looked up by key from the query string,
  * like `SIGN_IN_NOTICES`, so the URL can never put its own text on the page.
  */
 export const ACCOUNT_NOTICE = {
   usernameTaken: "username-taken",
+  /**
+   * Sign up created the account and claimed the name, but the visibility
+   * choice did not save (spec 0043, AC-2). The account stays private.
+   */
+  visibilityNotSaved: "visibility-not-saved",
 } as const;
 
 export type AccountNotice =
@@ -184,7 +196,39 @@ export type AccountNotice =
 export const ACCOUNT_NOTICES: Record<AccountNotice, string> = {
   [ACCOUNT_NOTICE.usernameTaken]:
     "Your account is ready, but that username was just taken. Choose another.",
+  [ACCOUNT_NOTICE.visibilityNotSaved]:
+    "We couldn't save your profile choice. Choose it below.",
 };
+
+/**
+ * Every word about profile visibility, shared by the sign up form, the one
+ * time sheet and Account (spec 0043, Screens and copy), so the three can never
+ * describe Public or Private differently. The facts are fixed by AGENTS.md
+ * section 7: public shows counts, ratings and library pages to anyone signed
+ * in who types the exact username; private shows them to approved followers;
+ * everyone else sees the username and follow counts; never a time or date.
+ */
+export const VISIBILITY_COPY = {
+  sectionTitle: "Profile visibility",
+  publicLabel: "Public",
+  privateLabel: "Private",
+  publicHint:
+    "Anyone signed in to BeStats who types your exact username can see your counts, ratings and library pages.",
+  privateHint:
+    "Only people you approve see them. Everyone else sees just your username and follower counts.",
+  never: "Never a watch date or time. Change it any time in Account.",
+  switchRules:
+    "Going private keeps your followers. Going public approves waiting requests.",
+  notChosen: "Not chosen yet. Nobody can find your profile.",
+  sheetTitle: "Choose who sees your profile",
+  sheetBody: "BeStats now has profiles. Yours stays hidden until you choose.",
+  policyLine: "We updated our Privacy Policy and Terms for profiles.",
+  makePublic: "Make my profile public",
+  keepPrivate: "Keep it private",
+  notNow: "Not now",
+  saving: "Saving",
+  dismissFailed: "Couldn't save that. We'll ask again next time.",
+} as const;
 
 /**
  * The Account screen's own lines, written once so `/account`, sign up and the
