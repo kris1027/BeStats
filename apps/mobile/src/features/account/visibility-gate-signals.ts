@@ -9,9 +9,17 @@ import { useSyncExternalStore } from "react";
  * dismissal reached the server. Keyed by user ID and cleared on sign out, so
  * a second account on the same phone is asked on its own.
  */
-type Signals = { signUpRunning: boolean; held: ReadonlySet<string> };
+type Signals = {
+  launchDone: boolean;
+  signUpRunning: boolean;
+  held: ReadonlySet<string>;
+};
 
-let signals: Signals = { signUpRunning: false, held: new Set() };
+let signals: Signals = {
+  launchDone: false,
+  signUpRunning: false,
+  held: new Set(),
+};
 const listeners = new Set<() => void>();
 
 function update(next: Signals) {
@@ -24,6 +32,11 @@ function subscribe(listener: () => void) {
   return () => {
     listeners.delete(listener);
   };
+}
+
+/** The launch animation has left; it plays once per cold start (AC-3). */
+export function markLaunchDone(): void {
+  if (!signals.launchDone) update({ ...signals, launchDone: true });
 }
 
 /** Sign up marks itself running, so the gate never opens over it (AC-2). */

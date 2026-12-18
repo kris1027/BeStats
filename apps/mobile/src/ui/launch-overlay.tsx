@@ -8,7 +8,7 @@ import {
   LAUNCH_WORDMARK,
 } from "@bestats/core/brand/mark";
 import * as SplashScreen from "expo-splash-screen";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
 import {
   type LayoutChangeEvent,
   Pressable,
@@ -95,9 +95,12 @@ interface WordLine {
  */
 export function LaunchOverlay({
   ready,
+  onGone,
   children,
 }: {
   ready: boolean;
+  /** Called once the overlay has left, so nothing opens under it. */
+  onGone?: () => void;
   children: ReactNode;
 }) {
   const reduceMotion = useReducedMotion();
@@ -187,6 +190,11 @@ export function LaunchOverlay({
       ),
     );
   }, [phase, held, ready, leave]);
+
+  const gone = useEffectEvent(() => onGone?.());
+  useEffect(() => {
+    if (phase === "gone") gone();
+  }, [phase]);
 
   /** A tap anywhere jumps to the complete lockup. */
   const skip = () => {
