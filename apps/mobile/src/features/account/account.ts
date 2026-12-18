@@ -1,7 +1,11 @@
 import type { V1AccountDeleteBody } from "@bestats/core/api/v1/account";
 import {
+  type V1Profile,
+  type V1Visibility,
   v1ProfileSchema,
   v1ProfileWriteOkSchema,
+  v1PromptDismissOkSchema,
+  v1VisibilityWriteOkSchema,
 } from "@bestats/core/api/v1/profile";
 import { DELETE_ACCOUNT_CONFIRM_WORD } from "@bestats/core/auth/messages";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -57,6 +61,56 @@ export function putUsername(username: string) {
     body: { username },
     auth: true,
   });
+}
+
+/**
+ * Saves a Public or Private choice from Account or the one time sheet (spec
+ * 0043, AC-4, AC-8). On success the cache takes the value the server echoed,
+ * then the profile reloads, and the mutation stays pending until it has, so
+ * a control never falls back to the old value between the two (AGENTS.md
+ * section 11, only what the server confirmed).
+ */
+export function useSetVisibility() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (visibility: V1Visibility) => putVisibility(visibility),
+    onSuccess: (result) => {
+      client.setQueryData<V1Profile>(profileKey, (old) =>
+        old
+          ? { ...old, visibility: result.visibility, visibilityChosen: true }
+          : old,
+      );
+      return client.invalidateQueries({ queryKey: profileKey });
+    },
+  });
+}
+
+/**
+ * `PUT /api/v1/me/profile/visibility` (spec 0043, AC-10); shared by sign up,
+ * which has no mutation hook to hang it on, and `useSetVisibility`.
+ */
+export function putVisibility(visibility: V1Visibility) {
+  return apiRequest(
+    "/api/v1/me/profile/visibility",
+    v1VisibilityWriteOkSchema,
+    {
+      method: "PUT",
+      body: { visibility },
+      auth: true,
+    },
+  );
+}
+
+/**
+ * `PUT /api/v1/me/profile/visibility-prompt` (spec 0043, AC-5, AC-11):
+ * remembers the sheet's Not now for this account on every device.
+ */
+export function dismissVisibilityPrompt() {
+  return apiRequest(
+    "/api/v1/me/profile/visibility-prompt",
+    v1PromptDismissOkSchema,
+    { method: "PUT", auth: true },
+  );
 }
 
 /**

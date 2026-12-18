@@ -5,6 +5,7 @@ import {
   AUTH_OUTCOME,
   DELETE_ACCOUNT_COPY,
   USERNAME_UPDATED_MESSAGE,
+  VISIBILITY_COPY,
 } from "@bestats/core/auth/messages";
 import type { QueryClient } from "@tanstack/react-query";
 import { screen, userEvent, waitFor } from "@testing-library/react-native";
@@ -14,6 +15,7 @@ import SignUp from "@/app/sign-up";
 import { AccountScreen } from "@/features/account/account-screen";
 import { DeleteAccountScreen } from "@/features/account/delete-account-screen";
 import { ApiError } from "@/lib/api";
+import { deferred } from "@/test-utils/deferred";
 import {
   createApiMock,
   testQueryClient,
@@ -58,6 +60,14 @@ jest.mock("@/lib/supabase", () => ({
 
 const PROFILE = "/api/v1/me/profile";
 const DELETE = "/api/v1/me/account/delete";
+const VISIBILITY = "/api/v1/me/profile/visibility";
+const NAMED = {
+  username: "tester_one",
+  usernameChangeableAt: null,
+  visibility: "private",
+  visibilityChosen: false,
+  visibilityPromptDismissed: false,
+};
 
 let client: QueryClient;
 
@@ -206,6 +216,162 @@ describe("Account tab", () => {
     ).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Retry" })).toBeOnTheScreen();
     expect(screen.queryByText(/Choose a username/)).toBeNull();
+  });
+});
+
+/** covers: spec 0043, AC-7, AC-8 */
+describe("Profile visibility on Account", () => {
+  const tab = (name: string) => screen.getByRole("tab", { name });
+
+  it("is hidden while there is no username", async () => {
+    mockApi.on("GET", PROFILE, () => ({ ...NAMED, username: null }));
+    await openAccount();
+    expect(
+      await screen.findByText(ACCOUNT_COPY.chooseUsername),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(VISIBILITY_COPY.sectionTitle)).toBeNull();
+  });
+
+  it("shows the saved value on the segmented control, with the footer", async () => {
+    mockApi.on("GET", PROFILE, () => ({
+      ...NAMED,
+      visibility: "public",
+      visibilityChosen: true,
+    }));
+    await openAccount();
+    expect(
+      await screen.findByRole("tab", { name: "Public" }),
+    ).toBeOnTheScreen();
+    expect(tab("Public")).toBeSelected();
+    expect(tab("Private")).not.toBeSelected();
+    for (const line of [
+      VISIBILITY_COPY.publicHint,
+      VISIBILITY_COPY.privateHint,
+      VISIBILITY_COPY.never,
+      VISIBILITY_COPY.switchRules,
+    ]) {
+      expect(screen.getByText(line)).toBeOnTheScreen();
+    }
+  });
+
+  it("saves a switch once, then shows the value the server confirmed", async () => {
+    let saved = "public";
+    mockApi.on("GET", PROFILE, () => ({
+      ...NAMED,
+      visibility: saved,
+      visibilityChosen: true,
+    }));
+    const write = deferred<object>();
+    mockApi.on("PUT", VISIBILITY, async (body) => {
+      await write.promise;
+      saved = (body as { visibility: string }).visibility;
+      return { ok: true, visibility: saved };
+    });
+    await openAccount();
+    await screen.findByRole("tab", { name: "Public" });
+    await userEvent.press(tab("Private"));
+    // A second tap while the first save runs sends nothing.
+    await userEvent.press(tab("Public"));
+    expect(mockApi.callsTo("PUT", VISIBILITY)).toEqual([
+      { method: "PUT", path: VISIBILITY, body: { visibility: "private" } },
+    ]);
+    write.settle({});
+    await waitFor(() => expect(tab("Private")).toBeSelected());
+    expect(mockApi.callsTo("GET", PROFILE).length).toBeGreaterThan(1);
+  });
+
+  it("falls back to the server's value and adds the error under the footer", async () => {
+    mockApi.on("GET", PROFILE, () => ({
+      ...NAMED,
+      visibility: "public",
+      visibilityChosen: true,
+    }));
+    mockApi.on("PUT", VISIBILITY, () => {
+      throw new ApiError(500, "internal", "Something went wrong.");
+    });
+    await openAccount();
+    await screen.findByRole("tab", { name: "Public" });
+    await userEvent.press(tab("Private"));
+    expect(await screen.findByText("Something went wrong.")).toBeOnTheScreen();
+    expect(tab("Public")).toBeSelected();
+    expect(screen.getByText(VISIBILITY_COPY.switchRules)).toBeOnTheScreen();
+  });
+
+  it("offers two equal buttons until a choice is saved", async () => {
+    let chosen = false;
+    mockApi.on("GET", PROFILE, () => ({
+      ...NAMED,
+      visibility: chosen ? "public" : "private",
+      visibilityChosen: chosen,
+    }));
+    const write = deferred<object>();
+    mockApi.on("PUT", VISIBILITY, async () => {
+      await write.promise;
+      chosen = true;
+      return { ok: true, visibility: "public" };
+    });
+    await openAccount();
+    expect(
+      await screen.findByText(VISIBILITY_COPY.notChosen),
+    ).toBeOnTheScreen();
+    expect(screen.queryByRole("tab")).toBeNull();
+    await userEvent.press(
+      screen.getByRole("button", { name: VISIBILITY_COPY.makePublic }),
+    );
+    expect(
+      screen.getByRole("button", { name: VISIBILITY_COPY.saving }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: VISIBILITY_COPY.keepPrivate }),
+    ).toBeDisabled();
+    write.settle({});
+    expect(
+      await screen.findByRole("tab", { name: "Public" }),
+    ).toBeOnTheScreen();
+    expect(tab("Public")).toBeSelected();
+    expect(screen.queryByText(VISIBILITY_COPY.notChosen)).toBeNull();
+  });
+
+  it("says a missing username plainly", async () => {
+    mockApi.on("GET", PROFILE, () => NAMED);
+    mockApi.on("PUT", VISIBILITY, () => {
+      throw new ApiError(
+        409,
+        "conflict",
+        AUTH_MESSAGES[AUTH_OUTCOME.usernameRequired],
+        "username_required",
+      );
+    });
+    await openAccount();
+    await userEvent.press(
+      await screen.findByRole("button", { name: VISIBILITY_COPY.keepPrivate }),
+    );
+    expect(
+      await screen.findByText("Choose a username first."),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: VISIBILITY_COPY.keepPrivate }),
+    ).toBeEnabled();
+  });
+
+  it("shows sign up's failed save notice only while no choice is made", async () => {
+    mockApi.on("GET", PROFILE, () => NAMED);
+    await openAccount("/account?notice=visibility-not-saved");
+    expect(
+      await screen.findByText(ACCOUNT_NOTICES["visibility-not-saved"]),
+    ).toBeOnTheScreen();
+  });
+
+  it("drops that notice once a choice exists", async () => {
+    mockApi.on("GET", PROFILE, () => ({
+      ...NAMED,
+      visibilityChosen: true,
+    }));
+    await openAccount("/account?notice=visibility-not-saved");
+    await screen.findByRole("tab", { name: "Public" });
+    expect(
+      screen.queryByText(ACCOUNT_NOTICES["visibility-not-saved"]),
+    ).toBeNull();
   });
 });
 

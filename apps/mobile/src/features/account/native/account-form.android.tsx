@@ -1,4 +1,4 @@
-import { ACCOUNT_COPY } from "@bestats/core/auth/messages";
+import { ACCOUNT_COPY, VISIBILITY_COPY } from "@bestats/core/auth/messages";
 import { SIGN_IN_ACTION_LABEL } from "@bestats/core/tracking/messages";
 import {
   Button,
@@ -9,15 +9,25 @@ import {
   LoadingIndicator,
   OutlinedButton,
   OutlinedTextField,
+  SegmentedButton,
+  SingleChoiceSegmentedButtonRow,
   Text,
   useNativeState,
 } from "@expo/ui/jetpack-compose";
-import { fillMaxWidth, padding } from "@expo/ui/jetpack-compose/modifiers";
+import {
+  fillMaxWidth,
+  padding,
+  semantics,
+} from "@expo/ui/jetpack-compose/modifiers";
 import { useEffect } from "react";
 import { GROUPED_CARD_COLORS } from "@/ui/native/grouped-card";
 import { NATIVE_COPY } from "@/ui/native/native-copy";
 import { tokenColor } from "@/ui/theme/token-vars";
-import type { AccountFormModel, UsernameSection } from "./account-form-model";
+import type {
+  AccountFormModel,
+  UsernameSection,
+  VisibilitySection,
+} from "./account-form-model";
 import { Rows } from "./grouped-rows";
 
 /**
@@ -66,6 +76,9 @@ export function AccountForm({ model }: { model: AccountFormModel }) {
           [
             <Who key="who" model={model} />,
             <UsernameCard key="username" section={model.username} />,
+            model.visibility ? (
+              <VisibilityCard key="visibility" section={model.visibility} />
+            ) : null,
           ]
         )}
         <Rows rows={model.rows} />
@@ -145,6 +158,106 @@ function UsernameCard({ section }: { section: UsernameSection }) {
         >
           <Text>{section.saveLabel}</Text>
         </Button>
+      </Column>
+    </Card>
+  );
+}
+
+/**
+ * Profile visibility on Android (spec 0043, AC-7, AC-8): Material's single
+ * choice segmented buttons once a choice is saved, the not chosen line and two
+ * equal outlined buttons before that, the same words as iOS. The explanation
+ * always shows, with any error added under it.
+ */
+function VisibilityCard({ section }: { section: VisibilitySection }) {
+  const busy = section.pending !== null;
+  const shown = section.pending ?? section.value;
+  const colors = {
+    activeContainerColor: tokenColor("color-secondary"),
+    activeContentColor: tokenColor("color-foreground"),
+    inactiveContainerColor: tokenColor("color-background"),
+    inactiveContentColor: tokenColor("color-foreground"),
+    activeBorderColor: tokenColor("color-border"),
+    inactiveBorderColor: tokenColor("color-border"),
+  };
+  const options = [
+    { value: "public", label: VISIBILITY_COPY.publicLabel },
+    { value: "private", label: VISIBILITY_COPY.privateLabel },
+  ] as const;
+  return (
+    <Card colors={GROUPED_CARD_COLORS} modifiers={[fillMaxWidth()]}>
+      <Column
+        verticalArrangement={{ spacedBy: 12 }}
+        modifiers={[padding(20, 20, 20, 20)]}
+      >
+        <Text style={{ typography: "titleLarge", fontWeight: "bold" }}>
+          {VISIBILITY_COPY.sectionTitle}
+        </Text>
+        {section.notice ? <Text>{section.notice}</Text> : null}
+        {section.value ? (
+          <SingleChoiceSegmentedButtonRow
+            modifiers={[
+              fillMaxWidth(),
+              semantics({ contentDescription: VISIBILITY_COPY.sectionTitle }),
+            ]}
+          >
+            {options.map((option) => (
+              <SegmentedButton
+                key={option.value}
+                selected={option.value === shown}
+                enabled={!busy}
+                onClick={() => {
+                  if (option.value !== section.value) {
+                    section.onChoose(option.value);
+                  }
+                }}
+                colors={colors}
+              >
+                <SegmentedButton.Label>
+                  <Text>{option.label}</Text>
+                </SegmentedButton.Label>
+              </SegmentedButton>
+            ))}
+          </SingleChoiceSegmentedButtonRow>
+        ) : (
+          [
+            <Text key="line" color={tokenColor("color-text-secondary")}>
+              {VISIBILITY_COPY.notChosen}
+            </Text>,
+            ...options.map((option) => (
+              <OutlinedButton
+                key={option.value}
+                enabled={!busy}
+                onClick={() => section.onChoose(option.value)}
+                modifiers={[fillMaxWidth()]}
+              >
+                <Text>
+                  {section.pending === option.value
+                    ? VISIBILITY_COPY.saving
+                    : option.value === "public"
+                      ? VISIBILITY_COPY.makePublic
+                      : VISIBILITY_COPY.keepPrivate}
+                </Text>
+              </OutlinedButton>
+            )),
+          ]
+        )}
+        {busy ? <LoadingIndicator /> : null}
+        <Text color={tokenColor("color-text-secondary")}>
+          {VISIBILITY_COPY.publicHint}
+        </Text>
+        <Text color={tokenColor("color-text-secondary")}>
+          {VISIBILITY_COPY.privateHint}
+        </Text>
+        <Text color={tokenColor("color-text-secondary")}>
+          {VISIBILITY_COPY.never}
+        </Text>
+        <Text color={tokenColor("color-text-secondary")}>
+          {VISIBILITY_COPY.switchRules}
+        </Text>
+        {section.error ? (
+          <Text color={tokenColor("color-destructive")}>{section.error}</Text>
+        ) : null}
       </Column>
     </Card>
   );
