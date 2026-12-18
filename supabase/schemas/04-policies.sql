@@ -72,10 +72,12 @@ grant select, insert, update, delete on table public.user_game_state to authenti
 -- Insert and update are granted by column (spec 0042, AC-2), so the database
 -- refuses a client that writes `visibility` or `visibility_chosen_at` before
 -- any code runs: `set_profile_visibility` is the only way in. A new column that
--- a client should write needs its own grant here.
+-- a client should write needs its own grant here. `visibility_prompt_dismissed`
+-- is update only (spec 0043, AC-12): a new row starts false, and the owner
+-- policy below keeps the write to the caller's own row.
 grant select on table public.profiles to authenticated;
 grant insert (user_id, username, username_changed_at),
-      update (user_id, username, username_changed_at)
+      update (user_id, username, username_changed_at, visibility_prompt_dismissed)
   on table public.profiles to authenticated;
 
 -- The social tables (spec 0042, AC-18). No client role gets a grant: the

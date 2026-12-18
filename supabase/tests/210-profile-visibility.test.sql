@@ -5,7 +5,7 @@
 -- count on as it is. Everything is rolled back.
 
 begin;
-select plan(61);
+select plan(67);
 
 -- Fixed ids by name, so a test reads as people rather than uuids.
 create function pg_temp.uid(p_name text) returns uuid language sql immutable
@@ -409,6 +409,41 @@ select is(
   pg_temp.seen(pg_temp.uid('declined'), 'Owner'),
   'limited private 2/0 none/none ~/~/~/~',
   'the declined one has none'
+);
+
+-- Spec 0043 AC-12: the sheet's Not now flag. It starts false, only its owner
+-- can set it, and no function shows it to anyone else. The update returns the
+-- row, since RLS turns someone else's row into no row and no error.
+select is(
+  (select bool_or(visibility_prompt_dismissed) from public.profiles),
+  false,
+  'every profile starts with the prompt not dismissed'
+);
+select is(
+  pg_temp.run_as(pg_temp.uid('unchosen'), $$update public.profiles set visibility_prompt_dismissed = true where user_id = auth.uid() returning user_id::text$$),
+  pg_temp.uid('unchosen')::text,
+  'the owner can dismiss the prompt on their own row'
+);
+select is(
+  pg_temp.run_as(pg_temp.uid('stranger'), format($$update public.profiles set visibility_prompt_dismissed = true where user_id = %L returning user_id::text$$, pg_temp.uid('Owner'))),
+  null,
+  'nobody can dismiss it for someone else'
+);
+select is(
+  (select visibility_prompt_dismissed from public.profiles where user_id = pg_temp.uid('Owner')),
+  false,
+  'so Owner''s flag is untouched'
+);
+select is(
+  pg_temp.run_as(pg_temp.uid('ghost'), $$update public.profiles set visibility_prompt_dismissed = true where user_id = auth.uid() returning user_id::text$$),
+  null,
+  'a caller with no profile row updates nothing, with no error'
+);
+select is_empty(
+  $$select p.oid::regprocedure::text from pg_proc as p
+    where p.pronamespace = 'public'::regnamespace
+      and p.prosrc like '%visibility_prompt_dismissed%'$$,
+  'no function reads or returns the prompt flag'
 );
 
 select * from finish();

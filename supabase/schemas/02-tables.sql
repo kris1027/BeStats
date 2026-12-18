@@ -127,6 +127,11 @@ create type public.profile_visibility as enum ('public', 'private');
 -- columns are written by `set_profile_visibility` alone; `authenticated` holds
 -- no insert or update on them (`04-policies.sql`).
 --
+-- `visibility_prompt_dismissed` remembers that the owner closed the one time
+-- visibility sheet with Not now (spec 0043, AC-5), so it never opens again on
+-- any device. Its owner may write it; it changes nothing anyone else sees and
+-- no function returns it to another person.
+--
 -- The rules live on the table, not in the app, so a direct API write obeys
 -- them too: the two checks hold the format and the reserved names (both kept
 -- equal to `packages/core/src/auth/username.ts` by `packages/core/src/auth/username.test.ts`), the index below
@@ -138,6 +143,7 @@ create table public.profiles (
   username_changed_at timestamptz not null default now(),
   visibility public.profile_visibility not null default 'private',
   visibility_chosen_at timestamptz,
+  visibility_prompt_dismissed boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   -- Nothing is public that its owner did not choose to make public.
