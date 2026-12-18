@@ -91,7 +91,7 @@ test("draws no Show password without a password field", async () => {
 test("shows the form's refusal and reads a field's error with the field", async () => {
   const base = model();
   const [field] = base.fields;
-  if (!field) throw new Error("no field");
+  if (!field || field.kind === "segmented") throw new Error("no text field");
   await render(
     <NativeForm
       model={{
@@ -133,4 +133,43 @@ test("locks the fields and the button while it saves", async () => {
   );
   expect(screen.getByLabelText("Password")).toBeDisabled();
   expect(screen.getByRole("button", { name: "Sign in" })).toBeDisabled();
+});
+
+/** covers: spec 0043, AC-1 (a choice that always holds a value, locked with the form) */
+test("draws a segmented choice with its hint, under the fields", async () => {
+  const onChange = jest.fn();
+  const base = model();
+  await render(
+    <NativeForm
+      model={{
+        ...base,
+        fields: [
+          ...base.fields,
+          {
+            id: "visibility",
+            label: "Profile visibility",
+            kind: "segmented",
+            options: [
+              { value: "public", label: "Public" },
+              { value: "private", label: "Private" },
+            ],
+            value: "public",
+            onChange,
+            hint: "Anyone can see it.",
+          },
+        ],
+      }}
+    />,
+  );
+  expect(
+    screen.getByRole("header", { name: "Profile visibility" }),
+  ).toBeOnTheScreen();
+  expect(screen.getByRole("tab", { name: "Public" })).toBeSelected();
+  expect(screen.getByText("Anyone can see it.")).toBeOnTheScreen();
+  await userEvent.press(screen.getByRole("tab", { name: "Private" }));
+  expect(onChange).toHaveBeenCalledWith("private");
+  // Show password still sits with the password, not the choice.
+  expect(
+    screen.getByRole("checkbox", { name: NATIVE_COPY.showPassword }),
+  ).toBeOnTheScreen();
 });

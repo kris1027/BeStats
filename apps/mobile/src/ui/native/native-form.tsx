@@ -5,6 +5,7 @@ import {
   Host,
   HStack,
   Label,
+  Picker,
   ProgressView,
   Section,
   SecureField,
@@ -22,6 +23,7 @@ import {
   buttonStyle,
   controlSize,
   disabled,
+  dynamicTypeSize,
   font,
   foregroundStyle,
   frame,
@@ -30,8 +32,10 @@ import {
   listRowInsets,
   onSubmit,
   padding,
+  pickerStyle,
   scrollContentBackground,
   submitLabel,
+  tag,
   textContentType,
   textInputAutocapitalization,
   tint,
@@ -42,8 +46,10 @@ import { tokenColor, tokenColorAlpha } from "@/ui/theme/token-vars";
 import { NATIVE_COPY } from "./native-copy";
 import {
   isPasswordField,
-  type NativeFormField,
+  isTextField,
   type NativeFormModel,
+  type NativeSegmentField,
+  type NativeTextField,
 } from "./native-form-model";
 import { buttonLook } from "./system-glass";
 
@@ -80,7 +86,7 @@ export function NativeForm({ model }: { model: NativeFormModel }) {
   const [asking, setAsking] = useState(false);
   const hasPassword = model.fields.some(isPasswordField);
   const submit = model.submit;
-  const last = model.fields.at(-1);
+  const last = model.fields.filter(isTextField).at(-1);
 
   return (
     <Host colorScheme="dark" style={{ flex: 1 }}>
@@ -126,28 +132,36 @@ export function NativeForm({ model }: { model: NativeFormModel }) {
             <Label title={notice} systemImage="info.circle" />
           </Section>
         ))}
-        {model.fields.map((field) => (
-          <FieldSection
-            key={field.id}
-            field={field}
-            locked={model.locked}
-            revealed={revealed}
-            onSubmit={
-              field.submits && submit && !submit.confirm
-                ? submit.onPress
-                : undefined
-            }
-            footerToggle={
-              hasPassword && field === last ? (
-                <Toggle
-                  label={NATIVE_COPY.showPassword}
-                  isOn={revealed}
-                  onIsOnChange={setRevealed}
-                />
-              ) : null
-            }
-          />
-        ))}
+        {model.fields.map((field) =>
+          !isTextField(field) ? (
+            <SegmentSection
+              key={field.id}
+              field={field}
+              locked={model.locked}
+            />
+          ) : (
+            <FieldSection
+              key={field.id}
+              field={field}
+              locked={model.locked}
+              revealed={revealed}
+              onSubmit={
+                field.submits && submit && !submit.confirm
+                  ? submit.onPress
+                  : undefined
+              }
+              footerToggle={
+                hasPassword && field === last ? (
+                  <Toggle
+                    label={NATIVE_COPY.showPassword}
+                    isOn={revealed}
+                    onIsOnChange={setRevealed}
+                  />
+                ) : null
+              }
+            />
+          ),
+        )}
         {model.done ? (
           <Section>
             <Label title={model.done} systemImage="checkmark.circle" />
@@ -226,6 +240,43 @@ export function NativeForm({ model }: { model: NativeFormModel }) {
   );
 }
 
+/**
+ * A choice field as SwiftUI's segmented picker in its own section, named by
+ * its label for VoiceOver, with its hint as the footer (spec 0043, AC-1).
+ */
+function SegmentSection({
+  field,
+  locked,
+}: {
+  field: NativeSegmentField;
+  locked: boolean;
+}) {
+  return (
+    <Section
+      title={field.label}
+      footer={field.hint ? <Text>{field.hint}</Text> : undefined}
+    >
+      <Picker<string>
+        label={field.label}
+        selection={field.value}
+        onSelectionChange={field.onChange}
+        modifiers={[
+          pickerStyle("segmented"),
+          controlSize("extraLarge"),
+          dynamicTypeSize({ max: "accessibility1" }),
+          disabled(locked),
+        ]}
+      >
+        {field.options.map((option) => (
+          <Text key={option.value} modifiers={[tag(option.value)]}>
+            {option.label}
+          </Text>
+        ))}
+      </Picker>
+    </Section>
+  );
+}
+
 function FieldSection({
   field,
   locked,
@@ -233,7 +284,7 @@ function FieldSection({
   onSubmit: submit,
   footerToggle,
 }: {
-  field: NativeFormField;
+  field: NativeTextField;
   locked: boolean;
   revealed: boolean;
   onSubmit?: () => void;
@@ -305,7 +356,7 @@ function FieldSection({
 }
 
 /** The keyboard and AutoFill hint for a field, so Password AutoFill works. */
-function contentModifiers(field: NativeFormField) {
+function contentModifiers(field: NativeTextField) {
   switch (field.kind) {
     case "email":
       return [keyboardType("email-address"), textContentType("username")];

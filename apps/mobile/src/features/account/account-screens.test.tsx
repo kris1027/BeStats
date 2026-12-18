@@ -74,7 +74,16 @@ let client: QueryClient;
 async function open(url: string) {
   await renderRouter(
     {
-      account: () => <Text>Account screen</Text>,
+      account: () => {
+        const { useLocalSearchParams } = jest.requireActual("expo-router");
+        const { notice } = useLocalSearchParams();
+        return (
+          <>
+            <Text>Account screen</Text>
+            {notice ? <Text>{`notice: ${notice}`}</Text> : null}
+          </>
+        );
+      },
       "sign-up": SignUp,
       "sign-in": () => <Text>Sign in screen</Text>,
     },
@@ -524,7 +533,10 @@ describe("Sign up", () => {
   it("creates the account, then claims the name through the API", async () => {
     mockRpc.mockResolvedValue({ data: true, error: null });
     mockSignUp.mockResolvedValue({
-      data: { session: { access_token: "t" }, user: { identities: [{}] } },
+      data: {
+        session: { access_token: "t", user: { id: "new-user" } },
+        user: { identities: [{}] },
+      },
       error: null,
     });
     mockApi.on("PUT", PROFILE, () => ({ ok: true, changed: true }));
@@ -541,10 +553,109 @@ describe("Sign up", () => {
     });
   });
 
+  /** covers: spec 0043, AC-1, AC-2 */
+  describe("Profile visibility", () => {
+    const SESSION = {
+      data: {
+        session: { access_token: "t", user: { id: "new-user" } },
+        user: { identities: [{}] },
+      },
+      error: null,
+    };
+    beforeEach(() => {
+      mockRpc.mockResolvedValue({ data: true, error: null });
+      mockSignUp.mockResolvedValue(SESSION);
+    });
+
+    it("opens with Public picked and says what each choice shows", async () => {
+      await open("/sign-up");
+      expect(
+        screen.getByRole("header", { name: VISIBILITY_COPY.sectionTitle }),
+      ).toBeOnTheScreen();
+      expect(screen.getByRole("tab", { name: "Public" })).toBeSelected();
+      expect(
+        screen.getByText(
+          `${VISIBILITY_COPY.publicHint} ${VISIBILITY_COPY.never}`,
+        ),
+      ).toBeOnTheScreen();
+      await userEvent.press(screen.getByRole("tab", { name: "Private" }));
+      expect(
+        screen.getByText(
+          `${VISIBILITY_COPY.privateHint} ${VISIBILITY_COPY.never}`,
+        ),
+      ).toBeOnTheScreen();
+    });
+
+    it("claims the name, then saves the choice, then reloads the profile", async () => {
+      const order: string[] = [];
+      mockApi.on("PUT", PROFILE, () => {
+        order.push("claim");
+        return { ok: true, changed: true };
+      });
+      mockApi.on("PUT", VISIBILITY, () => {
+        order.push(
+          `visibility ${client.getQueryState(["me", "profile"])?.isInvalidated ?? "unread"}`,
+        );
+        return { ok: true, visibility: "public" };
+      });
+      await open("/sign-up");
+      await fill();
+      expect(await screen.findByText("Account screen")).toBeOnTheScreen();
+      expect(order).toEqual(["claim", "visibility unread"]);
+      expect(mockApi.callsTo("PUT", VISIBILITY)[0]?.body).toEqual({
+        visibility: "public",
+      });
+      expect(screen.queryByText(/notice:/)).toBeNull();
+    });
+
+    it("sends Private when it was picked", async () => {
+      mockApi.on("PUT", PROFILE, () => ({ ok: true, changed: true }));
+      mockApi.on("PUT", VISIBILITY, () => ({
+        ok: true,
+        visibility: "private",
+      }));
+      await open("/sign-up");
+      await userEvent.press(screen.getByRole("tab", { name: "Private" }));
+      await fill();
+      await screen.findByText("Account screen");
+      expect(mockApi.callsTo("PUT", VISIBILITY)[0]?.body).toEqual({
+        visibility: "private",
+      });
+    });
+
+    it("keeps the account when the choice fails, and Account says so", async () => {
+      mockApi.on("PUT", PROFILE, () => ({ ok: true, changed: true }));
+      mockApi.on("PUT", VISIBILITY, () => {
+        throw new ApiError(0, "network", "No connection.");
+      });
+      await open("/sign-up");
+      await fill();
+      expect(
+        await screen.findByText("notice: visibility-not-saved"),
+      ).toBeOnTheScreen();
+      expect(mockApi.callsTo("PUT", VISIBILITY)).toHaveLength(1);
+    });
+
+    it("skips the choice when the name was taken in between", async () => {
+      mockApi.on("PUT", PROFILE, () => {
+        throw new ApiError(409, "conflict", "That username is taken.");
+      });
+      await open("/sign-up");
+      await fill();
+      expect(
+        await screen.findByText("notice: username-taken"),
+      ).toBeOnTheScreen();
+      expect(mockApi.callsTo("PUT", VISIBILITY)).toEqual([]);
+    });
+  });
+
   it("reloads a profile read that landed before the claim", async () => {
     mockRpc.mockResolvedValue({ data: true, error: null });
     mockSignUp.mockResolvedValue({
-      data: { session: { access_token: "t" }, user: { identities: [{}] } },
+      data: {
+        session: { access_token: "t", user: { id: "new-user" } },
+        user: { identities: [{}] },
+      },
       error: null,
     });
     mockApi.on("PUT", PROFILE, () => ({ ok: true, changed: true }));
