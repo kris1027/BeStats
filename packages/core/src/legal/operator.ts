@@ -70,7 +70,7 @@ export const MINIMUM_AGE = 16;
  * whenever the text changes materially. Pages format it in UTC and never read
  * the clock (spec 0017, AC-7).
  */
-export const LEGAL_LAST_UPDATED = "2026-12-03";
+export const LEGAL_LAST_UPDATED = "2026-12-18";
 
 /**
  * Where the production Supabase project stores your data, read from
@@ -149,6 +149,13 @@ export const RIGHTS_RESPONSE = "one month";
 
 /** Days within which a complaint about the service is answered. */
 export const COMPLAINT_RESPONSE_DAYS = 14;
+
+/**
+ * Days within which a reported username is looked at and, when it breaks the
+ * Terms, reset (spec 0043, AC-14). The operator's own commitment, in the same
+ * shape as `COMPLAINT_RESPONSE_DAYS`, so `/terms` states it from here.
+ */
+export const USERNAME_REPORT_DAYS = 7;
 
 /**
  * A service provider that processes personal data on the operator's behalf.

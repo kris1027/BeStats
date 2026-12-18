@@ -26,6 +26,7 @@ import PrivacyPage, { metadata } from "./page";
 const SECTIONS = [
   "Who runs BeStats",
   "What we collect",
+  "Your profile and other users",
   "Why we use it",
   "Cookies",
   "Who processes your data",
@@ -200,6 +201,33 @@ describe("/privacy", () => {
 
     expect(container.textContent).not.toMatch(
       /address confirmation|password recovery|send the emails/i,
+    );
+  });
+
+  /** covers: spec 0043, AC-13 */
+  it("says what a profile shows, to whom, and how to change it", () => {
+    const { container } = render(<PrivacyPage />);
+    const text = (container.textContent ?? "").replace(/\s+/g, " ");
+
+    expect(text).not.toMatch(/shown only to you/i);
+    for (const fact of [
+      "only signed in BeStats users can see, and only in the app",
+      "never on this website or in search engines",
+      "type their exact username",
+      "your counts (movies and episodes watched, shows tracked, games finished), your personal ratings and your library pages",
+      "Never a time or watch date",
+      "Private gives it only to followers you approve",
+      "Public is picked in advance",
+      "change it any time under Account in the app",
+      "who you follow, the follow requests you send and receive, who you have blocked",
+      "show your profile to other users as you set it",
+      "together with your follows, follow requests and blocks in both directions",
+      "the database itself, not the app, decides",
+    ]) {
+      expect(text).toContain(fact);
+    }
+    expect(text).toMatch(
+      /follow and block people\. The legal basis is the same contract \(GDPR Art\. 6\(1\)\(b\)\)/,
     );
   });
 

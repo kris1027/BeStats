@@ -5,6 +5,7 @@ import {
   IGDB_ATTRIBUTION,
   MINIMUM_AGE,
   OPERATOR_COUNTRY,
+  USERNAME_REPORT_DAYS,
 } from "@bestats/core/legal/operator";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -84,11 +85,42 @@ export default function TermsPage() {
           <li>use it for anything unlawful;</li>
           <li>try to reach other people&rsquo;s data;</li>
           <li>attack, overload or probe the service;</li>
-          <li>scrape it automatically or access it in bulk.</li>
+          <li>scrape it automatically or access it in bulk;</li>
+          <li>harass other users, or follow people in bulk.</li>
         </LegalList>
         <p>
-          Your ratings and lists are private. BeStats publishes nothing you
-          enter.
+          Your profile shows your username to other signed in users and, when
+          you make it public or approve a follower, your counts, ratings and
+          library pages. You choose Public or Private, and can change it any
+          time under Account in the app. The{" "}
+          <Link
+            href="/privacy#your-profile-and-other-users"
+            className={LEGAL_LINK_CLASS}
+          >
+            Privacy Policy
+          </Link>{" "}
+          explains who sees what.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Usernames">
+        <p>
+          Your username is visible to other BeStats users. When you choose one,
+          please don&rsquo;t:
+        </p>
+        <LegalList>
+          <li>pretend to be another person, a brand or BeStats;</li>
+          <li>use anything offensive, hateful, sexual or unlawful.</li>
+        </LegalList>
+        <p>
+          We may reset a username that breaks these rules, and you then choose a
+          new one. Repeated breaches may lead to suspension, as set out under
+          Ending your account.
+        </p>
+        <p>
+          To report a username, email <ContactEmail /> with the username and
+          what is wrong with it. We look at every report within{" "}
+          {USERNAME_REPORT_DAYS} days.
         </p>
       </LegalSection>
 
