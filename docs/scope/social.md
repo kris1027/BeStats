@@ -59,9 +59,9 @@ Sign up gains a Public (preselected) or Private step, existing accounts get the 
 **Done when:** a new account cannot finish sign up without the step; an existing account stays private until it answers the prompt; the switch updates visibility and shows a failure visibly; `/privacy`, `/terms`, `docs/store-privacy-labels.md` and `LEGAL_LAST_UPDATED` change in the same PR; the Public preselection is checked against GDPR Art. 25 and the result recorded.
 - [x] Design it (spec): `/architect visibility choice and legal update`
 - [ ] Build it: `/develop visibility choice and legal update`
-  - [ ] The dismiss column, core contracts and the server routes (AC-9 to AC-12)
-  - [ ] The Account switch, end to end on the simulator (AC-7, AC-8)
-  - [ ] The sign up step and the one time sheet (AC-1 to AC-6)
+  - [x] The dismiss column, core contracts and the server routes (AC-9 to AC-12)
+  - [x] The Account switch, end to end on the simulator (AC-7, AC-8)
+  - [x] The sign up step and the one time sheet (AC-1 to AC-6)
   - [ ] The legal update, store answers, checks and the release in order (AC-13 to AC-16)
 - [ ] Verify it: `/check verify visibility choice and legal update`
 - [ ] Test it: `/test visibility choice and legal update`
