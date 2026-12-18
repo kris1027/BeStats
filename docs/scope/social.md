@@ -25,7 +25,7 @@ _2026-12-11: the decisions came from a grilling session on this date (plan `prom
 | # | Feature | Phase | Status |
 |---|---------|-------|--------|
 | S1 | Visibility, follow and block model | Foundation | done |
-| S2 | Visibility choice and legal update | Foundation | planned |
+| S2 | Visibility choice and legal update | Foundation | in-progress |
 | S3 | Your own profile card | Profiles | planned |
 | S4 | People search and profile pages | Profiles | planned |
 | S5 | Following and follow requests | Connections | planned |
@@ -52,10 +52,21 @@ The profile visibility setting, the follows (pending or approved) and blocks tab
 - [x] Review it (fresh model): `/check review visibility, follow and block model`
 - [x] Document it: `/document visibility, follow and block model`
 
-### S2. Visibility choice and legal update · planned · needs a decision · GA
+### S2. Visibility choice and legal update · in-progress · GA
+spec [0043](../specs/0043-visibility-choice-legal-update/index.md) · code in `apps/mobile/`, `apps/server/`, `packages/core/`, `supabase/`
+
 Sign up gains a Public (preselected) or Private step, existing accounts get the same choice once, and Account gets a visibility switch. The privacy policy, terms and store answers say what is public and why.
 **Done when:** a new account cannot finish sign up without the step; an existing account stays private until it answers the prompt; the switch updates visibility and shows a failure visibly; `/privacy`, `/terms`, `docs/store-privacy-labels.md` and `LEGAL_LAST_UPDATED` change in the same PR; the Public preselection is checked against GDPR Art. 25 and the result recorded.
-- [ ] Design it (spec): `/architect visibility choice and legal update`
+- [x] Design it (spec): `/architect visibility choice and legal update`
+- [ ] Build it: `/develop visibility choice and legal update`
+  - [ ] The dismiss column, core contracts and the server routes (AC-9 to AC-12)
+  - [ ] The Account switch, end to end on the simulator (AC-7, AC-8)
+  - [ ] The sign up step and the one time sheet (AC-1 to AC-6)
+  - [ ] The legal update, store answers, checks and the release in order (AC-13 to AC-16)
+- [ ] Verify it: `/check verify visibility choice and legal update`
+- [ ] Test it: `/test visibility choice and legal update`
+- [ ] Review it (fresh model): `/check review visibility choice and legal update`
+- [ ] Document it: `/document visibility choice and legal update`
 
 ## Profiles
 
