@@ -23,6 +23,7 @@ import { OfflineBanner } from "@/ui/offline-banner";
 import { RouteErrorState } from "@/ui/route-error";
 import {
   rootScreenLayout,
+  SHEET_CONTENT_STYLE,
   STACK_SCREEN_OPTIONS,
 } from "@/ui/theme/stack-options";
 import { TOKEN_VARS, tokenColor } from "@/ui/theme/token-vars";
@@ -117,6 +118,7 @@ function Navigator() {
           options={{
             headerShown: false,
             presentation: "formSheet",
+            contentStyle: SHEET_CONTENT_STYLE,
             sheetGrabberVisible: true,
             sheetAllowedDetents: [0.75, 1],
           }}
