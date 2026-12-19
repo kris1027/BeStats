@@ -1,8 +1,8 @@
 import type { V1Profile } from "@bestats/core/api/v1/profile";
 import { VISIBILITY_COPY } from "@bestats/core/auth/messages";
 import { useQueryClient } from "@tanstack/react-query";
-import { useRouter, useSegments } from "expo-router";
-import { useEffect, useEffectEvent, useState } from "react";
+import { usePathname, useRouter, useSegments } from "expo-router";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   dismissVisibilityPrompt,
   profileKey,
@@ -32,12 +32,19 @@ import { useToast } from "@/ui/toast";
  * It also turns every close that no choice settled (Not now, a swipe, a tap
  * outside, Android back) into the saved dismissal (AC-5), by watching the
  * route leave the sheet: an unmount is no such signal, since React may mount
- * a screen twice in development. A failed dismissal only says the question
- * comes back next time; a sign out sends none.
+ * a screen twice in development, and this native stack has no `beforeRemove`
+ * to read. Every one of those closes pops back to the page the sheet opened
+ * over, so only a close that lands there counts; an app link that moves the
+ * route elsewhere while the sheet is up sends nothing, and the question comes
+ * back on the next launch, never saved for good on a choice nobody made
+ * (AGENTS.md section 11). A link to that very same page still counts. A failed
+ * dismissal only says the question comes back next time; a sign out sends
+ * none.
  */
 export function VisibilitySheetGate() {
   const router = useRouter();
   const segments = useSegments();
+  const pathname = usePathname();
   const client = useQueryClient();
   const toast = useToast();
   const { session } = useSession();
@@ -59,17 +66,21 @@ export function VisibilitySheetGate() {
         : undefined,
   });
 
+  // The page the sheet opened over, where every real close lands again.
+  const openedOver = useRef<string | null>(null);
   useEffect(() => {
     if (!due || userId === null) return;
+    openedOver.current = pathname;
     holdVisibilitySheet(userId);
     setSheetSettled(false);
     router.push("/visibility-choice");
-  }, [due, userId, router]);
+  }, [due, userId, router, pathname]);
 
   const onSheet = segments[0] === "visibility-choice";
   const [sheetUp, setSheetUp] = useState(false);
   const onSheetClosed = useEffectEvent(() => {
     if (sheetSettled || userId === null) return;
+    if (pathname !== openedOver.current) return;
     dismissVisibilityPrompt().then(
       () => client.invalidateQueries({ queryKey: profileKey }),
       (failure: unknown) => {

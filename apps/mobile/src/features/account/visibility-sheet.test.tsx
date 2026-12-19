@@ -2,7 +2,7 @@ import type { V1Profile } from "@bestats/core/api/v1/profile";
 import { VISIBILITY_COPY } from "@bestats/core/auth/messages";
 import type { QueryClient } from "@tanstack/react-query";
 import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
-import { Stack } from "expo-router";
+import { router, Stack } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
 import { VisibilityChoiceScreen } from "@/features/account/visibility-choice-screen";
 import {
@@ -89,6 +89,7 @@ async function launch(profile: () => V1Profile = () => UNCHOSEN) {
       _layout: Root,
       "(tabs)/index": () => <Text>Home</Text>,
       "sign-in": () => <Text>Sign in screen</Text>,
+      "movies/[id]": () => <Text>Movie page</Text>,
       "visibility-choice": VisibilityChoiceScreen,
     },
     { initialUrl: "/", wrapper: titleWrapper(client) },
@@ -278,6 +279,24 @@ describe("the one time sheet", () => {
     expect(mockApi.callsTo("PUT", VISIBILITY)).toEqual([]);
     await waitFor(() => expect(mockApi.callsTo("GET", PROFILE).length).toBe(2));
     expect(sheetTitle()).toBeNull();
+  });
+
+  // covers: spec 0043, AC-5 (only a close back to where the sheet opened is
+  // a dismissal; an app link that moves the route elsewhere is not)
+  it("sends no dismissal when an app link moves away from the sheet", async () => {
+    mockApi.on("PUT", PROMPT, () => ({ ok: true }));
+    await launch();
+    await screen.findByText(VISIBILITY_COPY.sheetTitle);
+    await act(async () => router.push("/movies/550"));
+    expect(await screen.findByText("Movie page")).toBeOnTheScreen();
+    expect(mockApi.callsTo("PUT", PROMPT)).toEqual([]);
+    // Coming back to the sheet makes it the open sheet again.
+    await act(async () => router.back());
+    await screen.findByText(VISIBILITY_COPY.sheetTitle);
+    await userEvent.press(
+      screen.getByRole("button", { name: VISIBILITY_COPY.notNow }),
+    );
+    await waitFor(() => expect(mockApi.callsTo("PUT", PROMPT)).toHaveLength(1));
   });
 
   it("says so when Not now fails, and does not ask again this session", async () => {
