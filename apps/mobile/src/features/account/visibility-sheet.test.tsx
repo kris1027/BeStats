@@ -298,6 +298,35 @@ describe("the one time sheet", () => {
     expect(sheetTitle()).toBeNull();
   });
 
+  // covers: spec 0043, AC-4, AC-5 (a 401 signs out through apiRequest, so
+  // no "we'll ask again" toast claims anything)
+  it("shows no toast when Not now meets an expired session", async () => {
+    mockApi.on("PUT", PROMPT, () => {
+      throw new ApiError(401, "unauthenticated", "Please sign in again.");
+    });
+    await launch();
+    await screen.findByText(VISIBILITY_COPY.sheetTitle);
+    await userEvent.press(
+      screen.getByRole("button", { name: VISIBILITY_COPY.notNow }),
+    );
+    await waitFor(() => expect(mockApi.callsTo("PUT", PROMPT)).toHaveLength(1));
+    await waitFor(() => expect(sheetTitle()).toBeNull());
+    expect(screen.queryByText(VISIBILITY_COPY.dismissFailed)).toBeNull();
+  });
+
+  // covers: spec 0043, AC-5 (the session flag is cleared on sign out)
+  it("asks again after a sign out and a fresh sign in", async () => {
+    await launch();
+    await screen.findByText(VISIBILITY_COPY.sheetTitle);
+    await act(async () => setSession(null));
+    await waitFor(() => expect(sheetTitle()).toBeNull());
+    await act(async () => setSession({ user: { id: "user-a" } }));
+    expect(
+      await screen.findByText(VISIBILITY_COPY.sheetTitle),
+    ).toBeOnTheScreen();
+    expect(mockApi.callsTo("PUT", PROMPT)).toEqual([]);
+  });
+
   it("waits while a modal is up", async () => {
     mockApi.on("GET", PROFILE, () => UNCHOSEN);
     await renderRouter(

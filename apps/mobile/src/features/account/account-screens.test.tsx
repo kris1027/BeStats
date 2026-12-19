@@ -8,12 +8,21 @@ import {
   VISIBILITY_COPY,
 } from "@bestats/core/auth/messages";
 import type { QueryClient } from "@tanstack/react-query";
-import { screen, userEvent, waitFor } from "@testing-library/react-native";
+import {
+  renderHook,
+  screen,
+  userEvent,
+  waitFor,
+} from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
-import { BackHandler } from "react-native";
+import { AccessibilityInfo, BackHandler } from "react-native";
 import SignUp from "@/app/sign-up";
 import { AccountScreen } from "@/features/account/account-screen";
 import { DeleteAccountScreen } from "@/features/account/delete-account-screen";
+import {
+  clearVisibilitySheetHolds,
+  useVisibilityGateSignals,
+} from "@/features/account/visibility-gate-signals";
 import { ApiError } from "@/lib/api";
 import { deferred } from "@/test-utils/deferred";
 import {
@@ -363,6 +372,71 @@ describe("Profile visibility on Account", () => {
     ).toBeEnabled();
   });
 
+  // covers: spec 0043, AC-7 (the first choice is announced, since the
+  // buttons it came from are replaced by the segmented control)
+  it("announces the first choice once the server confirms it", async () => {
+    const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+    let chosen = false;
+    mockApi.on("GET", PROFILE, () => ({
+      ...NAMED,
+      visibility: chosen ? "public" : "private",
+      visibilityChosen: chosen,
+    }));
+    mockApi.on("PUT", VISIBILITY, () => {
+      chosen = true;
+      return { ok: true, visibility: "public" };
+    });
+    await openAccount();
+    await userEvent.press(
+      await screen.findByRole("button", { name: VISIBILITY_COPY.makePublic }),
+    );
+    await screen.findByRole("tab", { name: "Public" });
+    expect(announce).toHaveBeenCalledWith(
+      `${VISIBILITY_COPY.sectionTitle}: ${VISIBILITY_COPY.publicLabel}`,
+    );
+  });
+
+  // covers: spec 0043, AC-8 (a later switch needs no announcement: the
+  // control the screen reader is on already shows it)
+  it("announces nothing for a later switch", async () => {
+    const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+    let saved = "public";
+    mockApi.on("GET", PROFILE, () => ({
+      ...NAMED,
+      visibility: saved,
+      visibilityChosen: true,
+    }));
+    mockApi.on("PUT", VISIBILITY, () => {
+      saved = "private";
+      return { ok: true, visibility: "private" };
+    });
+    await openAccount();
+    await userEvent.press(await screen.findByRole("tab", { name: "Private" }));
+    await waitFor(() => expect(tab("Private")).toBeSelected());
+    expect(announce).not.toHaveBeenCalled();
+  });
+
+  // covers: spec 0043, AC-8 (never a value the server did not confirm)
+  it("keeps the confirmed value while a switch saves", async () => {
+    mockApi.on("GET", PROFILE, () => ({
+      ...NAMED,
+      visibility: "public",
+      visibilityChosen: true,
+    }));
+    const write = deferred<object>();
+    mockApi.on("PUT", VISIBILITY, async () => {
+      await write.promise;
+      throw new ApiError(0, "network", "No connection.");
+    });
+    await openAccount();
+    await userEvent.press(await screen.findByRole("tab", { name: "Private" }));
+    expect(mockApi.callsTo("PUT", VISIBILITY)).toHaveLength(1);
+    write.settle({});
+    expect(await screen.findByText("No connection.")).toBeOnTheScreen();
+    expect(tab("Public")).toBeSelected();
+    expect(tab("Private")).not.toBeSelected();
+  });
+
   it("shows sign up's failed save notice only while no choice is made", async () => {
     mockApi.on("GET", PROFILE, () => NAMED);
     await openAccount("/account?notice=visibility-not-saved");
@@ -634,6 +708,42 @@ describe("Sign up", () => {
         await screen.findByText("notice: visibility-not-saved"),
       ).toBeOnTheScreen();
       expect(mockApi.callsTo("PUT", VISIBILITY)).toHaveLength(1);
+    });
+
+    // covers: spec 0043, AC-2 (the gate stays shut while sign up runs, and
+    // for the rest of the session after a failed save)
+    it("holds the sheet while it runs, and for the session after a failed save", async () => {
+      clearVisibilitySheetHolds();
+      const signals = await renderHook(() => useVisibilityGateSignals());
+      const claim = deferred<object>();
+      mockApi.on("PUT", PROFILE, async () => {
+        await claim.promise;
+        return { ok: true, changed: true };
+      });
+      mockApi.on("PUT", VISIBILITY, () => {
+        throw new ApiError(500, "internal", "Something went wrong.");
+      });
+      await open("/sign-up");
+      await fill();
+      await waitFor(() =>
+        expect(signals.result.current.signUpRunning).toBe(true),
+      );
+      claim.settle({});
+      await screen.findByText("notice: visibility-not-saved");
+      expect(signals.result.current.signUpRunning).toBe(false);
+      expect(signals.result.current.held.has("new-user")).toBe(true);
+    });
+
+    it("leaves the sheet free once the choice is saved", async () => {
+      clearVisibilitySheetHolds();
+      const signals = await renderHook(() => useVisibilityGateSignals());
+      mockApi.on("PUT", PROFILE, () => ({ ok: true, changed: true }));
+      mockApi.on("PUT", VISIBILITY, () => ({ ok: true, visibility: "public" }));
+      await open("/sign-up");
+      await fill();
+      await screen.findByText("Account screen");
+      expect(signals.result.current.signUpRunning).toBe(false);
+      expect(signals.result.current.held.has("new-user")).toBe(false);
     });
 
     it("skips the choice when the name was taken in between", async () => {
