@@ -114,7 +114,9 @@ export function VisibilitySheetGate() {
 /**
  * The gate's whole rule (spec 0043, AC-3), pure so each case is tested on its
  * own. `freshProfile` is the profile only when it was read from the server
- * after the gate mounted and no read is running; otherwise undefined.
+ * after the gate mounted and no read is running; otherwise undefined. A stale
+ * copy could ask someone who already chose on another phone, so only the
+ * server's answer decides (AGENTS.md section 7, the owner chooses).
  */
 export function visibilitySheetDue(input: {
   userId: string | null;

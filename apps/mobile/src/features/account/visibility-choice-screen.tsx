@@ -1,8 +1,7 @@
 import type { V1Visibility } from "@bestats/core/api/v1/profile";
 import {
-  AUTH_MESSAGES,
-  AUTH_OUTCOME,
   VISIBILITY_COPY,
+  VISIBILITY_OPTIONS,
 } from "@bestats/core/auth/messages";
 import {
   PRIVACY_LABEL,
@@ -13,12 +12,15 @@ import {
 import { Stack, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { BackHandler, Pressable, ScrollView, View } from "react-native";
-import { useSetVisibility } from "@/features/account/account";
+import {
+  useSetVisibility,
+  visibilityWriteError,
+} from "@/features/account/account";
 import { setSheetSettled } from "@/features/account/visibility-gate-signals";
-import { ApiError } from "@/lib/api";
 import { getPublicEnv } from "@/lib/env";
 import { useSession } from "@/lib/session";
 import { useAnnounceRefusal } from "@/ui/form-alert";
+import { NATIVE_COPY } from "@/ui/native/native-copy";
 import { PlatformButton } from "@/ui/native/platform-button";
 import { useOpenLink } from "@/ui/open-link";
 import { Text } from "@/ui/text";
@@ -69,12 +71,7 @@ export function VisibilityChoiceScreen() {
         setSheetSettled(true);
         if (router.canGoBack()) router.back();
       },
-      onError: (failure) =>
-        setError(
-          failure instanceof ApiError
-            ? failure.message
-            : AUTH_MESSAGES[AUTH_OUTCOME.unexpected],
-        ),
+      onError: (failure) => setError(visibilityWriteError(failure)),
     });
   }
 
@@ -99,18 +96,14 @@ export function VisibilityChoiceScreen() {
           {VISIBILITY_COPY.sheetBody}
         </Text>
         <View className="gap-2">
-          <Text className="text-sm text-text-secondary">
-            <Text className="font-semibold text-foreground">
-              {`${VISIBILITY_COPY.publicLabel}. `}
+          {VISIBILITY_OPTIONS.map((option) => (
+            <Text key={option.value} className="text-sm text-text-secondary">
+              <Text className="font-semibold text-foreground">
+                {`${option.label}. `}
+              </Text>
+              {option.hint}
             </Text>
-            {VISIBILITY_COPY.publicHint}
-          </Text>
-          <Text className="text-sm text-text-secondary">
-            <Text className="font-semibold text-foreground">
-              {`${VISIBILITY_COPY.privateLabel}. `}
-            </Text>
-            {VISIBILITY_COPY.privateHint}
-          </Text>
+          ))}
           <Text className="text-sm text-text-secondary">
             {VISIBILITY_COPY.never}
           </Text>
@@ -123,40 +116,31 @@ export function VisibilityChoiceScreen() {
             <PlatformButton
               variant="link"
               label={PRIVACY_LABEL}
-              accessibilityLabel={`${PRIVACY_LABEL}, opens in your browser`}
+              accessibilityLabel={`${PRIVACY_LABEL}, ${NATIVE_COPY.opensInBrowser}`}
               onPress={legal(PRIVACY_PATH)}
             />
             <PlatformButton
               variant="link"
               label={TERMS_LABEL}
-              accessibilityLabel={`${TERMS_LABEL}, opens in your browser`}
+              accessibilityLabel={`${TERMS_LABEL}, ${NATIVE_COPY.opensInBrowser}`}
               onPress={legal(TERMS_PATH)}
             />
           </View>
         </View>
         <View className="gap-3">
-          <PlatformButton
-            fill
-            label={
-              save.variables === "public" && busy
-                ? VISIBILITY_COPY.saving
-                : VISIBILITY_COPY.makePublic
-            }
-            busy={busy && save.variables === "public"}
-            disabled={busy}
-            onPress={() => choose("public")}
-          />
-          <PlatformButton
-            fill
-            label={
-              save.variables === "private" && busy
-                ? VISIBILITY_COPY.saving
-                : VISIBILITY_COPY.keepPrivate
-            }
-            busy={busy && save.variables === "private"}
-            disabled={busy}
-            onPress={() => choose("private")}
-          />
+          {VISIBILITY_OPTIONS.map((option) => {
+            const saving = busy && save.variables === option.value;
+            return (
+              <PlatformButton
+                key={option.value}
+                fill
+                label={saving ? VISIBILITY_COPY.saving : option.choose}
+                busy={saving}
+                disabled={busy}
+                onPress={() => choose(option.value)}
+              />
+            );
+          })}
           {error ? (
             <Text className="text-sm text-destructive">{error}</Text>
           ) : null}

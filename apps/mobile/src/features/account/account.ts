@@ -7,11 +7,15 @@ import {
   v1PromptDismissOkSchema,
   v1VisibilityWriteOkSchema,
 } from "@bestats/core/api/v1/profile";
-import { DELETE_ACCOUNT_CONFIRM_WORD } from "@bestats/core/auth/messages";
+import {
+  AUTH_MESSAGES,
+  AUTH_OUTCOME,
+  DELETE_ACCOUNT_CONFIRM_WORD,
+} from "@bestats/core/auth/messages";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
-import { apiRequest } from "@/lib/api";
+import { ApiError, apiRequest } from "@/lib/api";
 import { PRIVATE_QUERY_ROOT } from "@/lib/query-client";
 
 /**
@@ -93,8 +97,21 @@ export function useSetVisibility() {
 }
 
 /**
+ * The words for a failed visibility write, on Account and the sheet alike:
+ * the server's own message (core's `AUTH_MESSAGES`, such as "Choose a
+ * username first."), or core's unexpected line for anything that never reached
+ * it. The UI never invents a reason (AGENTS.md section 11).
+ */
+export function visibilityWriteError(failure: unknown): string {
+  return failure instanceof ApiError
+    ? failure.message
+    : AUTH_MESSAGES[AUTH_OUTCOME.unexpected];
+}
+
+/**
  * `PUT /api/v1/me/profile/visibility` (spec 0043, AC-10); shared by sign up,
- * which has no mutation hook to hang it on, and `useSetVisibility`.
+ * which has no mutation hook to hang it on, and `useSetVisibility`. The user
+ * is the bearer token's, never a value the app sends (AGENTS.md section 5).
  */
 export function putVisibility(visibility: V1Visibility) {
   return apiRequest(
@@ -110,7 +127,8 @@ export function putVisibility(visibility: V1Visibility) {
 
 /**
  * `PUT /api/v1/me/profile/visibility-prompt` (spec 0043, AC-5, AC-11):
- * remembers the sheet's Not now for this account on every device.
+ * remembers the sheet's Not now for this account on every device, on the
+ * caller's own row (AGENTS.md section 8).
  */
 export function dismissVisibilityPrompt() {
   return apiRequest(

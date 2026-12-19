@@ -12,6 +12,8 @@ import {
   AUTH_OUTCOME,
   AUTH_PANEL_COPY,
   VISIBILITY_COPY,
+  VISIBILITY_OPTIONS,
+  visibilityOption,
 } from "@bestats/core/auth/messages";
 import {
   PASSWORD_HINT_SENTENCE,
@@ -186,17 +188,13 @@ export function SignUpScreen() {
             id: "visibility",
             label: VISIBILITY_COPY.sectionTitle,
             kind: "segmented",
-            options: [
-              { value: "public", label: VISIBILITY_COPY.publicLabel },
-              { value: "private", label: VISIBILITY_COPY.privateLabel },
-            ],
+            options: VISIBILITY_OPTIONS.map(({ value, label }) => ({
+              value,
+              label,
+            })),
             value: visibility,
             onChange: (next) => setVisibility(next as V1Visibility),
-            hint: `${
-              visibility === "public"
-                ? VISIBILITY_COPY.publicHint
-                : VISIBILITY_COPY.privateHint
-            } ${VISIBILITY_COPY.never}`,
+            hint: `${visibilityOption(visibility).hint} ${VISIBILITY_COPY.never}`,
           },
         ],
         submit: { label: "Create account", busy, onPress: submit },

@@ -198,12 +198,12 @@ describe("the one time sheet", () => {
     // these open; here both are present and named as links.
     expect(
       screen.getByRole("link", {
-        name: "Privacy Policy, opens in your browser",
+        name: "Privacy Policy, opens in the browser",
       }),
     ).toBeOnTheScreen();
     expect(
       screen.getByRole("link", {
-        name: "Terms of Service, opens in your browser",
+        name: "Terms of Service, opens in the browser",
       }),
     ).toBeOnTheScreen();
   });
