@@ -32,5 +32,5 @@ Run them against the local stack (`pnpm dev:docker`, Metro on a free port, the d
 - [x] `pnpm db:types:check` → the generated types match → AC-12
 - [x] `pnpm test` (core and server legal tests) → `/privacy` and `/terms` carry the AC-13 and AC-14 text, `boundary.test.ts` passes against `LEGAL_LAST_UPDATED` 2026-12-19 → AC-13, AC-14, AC-15
 - [x] Read `rationale.md`, Art. 25 assessment → the check and its result are recorded → AC-16
-- [ ] On merge day, if it is not 2026-12-19, move `LEGAL_LAST_UPDATED` and the date line in `docs/store-privacy-labels.md` → AC-15
-- [ ] Release in order: `supabase db push --remote`, then the server deploy, then any app build → Build plan, release order
+- [x] On merge day, if it is not 2026-12-19, move `LEGAL_LAST_UPDATED` and the date line in `docs/store-privacy-labels.md` → AC-15
+- [x] Release in order: `supabase db push --remote`, then the server deploy, then any app build → Build plan, release order
