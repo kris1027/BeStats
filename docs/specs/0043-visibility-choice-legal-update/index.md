@@ -1,7 +1,7 @@
 # 0043. Visibility choice and legal update
 
 **Date**: 2026-12-18
-**Status**: In Progress
+**Status**: Accepted
 
 Scope feature: [S2. Visibility choice and legal update](../../scope/social.md) · GA tier
 
