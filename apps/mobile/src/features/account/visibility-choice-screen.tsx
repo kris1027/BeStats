@@ -1,5 +1,9 @@
 import type { V1Visibility } from "@bestats/core/api/v1/profile";
-import { VISIBILITY_COPY } from "@bestats/core/auth/messages";
+import {
+  AUTH_MESSAGES,
+  AUTH_OUTCOME,
+  VISIBILITY_COPY,
+} from "@bestats/core/auth/messages";
 import {
   PRIVACY_LABEL,
   PRIVACY_PATH,
@@ -69,7 +73,7 @@ export function VisibilityChoiceScreen() {
         setError(
           failure instanceof ApiError
             ? failure.message
-            : "Something went wrong on our side. Please try again.",
+            : AUTH_MESSAGES[AUTH_OUTCOME.unexpected],
         ),
     });
   }
