@@ -78,7 +78,7 @@ A title is identified by media type plus external ID, since a TMDB movie and sho
 
 ### User account
 
-Supabase Auth owns identity. A profile table exists only for fields the UI needs beyond the auth account: `profiles` holds the username and who may see the profile (`visibility`, and when it was chosen), and nothing else. No route shows another person's profile yet.
+Supabase Auth owns identity. A profile table exists only for fields the UI needs beyond the auth account: `profiles` holds the username, who may see the profile (`visibility`, and when it was chosen) and whether its owner closed the one time question about it (`visibility_prompt_dismissed`), and nothing else. No route shows another person's profile yet.
 
 ### Rows
 
