@@ -55,7 +55,7 @@ The app: Expo SDK 58 with Expo Router, NativeWind v5, TanStack Query and Jest (`
 ## 7. Product rules
 
 - Catalog, search and title pages are public; lists, history, tracking, ratings and library pages are private to their owner, except what a profile shows.
-- A profile is public or private, chosen by its owner; until they choose, nobody else can find it and they cannot follow. Public shows counts, ratings and library pages to anyone signed in, private only to approved followers; everyone else sees the username and follow counts. Never a time, a watch date or a single episode's mark.
+- A profile is public or private, chosen by its owner; until they choose, nobody else can find it and they cannot follow. Public shows counts, ratings and library pages to anyone signed in, private only to approved followers; everyone else sees the username and follow counts. Never a time, a watch date or a single episode's mark; the one exception is the season summary `profile_shows` returns (furthest watched episode, rating sum and count), a server input that S4 turns into a library page and a rating before anything reaches the app (spec 0042).
 - Following is one way: at once on a public profile, by request on a private one. A decline is silent, so the sender still reads "requested". Going public approves waiting requests, going private keeps followers. At most 100 new follows in any rolling 24 hours.
 - Blocking ends follows both ways and hides the person who blocked as if their account did not exist; unblocking restores nothing.
 - TMDB and IGDB are the catalog source and Supabase the user state source. Catalog metadata is fetched and cached per request, never stored in Postgres.

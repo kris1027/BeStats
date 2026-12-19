@@ -115,11 +115,11 @@ All three new tables enable and force RLS and have the four owner policies on `u
 
 ### Access helper
 
-`profile_access(p_viewer uuid, p_owner uuid)` returns text and is the one place that decides. It is `stable` and `security invoker`, executable by no client role, and called only from the functions below. The first rule that matches wins:
+`profile_access(p_viewer uuid, p_owner uuid)` returns the enum `profile_access_level` and is the one place that decides. It is `stable` and `security invoker`, executable by no role but its owner (`service_role` included), and called only from the functions below. The first rule that matches wins:
 
 1. Either ID is null → `none`.
 2. Viewer is the owner → `self` when the owner has a profile row, else `none`.
-3. Viewer blocked the owner → `blocked`.
+3. Viewer blocked the owner → `blocked_by_you`.
 4. Owner blocked the viewer → `none`.
 5. Owner has no profile row or has not chosen → `none`.
 6. Owner is public, or the viewer's follow is `approved` → `full`.
@@ -127,23 +127,25 @@ All three new tables enable and force RLS and have the four owner policies on `u
 
 ### API surface
 
-There is no HTTP route in this feature. These are Postgres functions in `public`, called through Supabase RPC with the caller's bearer token. All are `security definer`, owned by `postgres`, with `search_path = ''`, and executable by `authenticated` only. Each raises `42501` when `auth.uid()` is null.
+There is no HTTP route in this feature. These are Postgres functions in `public`, called through Supabase RPC with the caller's bearer token. All are `security definer`, owned by `postgres`, with `search_path = ''`, and executable by `authenticated` only. Each takes its caller from the helper `require_caller`, which raises `42501` when `auth.uid()` is null.
+
+The rules they share live in `security invoker` helpers that no role but `postgres` may execute: `require_caller`, `lock_profile_pair`, `profile_access`, `require_library_access` (raises `BS005` unless access is `self` or `full`) and `sender_follow_state` (the sender's view of a follow, so a decline reads `requested`).
 
 Reads (`stable`):
 
 | Function | Returns | Key errors |
 |---|---|---|
-| `get_profile(p_username text)` | 0 or 1 row: `user_id`, `username`, `access` (`self`, `full`, `limited`, `blocked`), `visibility`, `follower_count`, `following_count`, `my_follow`, `their_follow`, `movies_watched`, `episodes_watched`, `shows_tracked`, `games_finished` | none; not found is 0 rows |
+| `get_profile(p_username text)` | 0 or 1 row: `user_id`, `username`, `access` (`self`, `full`, `limited`, `blocked_by_you`), `visibility`, `follower_count`, `following_count`, `my_follow`, `their_follow`, `movies_watched`, `episodes_watched`, `shows_tracked`, `games_finished` | none; not found is 0 rows |
 | `profile_movies(p_user_id uuid)` | `movie_id`, `state` (`planned`, `watched`), `rating`, `list_position` | `BS005` |
 | `profile_shows(p_user_id uuid)` | `show_id`, `activity_position`, `tracked_position`, `watched_position`, `seasons` (jsonb) | `BS005` |
 | `profile_games(p_user_id uuid)` | `game_id`, `status`, `rating`, `list_position` | `BS005` |
 | `my_followers()`, `my_following()`, `my_follow_requests()`, `my_sent_requests()`, `my_blocked()` | `user_id`, `username`, `list_position` | none; an empty list is 0 rows |
 
-- A `limited` row has null in the four tracking counts. A `blocked` row has null in everything except `user_id`, `username` and `access`.
-- `access`, `state`, `my_follow`, `their_follow` and the `follow_user` result are `text`. Positions and counts are `bigint`, and positions start at 1.
+- A `limited` row has null in the four tracking counts. A `blocked_by_you` row has null in everything except `user_id`, `username` and `access`.
+- `access` is the enum `profile_access_level`; `my_follow`, `their_follow` and the `follow_user` result are the enum `follow_state` (`none`, `requested`, `following`); `state` is `text`. Positions and counts are `bigint`, and positions start at 1.
 - A null, empty, untrimmed or badly formed `p_username` simply matches nothing: 0 rows, no error.
 - `my_follow` and `their_follow` are `none`, `requested` or `following`. A declined row reads `requested` in `my_follow` and `none` in `their_follow`. On your own profile both are `none`.
-- The three `profile_*` reads answer only for `self` and `full`. Every other access, including `limited` and `blocked`, raises the same `BS005`, so access lost between two calls never looks like an empty library.
+- The three `profile_*` reads answer only for `self` and `full`. Every other access, including `limited` and `blocked_by_you`, raises the same `BS005`, so access lost between two calls never looks like an empty library.
 - `seasons` is an array ordered by `season_number`, one object per regular season with a watched or rated episode: `season_number`, `watched_count`, `furthest_episode` (null when nothing is watched), `rating_sum`, `rating_count`. A season with ratings and nothing watched has `watched_count` 0 and a null `furthest_episode`. The array is `[]` for a show with neither.
 - Callers page with PostgREST `order`, `range` and an exact count on the position column: 50 per page for the five lists. The library pages keep today's page size and 500 title ceiling.
 
@@ -162,7 +164,7 @@ Actions (`volatile`). Each takes `p_user_id uuid` except the first:
 
 App error codes, continuing `BS001` to `BS004`: `BS005` `not_found`, `BS006` `follow_limit_reached`, `BS007` `profile_not_ready`, `BS008` `blocked_by_you`. Acting on yourself is `BS005`.
 
-`follow_user` checks in this order: own profile ready (`BS007`), own block on the target (`BS008`), target access (`BS005`), an existing row (return it, with nothing written), the cap (`BS006`), then the log entry and the follow. `block_user` returns success for an existing block before it checks access.
+`follow_user` checks in this order: own profile ready (`BS007`), own block on the target (`BS008`), target access (`BS005`), an existing row (return it, with nothing written), the cap (`BS006`), then the log entry and the follow. `block_user` returns success for an existing block before it checks access. It does not ask for the caller's own visibility choice: blocking is a safety action, open before the choice.
 
 ### Value sourcing
 
@@ -199,7 +201,7 @@ App error codes, continuing `BS001` to `BS004`: `BS005` `not_found`, `BS006` `fo
 
 - No follow exists between two accounts when either has blocked the other.
 - Only functions write follows, blocks, the log and visibility.
-- **Locks**: `follow_user`, `unfollow_user`, `approve_follow`, `decline_follow`, `remove_follower`, `block_user` and `unblock_user` first lock the `profiles` rows of both people with `for no key update`, always ordered by `user_id`, and only then read any state. `set_profile_visibility` locks the caller's row. The lock is its own statement, `perform 1 from public.profiles as p where p.user_id in (auth.uid(), p_user_id) order by p.user_id for no key update`, never part of a CTE with the reads: each later statement then sees what the other transaction committed. A missing row is simply not locked. One order means no deadlock between them.
+- **Locks**: `follow_user`, `unfollow_user`, `approve_follow`, `decline_follow`, `remove_follower`, `block_user` and `unblock_user` first lock the `profiles` rows of both people with `for no key update`, always ordered by `user_id`, and only then read any state. `set_profile_visibility` locks the caller's row. The lock is its own statement, `perform public.lock_profile_pair(caller, p_user_id)`, which runs `perform 1 from public.profiles as p where p.user_id in (p_one, p_two) order by p.user_id for no key update`, never part of a CTE with the reads: each later statement then sees what the other transaction committed. A missing row is simply not locked. One order means no deadlock between them.
 - `delete_own_account` locks the caller's `profiles` row first too, then deletes the `auth.users` row, so a follow and a deletion cannot deadlock. Still accepted: two people who follow each other and delete their accounts at the same moment, or a deletion made outside this function (the Supabase dashboard), can make Postgres cancel one of the two. The cancelled call fails visibly and can be repeated.
 - A declined request never becomes a follower without a new request.
 - Function bodies qualify every column with a table alias, because `returns table (user_id, username, status ...)` makes variables with the same names.
@@ -239,7 +241,7 @@ Edit the schema files and the migration together: types and tables in `02-tables
 5. Add `block_user` and `unblock_user`. Satisfies **AC-14**, **AC-15**, **AC-19**.
 6. Add `profile_movies`, `profile_shows` and `profile_games`. Satisfies **AC-5**, **AC-6**, **AC-7**, **AC-8**.
 7. Add the five owner lists. Satisfies **AC-10**, **AC-16**.
-8. Write the pgTAP suites: `210-profile-visibility`, `220-follows`, `230-blocks` and `240-profile-library`. Extend 010, 020 and 030 for the new tables, 140 with the named exceptions and a check that none of the new functions returns a time or date, and 200 for the cascade in both directions. Read the return columns from `proallargtypes` by `proargmodes`, not `prorettype`, and check the inside of `seasons` by its keys in 240. Each new suite inserts its own `auth.users` and `profiles` rows as `postgres` inside its rolled back transaction; `supabase/seed.sql` stays as it is, since other tests rely on it. Satisfies **AC-1** to **AC-18**.
+8. Write the pgTAP suites: `210-profile-visibility`, `220-follows`, `230-blocks` and `240-profile-library`. Extend 010, 020 and 030 for the new tables, 140 with the named exceptions and a check that none of the new functions returns a time or date, and 200 for the cascade in both directions. Read the return columns from `proallargtypes` by `proargmodes`, not `prorettype`, and check the inside of `seasons` by its keys in 240. Each new suite inserts its own `auth.users` and `profiles` rows as `postgres` inside its rolled back transaction; `supabase/seed.sql` stays as it is, since other tests rely on it. The one exception is `250-social-races` (step 9's race check, automated): two real sessions cannot see uncommitted rows, so it commits its accounts and deletes them at the start and end of each run. Satisfies **AC-1** to **AC-18**.
 9. Run the two session race check in [verify.md](verify.md). Satisfies **AC-19**.
 10. Regenerate the database types with `pnpm db:types`, and rewrite `AGENTS.md` sections 1, 7, 8 and 11 and `supabase/AGENTS.md`. Satisfies **AC-20**.
 11. Push the migration to production before merging the PR, once the owner approves (`docs/deploy.md`). It only adds objects and narrows a grant that the deployed server does not use beyond `user_id` and `username`. Satisfies **AC-1**, **AC-2**.
