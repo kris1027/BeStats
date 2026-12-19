@@ -2,10 +2,10 @@ import {
   VISIBILITY_ERROR_TO_V1,
   v1VisibilityBodySchema,
 } from "@bestats/core/api/v1/profile";
-import { AUTH_MESSAGES } from "@bestats/core/auth/messages";
 
+import { v1AuthFail } from "@/lib/api/v1/auth-fail";
 import { bearerDeps } from "@/lib/api/v1/tracking";
-import { v1Fail, v1Ok, withV1 } from "@/lib/api/v1/with-v1";
+import { v1Ok, withV1 } from "@/lib/api/v1/with-v1";
 import { setVisibilityCommand } from "@/lib/auth/commands/visibility";
 
 /**
@@ -23,9 +23,6 @@ export const PUT = withV1({
   handler: async ({ input, user }) => {
     const result = await setVisibilityCommand(bearerDeps(user), input.body);
     if (result.ok) return v1Ok({ ok: true, visibility: result.visibility });
-    return v1Fail(VISIBILITY_ERROR_TO_V1[result.error], {
-      reason: result.error,
-      message: AUTH_MESSAGES[result.error],
-    });
+    return v1AuthFail(VISIBILITY_ERROR_TO_V1, result.error);
   },
 });

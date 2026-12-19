@@ -6,10 +6,12 @@ The server half of authentication for `/api/v1`, the only signed in surface sinc
 
 The pure auth rules (`private-paths.ts`, `next-path.ts`, `action-state.ts`, `identity.ts`, `messages.ts`, `schemas.ts`, `username.ts`, `auth-error.ts`) live in `packages/core/src/auth/` and are imported as `@bestats/core/auth/<file>`; the mobile app runs them too.
 
-- `supabase-error.ts`: `classifyAuthError()` and `classifyProfileWriteError()`, the only code that touches a raw Supabase error. `classifyAuthError()` passes the error's code, status, weak password `reasons` and the missing session flag to core's `classifyAuthFailure()` (`@bestats/core/auth/auth-error`), the rule the app runs too. Matching is on `code`, never message text; the weekly username lock raises its own SQLSTATE, `BS002`, for that reason.
+- `supabase-error.ts`: `classifyAuthError()`, `classifyProfileWriteError()` and `classifyVisibilityWriteError()` (`BS007` is `username_required`), the only code that touches a raw Supabase error. `classifyAuthError()` passes the error's code, status, weak password `reasons` and the missing session flag to core's `classifyAuthFailure()` (`@bestats/core/auth/auth-error`), the rule the app runs too. Matching is on `code`, never message text; the weekly username lock raises its own SQLSTATE, `BS002`, for that reason.
 - `log.ts`: `logAuthEvent()`, the only way an auth path writes to the log.
 - `commands/account.ts`: `deleteOwnAccountCommand`, behind `POST /api/v1/me/account/delete`; it calls `delete_own_account()` with no argument and returns the outcome class of a refusal for the caller to log.
 - `commands/username.ts`: `readProfileRow`, `claimUsernameCommand` and `changeUsernameCommand`, behind `GET`/`PUT /api/v1/me/profile` (spec 0035). Like the tracking commands, they take `{ userId, getClient }` and never read cookies or the session. The username rule must match the `profiles` checks in `supabase/schemas/02-tables.sql`; the trigger `guard_username_change` owns the weekly lock and the timestamp.
+- `commands/visibility.ts`: `setVisibilityCommand` (through `set_profile_visibility`, the only writer of `visibility`) and `dismissVisibilityPromptCommand` (updates `visibility_prompt_dismissed` on the caller's row; zero rows back means no username yet), behind `PUT /api/v1/me/profile/visibility` and `/visibility-prompt` (spec 0043). Same `{ userId, getClient }` shape; neither throws or logs.
+- The three `/api/v1/me/profile` write routes answer a refusal through `v1AuthFail` (`lib/api/v1/auth-fail.ts`): the core error table's code, the outcome as `reason` and core's `AUTH_MESSAGES` text.
 
 ## Rules
 

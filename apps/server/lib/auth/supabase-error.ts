@@ -66,7 +66,8 @@ export function classifyProfileWriteError(error: {
 /**
  * Maps a refused visibility write to its outcome (spec 0043, AC-10). Lives
  * here so this file stays the only reader of a raw Supabase error
- * (`lib/auth/AGENTS.md`), and matches on the SQLSTATE only:
+ * (`lib/auth/AGENTS.md`), and matches on the SQLSTATE only, never message
+ * text, so no raw error reaches a client or a log (AGENTS.md section 11):
  *
  * - `BS007`, raised by `set_profile_visibility`: the caller has no username
  *   yet, so there is no profile to choose for.

@@ -3,12 +3,12 @@ import {
   type V1Profile,
   v1ProfileBodySchema,
 } from "@bestats/core/api/v1/profile";
-import { AUTH_MESSAGES } from "@bestats/core/auth/messages";
 import {
   isUsernameLocked,
   usernameUnlocksAt,
 } from "@bestats/core/auth/username";
 
+import { v1AuthFail } from "@/lib/api/v1/auth-fail";
 import { bearerDeps } from "@/lib/api/v1/tracking";
 import { v1Fail, v1Ok, withV1 } from "@/lib/api/v1/with-v1";
 import {
@@ -77,9 +77,6 @@ export const PUT = withV1({
       : await claimUsernameCommand(deps, { username });
 
     if (result.ok) return v1Ok(result);
-    return v1Fail(PROFILE_ERROR_TO_V1[result.error], {
-      reason: result.error,
-      message: AUTH_MESSAGES[result.error],
-    });
+    return v1AuthFail(PROFILE_ERROR_TO_V1, result.error);
   },
 });
