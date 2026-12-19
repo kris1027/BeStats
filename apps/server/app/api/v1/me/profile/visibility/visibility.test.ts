@@ -99,6 +99,20 @@ describe("PUT /api/v1/me/profile/visibility", () => {
     expect((await visibility({ visibility: "public" })).status).toBe(401);
     expect(calls).toEqual([]);
   });
+
+  it("answers 500, never a saved value, when the client throws", async () => {
+    verifyBearer.mockResolvedValueOnce({
+      userId: "user-a",
+      client: {
+        rpc: () => {
+          throw new Error("socket hang up");
+        },
+      },
+    });
+    const response = await visibility({ visibility: "public" });
+    expect(response.status).toBe(500);
+    expect(JSON.stringify(await response.json())).not.toContain("socket");
+  });
 });
 
 describe("PUT /api/v1/me/profile/visibility-prompt", () => {
@@ -142,5 +156,38 @@ describe("PUT /api/v1/me/profile/visibility-prompt", () => {
     verifyBearer.mockResolvedValueOnce(null);
     expect((await dismiss()).status).toBe(401);
     expect(calls).toEqual([]);
+  });
+
+  it("takes the row from the token, never from a body", async () => {
+    setDbResult({ data: [{ user_id: "user-b" }], error: null });
+    verifyBearer.mockResolvedValueOnce({
+      userId: "user-b",
+      client: fakeClient(),
+    });
+    const response = await putPrompt(
+      req("/api/v1/me/profile/visibility-prompt", AUTH, {
+        method: "PUT",
+        body: { user_id: "user-a" },
+      }),
+      { params: Promise.resolve({}) },
+    );
+    expect(response.status).toBe(200);
+    expect(calls).toContainEqual({ method: "eq", args: ["user_id", "user-b"] });
+    expect(calls).not.toContainEqual({
+      method: "eq",
+      args: ["user_id", "user-a"],
+    });
+  });
+
+  it("answers 500 when the client throws", async () => {
+    verifyBearer.mockResolvedValueOnce({
+      userId: "user-a",
+      client: {
+        from: () => {
+          throw new Error("socket hang up");
+        },
+      },
+    });
+    expect((await dismiss()).status).toBe(500);
   });
 });
