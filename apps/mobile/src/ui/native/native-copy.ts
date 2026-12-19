@@ -20,4 +20,6 @@ export const NATIVE_COPY = {
   cancel: "Cancel",
   rate: "Rate",
   deleteAccountQuestion: "Delete your account?",
+  /** Joined to a link's spoken name, for a page that leaves the app. */
+  opensInBrowser: "opens in the browser",
 } as const;

@@ -26,9 +26,20 @@ const { GET, PUT } = await import("./route");
 
 const NOW = new Date("2026-11-18T12:00:00Z");
 const ROW = (changedAt: string) => ({
-  data: { username: "tester_one", username_changed_at: changedAt },
+  data: {
+    username: "tester_one",
+    username_changed_at: changedAt,
+    visibility: "private",
+    visibility_chosen_at: null,
+    visibility_prompt_dismissed: false,
+  },
   error: null,
 });
+const UNCHOSEN = {
+  visibility: "private",
+  visibilityChosen: false,
+  visibilityPromptDismissed: false,
+};
 const NO_ROW = { data: null, error: null };
 const OK = { data: null, error: null };
 
@@ -63,6 +74,7 @@ describe("GET /api/v1/me/profile", () => {
     expect(v1ProfileSchema.parse(await response.json())).toEqual({
       username: null,
       usernameChangeableAt: null,
+      ...UNCHOSEN,
     });
     expect(calls).toContainEqual({ method: "eq", args: ["user_id", "user-a"] });
   });
@@ -72,12 +84,33 @@ describe("GET /api/v1/me/profile", () => {
     expect(v1ProfileSchema.parse(await (await get()).json())).toEqual({
       username: "tester_one",
       usernameChangeableAt: "2026-11-22T12:00:00.000Z",
+      ...UNCHOSEN,
     });
 
     setDbResult(ROW("2026-11-01T12:00:00+00:00"));
     expect(
       v1ProfileSchema.parse(await (await get()).json()).usernameChangeableAt,
     ).toBeNull();
+  });
+
+  // covers: spec 0043, AC-9
+  it("answers the visibility, whether it was chosen, and never its time", async () => {
+    setDbResult({
+      data: {
+        ...ROW("2026-11-01T12:00:00+00:00").data,
+        visibility: "public",
+        visibility_chosen_at: "2026-11-17T09:30:00+00:00",
+        visibility_prompt_dismissed: true,
+      },
+      error: null,
+    });
+    const body = await (await get()).json();
+    expect(v1ProfileSchema.parse(body)).toMatchObject({
+      visibility: "public",
+      visibilityChosen: true,
+      visibilityPromptDismissed: true,
+    });
+    expect(JSON.stringify(body)).not.toContain("2026-11-17");
   });
 
   it("answers 500, never a null username, when the read fails", async () => {

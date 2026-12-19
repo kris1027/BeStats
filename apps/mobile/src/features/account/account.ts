@@ -1,13 +1,21 @@
 import type { V1AccountDeleteBody } from "@bestats/core/api/v1/account";
 import {
+  type V1Profile,
+  type V1Visibility,
   v1ProfileSchema,
   v1ProfileWriteOkSchema,
+  v1PromptDismissOkSchema,
+  v1VisibilityWriteOkSchema,
 } from "@bestats/core/api/v1/profile";
-import { DELETE_ACCOUNT_CONFIRM_WORD } from "@bestats/core/auth/messages";
+import {
+  AUTH_MESSAGES,
+  AUTH_OUTCOME,
+  DELETE_ACCOUNT_CONFIRM_WORD,
+} from "@bestats/core/auth/messages";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
-import { apiRequest } from "@/lib/api";
+import { ApiError, apiRequest } from "@/lib/api";
 import { PRIVATE_QUERY_ROOT } from "@/lib/query-client";
 
 /**
@@ -23,12 +31,19 @@ export const profileKey = [PRIVATE_QUERY_ROOT, "profile"] as const;
  * may change again. Only asked while signed in; a failed read is an error the
  * screen shows with Retry, never an unclaimed name (AGENTS.md section 11).
  */
-export function useProfile(enabled: boolean) {
+export function useProfile(
+  enabled: boolean,
+  options: { fresh?: boolean } = {},
+) {
   return useQuery({
     queryKey: profileKey,
     queryFn: () =>
       apiRequest("/api/v1/me/profile", v1ProfileSchema, { auth: true }),
     enabled,
+    // The visibility sheet's gate decides only from a server read made after
+    // it mounted (spec 0043, AC-3), so it reads again even when the persisted
+    // copy is still inside the stale time.
+    ...(options.fresh ? { refetchOnMount: "always" as const } : {}),
   });
 }
 
@@ -57,6 +72,70 @@ export function putUsername(username: string) {
     body: { username },
     auth: true,
   });
+}
+
+/**
+ * Saves a Public or Private choice from Account or the one time sheet (spec
+ * 0043, AC-4, AC-8). On success the cache takes the value the server echoed,
+ * then the profile reloads, and the mutation stays pending until it has, so
+ * a control never falls back to the old value between the two (AGENTS.md
+ * section 11, only what the server confirmed).
+ */
+export function useSetVisibility() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (visibility: V1Visibility) => putVisibility(visibility),
+    onSuccess: (result) => {
+      client.setQueryData<V1Profile>(profileKey, (old) =>
+        old
+          ? { ...old, visibility: result.visibility, visibilityChosen: true }
+          : old,
+      );
+      return client.invalidateQueries({ queryKey: profileKey });
+    },
+  });
+}
+
+/**
+ * The words for a failed visibility write, on Account and the sheet alike:
+ * the server's own message (core's `AUTH_MESSAGES`, such as "Choose a
+ * username first."), or core's unexpected line for anything that never reached
+ * it. The UI never invents a reason (AGENTS.md section 11).
+ */
+export function visibilityWriteError(failure: unknown): string {
+  return failure instanceof ApiError
+    ? failure.message
+    : AUTH_MESSAGES[AUTH_OUTCOME.unexpected];
+}
+
+/**
+ * `PUT /api/v1/me/profile/visibility` (spec 0043, AC-10); shared by sign up,
+ * which has no mutation hook to hang it on, and `useSetVisibility`. The user
+ * is the bearer token's, never a value the app sends (AGENTS.md section 5).
+ */
+export function putVisibility(visibility: V1Visibility) {
+  return apiRequest(
+    "/api/v1/me/profile/visibility",
+    v1VisibilityWriteOkSchema,
+    {
+      method: "PUT",
+      body: { visibility },
+      auth: true,
+    },
+  );
+}
+
+/**
+ * `PUT /api/v1/me/profile/visibility-prompt` (spec 0043, AC-5, AC-11):
+ * remembers the sheet's Not now for this account on every device, on the
+ * caller's own row (AGENTS.md section 8).
+ */
+export function dismissVisibilityPrompt() {
+  return apiRequest(
+    "/api/v1/me/profile/visibility-prompt",
+    v1PromptDismissOkSchema,
+    { method: "PUT", auth: true },
+  );
 }
 
 /**

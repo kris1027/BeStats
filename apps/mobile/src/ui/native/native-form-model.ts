@@ -9,8 +9,10 @@ export type NativeFieldKind =
   | "new-password"
   | "confirm-word";
 
-/** One labelled field of a native form. */
-export type NativeFormField = {
+import type { SegmentOption } from "./segment-options";
+
+/** One labelled text field of a native form. */
+export type NativeTextField = {
   id: string;
   label: string;
   kind: NativeFieldKind;
@@ -25,6 +27,25 @@ export type NativeFormField = {
   /** Return on the keyboard submits the form. */
   submits?: boolean;
 };
+
+/**
+ * A choice drawn as the platform's segmented control in its own section,
+ * always holding a value, with its hint in the footer (spec 0043, AC-1:
+ * sign up's Profile visibility). The label is the name a screen reader
+ * speaks; it is read only while the form is locked, like every field.
+ */
+export type NativeSegmentField = {
+  id: string;
+  label: string;
+  kind: "segmented";
+  options: readonly SegmentOption<string>[];
+  value: string;
+  onChange: (next: string) => void;
+  hint?: string;
+};
+
+/** One field of a native form, typed or chosen. */
+export type NativeFormField = NativeTextField | NativeSegmentField;
 
 /** A plain button under the form: Forgot password, Create an account. */
 export type NativeFormLink = { label: string; onPress: () => void };
@@ -72,4 +93,9 @@ export type NativeFormModel = {
  */
 export function isPasswordField(field: NativeFormField): boolean {
   return field.kind === "current-password" || field.kind === "new-password";
+}
+
+/** Whether a field is typed into, rather than chosen. */
+export function isTextField(field: NativeFormField): field is NativeTextField {
+  return field.kind !== "segmented";
 }

@@ -8,6 +8,7 @@ import {
   MINIMUM_AGE,
   OPERATOR_COUNTRY,
   OPERATOR_HANDLE,
+  USERNAME_REPORT_DAYS,
 } from "@bestats/core/legal/operator";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -24,6 +25,7 @@ const SECTIONS = [
   "Your account",
   "Technical requirements",
   "Acceptable use",
+  "Usernames",
   "Catalog data, TMDB and IGDB",
   "Availability and changes to the service",
   "Ending your account",
@@ -35,6 +37,22 @@ const SECTIONS = [
 ];
 
 describe("/terms", () => {
+  /** covers: spec 0043, AC-14 */
+  it("explains profiles and the username rules, with how to report one", () => {
+    const { container } = render(<TermsPage />);
+    const text = (container.textContent ?? "").replace(/\s+/g, " ");
+
+    expect(text).not.toContain("BeStats publishes nothing you enter");
+    expect(text).toContain("You choose Public or Private");
+    expect(text).toContain("pretend to be another person, a brand or BeStats");
+    expect(text).toContain("offensive, hateful, sexual or unlawful");
+    expect(text).toContain("We may reset a username that breaks these rules");
+    expect(text).toContain(
+      `To report a username, email ${CONTACT_EMAIL} with the username and what is wrong with it. We look at every report within ${USERNAME_REPORT_DAYS} days.`,
+    );
+    expect(text).toContain("follow people in bulk");
+  });
+
   it("has the title and the fixed Last updated date (AC-7)", () => {
     render(<TermsPage />);
 

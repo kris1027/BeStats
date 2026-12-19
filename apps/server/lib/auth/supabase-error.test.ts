@@ -6,7 +6,11 @@ import {
   AuthWeakPasswordError,
 } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
-import { classifyAuthError, classifyProfileWriteError } from "./supabase-error";
+import {
+  classifyAuthError,
+  classifyProfileWriteError,
+  classifyVisibilityWriteError,
+} from "./supabase-error";
 
 describe("classifyAuthError", () => {
   it("treats a revoked session as expired, in the form the SDK actually returns", () => {
@@ -128,5 +132,16 @@ describe("classifyProfileWriteError", () => {
         code: string;
       }),
     ).toBe(AUTH_OUTCOME.unexpected);
+  });
+});
+
+/** covers: spec 0043, AC-10 */
+describe("classifyVisibilityWriteError", () => {
+  it.each([
+    ["the missing username", "BS007", AUTH_OUTCOME.usernameRequired],
+    ["anything else", "BS005", AUTH_OUTCOME.unexpected],
+    ["no code", undefined, AUTH_OUTCOME.unexpected],
+  ])("maps a refusal from %s", (_, code, outcome) => {
+    expect(classifyVisibilityWriteError({ code })).toBe(outcome);
   });
 });

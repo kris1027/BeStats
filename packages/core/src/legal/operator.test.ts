@@ -13,6 +13,7 @@ import {
   RIGHTS_RESPONSE,
   SUPABASE_REGION,
   SUPERVISORY_AUTHORITY,
+  USERNAME_REPORT_DAYS,
 } from "./operator";
 
 /**
@@ -33,7 +34,12 @@ describe("the operator facts", () => {
     ]) {
       expect(value.trim()).not.toBe("");
     }
-    for (const days of [DELETION_DAYS, COMPLAINT_RESPONSE_DAYS, MINIMUM_AGE]) {
+    for (const days of [
+      DELETION_DAYS,
+      COMPLAINT_RESPONSE_DAYS,
+      USERNAME_REPORT_DAYS,
+      MINIMUM_AGE,
+    ]) {
       expect(Number.isInteger(days) && days > 0).toBe(true);
     }
   });

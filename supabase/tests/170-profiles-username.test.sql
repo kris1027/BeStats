@@ -7,7 +7,7 @@
 -- `session_replication_role = replica`, which skips the triggers.
 
 begin;
-select plan(32);
+select plan(33);
 
 -- Shape
 
@@ -42,6 +42,12 @@ select is_empty(
     cross join unnest(array['INSERT', 'UPDATE']) as p
     where has_column_privilege('authenticated', 'public.profiles', c, p)$$,
   'authenticated may write neither visibility column'
+);
+-- Spec 0043 AC-12: the sheet's Not now flag is update only.
+select ok(
+  has_column_privilege('authenticated', 'public.profiles', 'visibility_prompt_dismissed', 'UPDATE')
+  and not has_column_privilege('authenticated', 'public.profiles', 'visibility_prompt_dismissed', 'INSERT'),
+  'authenticated may update the prompt flag but not insert it'
 );
 
 -- User B already has a name.

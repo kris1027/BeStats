@@ -8,6 +8,8 @@ import { VariableContextProvider } from "nativewind";
 import { type ReactNode, useEffect } from "react";
 import { Appearance, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { markLaunchDone } from "@/features/account/visibility-gate-signals";
+import { VisibilitySheetGate } from "@/features/account/visibility-sheet-gate";
 import { MediaTypeProvider } from "@/features/catalog/media-type";
 import { watchConnection } from "@/lib/offline";
 import { persistOptions, queryClient } from "@/lib/query-client";
@@ -19,7 +21,11 @@ import {
 import { LaunchOverlay } from "@/ui/launch-overlay";
 import { OfflineBanner } from "@/ui/offline-banner";
 import { RouteErrorState } from "@/ui/route-error";
-import { STACK_SCREEN_OPTIONS, screenLayout } from "@/ui/theme/stack-options";
+import {
+  rootScreenLayout,
+  SHEET_CONTENT_STYLE,
+  STACK_SCREEN_OPTIONS,
+} from "@/ui/theme/stack-options";
 import { TOKEN_VARS, tokenColor } from "@/ui/theme/token-vars";
 import { ToastProvider } from "@/ui/toast";
 
@@ -61,9 +67,13 @@ const NAV_THEME = {
   },
 };
 
+/** The root stack's sheets, which keep the system's sheet background. */
+const ROOT_SCREEN_LAYOUT = rootScreenLayout(["visibility-choice"]);
+
 /**
  * The root stack: the tabs, with Sign in and Create account as modals over
- * them, so a signed out visitor browses and signs in from where they are
+ * them, and the one time visibility sheet its gate opens (spec 0043, AC-3),
+ * so a signed out visitor browses and signs in from where they are
  * (prompts/mobile-app-shell-catalog.md at v0.0.105, decisions 1 and 3;
  * prompts/mobile-account-deletion.md at v0.0.105, decision 8).
  */
@@ -80,25 +90,41 @@ function Navigator() {
   }, [notice, router]);
 
   return (
-    <Stack screenOptions={STACK_SCREEN_OPTIONS} screenLayout={screenLayout}>
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen
-        name="sign-in"
-        options={{ title: "Sign in", presentation: "modal" }}
-      />
-      <Stack.Screen
-        name="sign-up"
-        options={{ title: "Create account", presentation: "modal" }}
-      />
-      <Stack.Screen
-        name="forgot-password"
-        options={{ title: "Forgot password", presentation: "modal" }}
-      />
-      <Stack.Screen
-        name="reset-password/app"
-        options={{ title: "Set a new password", presentation: "modal" }}
-      />
-    </Stack>
+    <>
+      <VisibilitySheetGate />
+      <Stack
+        screenOptions={STACK_SCREEN_OPTIONS}
+        screenLayout={ROOT_SCREEN_LAYOUT}
+      >
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="sign-in"
+          options={{ title: "Sign in", presentation: "modal" }}
+        />
+        <Stack.Screen
+          name="sign-up"
+          options={{ title: "Create account", presentation: "modal" }}
+        />
+        <Stack.Screen
+          name="forgot-password"
+          options={{ title: "Forgot password", presentation: "modal" }}
+        />
+        <Stack.Screen
+          name="reset-password/app"
+          options={{ title: "Set a new password", presentation: "modal" }}
+        />
+        <Stack.Screen
+          name="visibility-choice"
+          options={{
+            headerShown: false,
+            presentation: "formSheet",
+            contentStyle: SHEET_CONTENT_STYLE,
+            sheetGrabberVisible: true,
+            sheetAllowedDetents: [0.75, 1],
+          }}
+        />
+      </Stack>
+    </>
   );
 }
 
@@ -108,7 +134,11 @@ function Navigator() {
  */
 function LaunchGate({ children }: { children: ReactNode }) {
   const { loading } = useSession();
-  return <LaunchOverlay ready={!loading}>{children}</LaunchOverlay>;
+  return (
+    <LaunchOverlay ready={!loading} onGone={markLaunchDone}>
+      {children}
+    </LaunchOverlay>
+  );
 }
 
 /**

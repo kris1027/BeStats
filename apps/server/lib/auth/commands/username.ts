@@ -1,6 +1,9 @@
 import "server-only";
 
-import type { UsernameWriteError } from "@bestats/core/api/v1/profile";
+import type {
+  UsernameWriteError,
+  V1Visibility,
+} from "@bestats/core/api/v1/profile";
 import { AUTH_OUTCOME } from "@bestats/core/auth/messages";
 
 import type { TrackingDeps } from "@/lib/tracking/commands/run";
@@ -20,8 +23,18 @@ import { classifyProfileWriteError } from "../supabase-error";
  * weekly lock (`guard_username_change`, `BS002`).
  */
 
-/** A `profiles` row as the callers use it. */
-export type ProfileRow = { username: string; usernameChangedAt: Date };
+/**
+ * A `profiles` row as the callers use it. `visibilityChosen` stands for
+ * `visibility_chosen_at is not null`: the time itself stays here and never
+ * reaches an answer (spec 0043, AC-9).
+ */
+export type ProfileRow = {
+  username: string;
+  usernameChangedAt: Date;
+  visibility: V1Visibility;
+  visibilityChosen: boolean;
+  visibilityPromptDismissed: boolean;
+};
 
 /**
  * Reads the caller's own `profiles` row. `null` means none yet (unclaimed);
@@ -36,7 +49,9 @@ export async function readProfileRow(
     const supabase = await deps.getClient();
     const { data, error } = await supabase
       .from("profiles")
-      .select("username, username_changed_at")
+      .select(
+        "username, username_changed_at, visibility, visibility_chosen_at, visibility_prompt_dismissed",
+      )
       .eq("user_id", deps.userId)
       .maybeSingle();
     if (error) return { ok: false };
@@ -46,6 +61,9 @@ export async function readProfileRow(
       row: {
         username: data.username,
         usernameChangedAt: new Date(data.username_changed_at),
+        visibility: data.visibility,
+        visibilityChosen: data.visibility_chosen_at !== null,
+        visibilityPromptDismissed: data.visibility_prompt_dismissed,
       },
     };
   } catch {

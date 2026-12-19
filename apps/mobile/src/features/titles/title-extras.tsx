@@ -15,6 +15,7 @@ import { View } from "react-native";
 import { useCardStates } from "@/features/cards/card-states";
 import { PosterCard } from "@/features/cards/poster-card";
 import { HorizontalRow } from "@/ui/horizontal-row";
+import { NATIVE_COPY } from "@/ui/native/native-copy";
 import { PlatformButton } from "@/ui/native/platform-button";
 import { useOpenLink } from "@/ui/open-link";
 import { PosterRowSkeleton, Skeleton } from "@/ui/skeleton";
@@ -146,7 +147,7 @@ export function WhereToWatch({ read }: { read: ReadState<V1TitleExtras> }) {
               <PlatformButton
                 variant="link"
                 label={ALL_WATCH_OPTIONS_LABEL}
-                accessibilityLabel={`${ALL_WATCH_OPTIONS_LABEL}, opens in the browser`}
+                accessibilityLabel={`${ALL_WATCH_OPTIONS_LABEL}, ${NATIVE_COPY.opensInBrowser}`}
                 onPress={() => openLink(link)}
               />
             </View>

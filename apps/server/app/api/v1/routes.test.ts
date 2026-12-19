@@ -4,6 +4,10 @@ import {
   v1MovieSchema,
   v1MovieWriteOkSchema,
 } from "@bestats/core/api/v1/movie";
+import {
+  v1PromptDismissOkSchema,
+  v1VisibilityWriteOkSchema,
+} from "@bestats/core/api/v1/profile";
 import { v1TitlesSchema } from "@bestats/core/api/v1/titles";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,7 +17,7 @@ import { normalizeMovie } from "@/lib/tmdb/normalize";
 
 /**
  * covers: spec 0033, AC-4, AC-5, AC-6 (movies), AC-8, AC-9 for the tracer
- * routes; every response body is parsed with its core schema, so the app and
+ * routes, and spec 0043, AC-10, AC-11 for the visibility writes; every response body is parsed with its core schema, so the app and
  * the API cannot drift (child 0035, key invariants).
  *
  * TMDB (`loadMovie`) and Supabase (the bearer check and its client) are the
@@ -29,6 +33,8 @@ const { GET: getConfig } = await import("./config/route");
 const { GET: getMovie } = await import("./movies/[id]/route");
 const { PUT: putWatched } = await import("./me/movies/[id]/watched/route");
 const { GET: getTitles } = await import("./me/titles/route");
+const { PUT: putVisibility } = await import("./me/profile/visibility/route");
+const { PUT: putPrompt } = await import("./me/profile/visibility-prompt/route");
 
 const VERSION = { "X-BeStats-App-Version": "1.0.0" };
 const AUTH = { ...VERSION, Authorization: "Bearer a.b.c" };
@@ -39,7 +45,15 @@ let dbResult: { data: unknown; error: unknown } = { data: null, error: null };
 
 function fakeClient() {
   const chain: Record<string, unknown> = {};
-  for (const method of ["from", "select", "eq", "in", "rpc", "single"]) {
+  for (const method of [
+    "from",
+    "select",
+    "eq",
+    "in",
+    "rpc",
+    "single",
+    "update",
+  ]) {
     chain[method] = (...args: unknown[]) => {
       calls.push({ method, args });
       return chain;
@@ -285,5 +299,63 @@ describe("GET /api/v1/me/titles", () => {
     );
     expect(response.status).toBe(500);
     expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+  });
+});
+
+describe("PUT /api/v1/me/profile/visibility and visibility-prompt", () => {
+  const choose = (body: unknown, headers: Record<string, string> = AUTH) =>
+    putVisibility(
+      req("/api/v1/me/profile/visibility", headers, { method: "PUT", body }),
+      ctx(),
+    );
+  const dismiss = (headers: Record<string, string> = AUTH) =>
+    putPrompt(
+      req("/api/v1/me/profile/visibility-prompt", headers, { method: "PUT" }),
+      ctx(),
+    );
+
+  it("saves a choice for the verified user and echoes it, privately", async () => {
+    const response = await choose({ visibility: "private" });
+    expect(response.status).toBe(200);
+    expect(v1VisibilityWriteOkSchema.parse(await response.json())).toEqual({
+      ok: true,
+      visibility: "private",
+    });
+    expect(calls).toContainEqual({
+      method: "rpc",
+      args: ["set_profile_visibility", { p_visibility: "private" }],
+    });
+    expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+  });
+
+  it("saves Not now on the verified user's own row", async () => {
+    dbResult = { data: [{ user_id: "user-a" }], error: null };
+    const response = await dismiss();
+    expect(response.status).toBe(200);
+    expect(v1PromptDismissOkSchema.parse(await response.json())).toEqual({
+      ok: true,
+    });
+    expect(calls).toContainEqual({ method: "eq", args: ["user_id", "user-a"] });
+    expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+  });
+
+  it("answers 409 username_required with no username yet", async () => {
+    dbResult = { data: null, error: { code: "BS007" } };
+    const chosen = await choose({ visibility: "public" });
+    expect(chosen.status).toBe(409);
+    expect((await code(chosen)).reason).toBe("username_required");
+
+    dbResult = { data: [], error: null };
+    const dismissed = await dismiss();
+    expect(dismissed.status).toBe(409);
+    expect((await code(dismissed)).reason).toBe("username_required");
+  });
+
+  it("answers 400 for a bad body and 401 for a bad token, writing nothing", async () => {
+    expect((await choose({ visibility: "friends" })).status).toBe(400);
+    verifyBearer.mockResolvedValue(null);
+    expect((await choose({ visibility: "public" }, VERSION)).status).toBe(401);
+    expect((await dismiss(VERSION)).status).toBe(401);
+    expect(calls).toEqual([]);
   });
 });

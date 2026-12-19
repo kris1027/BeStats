@@ -8,20 +8,28 @@ import {
   LoadingIndicator,
   OutlinedTextField,
   Row,
+  SegmentedButton,
+  SingleChoiceSegmentedButtonRow,
   Switch,
   Text,
   TextButton,
   useNativeState,
 } from "@expo/ui/jetpack-compose";
-import { fillMaxWidth, padding } from "@expo/ui/jetpack-compose/modifiers";
+import {
+  fillMaxWidth,
+  padding,
+  semantics,
+} from "@expo/ui/jetpack-compose/modifiers";
 import { useEffect, useState } from "react";
 import { tokenColor } from "@/ui/theme/token-vars";
 import { GROUPED_CARD_COLORS } from "./grouped-card";
 import { NATIVE_COPY } from "./native-copy";
 import {
   isPasswordField,
-  type NativeFormField,
+  isTextField,
   type NativeFormModel,
+  type NativeSegmentField,
+  type NativeTextField,
 } from "./native-form-model";
 
 const DESTRUCTIVE = tokenColor("color-destructive");
@@ -40,6 +48,8 @@ export function NativeForm({ model }: { model: NativeFormModel }) {
   const [asking, setAsking] = useState(false);
   const hasPassword = model.fields.some(isPasswordField);
   const submit = model.submit;
+  const textFields = model.fields.filter(isTextField);
+  const choices = model.fields.filter((field) => !isTextField(field));
 
   return (
     <Host colorScheme="dark" style={{ flex: 1 }}>
@@ -84,13 +94,13 @@ export function NativeForm({ model }: { model: NativeFormModel }) {
             </Card>
           ),
         )}
-        {model.fields.length > 0 ? (
+        {textFields.length > 0 ? (
           <Card colors={GROUPED_CARD_COLORS} modifiers={[fillMaxWidth()]}>
             <Column
               verticalArrangement={{ spacedBy: 12 }}
               modifiers={[padding(20, 20, 20, 20)]}
             >
-              {model.fields.map((field) => (
+              {textFields.map((field) => (
                 <Field
                   key={field.id}
                   field={field}
@@ -116,6 +126,9 @@ export function NativeForm({ model }: { model: NativeFormModel }) {
             </Column>
           </Card>
         ) : null}
+        {choices.map((field) => (
+          <SegmentCard key={field.id} field={field} locked={model.locked} />
+        ))}
         {submit ? (
           <Column verticalArrangement={{ spacedBy: 8 }}>
             {submit.busy ? <LoadingIndicator /> : null}
@@ -182,7 +195,7 @@ function Field({
   revealed,
   onSubmit,
 }: {
-  field: NativeFormField;
+  field: NativeTextField;
   locked: boolean;
   revealed: boolean;
   onSubmit?: () => void;
@@ -227,5 +240,64 @@ function Field({
         </OutlinedTextField.SupportingText>
       ) : null}
     </OutlinedTextField>
+  );
+}
+
+/**
+ * A choice field as Material's single choice segmented buttons in its own
+ * card under the text fields, its label as the card's title and the row's
+ * spoken name, its hint below (spec 0043, AC-1).
+ */
+function SegmentCard({
+  field,
+  locked,
+}: {
+  field: NativeSegmentField;
+  locked: boolean;
+}) {
+  const colors = {
+    activeContainerColor: tokenColor("color-secondary"),
+    activeContentColor: tokenColor("color-foreground"),
+    inactiveContainerColor: tokenColor("color-background"),
+    inactiveContentColor: tokenColor("color-foreground"),
+    activeBorderColor: tokenColor("color-border"),
+    inactiveBorderColor: tokenColor("color-border"),
+  };
+  return (
+    <Card colors={GROUPED_CARD_COLORS} modifiers={[fillMaxWidth()]}>
+      <Column
+        verticalArrangement={{ spacedBy: 12 }}
+        modifiers={[padding(20, 20, 20, 20)]}
+      >
+        <Text style={{ typography: "titleMedium", fontWeight: "bold" }}>
+          {field.label}
+        </Text>
+        <SingleChoiceSegmentedButtonRow
+          modifiers={[
+            fillMaxWidth(),
+            semantics({ contentDescription: field.label }),
+          ]}
+        >
+          {field.options.map((option) => (
+            <SegmentedButton
+              key={option.value}
+              selected={option.value === field.value}
+              enabled={!locked}
+              onClick={() => {
+                if (option.value !== field.value) field.onChange(option.value);
+              }}
+              colors={colors}
+            >
+              <SegmentedButton.Label>
+                <Text>{option.label}</Text>
+              </SegmentedButton.Label>
+            </SegmentedButton>
+          ))}
+        </SingleChoiceSegmentedButtonRow>
+        {field.hint ? (
+          <Text color={tokenColor("color-text-secondary")}>{field.hint}</Text>
+        ) : null}
+      </Column>
+    </Card>
   );
 }

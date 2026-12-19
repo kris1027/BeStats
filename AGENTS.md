@@ -78,7 +78,7 @@ A title is identified by media type plus external ID, since a TMDB movie and sho
 
 ### User account
 
-Supabase Auth owns identity. A profile table exists only for fields the UI needs beyond the auth account: `profiles` holds the username and who may see the profile (`visibility`, and when it was chosen), and nothing else. No route shows another person's profile yet.
+Supabase Auth owns identity. A profile table exists only for fields the UI needs beyond the auth account: `profiles` holds the username, who may see the profile (`visibility`, and when it was chosen) and whether its owner closed the one time question about it (`visibility_prompt_dismissed`), and nothing else. No route shows another person's profile yet.
 
 ### Rows
 
@@ -103,7 +103,7 @@ One results page with a movie, TV or game selection, title query, genre, year (r
 ## 11. Security and privacy
 
 - RLS on every user-owned table; policies limit select, insert, update and delete to the authenticated owner, including the owner of a newly written row. Tracking tables stay owner only.
-- Another person's data is reached only through the named `security definer` functions of spec 0042, which take the caller from the token and check `profile_access` first. Clients hold no grant on the follow and block tables, and can read but not write the visibility columns of their own row. A block, a profile whose owner has not chosen and a missing account get the same "not found" ([supabase/AGENTS.md](supabase/AGENTS.md), Social).
+- Another person's data is reached only through the named `security definer` functions of spec 0042, which take the caller from the token and check `profile_access` first. Clients hold no grant on the follow and block tables, and can read but not write the visibility columns of their own row (the one exception is `visibility_prompt_dismissed`, which the owner may set on their own row). A block, a profile whose owner has not chosen and a missing account get the same "not found" ([supabase/AGENTS.md](supabase/AGENTS.md), Social).
 - Private page redirects are UX only. Every server operation rechecks the session, and Postgres enforces ownership. Tests prove one user cannot read or change another's data, including through direct requests.
 - Secrets live in env vars with placeholders in the committed `.env.example`. Only public Supabase config reaches the browser; the TMDB token and IGDB credentials are read only in `lib/tmdb/env.ts` and `lib/igdb/env.ts`, and `security-boundary.test.ts` fails on any other reader or a `NEXT_PUBLIC_` or `EXPO_PUBLIC_` prefix.
 - Private responses stay out of shared caches; public catalog data is cached apart from user state.

@@ -221,7 +221,8 @@ select is_empty(
 );
 
 -- `profiles` is written by column, so a column added later is closed until a
--- migration opens it (spec 0042, AC-2).
+-- migration opens it (spec 0042, AC-2). Spec 0043 opened the sheet's Not now
+-- flag, for update only (170 checks the insert side).
 select is(
   (
     select array_agg(a.attname::text order by a.attname) from pg_attribute a
@@ -229,8 +230,8 @@ select is(
       and (has_column_privilege('authenticated', a.attrelid, a.attnum, 'INSERT')
            or has_column_privilege('authenticated', a.attrelid, a.attnum, 'UPDATE'))
   ),
-  array['user_id', 'username', 'username_changed_at'],
-  'authenticated may write the username columns of profiles and no other'
+  array['user_id', 'username', 'username_changed_at', 'visibility_prompt_dismissed'],
+  'authenticated may write the username columns and the prompt flag of profiles and no other'
 );
 
 -- The helpers decide who sees what, who is asking and what is locked, so no

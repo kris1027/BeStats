@@ -59,14 +59,28 @@ export default function PrivacyPage() {
           <li>
             <strong className="text-foreground">Account data:</strong> your
             email address, the username you choose, and your password, which
-            Supabase Auth stores only as a hash. Your username is shown only to
-            you.
+            Supabase Auth stores only as a hash. Your email and password are
+            never shown to anyone. What other users can see of your username and
+            profile is set out in{" "}
+            <a
+              href="#your-profile-and-other-users"
+              className={LEGAL_LINK_CLASS}
+            >
+              Your profile and other users
+            </a>
+            .
           </li>
           <li>
             <strong className="text-foreground">Tracking data:</strong> your
             watchlist entries, the movies and episodes you mark watched with the
             dates you watched them, your 1 to 10 ratings, and the TV shows you
             track.
+          </li>
+          <li>
+            <strong className="text-foreground">Social data:</strong> who you
+            follow, the follow requests you send and receive, who you have
+            blocked, and whether your profile is public or private. No date on
+            any of it is shown to anyone.
           </li>
           <li>
             <strong className="text-foreground">Technical data:</strong> your IP
@@ -87,6 +101,49 @@ export default function PrivacyPage() {
         </p>
       </LegalSection>
 
+      <LegalSection title="Your profile and other users">
+        <p>
+          Every account with a username has a profile, which only signed in
+          BeStats users can see, and only in the app. It is never on this
+          website or in search engines. The only way to find someone is to type
+          their exact username.
+        </p>
+        <LegalList>
+          <li>
+            <strong className="text-foreground">Anyone signed in</strong> who
+            finds you sees your username and how many people follow you and you
+            follow.
+          </li>
+          <li>
+            <strong className="text-foreground">With access</strong> they also
+            see your counts (movies and episodes watched, shows tracked, games
+            finished), your personal ratings and your library pages. Never a
+            time or watch date, and never a single episode&rsquo;s mark.
+          </li>
+          <li>
+            <strong className="text-foreground">Public</strong> gives that
+            access to anyone signed in.{" "}
+            <strong className="text-foreground">Private</strong> gives it only
+            to followers you approve; everyone else sees just your username and
+            follow counts.
+          </li>
+        </LegalList>
+        <p>
+          When you create an account, Public is picked in advance and you can
+          switch to Private before you finish. You can change it any time under
+          Account in the app. Until you choose, nobody else can find your
+          profile. Going private keeps your current followers; going public
+          approves the requests waiting for you.
+        </p>
+        <p>
+          Following someone public happens at once; following someone private
+          sends a request they can approve or decline. If they decline, you are
+          not told. Only you see the list of your followers and the people you
+          follow. If you block someone, your profile is hidden from them as if
+          your account did not exist, and any follow between you ends.
+        </p>
+      </LegalSection>
+
       <LegalSection title="Why we use it">
         <LegalList>
           <li>
@@ -95,9 +152,14 @@ export default function PrivacyPage() {
             6(1)(b)).
           </li>
           <li>
+            To show your profile to other users as you set it, and to let you
+            follow and block people. The legal basis is the same contract (GDPR
+            Art. 6(1)(b)).
+          </li>
+          <li>
             To keep the service secure and stop abuse, for example through rate
-            limits and logs. The legal basis is our legitimate interest in a
-            safe service (GDPR Art. 6(1)(f)).
+            limits, a daily limit on new follows, and logs. The legal basis is
+            our legitimate interest in a safe service (GDPR Art. 6(1)(f)).
           </li>
         </LegalList>
         <p>
@@ -184,9 +246,10 @@ export default function PrivacyPage() {
           Your account and tracking data stay until you delete your account. You
           can do that yourself under Account in the app: it removes your account
           and every mark, rating, tracked show, game and your username at once,
-          and cannot be undone. You can also ask us by email, and we then delete
-          them within {DELETION_DAYS} days. Logs kept by our providers follow
-          those providers&rsquo; own retention periods.
+          together with your follows, follow requests and blocks in both
+          directions, and cannot be undone. You can also ask us by email, and we
+          then delete them within {DELETION_DAYS} days. Logs kept by our
+          providers follow those providers&rsquo; own retention periods.
         </p>
       </LegalSection>
 
@@ -205,8 +268,11 @@ export default function PrivacyPage() {
         </LegalList>
         <p>
           Email <ContactEmail /> to use any of these rights. We answer within{" "}
-          {RIGHTS_RESPONSE}. You can also delete your account yourself under
-          Account in the app.
+          {RIGHTS_RESPONSE}. A copy of your data includes your follows, follow
+          requests, blocks, your visibility choice and whether you dismissed the
+          profile question. To stop showing your profile, switch it to Private
+          in the app. You can also delete your account yourself under Account in
+          the app.
         </p>
       </LegalSection>
 
@@ -231,9 +297,10 @@ export default function PrivacyPage() {
       <LegalSection title="Security">
         <p>
           Row Level Security in the database limits each account to its own
-          data, the app keeps your sign in encrypted on your phone, and Supabase
-          stores passwords only as hashes. No system is perfectly secure, but we
-          work to keep yours safe.
+          data, and the database itself, not the app, decides what another user
+          may see of a profile. The app keeps your sign in encrypted on your
+          phone, and Supabase stores passwords only as hashes. No system is
+          perfectly secure, but we work to keep yours safe.
         </p>
       </LegalSection>
 

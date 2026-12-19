@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "profiles": {
                   Row: {
-                    "created_at": string,"updated_at": string,"user_id": string,"username": string,"username_changed_at": string,"visibility": Database["public"]['Enums']["profile_visibility"],"visibility_chosen_at": string | null
+                    "created_at": string,"updated_at": string,"user_id": string,"username": string,"username_changed_at": string,"visibility": Database["public"]['Enums']["profile_visibility"],"visibility_chosen_at": string | null,"visibility_prompt_dismissed": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"updated_at"?: string,"user_id": string,"username": string,"username_changed_at"?: string,"visibility"?: Database["public"]['Enums']["profile_visibility"],"visibility_chosen_at"?: string | null
+                    "created_at"?: string,"updated_at"?: string,"user_id": string,"username": string,"username_changed_at"?: string,"visibility"?: Database["public"]['Enums']["profile_visibility"],"visibility_chosen_at"?: string | null,"visibility_prompt_dismissed"?: boolean
                   }
                   Update: {
-                    "created_at"?: string,"updated_at"?: string,"user_id"?: string,"username"?: string,"username_changed_at"?: string,"visibility"?: Database["public"]['Enums']["profile_visibility"],"visibility_chosen_at"?: string | null
+                    "created_at"?: string,"updated_at"?: string,"user_id"?: string,"username"?: string,"username_changed_at"?: string,"visibility"?: Database["public"]['Enums']["profile_visibility"],"visibility_chosen_at"?: string | null,"visibility_prompt_dismissed"?: boolean
                   }
                   Relationships: [
                     

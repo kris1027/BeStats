@@ -1,7 +1,7 @@
 import { isCatalogListSlug } from "@bestats/core/catalog/lists";
 import type { LibraryType } from "@bestats/core/catalog/media-type";
 import type { ReactElement, ReactNode } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 
 import { AmbientBackground } from "@/ui/ambient-background";
 import { FONT_FAMILY } from "@/ui/text";
@@ -127,6 +127,34 @@ export function screenLayout({ children }: { children: ReactNode }) {
     </View>
   );
 }
+
+/**
+ * The root stack's screen layout: `screenLayout` for every screen except
+ * those named in `sheets`. A form sheet keeps the system's own sheet
+ * background, like every other sheet in the app (apps/mobile/AGENTS.md,
+ * Styling), and on iOS the ambient layer drew over the sheet's content
+ * (spec 0043, AC-4).
+ */
+export function rootScreenLayout(sheets: readonly string[]) {
+  return function layout({
+    route,
+    children,
+  }: {
+    route: { name: string };
+    children: ReactElement;
+  }) {
+    return sheets.includes(route.name) ? children : screenLayout({ children });
+  };
+}
+
+/**
+ * A root sheet's content colour: clear on iOS, where the system draws the
+ * sheet's own background, and the page's base on Android, where a form
+ * sheet draws none and the screen under it would show through.
+ */
+export const SHEET_CONTENT_STYLE = {
+  backgroundColor: Platform.OS === "ios" ? "transparent" : PAGE_BACKGROUND,
+};
 
 /** The routes that open a title, or a catalog list when named by its slug. */
 const TITLE_ROUTES: Partial<Record<string, LibraryType>> = {

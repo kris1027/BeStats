@@ -20,6 +20,7 @@ import { useRouter } from "expo-router";
 import { type ReactNode, useEffect, useState } from "react";
 import { ScrollView } from "react-native";
 import { useProfile, useSaveUsername } from "@/features/account/account";
+import { useVisibilitySection } from "@/features/account/account-visibility";
 import { AccountForm } from "@/features/account/native/account-form";
 import type { UsernameSection } from "@/features/account/native/account-form-model";
 import { ApiError } from "@/lib/api";
@@ -45,6 +46,8 @@ const LOCK_FORMAT: Intl.DateTimeFormatOptions = {
  * password), Delete account and About. While the username is unclaimed its
  * section comes first, with the taken notice when sign up lost the name in
  * between (`notice` param, only a known key shows anything, as on the web).
+ * Once a username exists, Profile visibility follows it (spec 0043, AC-7),
+ * with sign up's failed save notice while no choice is made.
  * Loading and a failed read keep the shared state panels in a scroll view
  * the large title bar lies over.
  */
@@ -57,6 +60,12 @@ export function AccountScreen({ notice }: { notice?: string }) {
     profile.data?.usernameChangeableAt ?? null,
     !profile.data?.username && notice === ACCOUNT_NOTICE.usernameTaken
       ? ACCOUNT_NOTICES[ACCOUNT_NOTICE.usernameTaken]
+      : null,
+  );
+  const visibility = useVisibilitySection(
+    profile.data,
+    notice === ACCOUNT_NOTICE.visibilityNotSaved
+      ? ACCOUNT_NOTICES[ACCOUNT_NOTICE.visibilityNotSaved]
       : null,
   );
   const aboutRow = {
@@ -118,6 +127,7 @@ export function AccountScreen({ notice }: { notice?: string }) {
         onSignOut: signOut,
         usernameFirst: !name,
         username,
+        visibility,
         rows: [
           ...(hasPasswordIdentity(session.user.identities)
             ? [
