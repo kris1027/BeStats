@@ -7,21 +7,21 @@ Run them against the local stack (`pnpm dev:docker`, Metro on a free port, the d
 
 - [x] Open Create account → a Profile visibility section sits below the password with Public picked and a footer explaining Public, the never line and that Account can change it → AC-1, Value sourcing (sign up default, `VISIBILITY_COPY`)
 - [x] Create an account with a new name → the server log shows the username check, the claim `PUT /me/profile`, then `PUT /me/profile/visibility`, then `GET /me/profile`, in that order; the database row is `public` and chosen → AC-2, Value sourcing (the value sent)
-- [ ] Create an account while the visibility route fails (stop the server right after the claim, or point it at a broken database) → the account exists, stays private and unchosen, Account opens with "We couldn't save your profile choice. Choose it below." and no sheet appears this session → AC-2, AC-6
+- [x] Create an account while the visibility route fails (stop the server right after the claim, or point it at a broken database) → the account exists, stays private and unchosen, Account opens with "We couldn't save your profile choice. Choose it below." and no sheet appears this session → AC-2, AC-6
 - [x] Reset a named account, relaunch on iOS → the sheet opens once after the launch animation, on the system sheet background, with both policy links and three actions; no `visibility-prompt` request appears until you act → AC-3, AC-4
 - [x] Same on Android → the sheet opens with an opaque page background → AC-3, AC-4
-- [ ] With the account reset, open Sign in or another modal before the launch finishes → the sheet waits until you are back inside the tabs → AC-3
+- [x] With the account reset, open Sign in or another modal before the launch finishes → the sheet waits until you are back inside the tabs → AC-3
 - [x] Tap Keep it private (iOS) or Make my profile public (Android) → one `PUT /me/profile/visibility`, the sheet closes, no `visibility-prompt` request, the row is chosen → AC-4, AC-5
-- [ ] Turn the network off and tap a choice → the sheet stays open with the error under the buttons and the buttons usable again → AC-4
+- [x] Turn the network off and tap a choice → the sheet stays open with the error under the buttons and the buttons usable again → AC-4
 - [x] Tap Not now (iOS) → exactly one `PUT /me/profile/visibility-prompt`, the sheet closes, the row has the flag set, and a relaunch shows no sheet → AC-5
 - [x] Press Android back on the sheet → exactly one `PUT /me/profile/visibility-prompt` → AC-5
-- [ ] Swipe the sheet down on iOS → exactly one dismissal → AC-5
-- [ ] Make the dismissal fail (stop the server, then tap Not now) → the sheet closes, a toast says it will ask again, and it does not reopen this session → AC-5
-- [ ] Sign out while the sheet is open → the sheet closes and no dismissal is sent → AC-5
+- [x] Swipe the sheet down on iOS → exactly one dismissal → AC-5
+- [x] Make the dismissal fail (stop the server, then tap Not now) → the sheet closes, a toast says it will ask again, and it does not reopen this session → AC-5
+- [x] Sign out while the sheet is open → the sheet closes and no dismissal is sent → AC-5
 - [x] After Not now, open Account → "Not chosen yet. Nobody can find your profile." with two equal buttons and the footer explaining both choices and the follower rules → AC-7, Value sourcing (Account section)
 - [x] Choose Public or Private on Account → the segmented control replaces the buttons with the confirmed value; switching saves at once and the database follows → AC-7, AC-8
-- [ ] Turn the network off and switch the segment → the control returns to the server's value and the error is added under the footer → AC-8
-- [ ] With VoiceOver on, make the first choice on Account → the new state is announced (the app announces it, since `@expo/ui` has no focus API) → AC-7
+- [x] Turn the network off and switch the segment → the control returns to the server's value and the error is added under the footer → AC-8
+- [x] With VoiceOver on, make the first choice on Account → the new state is announced (the app announces it, since `@expo/ui` has no focus API) → AC-7
 
 ## Commands
 

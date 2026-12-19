@@ -63,8 +63,8 @@ Sign up gains a Public (preselected) or Private step, existing accounts get the 
   - [x] The Account switch, end to end on the simulator (AC-7, AC-8)
   - [x] The sign up step and the one time sheet (AC-1 to AC-6)
   - [ ] The legal update, store answers, checks and the release in order (AC-13 to AC-16)
-- [ ] Verify it: `/check verify visibility choice and legal update`
-- [ ] Test it: `/test visibility choice and legal update`
+- [x] Verify it: `/check verify visibility choice and legal update`
+- [x] Test it: `/test visibility choice and legal update`
 - [ ] Review it (fresh model): `/check review visibility choice and legal update`
 - [ ] Document it: `/document visibility choice and legal update`
 
