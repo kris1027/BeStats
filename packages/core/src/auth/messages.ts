@@ -230,6 +230,57 @@ export const VISIBILITY_COPY = {
   dismissFailed: "Couldn't save that. We'll ask again next time.",
 } as const;
 
+/** One visibility choice with every word the app says about it. */
+export type VisibilityOption = {
+  value: "public" | "private";
+  /** The segment's label. */
+  label: string;
+  /** What this choice shows, and to whom. */
+  hint: string;
+  /** The equal button that makes this the first choice. */
+  choose: string;
+};
+
+const VISIBILITY_OPTION_BY_VALUE: Record<
+  VisibilityOption["value"],
+  VisibilityOption
+> = {
+  public: {
+    value: "public",
+    label: VISIBILITY_COPY.publicLabel,
+    hint: VISIBILITY_COPY.publicHint,
+    choose: VISIBILITY_COPY.makePublic,
+  },
+  private: {
+    value: "private",
+    label: VISIBILITY_COPY.privateLabel,
+    hint: VISIBILITY_COPY.privateHint,
+    choose: VISIBILITY_COPY.keepPrivate,
+  },
+};
+
+/**
+ * The two visibility choices in the order every screen draws them, Public
+ * first, as one list the sign up form, the sheet and both Account forms map
+ * over (spec 0043, Screens and copy), so no screen picks its words by
+ * branching on the value. The facts each hint states are AGENTS.md section 7.
+ */
+export const VISIBILITY_OPTIONS = [
+  VISIBILITY_OPTION_BY_VALUE.public,
+  VISIBILITY_OPTION_BY_VALUE.private,
+] as const;
+
+/**
+ * The option for a stored value, so a screen that names the current choice
+ * (Account's announcement, sign up's hint) reads it from the same list
+ * (AGENTS.md section 7).
+ */
+export function visibilityOption(
+  value: VisibilityOption["value"],
+): VisibilityOption {
+  return VISIBILITY_OPTION_BY_VALUE[value];
+}
+
 /**
  * The Account screen's own lines, written once so `/account`, sign up and the
  * app's Account tab say the same thing (apps/mobile/AGENTS.md, copy comes from

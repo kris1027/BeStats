@@ -158,3 +158,31 @@ describe("change password copy", () => {
     );
   });
 });
+
+describe("visibility options", () => {
+  it("lists Public then Private with the copy each screen draws", async () => {
+    const { VISIBILITY_COPY, VISIBILITY_OPTIONS } = await import("./messages");
+    expect(VISIBILITY_OPTIONS.map((option) => option.value)).toEqual([
+      "public",
+      "private",
+    ]);
+    expect(VISIBILITY_OPTIONS[0]).toEqual({
+      value: "public",
+      label: VISIBILITY_COPY.publicLabel,
+      hint: VISIBILITY_COPY.publicHint,
+      choose: VISIBILITY_COPY.makePublic,
+    });
+    expect(VISIBILITY_OPTIONS[1]).toEqual({
+      value: "private",
+      label: VISIBILITY_COPY.privateLabel,
+      hint: VISIBILITY_COPY.privateHint,
+      choose: VISIBILITY_COPY.keepPrivate,
+    });
+  });
+
+  it("finds the option for a stored value", async () => {
+    const { VISIBILITY_OPTIONS, visibilityOption } = await import("./messages");
+    expect(visibilityOption("public")).toBe(VISIBILITY_OPTIONS[0]);
+    expect(visibilityOption("private")).toBe(VISIBILITY_OPTIONS[1]);
+  });
+});

@@ -7,11 +7,16 @@ import type { V1ErrorCode } from "./errors";
 /**
  * The profile contracts of `/api/v1` (spec 0035, API surface): the caller's
  * username and when it may next change, and the one route that owns every
- * username write (claim at sign up, change on the account screen). The
- * `profiles` row holds only the username (AGENTS.md section 8).
+ * username write (claim at sign up, change on the account screen), plus the
+ * visibility choice and the one time prompt's dismissal (spec 0043). The
+ * `profiles` row holds the username, the visibility and when it was chosen,
+ * and whether the prompt was closed (AGENTS.md section 8).
  */
 
-/** Who may see a profile, as `profiles.visibility` stores it (spec 0042). */
+/**
+ * Who may see a profile, as `profiles.visibility` stores it (spec 0042; the
+ * two choices of AGENTS.md section 7).
+ */
 export const v1VisibilitySchema = z.enum(["public", "private"]);
 
 export type V1Visibility = z.infer<typeof v1VisibilitySchema>;
@@ -81,16 +86,26 @@ export const v1VisibilityBodySchema = z
   .object({ visibility: v1VisibilitySchema })
   .strict();
 
-/** A saved choice, echoing the value the server stored (spec 0043, AC-10). */
+/**
+ * A saved choice, echoing the value the server stored (spec 0043, AC-10), so
+ * the app shows only what the server confirmed (AGENTS.md section 11).
+ */
 export const v1VisibilityWriteOkSchema = z.object({
   ok: z.literal(true),
   visibility: v1VisibilitySchema,
 });
 
-/** A saved Not now on the visibility sheet (spec 0043, AC-11). */
+/**
+ * A saved Not now on the visibility sheet (spec 0043, AC-11), kept on the
+ * caller's own row (AGENTS.md section 8).
+ */
 export const v1PromptDismissOkSchema = z.object({ ok: z.literal(true) });
 
-/** The refusals a visibility or prompt write can return (spec 0043, AC-10, AC-11). */
+/**
+ * The refusals a visibility or prompt write can return (spec 0043, AC-10,
+ * AC-11), each named so the UI never shows a false success (AGENTS.md
+ * section 11).
+ */
 export type VisibilityWriteError =
   | typeof AUTH_OUTCOME.usernameRequired
   | typeof AUTH_OUTCOME.unexpected;
@@ -98,8 +113,9 @@ export type VisibilityWriteError =
 /**
  * How a refused visibility or prompt write answers over HTTP (spec 0043, API
  * surface): no username yet (`BS007`, or no row to update) is 409 `conflict`
- * with reason `usernameRequired`, so the app can say "Choose a username first."
- * rather than a generic failure; anything else is 500.
+ * with reason `username_required` (`AUTH_OUTCOME.usernameRequired`), so the app can say "Choose a username first."
+ * rather than a generic failure; anything else is 500 (AGENTS.md section 11, a
+ * failed write shows visibly).
  */
 export const VISIBILITY_ERROR_TO_V1: Record<VisibilityWriteError, V1ErrorCode> =
   {
