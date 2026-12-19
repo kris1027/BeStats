@@ -16,6 +16,7 @@ Run them against the local stack (`pnpm dev:docker`, Metro on a free port, the d
 - [x] Tap Not now (iOS) → exactly one `PUT /me/profile/visibility-prompt`, the sheet closes, the row has the flag set, and a relaunch shows no sheet → AC-5
 - [x] Press Android back on the sheet → exactly one `PUT /me/profile/visibility-prompt` → AC-5
 - [x] Swipe the sheet down on iOS → exactly one dismissal → AC-5
+- [ ] With the sheet up, open `bestats://movies/550` (`xcrun simctl openurl booted bestats://movies/550`) → the movie opens, no `visibility-prompt` request is sent, and the sheet stays away until the next launch → AC-5
 - [x] Make the dismissal fail (stop the server, then tap Not now) → the sheet closes, a toast says it will ask again, and it does not reopen this session → AC-5
 - [x] Sign out while the sheet is open → the sheet closes and no dismissal is sent → AC-5
 - [x] After Not now, open Account → "Not chosen yet. Nobody can find your profile." with two equal buttons and the footer explaining both choices and the follower rules → AC-7, Value sourcing (Account section)
@@ -25,11 +26,11 @@ Run them against the local stack (`pnpm dev:docker`, Metro on a free port, the d
 
 ## Commands
 
-- [x] `pnpm test` (server) → the profile, visibility and prompt route tests pass, including 400, 401, 409 `usernameRequired` and the repeat save → AC-9, AC-10, AC-11
+- [x] `pnpm test` (server) → the profile, visibility and prompt route tests pass, including 400, 401, 409 `username_required` and the repeat save → AC-9, AC-10, AC-11
 - [x] `pnpm api:local` → the visibility suite passes against real RLS: 409 before a name, another user's direct update changes nothing, a direct write to `visibility` is refused → AC-10, AC-11, AC-12
 - [x] `supabase db reset` then `pnpm test:db` → `170-profiles-username`, `210-profile-visibility`, `020-security-configuration` and `140-security-sweep` pass → AC-12
 - [x] `pnpm db:types:check` → the generated types match → AC-12
-- [x] `pnpm test` (core and server legal tests) → `/privacy` and `/terms` carry the AC-13 and AC-14 text, `boundary.test.ts` passes against `LEGAL_LAST_UPDATED` 2026-12-18 → AC-13, AC-14, AC-15
+- [x] `pnpm test` (core and server legal tests) → `/privacy` and `/terms` carry the AC-13 and AC-14 text, `boundary.test.ts` passes against `LEGAL_LAST_UPDATED` 2026-12-19 → AC-13, AC-14, AC-15
 - [x] Read `rationale.md`, Art. 25 assessment → the check and its result are recorded → AC-16
-- [ ] On merge day, if it is not 2026-12-18, move `LEGAL_LAST_UPDATED` and the date line in `docs/store-privacy-labels.md` → AC-15
+- [ ] On merge day, if it is not 2026-12-19, move `LEGAL_LAST_UPDATED` and the date line in `docs/store-privacy-labels.md` → AC-15
 - [ ] Release in order: `supabase db push --remote`, then the server deploy, then any app build → Build plan, release order
