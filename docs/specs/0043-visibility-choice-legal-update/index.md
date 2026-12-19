@@ -47,6 +47,8 @@ Legal:
 - **AC-15**: `docs/store-privacy-labels.md` adds the follow graph and blocks to the data it lists, records the answers for App Store Connect and Play Data safety for data other users can see, and is recorded against the new `LEGAL_LAST_UPDATED`. `LEGAL_LAST_UPDATED` changes to the day the PR merges, and `boundary.test.ts` stays green. All of it ships in the same PR as AC-1 to AC-12.
 - **AC-16**: This spec records the GDPR Art. 25 check of the Public preselection and its result (rationale.md, Art. 25 assessment).
 
+Shipped beyond AC-13 to AC-15, kept on purpose (code review, 2026-12-19): `/terms` also forbids harassing other users and following people in bulk, which backs the follow limit of `AGENTS.md` section 7; `/privacy` rewrites its security paragraph to say the database decides what another user may see, and its data copy rights now cover follows and blocks, both needed for AC-13 to stay true; `docs/store-privacy-labels.md` adds review notes for App Store guideline 1.2, the follow up S4 already names.
+
 ## Decision
 
 **Chosen option**: Option 2: Public picked in the form, a one time sheet remembered in the database, and the full Social model in the legal text.
@@ -83,7 +85,7 @@ Per account: `unchosen, prompt pending` → (Public or Private) → `chosen` · 
 | `/api/v1/me/profile/visibility` | PUT | `visibility: "public" \| "private"` (req) | `ok: true`, `visibility` | bearer | 400 invalid, 401, 409 `conflict` (`username_required`), 500 |
 | `/api/v1/me/profile/visibility-prompt` | PUT | none | `ok: true` | bearer | 401, 409 `conflict` (`username_required`), 500 |
 
-Contracts live in `packages/core/src/api/v1/profile.ts` (`v1ProfileSchema` gains three required fields, `v1VisibilityBodySchema`, `v1VisibilityWriteOkSchema`, `v1PromptDismissOkSchema`). Both new routes use `withV1` with `auth: "bearer"`, set no cache headers beyond what `withV1` sets for private answers, and take the user ID from the verified token. The commands sit beside the username ones in `apps/server/lib/auth/commands/` (`setVisibilityCommand`, `dismissVisibilityPromptCommand`) and map `BS007` and a missing row to `usernameRequired`. Add `usernameRequired` to core's `AUTH_OUTCOME` and `AUTH_MESSAGES` ("Choose a username first."), and a `VisibilityWriteError` type with its own `VISIBILITY_ERROR_TO_V1` map beside `PROFILE_ERROR_TO_V1` (`usernameRequired` → `conflict`, `unexpected` → `internal`).
+Contracts live in `packages/core/src/api/v1/profile.ts` (`v1ProfileSchema` gains three required fields, `v1VisibilityBodySchema`, `v1VisibilityWriteOkSchema`, `v1PromptDismissOkSchema`). Both new routes use `withV1` with `auth: "bearer"`, set no cache headers beyond what `withV1` sets for private answers, and take the user ID from the verified token. The commands sit beside the username ones in `apps/server/lib/auth/commands/` (`setVisibilityCommand`, `dismissVisibilityPromptCommand`) and map `BS007` and a missing row to `AUTH_OUTCOME.usernameRequired` (reason `username_required` on the wire). Add `usernameRequired` to core's `AUTH_OUTCOME` and `AUTH_MESSAGES` ("Choose a username first."), and a `VisibilityWriteError` type with its own `VISIBILITY_ERROR_TO_V1` map beside `PROFILE_ERROR_TO_V1` (`usernameRequired` → `conflict`, `unexpected` → `internal`).
 
 **Screens and copy** (all words live in core's `auth/messages.ts` as `VISIBILITY_COPY`, shared by the three places; `/develop` may polish wording but not the facts):
 
