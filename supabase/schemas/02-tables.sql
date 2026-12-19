@@ -209,6 +209,16 @@ create table public.user_game_state (
 -- still reads "requested"; no function ever returns it.
 create type public.follow_status as enum ('pending', 'approved', 'declined');
 
+-- What a function tells a caller about a follow (spec 0042). It has no
+-- `declined`: the sender of a declined request reads `requested`.
+create type public.follow_state as enum ('none', 'requested', 'following');
+
+-- What `profile_access` decides a viewer may see of an owner (spec 0042).
+-- `blocked_by_you` is the viewer's own block; being blocked reads `none`.
+create type public.profile_access_level as enum (
+  'self', 'full', 'limited', 'blocked_by_you', 'none'
+);
+
 -- One row per follower and followed person (spec 0042): `user_id` follows
 -- `followed_id`. The status has no default on purpose: only `follow_user` in
 -- `05-functions.sql` writes a new row, and it decides the status from the

@@ -1,14 +1,14 @@
 -- Spec 0001 AC-1: the migration creates every table, key, index, function
 -- and trigger the data model calls for. Since the spec 0020 contract a show
 -- is tracked or not, so no show status enum is left. The enums are the games
--- status of spec 0024 and the two of spec 0042; `enums_are` pins them as the
+-- status of spec 0024 and the four of spec 0042; `enums_are` pins them as the
 -- only ones.
 --
 -- Runs against the seeded local database. Everything is wrapped in a
 -- transaction that is rolled back, so the fixture is untouched.
 
 begin;
-select plan(43);
+select plan(45);
 
 -- The three tables and their composite primary keys. The key is what makes a
 -- repeated write idempotent, so it is part of the contract, not an detail.
@@ -114,7 +114,7 @@ select col_is_pk(
   'user_game_state is keyed on (user_id, game_id)'
 );
 select enums_are(
-  'public', array['follow_status', 'game_status', 'profile_visibility'],
+  'public', array['follow_state', 'follow_status', 'game_status', 'profile_access_level', 'profile_visibility'],
   'these are the only enums: no show status enum is left (spec 0020)'
 );
 select enum_has_labels(
@@ -167,6 +167,14 @@ select enum_has_labels(
 select enum_has_labels(
   'public', 'follow_status', array['pending', 'approved', 'declined'],
   'a follow is pending, approved or declined'
+);
+select enum_has_labels(
+  'public', 'follow_state', array['none', 'requested', 'following'],
+  'a caller reads a follow as none, requested or following, never declined'
+);
+select enum_has_labels(
+  'public', 'profile_access_level', array['self', 'full', 'limited', 'blocked_by_you', 'none'],
+  'profile access is self, full, limited, blocked_by_you or none'
 );
 select columns_are(
   'public', 'user_follows',

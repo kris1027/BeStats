@@ -144,12 +144,15 @@ export type Database = {
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "follow_user":
-{ Args: { "p_user_id": string }; Returns: string
+{ Args: { "p_user_id": string }; Returns: Database["public"]['Enums']["follow_state"]
                            },
 "get_profile":
 { Args: { "p_username": string }; Returns: {
-              "access": string,"episodes_watched": number,"follower_count": number,"following_count": number,"games_finished": number,"movies_watched": number,"my_follow": string,"shows_tracked": number,"their_follow": string,"user_id": string,"username": string,"visibility": Database["public"]['Enums']["profile_visibility"]
+              "access": Database["public"]['Enums']["profile_access_level"],"episodes_watched": number,"follower_count": number,"following_count": number,"games_finished": number,"movies_watched": number,"my_follow": Database["public"]['Enums']["follow_state"],"shows_tracked": number,"their_follow": Database["public"]['Enums']["follow_state"],"user_id": string,"username": string,"visibility": Database["public"]['Enums']["profile_visibility"]
             }[]
+                           },
+"lock_profile_pair":
+{ Args: { "p_one": string,"p_two": string }; Returns: undefined
                            },
 "mark_episode_watched":
 { Args: { "p_episode_id": number,"p_episode_number": number,"p_season_number": number,"p_show_id": number }; Returns: {
@@ -209,7 +212,7 @@ export type Database = {
             }[]
                            },
 "profile_access":
-{ Args: { "p_owner": string,"p_viewer": string }; Returns: string
+{ Args: { "p_owner": string,"p_viewer": string }; Returns: Database["public"]['Enums']["profile_access_level"]
                            },
 "profile_games":
 { Args: { "p_user_id": string }; Returns: {
@@ -259,6 +262,12 @@ export type Database = {
               "removed_added_at": string,"removed_at": string,"removed_finished_at": string,"removed_rating": number,"removed_started_at": string,"removed_status": Database["public"]['Enums']["game_status"]
             }[]
                            },
+"require_caller":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"require_library_access":
+{ Args: { "p_owner": string }; Returns: undefined
+                           },
 "restore_episodes_watched":
 { Args: { "p_entries": Json,"p_show_id": number }; Returns: number
                            },
@@ -288,6 +297,9 @@ export type Database = {
         isOneToOne: true
         isSetofReturn: false
       } },
+"sender_follow_state":
+{ Args: { "p_status": Database["public"]['Enums']["follow_status"] }; Returns: Database["public"]['Enums']["follow_state"]
+                           },
 "set_game_status":
 { Args: { "p_game_id": number,"p_status": Database["public"]['Enums']["game_status"] }; Returns: {
               "prev_added_at": string,"prev_finished_at": string,"prev_rating": number,"prev_started_at": string,"prev_status": Database["public"]['Enums']["game_status"]
@@ -328,7 +340,7 @@ export type Database = {
                            }
           }
           Enums: {
-            "follow_status": "pending"|"approved"|"declined","game_status": "want_to_play"|"playing"|"finished","profile_visibility": "public"|"private"
+            "follow_state": "none"|"requested"|"following","follow_status": "pending"|"approved"|"declined","game_status": "want_to_play"|"playing"|"finished","profile_access_level": "self"|"full"|"limited"|"blocked_by_you"|"none","profile_visibility": "public"|"private"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -444,7 +456,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "follow_status": ["pending", "approved", "declined"],"game_status": ["want_to_play", "playing", "finished"],"profile_visibility": ["public", "private"]
+            "follow_state": ["none", "requested", "following"],"follow_status": ["pending", "approved", "declined"],"game_status": ["want_to_play", "playing", "finished"],"profile_access_level": ["self", "full", "limited", "blocked_by_you", "none"],"profile_visibility": ["public", "private"]
           }
         }
 } as const

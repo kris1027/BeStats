@@ -39,7 +39,7 @@ language sql as $$
   select coalesce(pg_temp.run_as(p_viewer, format(
     $q$select concat_ws(' ', g.access, coalesce(g.visibility::text, '~'),
          coalesce(g.follower_count::text, '~') || '/' || coalesce(g.following_count::text, '~'),
-         coalesce(g.my_follow, '~') || '/' || coalesce(g.their_follow, '~'),
+         coalesce(g.my_follow::text, '~') || '/' || coalesce(g.their_follow::text, '~'),
          coalesce(g.movies_watched::text, '~') || '/' || coalesce(g.episodes_watched::text, '~')
            || '/' || coalesce(g.shows_tracked::text, '~') || '/' || coalesce(g.games_finished::text, '~'))
        from public.get_profile(%L) as g$q$, p_username)), 'not found')
@@ -168,7 +168,7 @@ select is(
 );
 select is(
   pg_temp.seen(pg_temp.uid('blocker'), 'Owner'),
-  'blocked ~ ~/~ ~/~ ~/~/~/~',
+  'blocked_by_you ~ ~/~ ~/~ ~/~/~/~',
   'the person who blocked Owner sees the name and the mark only'
 );
 select is(
