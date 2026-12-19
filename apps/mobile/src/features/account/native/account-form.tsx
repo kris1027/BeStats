@@ -1,4 +1,8 @@
-import { ACCOUNT_COPY, VISIBILITY_COPY } from "@bestats/core/auth/messages";
+import {
+  ACCOUNT_COPY,
+  VISIBILITY_COPY,
+  VISIBILITY_OPTIONS,
+} from "@bestats/core/auth/messages";
 import { SIGN_IN_ACTION_LABEL } from "@bestats/core/tracking/messages";
 import {
   Button,
@@ -92,6 +96,11 @@ export function AccountForm({ model }: { model: AccountFormModel }) {
           <>
             <Who model={model} />
             <UsernameForm section={model.username} />
+            {model.visibility?.notice ? (
+              <Section>
+                <Text>{model.visibility.notice}</Text>
+              </Section>
+            ) : null}
             {model.visibility ? (
               <VisibilityForm section={model.visibility} />
             ) : null}
@@ -184,10 +193,12 @@ function UsernameForm({ section }: { section: UsernameSection }) {
 
 /**
  * Profile visibility (spec 0043, AC-7, AC-8): SwiftUI's segmented picker once
- * a choice is saved, disabled while a change saves; before that the not chosen
+ * a choice is saved, showing only the server's value and disabled while a
+ * change saves (AC-8); before that the not chosen
  * line and two equal glass buttons, neither one prominent, so Public is never
  * the nudged answer. The footer always explains both choices, and an error is
- * added under it, never in its place.
+ * added under it, never in its place. Sign up's notice is its own section
+ * above this one (AC-2). Governed by apps/mobile/AGENTS.md, Styling.
  */
 function VisibilityForm({ section }: { section: VisibilitySection }) {
   const busy = section.pending !== null;
@@ -196,8 +207,9 @@ function VisibilityForm({ section }: { section: VisibilitySection }) {
       title={VISIBILITY_COPY.sectionTitle}
       footer={
         <VStack alignment="leading" spacing={4}>
-          <Text>{VISIBILITY_COPY.publicHint}</Text>
-          <Text>{VISIBILITY_COPY.privateHint}</Text>
+          {VISIBILITY_OPTIONS.map((option) => (
+            <Text key={option.value}>{option.hint}</Text>
+          ))}
           <Text>{VISIBILITY_COPY.never}</Text>
           <Text>{VISIBILITY_COPY.switchRules}</Text>
           {section.error ? (
@@ -210,11 +222,10 @@ function VisibilityForm({ section }: { section: VisibilitySection }) {
         </VStack>
       }
     >
-      {section.notice ? <Text>{section.notice}</Text> : null}
       {section.value ? (
         <Picker<"public" | "private">
           label={VISIBILITY_COPY.sectionTitle}
-          selection={section.pending ?? section.value}
+          selection={section.value}
           onSelectionChange={section.onChoose}
           modifiers={[
             pickerStyle("segmented"),
@@ -223,28 +234,26 @@ function VisibilityForm({ section }: { section: VisibilitySection }) {
             disabled(busy),
           ]}
         >
-          <Text modifiers={[tag("public")]}>{VISIBILITY_COPY.publicLabel}</Text>
-          <Text modifiers={[tag("private")]}>
-            {VISIBILITY_COPY.privateLabel}
-          </Text>
+          {VISIBILITY_OPTIONS.map((option) => (
+            <Text key={option.value} modifiers={[tag(option.value)]}>
+              {option.label}
+            </Text>
+          ))}
         </Picker>
       ) : (
         <>
           <Text modifiers={[foregroundStyle(SECONDARY)]}>
             {VISIBILITY_COPY.notChosen}
           </Text>
-          <ChoiceButton
-            label={VISIBILITY_COPY.makePublic}
-            busy={section.pending === "public"}
-            off={busy}
-            onPress={() => section.onChoose("public")}
-          />
-          <ChoiceButton
-            label={VISIBILITY_COPY.keepPrivate}
-            busy={section.pending === "private"}
-            off={busy}
-            onPress={() => section.onChoose("private")}
-          />
+          {VISIBILITY_OPTIONS.map((option) => (
+            <ChoiceButton
+              key={option.value}
+              label={option.choose}
+              busy={section.pending === option.value}
+              off={busy}
+              onPress={() => section.onChoose(option.value)}
+            />
+          ))}
         </>
       )}
     </Section>

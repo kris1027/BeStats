@@ -1,22 +1,20 @@
 import type { V1Profile, V1Visibility } from "@bestats/core/api/v1/profile";
-import {
-  AUTH_MESSAGES,
-  AUTH_OUTCOME,
-  VISIBILITY_COPY,
-} from "@bestats/core/auth/messages";
+import { VISIBILITY_COPY, visibilityOption } from "@bestats/core/auth/messages";
 import { useState } from "react";
 import { AccessibilityInfo } from "react-native";
-import { useSetVisibility } from "@/features/account/account";
+import {
+  useSetVisibility,
+  visibilityWriteError,
+} from "@/features/account/account";
 import type { VisibilitySection } from "@/features/account/native/account-form-model";
-import { ApiError } from "@/lib/api";
 
 /**
  * The Profile visibility section's rules (spec 0043, AC-7, AC-8), through
  * `PUT /api/v1/me/profile/visibility`. Hidden with no username, since there
- * is no profile to show. While a save runs the tapped value is shown busy
- * and disabled; a failure drops it, so the control falls back to the server's
- * value and the error joins the footer (AGENTS.md section 11, no false
- * success). The first choice is announced, since the buttons it came from are
+ * is no profile to show. While a save runs the control stays on the server's
+ * value and is disabled (the tapped choice is only named as busy); a failure
+ * leaves it there and the error joins the footer, so the screen never shows a
+ * value the server did not confirm (AGENTS.md section 11, no false success). The first choice is announced, since the buttons it came from are
  * replaced by the segmented control under the screen reader.
  */
 export function useVisibilitySection(
@@ -36,19 +34,12 @@ export function useVisibilitySection(
         if (!chosen) {
           AccessibilityInfo.announceForAccessibility(
             `${VISIBILITY_COPY.sectionTitle}: ${
-              result.visibility === "public"
-                ? VISIBILITY_COPY.publicLabel
-                : VISIBILITY_COPY.privateLabel
+              visibilityOption(result.visibility).label
             }`,
           );
         }
       },
-      onError: (failure) =>
-        setError(
-          failure instanceof ApiError
-            ? failure.message
-            : AUTH_MESSAGES[AUTH_OUTCOME.unexpected],
-        ),
+      onError: (failure) => setError(visibilityWriteError(failure)),
     });
   }
 

@@ -431,6 +431,9 @@ describe("Profile visibility on Account", () => {
     await openAccount();
     await userEvent.press(await screen.findByRole("tab", { name: "Private" }));
     expect(mockApi.callsTo("PUT", VISIBILITY)).toHaveLength(1);
+    // While the save runs the tap is not drawn as the selection.
+    expect(tab("Public")).toBeSelected();
+    expect(tab("Private")).not.toBeSelected();
     write.settle({});
     expect(await screen.findByText("No connection.")).toBeOnTheScreen();
     expect(tab("Public")).toBeSelected();

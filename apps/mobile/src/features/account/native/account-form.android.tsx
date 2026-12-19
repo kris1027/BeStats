@@ -1,4 +1,8 @@
-import { ACCOUNT_COPY, VISIBILITY_COPY } from "@bestats/core/auth/messages";
+import {
+  ACCOUNT_COPY,
+  VISIBILITY_COPY,
+  VISIBILITY_OPTIONS,
+} from "@bestats/core/auth/messages";
 import { SIGN_IN_ACTION_LABEL } from "@bestats/core/tracking/messages";
 import {
   Button,
@@ -76,6 +80,17 @@ export function AccountForm({ model }: { model: AccountFormModel }) {
           [
             <Who key="who" model={model} />,
             <UsernameCard key="username" section={model.username} />,
+            model.visibility?.notice ? (
+              <Card
+                key="visibility-notice"
+                colors={GROUPED_CARD_COLORS}
+                modifiers={[fillMaxWidth()]}
+              >
+                <Text modifiers={[padding(20, 20, 20, 20)]}>
+                  {model.visibility.notice}
+                </Text>
+              </Card>
+            ) : null,
             model.visibility ? (
               <VisibilityCard key="visibility" section={model.visibility} />
             ) : null,
@@ -166,12 +181,14 @@ function UsernameCard({ section }: { section: UsernameSection }) {
 /**
  * Profile visibility on Android (spec 0043, AC-7, AC-8): Material's single
  * choice segmented buttons once a choice is saved, the not chosen line and two
- * equal outlined buttons before that, the same words as iOS. The explanation
- * always shows, with any error added under it.
+ * equal outlined buttons before that, the same words as iOS. The segments
+ * show only the server's value, disabled while a change saves (AC-8). The
+ * explanation always shows, with any error added under it; sign up's notice is
+ * its own card above this one (AC-2). Governed by apps/mobile/AGENTS.md,
+ * Styling.
  */
 function VisibilityCard({ section }: { section: VisibilitySection }) {
   const busy = section.pending !== null;
-  const shown = section.pending ?? section.value;
   const colors = {
     activeContainerColor: tokenColor("color-secondary"),
     activeContentColor: tokenColor("color-foreground"),
@@ -180,10 +197,6 @@ function VisibilityCard({ section }: { section: VisibilitySection }) {
     activeBorderColor: tokenColor("color-border"),
     inactiveBorderColor: tokenColor("color-border"),
   };
-  const options = [
-    { value: "public", label: VISIBILITY_COPY.publicLabel },
-    { value: "private", label: VISIBILITY_COPY.privateLabel },
-  ] as const;
   return (
     <Card colors={GROUPED_CARD_COLORS} modifiers={[fillMaxWidth()]}>
       <Column
@@ -193,7 +206,6 @@ function VisibilityCard({ section }: { section: VisibilitySection }) {
         <Text style={{ typography: "titleLarge", fontWeight: "bold" }}>
           {VISIBILITY_COPY.sectionTitle}
         </Text>
-        {section.notice ? <Text>{section.notice}</Text> : null}
         {section.value ? (
           <SingleChoiceSegmentedButtonRow
             modifiers={[
@@ -201,10 +213,10 @@ function VisibilityCard({ section }: { section: VisibilitySection }) {
               semantics({ contentDescription: VISIBILITY_COPY.sectionTitle }),
             ]}
           >
-            {options.map((option) => (
+            {VISIBILITY_OPTIONS.map((option) => (
               <SegmentedButton
                 key={option.value}
-                selected={option.value === shown}
+                selected={option.value === section.value}
                 enabled={!busy}
                 onClick={() => {
                   if (option.value !== section.value) {
@@ -224,7 +236,7 @@ function VisibilityCard({ section }: { section: VisibilitySection }) {
             <Text key="line" color={tokenColor("color-text-secondary")}>
               {VISIBILITY_COPY.notChosen}
             </Text>,
-            ...options.map((option) => (
+            ...VISIBILITY_OPTIONS.map((option) => (
               <OutlinedButton
                 key={option.value}
                 enabled={!busy}
@@ -234,21 +246,18 @@ function VisibilityCard({ section }: { section: VisibilitySection }) {
                 <Text>
                   {section.pending === option.value
                     ? VISIBILITY_COPY.saving
-                    : option.value === "public"
-                      ? VISIBILITY_COPY.makePublic
-                      : VISIBILITY_COPY.keepPrivate}
+                    : option.choose}
                 </Text>
               </OutlinedButton>
             )),
           ]
         )}
         {busy ? <LoadingIndicator /> : null}
-        <Text color={tokenColor("color-text-secondary")}>
-          {VISIBILITY_COPY.publicHint}
-        </Text>
-        <Text color={tokenColor("color-text-secondary")}>
-          {VISIBILITY_COPY.privateHint}
-        </Text>
+        {VISIBILITY_OPTIONS.map((option) => (
+          <Text key={option.value} color={tokenColor("color-text-secondary")}>
+            {option.hint}
+          </Text>
+        ))}
         <Text color={tokenColor("color-text-secondary")}>
           {VISIBILITY_COPY.never}
         </Text>
