@@ -111,10 +111,21 @@ create table public.user_episode_state (
 create index user_episode_state_show_order_idx
   on public.user_episode_state (user_id, show_id, season_number, episode_number);
 
+-- Who may see a profile (spec 0042). Everyone signed in, or approved followers
+-- only.
+create type public.profile_visibility as enum ('public', 'private');
+
 -- One row per person who has chosen a username (prompts/account-username.md at v0.0.105).
--- It is the only account field the auth account does not already hold, which
--- is what AGENTS.md section 8 asks before a profile table exists. Never public:
--- only its owner reads it, and no route shows one person's name to another.
+-- It holds only what the auth account does not, which is what AGENTS.md section
+-- 8 asks before a profile table exists: the name and who may see the profile.
+-- Only its owner reads the row itself. Another person reaches it through
+-- `get_profile` in `05-functions.sql`, which decides what they may see.
+--
+-- A profile starts private with no choice made, and until its owner chooses it
+-- answers not found to everyone else (spec 0042, AC-1): an unanswered prompt is
+-- not consent. `visibility_chosen_at` is the time of the latest choice. Both
+-- columns are written by `set_profile_visibility` alone; `authenticated` holds
+-- no insert or update on them (`04-policies.sql`).
 --
 -- The rules live on the table, not in the app, so a direct API write obeys
 -- them too: the two checks hold the format and the reserved names (both kept
@@ -125,8 +136,13 @@ create table public.profiles (
   user_id uuid primary key references auth.users (id) on delete cascade,
   username text not null,
   username_changed_at timestamptz not null default now(),
+  visibility public.profile_visibility not null default 'private',
+  visibility_chosen_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
+  -- Nothing is public that its owner did not choose to make public.
+  constraint profiles_public_is_chosen_check
+    check (visibility = 'private' or visibility_chosen_at is not null),
   constraint profiles_username_format_check
     check (username ~ '^[A-Za-z0-9_.-]{2,30}$' and username !~ '^[.-]|[.-]$'),
   constraint profiles_username_reserved_check
@@ -188,3 +204,68 @@ create table public.user_game_state (
 -- at most 500 games per person, which the key's `user_id` prefix scan and an
 -- in memory sort serve. G5 adds a partial index only if `EXPLAIN` on real data
 -- shows it needs one.
+
+-- Where a follow stands (spec 0042). `declined` is kept as a row so the sender
+-- still reads "requested"; no function ever returns it.
+create type public.follow_status as enum ('pending', 'approved', 'declined');
+
+-- What a function tells a caller about a follow (spec 0042). It has no
+-- `declined`: the sender of a declined request reads `requested`.
+create type public.follow_state as enum ('none', 'requested', 'following');
+
+-- What `profile_access` decides a viewer may see of an owner (spec 0042).
+-- `blocked_by_you` is the viewer's own block; being blocked reads `none`.
+create type public.profile_access_level as enum (
+  'self', 'full', 'limited', 'blocked_by_you', 'none'
+);
+
+-- One row per follower and followed person (spec 0042): `user_id` follows
+-- `followed_id`. The status has no default on purpose: only `follow_user` in
+-- `05-functions.sql` writes a new row, and it decides the status from the
+-- followed person's visibility. No client role holds a grant on this table.
+create table public.user_follows (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  followed_id uuid not null references auth.users (id) on delete cascade,
+  status public.follow_status not null,
+  -- The order of both follower lists.
+  approved_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint user_follows_pkey primary key (user_id, followed_id),
+  constraint user_follows_not_self_check check (user_id <> followed_id),
+  constraint user_follows_approved_at_check
+    check ((status = 'approved') = (approved_at is not null))
+);
+
+-- Serves the other direction: follower counts, the requests waiting for one
+-- person, and the cascade when the followed account is deleted.
+create index user_follows_followed_idx
+  on public.user_follows (followed_id, status);
+
+-- One row per person and someone they blocked (spec 0042): `user_id` blocked
+-- `blocked_id`. No follow exists between two people while either has blocked
+-- the other; `block_user` deletes both and `follow_user` refuses new ones.
+create table public.user_blocks (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  blocked_id uuid not null references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  constraint user_blocks_pkey primary key (user_id, blocked_id),
+  constraint user_blocks_not_self_check check (user_id <> blocked_id)
+);
+
+-- For the cascade when the blocked account is deleted.
+create index user_blocks_blocked_idx
+  on public.user_blocks (blocked_id);
+
+-- One bare time per new follow, for the cap of 100 in any rolling 24 hours
+-- (spec 0042, AC-12). It never records who was followed, and `follow_user`
+-- deletes the entries older than the window.
+create table public.user_follow_log (
+  id bigint generated always as identity,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  constraint user_follow_log_pkey primary key (id)
+);
+
+create index user_follow_log_user_created_idx
+  on public.user_follow_log (user_id, created_at);

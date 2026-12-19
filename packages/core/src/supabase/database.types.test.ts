@@ -4,8 +4,8 @@ import type { Database } from "./database.types";
 /**
  * Spec 0001 AC-14: the committed types match the live schema. Since the spec
  * 0020 contract (amended 2026-10-10) a show is tracked or not, so
- * `user_show_state` carries no status or hold column, and the one enum left is
- * the games status of spec 0024.
+ * `user_show_state` carries no status or hold column. The enums are the games
+ * status of spec 0024 and the four of spec 0042.
  *
  * `pnpm db:types:check` proves the file is current against a running database.
  * This proves the shape the application depends on, with no database needed,
@@ -42,15 +42,52 @@ describe("the generated database types", () => {
     expect(showColumns).toBe(true);
   });
 
-  it("has the game status as its only enum (spec 0024, AC-1)", () => {
-    const onlyGameStatus: Assert<
+  it("has the game and social enums and no other (specs 0024 and 0042)", () => {
+    const onlyTheseEnums: Assert<
       Equal<
         Database["public"]["Enums"],
-        { game_status: "want_to_play" | "playing" | "finished" }
+        {
+          follow_state: "none" | "requested" | "following";
+          follow_status: "pending" | "approved" | "declined";
+          game_status: "want_to_play" | "playing" | "finished";
+          profile_access_level:
+            | "self"
+            | "full"
+            | "limited"
+            | "blocked_by_you"
+            | "none";
+          profile_visibility: "public" | "private";
+        }
       >
     > = true;
 
-    expect(onlyGameStatus).toBe(true);
+    expect(onlyTheseEnums).toBe(true);
+  });
+
+  it("types what a profile read says about access and follows as unions (spec 0042)", () => {
+    type Functions = Database["public"]["Functions"];
+    type ProfileRow = Functions["get_profile"]["Returns"][number];
+    type FollowState = "none" | "requested" | "following";
+
+    const access: Assert<
+      Equal<
+        ProfileRow["access"],
+        "self" | "full" | "limited" | "blocked_by_you" | "none"
+      >
+    > = true;
+    const myFollow: Assert<Equal<ProfileRow["my_follow"], FollowState>> = true;
+    const theirFollow: Assert<Equal<ProfileRow["their_follow"], FollowState>> =
+      true;
+    const followUser: Assert<
+      Equal<Functions["follow_user"]["Returns"], FollowState>
+    > = true;
+
+    expect([access, myFollow, theirFollow, followUser]).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ]);
   });
 
   it("carries the game row exactly as spec 0024 sets it (AC-14)", () => {

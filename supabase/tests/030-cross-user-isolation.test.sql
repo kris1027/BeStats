@@ -8,7 +8,7 @@
 -- `set local` confines both to this transaction, which is rolled back.
 
 begin;
-select plan(43);
+select plan(55);
 
 -- User A and user B come from supabase/seed.sql.
 -- A owns: movie 603 and 27205, show 1396 and 1399, episodes 62085 to 62087 and 62131,
@@ -387,5 +387,37 @@ select is(
 );
 
 reset role;
+-- Spec 0042 AC-18: the social tables are refused outright, even for rows of the
+-- caller's own. A read would show a sender that they were declined.
+insert into public.user_follows (user_id, followed_id, status)
+values ('11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222', 'declined');
+set local role authenticated;
+
+select throws_ok('select 1 from public.user_follows', '42501', null, 'user A cannot read follows, their own included');
+select throws_ok(
+  $$insert into public.user_follows (user_id, followed_id, status, approved_at)
+    values ('11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222', 'approved', now())$$,
+  '42501', null, 'user A cannot write themselves an approved follow'
+);
+select throws_ok($$update public.user_follows set status = 'approved', approved_at = now()$$, '42501', null, 'user A cannot approve their own request');
+select throws_ok('delete from public.user_follows', '42501', null, 'user A cannot delete follows directly');
+select throws_ok('select 1 from public.user_blocks', '42501', null, 'user A cannot read blocks');
+select throws_ok(
+  $$insert into public.user_blocks (user_id, blocked_id)
+    values ('11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222')$$,
+  '42501', null, 'user A cannot insert a block directly'
+);
+select throws_ok('update public.user_blocks set created_at = now()', '42501', null, 'user A cannot update blocks');
+select throws_ok('delete from public.user_blocks', '42501', null, 'user A cannot delete blocks directly');
+select throws_ok('select 1 from public.user_follow_log', '42501', null, 'user A cannot read the follow log');
+select throws_ok(
+  $$insert into public.user_follow_log (user_id) values ('11111111-1111-1111-1111-111111111111')$$,
+  '42501', null, 'user A cannot insert a log entry'
+);
+select throws_ok('update public.user_follow_log set created_at = now()', '42501', null, 'user A cannot age the log to pass the cap');
+select throws_ok('delete from public.user_follow_log', '42501', null, 'user A cannot clear the log to pass the cap');
+
+reset role;
+
 select * from finish();
 rollback;

@@ -1,6 +1,8 @@
 -- Spec 0001 AC-2 and AC-4, the configuration half of the security boundary,
 -- spec 0024 AC-9 for `user_game_state`, which carries the same lock, and
--- spec 0026 AC-13 for the game functions that write it.
+-- spec 0026 AC-13 for the game functions that write it. Spec 0042 AC-2 and AC-18
+-- close the file: the social tables no client may touch, and the columns of
+-- `profiles` a client may write. Their policies are swept in 140.
 --
 -- These assert the shape of the lock rather than trying the door. The
 -- behavioural half is in 030. Both are needed: `supabase db advisors` checks
@@ -9,7 +11,7 @@
 -- only place the full requirement is actually proven.
 
 begin;
-select plan(14);
+select plan(18);
 
 -- Row level security enabled AND forced. Forced is the half nothing else
 -- checks: without it the rules do not apply to the table owner.
@@ -196,6 +198,58 @@ select is(
   ),
   5::bigint,
   'authenticated may execute all five game functions'
+);
+
+-- The social tables (spec 0042, AC-18): no client role holds anything, on the
+-- table or on any one column.
+select is_empty(
+  $$select r || ' ' || t || ' ' || p
+    from unnest(array['anon', 'authenticated']) as r
+    cross join unnest(array['user_follows', 'user_blocks', 'user_follow_log']) as t
+    cross join unnest(array['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE',
+                            'REFERENCES', 'TRIGGER', 'MAINTAIN']) as p
+    where has_table_privilege(r, ('public.' || t)::regclass, p)$$,
+  'no client role holds any privilege on the three social tables'
+);
+select is_empty(
+  $$select r || ' ' || t || ' ' || p
+    from unnest(array['anon', 'authenticated']) as r
+    cross join unnest(array['user_follows', 'user_blocks', 'user_follow_log']) as t
+    cross join unnest(array['SELECT', 'INSERT', 'UPDATE', 'REFERENCES']) as p
+    where has_any_column_privilege(r, ('public.' || t)::regclass, p)$$,
+  'nor on any column of them'
+);
+
+-- `profiles` is written by column, so a column added later is closed until a
+-- migration opens it (spec 0042, AC-2).
+select is(
+  (
+    select array_agg(a.attname::text order by a.attname) from pg_attribute a
+    where a.attrelid = 'public.profiles'::regclass and a.attnum > 0 and not a.attisdropped
+      and (has_column_privilege('authenticated', a.attrelid, a.attnum, 'INSERT')
+           or has_column_privilege('authenticated', a.attrelid, a.attnum, 'UPDATE'))
+  ),
+  array['user_id', 'username', 'username_changed_at'],
+  'authenticated may write the username columns of profiles and no other'
+);
+
+-- The helpers decide who sees what, who is asking and what is locked, so no
+-- role but their owner may call them, `service_role` included: each runs only
+-- inside a social function, with its rights (spec 0042).
+select is_empty(
+  $$select h.signature::text || ' ' || r.role
+    from (values
+      ('public.require_caller()'::regprocedure),
+      ('public.lock_profile_pair(uuid, uuid)'::regprocedure),
+      ('public.profile_access(uuid, uuid)'::regprocedure),
+      ('public.require_library_access(uuid)'::regprocedure),
+      ('public.sender_follow_state(public.follow_status)'::regprocedure)
+    ) as h(signature)
+    join pg_proc p on p.oid = h.signature
+    cross join unnest(array['anon', 'authenticated', 'service_role', 'definer']) as r(role)
+    where (r.role = 'definer' and p.prosecdef)
+       or (r.role <> 'definer' and has_function_privilege(r.role, p.oid, 'execute'))$$,
+  'the social helpers are security invoker and no API role can run them'
 );
 
 select * from finish();

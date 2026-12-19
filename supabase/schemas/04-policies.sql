@@ -33,6 +33,12 @@ alter table public.profiles enable row level security;
 alter table public.profiles force row level security;
 alter table public.user_game_state enable row level security;
 alter table public.user_game_state force row level security;
+alter table public.user_follows enable row level security;
+alter table public.user_follows force row level security;
+alter table public.user_blocks enable row level security;
+alter table public.user_blocks force row level security;
+alter table public.user_follow_log enable row level security;
+alter table public.user_follow_log force row level security;
 
 revoke all on table public.user_movie_state from anon, public;
 revoke all on table public.user_show_state from anon, public;
@@ -62,7 +68,24 @@ grant select, insert, update, delete on table public.user_game_state to authenti
 -- The policy below still exists so every table has the same shape, which
 -- `140-security-sweep` checks; an account's row goes when the account does,
 -- through the cascade.
-grant select, insert, update on table public.profiles to authenticated;
+--
+-- Insert and update are granted by column (spec 0042, AC-2), so the database
+-- refuses a client that writes `visibility` or `visibility_chosen_at` before
+-- any code runs: `set_profile_visibility` is the only way in. A new column that
+-- a client should write needs its own grant here.
+grant select on table public.profiles to authenticated;
+grant insert (user_id, username, username_changed_at),
+      update (user_id, username, username_changed_at)
+  on table public.profiles to authenticated;
+
+-- The social tables (spec 0042, AC-18). No client role gets a grant: the
+-- functions in `05-functions.sql` are the only way in, because a direct read
+-- would show a sender that they were declined, and a blocked person that they
+-- were blocked. The owner policies below are the second lock, for the day a
+-- grant slips in.
+revoke all on table public.user_follows from public, anon, authenticated;
+revoke all on table public.user_blocks from public, anon, authenticated;
+revoke all on table public.user_follow_log from public, anon, authenticated;
 
 -- user_movie_state
 
@@ -176,6 +199,75 @@ create policy "Users update their own game state"
 
 create policy "Users delete their own game state"
   on public.user_game_state for delete
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+-- user_follows (spec 0042)
+
+create policy "Users select their own follows"
+  on public.user_follows for select
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+create policy "Users insert their own follows"
+  on public.user_follows for insert
+  to authenticated
+  with check ((select auth.uid()) = user_id);
+
+create policy "Users update their own follows"
+  on public.user_follows for update
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+create policy "Users delete their own follows"
+  on public.user_follows for delete
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+-- user_blocks (spec 0042)
+
+create policy "Users select their own blocks"
+  on public.user_blocks for select
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+create policy "Users insert their own blocks"
+  on public.user_blocks for insert
+  to authenticated
+  with check ((select auth.uid()) = user_id);
+
+create policy "Users update their own blocks"
+  on public.user_blocks for update
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+create policy "Users delete their own blocks"
+  on public.user_blocks for delete
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+-- user_follow_log (spec 0042)
+
+create policy "Users select their own follow log"
+  on public.user_follow_log for select
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+create policy "Users insert their own follow log"
+  on public.user_follow_log for insert
+  to authenticated
+  with check ((select auth.uid()) = user_id);
+
+create policy "Users update their own follow log"
+  on public.user_follow_log for update
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+create policy "Users delete their own follow log"
+  on public.user_follow_log for delete
   to authenticated
   using ((select auth.uid()) = user_id);
 

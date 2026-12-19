@@ -12,7 +12,7 @@
 -- through `pg_depend`.
 
 begin;
-select plan(15);
+select plan(18);
 
 -- The sweep must see something, or every empty result below is vacuous.
 select ok(
@@ -123,22 +123,46 @@ select is_empty(
 
 -- Functions: security definer runs as the owner and would step around the
 -- caller's policies. Every function here is security invoker by design, with
--- two named exceptions: `username_available(text)`, which the signed out sign
--- up form asks before an account exists (prompts/account-username.md at v0.0.105), and
--- `delete_own_account()`, which takes no argument and deletes only the
--- caller's auth row (spec 0033, child 0036). Each is excluded by its exact
--- signature, so any other definer function still fails; only
--- `username_available` is excluded from the anon check below.
+-- named exceptions: `username_available(text)`, which the signed out sign up
+-- form asks before an account exists (prompts/account-username.md at v0.0.105),
+-- `delete_own_account()`, which takes no argument and deletes only the caller's
+-- auth row (spec 0033, child 0036), and the 17 functions of spec 0042, which are
+-- the only way to the social tables and each check the caller in their body
+-- (proven in 210 to 240). Each is excluded by its exact signature, so any other
+-- definer function still fails; only `username_available` is excluded from the
+-- anon check below.
+create temp table social_functions (signature regprocedure) on commit drop;
+insert into social_functions
+values
+    ('public.get_profile(text)'),
+    ('public.profile_movies(uuid)'),
+    ('public.profile_shows(uuid)'),
+    ('public.profile_games(uuid)'),
+    ('public.my_followers()'),
+    ('public.my_following()'),
+    ('public.my_follow_requests()'),
+    ('public.my_sent_requests()'),
+    ('public.my_blocked()'),
+    ('public.set_profile_visibility(public.profile_visibility)'),
+    ('public.follow_user(uuid)'),
+    ('public.unfollow_user(uuid)'),
+    ('public.approve_follow(uuid)'),
+    ('public.decline_follow(uuid)'),
+    ('public.remove_follower(uuid)'),
+    ('public.block_user(uuid)'),
+    ('public.unblock_user(uuid)');
+
 select is_empty(
   $$select p.oid::regprocedure::text from pg_proc p
     where p.pronamespace = 'public'::regnamespace
       and p.prosecdef
       and p.oid <> 'public.username_available(text)'::regprocedure
       and p.oid <> 'public.delete_own_account()'::regprocedure
+      and p.oid not in (select s.signature from social_functions s)
       and not exists (
         select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e'
       )$$,
-  'no function in public is security definer'
+  'no function in public is security definer, beyond the named ones'
 );
 
 -- The exception can only ever answer yes or no. Widening its return type
@@ -199,6 +223,46 @@ select is_empty(
         select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e'
       )$$,
   'anon can execute no trigger function in public'
+);
+
+-- The social functions (spec 0042, AC-18). An exception above is safe only while
+-- the function really is what the spec describes: run by its definer, owned by
+-- postgres, and open to authenticated alone.
+select is_empty(
+  $$select s.signature::text
+    from social_functions s join pg_proc p on p.oid = s.signature
+    where not p.prosecdef
+      or pg_get_userbyid(p.proowner) <> 'postgres'
+      or p.proconfig is distinct from array['search_path=""']
+      or not has_function_privilege('authenticated', p.oid, 'execute')
+      or has_function_privilege('anon', p.oid, 'execute')$$,
+  'each social function is a postgres owned definer that only authenticated can run'
+);
+
+-- AC-7: none of them gives back a time, a date, an email or a follow status, in
+-- a column or as its whole result. The columns come from `proallargtypes`,
+-- because `prorettype` says only `record` for a function that returns a table.
+select is_empty(
+  $$select s.signature::text || ' ' || coalesce(r.name, 'result') || ' ' || r.type::regtype::text
+    from social_functions s
+    join pg_proc p on p.oid = s.signature
+    cross join lateral (
+      select p.proargnames[i] as name, p.proallargtypes[i] as type
+      from generate_subscripts(p.proallargtypes, 1) as i
+      where p.proargmodes[i] in ('o', 'b', 't')
+      union all
+      select null, p.prorettype
+    ) as r
+    where r.type in ('timestamptz'::regtype, 'timestamp'::regtype, 'date'::regtype,
+                     'time'::regtype, 'timetz'::regtype, 'interval'::regtype,
+                     'public.follow_status'::regtype)
+      or r.name ~ '(_at|email|date)$'$$,
+  'no social function returns a time, a date, an email or a follow status'
+);
+select ok(
+  (select count(*) from social_functions s join pg_proc p on p.oid = s.signature
+   where 't' = any(p.proargmodes)) = 9,
+  'nine of them return a table, so the check above reads real columns'
 );
 
 select * from finish();
