@@ -234,12 +234,23 @@ select is(
   'authenticated may write the username columns and the prompt flag of profiles and no other'
 );
 
--- The helper decides who sees what, so no client may ask it about two people.
-select ok(
-  (select not prosecdef from pg_proc where oid = 'public.profile_access(uuid, uuid)'::regprocedure)
-  and not has_function_privilege('authenticated', 'public.profile_access(uuid, uuid)', 'execute')
-  and not has_function_privilege('anon', 'public.profile_access(uuid, uuid)', 'execute'),
-  'profile_access is security invoker and no client role can run it'
+-- The helpers decide who sees what, who is asking and what is locked, so no
+-- role but their owner may call them, `service_role` included: each runs only
+-- inside a social function, with its rights (spec 0042).
+select is_empty(
+  $$select h.signature::text || ' ' || r.role
+    from (values
+      ('public.require_caller()'::regprocedure),
+      ('public.lock_profile_pair(uuid, uuid)'::regprocedure),
+      ('public.profile_access(uuid, uuid)'::regprocedure),
+      ('public.require_library_access(uuid)'::regprocedure),
+      ('public.sender_follow_state(public.follow_status)'::regprocedure)
+    ) as h(signature)
+    join pg_proc p on p.oid = h.signature
+    cross join unnest(array['anon', 'authenticated', 'service_role', 'definer']) as r(role)
+    where (r.role = 'definer' and p.prosecdef)
+       or (r.role <> 'definer' and has_function_privilege(r.role, p.oid, 'execute'))$$,
+  'the social helpers are security invoker and no API role can run them'
 );
 
 select * from finish();

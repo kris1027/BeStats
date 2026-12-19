@@ -1,4 +1,4 @@
-# Verify: Profile visibility, follow and block model · spec 0042 · updated 2026-12-17
+# Verify: Profile visibility, follow and block model · spec 0042 · updated 2026-12-19
 _Steps come from the acceptance criteria in spec 0042. `/check verify` runs these, and `/test` locks in the ones worth keeping._
 
 ## Commands
@@ -24,7 +24,7 @@ The seed has two users and no usernames, so add this to the local database only,
 - [x] B calls `approve_follow` for A after that decline → `BS005`, and A still reads `requested` → AC-13
 - [x] B goes public → A reads `my_follow: none`, and B has no follower → AC-3
 - [x] A follows B → `following`; `profile_shows` returns positions and season summaries, with no time and no single episode → AC-7, AC-8
-- [x] B blocks A → A's lookup is `[]`, and A's `follow_user` and `block_user` answer as for a random ID; B's lookup of A shows `blocked` → AC-6, AC-14, AC-15
+- [x] B blocks A → A's lookup is `[]`, and A's `follow_user` and `block_user` answer as for a random ID; B's lookup of A shows `blocked_by_you` (renamed from `blocked` on 2026-12-19) → AC-6, AC-14, AC-15
 - [x] With the public key and no user token, call any new function → `42501` → AC-18
 
 ## Races (two `psql` sessions as `postgres`)

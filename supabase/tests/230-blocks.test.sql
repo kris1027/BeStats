@@ -1,11 +1,12 @@
--- Spec 0042 AC-6, AC-14, AC-15, AC-16 and AC-19: blocking. A blocked person
+-- Spec 0042 AC-6, AC-14, AC-15, AC-16 and AC-19: blocking, which also works before the
+-- caller's own visibility choice. A blocked person
 -- must get the answers an account that does not exist would give, word for word.
 --
 -- The people are inserted here, not in supabase/seed.sql, which other suites
 -- count on as it is. Everything is rolled back.
 
 begin;
-select plan(45);
+select plan(47);
 
 -- Fixed ids by name, so a test reads as people rather than uuids.
 create function pg_temp.uid(p_name text) returns uuid language sql immutable
@@ -39,7 +40,7 @@ language sql as $$
   select coalesce(pg_temp.run_as(p_viewer, format(
     $q$select concat_ws(' ', g.access, coalesce(g.visibility::text, '~'),
          coalesce(g.follower_count::text, '~') || '/' || coalesce(g.following_count::text, '~'),
-         coalesce(g.my_follow, '~') || '/' || coalesce(g.their_follow, '~'),
+         coalesce(g.my_follow::text, '~') || '/' || coalesce(g.their_follow::text, '~'),
          coalesce(g.movies_watched::text, '~') || '/' || coalesce(g.episodes_watched::text, '~')
            || '/' || coalesce(g.shows_tracked::text, '~') || '/' || coalesce(g.games_finished::text, '~'))
        from public.get_profile(%L) as g$q$, p_username)), 'not found')
@@ -113,7 +114,7 @@ select is(
 );
 select is(
   pg_temp.seen(pg_temp.uid('ann'), 'bob'),
-  'blocked ~ ~/~ ~/~ ~/~/~/~',
+  'blocked_by_you ~ ~/~ ~/~ ~/~/~/~',
   'ann finds bob with the mark'
 );
 select is(
@@ -191,7 +192,7 @@ select is(
 );
 select is(
   pg_temp.seen(pg_temp.uid('bob'), 'ann'),
-  'blocked ~ ~/~ ~/~ ~/~/~/~',
+  'blocked_by_you ~ ~/~ ~/~ ~/~/~/~',
   'and each sees their own mark'
 );
 select is(
@@ -310,6 +311,19 @@ select is(
   pg_temp.run_as(null, $$select count(*) from public.my_blocked()$$),
   '42501',
   'my_blocked refuses a call with no caller'
+);
+
+-- Blocking is a safety action, so it does not wait for the caller's own
+-- visibility choice, unlike a follow.
+select is(
+  pg_temp.run_as(pg_temp.uid('new'), $$select public.block_user(pg_temp.uid('bob'))$$),
+  '',
+  'new, who has not chosen a visibility, can still block bob'
+);
+select is(
+  (select count(*) from public.user_blocks as b where b.user_id = pg_temp.uid('new') and b.blocked_id = pg_temp.uid('bob')),
+  1::bigint,
+  'and the block is there'
 );
 
 select * from finish();

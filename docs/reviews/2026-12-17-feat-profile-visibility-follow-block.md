@@ -48,3 +48,13 @@ Plan: `prompts/social-review-minor-findings.md`.
 
 ## Test coverage
 pgTAP 210 to 250 cover visibility, follows, cap, silent decline, blocks, library reads and the races. 010, 020, 030, 140, 170 and 200 are extended, and database.types.test.ts matches the new types. I did not run the suite (the local database was up, but I only ran read only checks inside rolled back transactions). Not covered: the deadlock above, a single episode exposure in a one episode season, and a list longer than 1000 rows.
+
+## Second review, 2026-12-19 (Standards and Spec)
+A two axis code review (`mattpocock-skills:code-review`, branch vs `main`) found no hard violation and no missing requirement. Every finding was settled in migration `20261219120000_social_helpers_and_enums` (plan: `prompts/social-code-review-findings.md`):
+- Duplicated caller check and pair lock: now the helpers `require_caller` and `lock_profile_pair`. The library check is `require_library_access`.
+- Text access values: `profile_access` returns the enum `profile_access_level`, and `blocked` is now `blocked_by_you`. `get_profile.my_follow`, `their_follow` and `follow_user` return the enum `follow_state`, so the generated types are unions. `sender_follow_state` is the one mapping for the sender's view.
+- The five `my_*` lists stay five functions, since the spec names each one.
+- Season summary against `AGENTS.md` section 7: the fields stay, and section 7 now names them as the one server only exception.
+- `block_user` before a visibility choice: allowed on purpose (a safety action), written into the spec and `supabase/AGENTS.md`, and proven in 230.
+- `service_role` execute on `profile_access` (also the nit above): revoked from it and from every new helper, and asserted in 020.
+- Suite 250 committing: the spec's build step 8 now names it as the exception.
