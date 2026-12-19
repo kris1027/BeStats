@@ -66,7 +66,7 @@ Sign up gains a Public (preselected) or Private step, existing accounts get the 
 - [x] Verify it: `/check verify visibility choice and legal update`
 - [x] Test it: `/test visibility choice and legal update`
 - [x] Review it (fresh model): `/check review visibility choice and legal update`
-- [ ] Document it: `/document visibility choice and legal update`
+- [x] Document it: `/document visibility choice and legal update`
 
 ## Profiles
 
