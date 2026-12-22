@@ -71,15 +71,15 @@ Sign up gains a Public (preselected) or Private step, existing accounts get the 
 ## Profiles
 
 ### S3. Your own profile card · in-progress
-spec [0045](../specs/0045-own-profile-card.md) · built before S4, which reuses its header and stat strip
+spec [0045](../specs/0045-own-profile-card.md) · code in `apps/mobile/src/features/people/` and `features/account/profile-card.tsx` · built before S4, which reuses its header and stat strip
 The top of the Account tab shows your profile as others see it: handle, counts, follower and following counts, and your visibility. Your ratings and library pages stay in the Library tab, which already shows them.
 **Done when:** the card shows real counts by the section 9 rules (specials and unaired episodes excluded); loading, empty, error and signed out states render; the layout is approved in its plan.
 - [x] Design it (spec): `/architect your own profile card`
 - [ ] Build it: `/develop your own profile card`
-  - [ ] `my_profile()`, pgTAP suite 260 and types (AC-2, AC-11)
-  - [ ] Core contract and formatters, `GET /api/v1/me/profile/summary` and route tests (AC-2, AC-10)
-  - [ ] The RNHostView spike, then the card end to end in Account with the shared header and stat strip (AC-1, AC-3, AC-4, AC-7, AC-12)
-  - [ ] States, accessibility, formatting and freshness (AC-5, AC-6, AC-8, AC-9)
+  - [x] `my_profile()`, pgTAP suite 260 and types (AC-2, AC-11)
+  - [x] Core contract and formatters, `GET /api/v1/me/profile/summary` and route tests (AC-2, AC-10)
+  - [x] The RNHostView spike, then the card end to end in Account with the shared header and stat strip (AC-1, AC-3, AC-4, AC-7, AC-12)
+  - [x] States, accessibility, formatting and freshness (AC-5, AC-6, AC-8, AC-9)
   - [ ] `AGENTS.md` files, checks and the production migration (AC-11, AC-12)
 - [ ] Verify it: `/check verify your own profile card`
 - [ ] Test it: `/test your own profile card`
