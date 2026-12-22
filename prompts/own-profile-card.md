@@ -2,7 +2,7 @@
 
 ## Goal
 
-The first section of the Account tab becomes a card showing your profile as others see it: username, visibility badge, follow counts and four tracking counts. The design is [spec 0045](../docs/specs/0045-own-profile-card.md); this plan adds the layout and the build details, and changes nothing in it. Done when AC-1 to AC-12 hold on the local stack, the iOS simulator and an Android emulator.
+The first section of the Account tab becomes a card showing your profile as others see it: username, visibility badge, follow counts and four tracking counts. The design is [spec 0045](../docs/specs/0045-own-profile-card/index.md); this plan adds the layout and the build details, and changes nothing in it. Done when AC-1 to AC-12 hold on the local stack, the iOS simulator and an Android emulator.
 
 ## Inspected code
 

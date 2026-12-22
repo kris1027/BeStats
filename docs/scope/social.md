@@ -71,7 +71,7 @@ Sign up gains a Public (preselected) or Private step, existing accounts get the 
 ## Profiles
 
 ### S3. Your own profile card · in-progress
-spec [0045](../specs/0045-own-profile-card.md) · code in `apps/mobile/src/features/people/` and `features/account/profile-card.tsx` · built before S4, which reuses its header and stat strip
+spec [0045](../specs/0045-own-profile-card/index.md) · code in `apps/mobile/src/features/people/` and `features/account/profile-card.tsx` · built before S4, which reuses its header and stat strip
 The top of the Account tab shows your profile as others see it: handle, counts, follower and following counts, and your visibility. Your ratings and library pages stay in the Library tab, which already shows them.
 **Done when:** the card shows real counts by the section 9 rules (specials and unaired episodes excluded); loading, empty, error and signed out states render; the layout is approved in its plan.
 - [x] Design it (spec): `/architect your own profile card`
