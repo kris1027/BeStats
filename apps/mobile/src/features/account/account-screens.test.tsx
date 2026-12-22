@@ -15,7 +15,7 @@ import {
   waitFor,
 } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
-import { AccessibilityInfo, BackHandler } from "react-native";
+import { AccessibilityInfo, BackHandler, Platform } from "react-native";
 import SignUp from "@/app/sign-up";
 import { AccountScreen } from "@/features/account/account-screen";
 import { DeleteAccountScreen } from "@/features/account/delete-account-screen";
@@ -32,7 +32,10 @@ import {
 } from "@/test-utils/title-harness";
 import { NATIVE_COPY } from "@/ui/native/native-copy";
 import { Text } from "@/ui/text";
-import { ACCOUNT_SCREEN_OPTIONS } from "@/ui/theme/stack-options";
+import {
+  ACCOUNT_SCREEN_OPTIONS,
+  largeTitleScreenOptions,
+} from "@/ui/theme/stack-options";
 
 /**
  * covers: prompts/mobile-account-deletion.md at v0.0.105 decisions 5, 6 and 8; spec 0033,
@@ -130,6 +133,12 @@ describe("Account tab", () => {
       headerLargeTitle: true,
       headerTransparent: true,
     });
+  });
+
+  it("keeps the header opaque on Android, so the first line is not hidden", () => {
+    const os = jest.replaceProperty(Platform, "OS", "android");
+    expect(largeTitleScreenOptions("Account").headerTransparent).toBe(false);
+    os.restore();
   });
 
   it("shows the signed-out panel with About under it", async () => {
