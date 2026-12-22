@@ -126,15 +126,17 @@ select is_empty(
 -- named exceptions: `username_available(text)`, which the signed out sign up
 -- form asks before an account exists (prompts/account-username.md at v0.0.105),
 -- `delete_own_account()`, which takes no argument and deletes only the caller's
--- auth row (spec 0033, child 0036), and the 17 functions of spec 0042, which are
+-- auth row (spec 0033, child 0036), the 17 functions of spec 0042, which are
 -- the only way to the social tables and each check the caller in their body
--- (proven in 210 to 240). Each is excluded by its exact signature, so any other
+-- (proven in 210 to 240), and `my_profile()` of spec 0045, which takes no
+-- argument and answers the caller's own row (proven in 260). Each is excluded by its exact signature, so any other
 -- definer function still fails; only `username_available` is excluded from the
 -- anon check below.
 create temp table social_functions (signature regprocedure) on commit drop;
 insert into social_functions
 values
     ('public.get_profile(text)'),
+    ('public.my_profile()'),
     ('public.profile_movies(uuid)'),
     ('public.profile_shows(uuid)'),
     ('public.profile_games(uuid)'),
@@ -261,8 +263,8 @@ select is_empty(
 );
 select ok(
   (select count(*) from social_functions s join pg_proc p on p.oid = s.signature
-   where 't' = any(p.proargmodes)) = 9,
-  'nine of them return a table, so the check above reads real columns'
+   where 't' = any(p.proargmodes)) = 10,
+  'ten of them return a table, so the check above reads real columns'
 );
 
 select * from finish();
