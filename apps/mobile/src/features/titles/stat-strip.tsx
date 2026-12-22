@@ -1,33 +1,15 @@
 import { formatVoteCountCompact } from "@bestats/core/format";
 import { DETAIL_PAGE_COPY } from "@bestats/core/tracking/messages";
-import { Children, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { formatCommunityRating } from "@/lib/community-rating";
 import { GroupedSurface } from "@/ui/grouped-surface";
 import { SCORE_RING_SIZES, ScoreRing } from "@/ui/score-ring";
 import { Skeleton } from "@/ui/skeleton";
+import { STAT_CELL, StatLabel, StatRow, StatValue } from "@/ui/stat-cell";
 import { Text } from "@/ui/text";
-import { PILL_FONT_SCALE_CAP } from "@/ui/theme/pill";
 
 const RING = SCORE_RING_SIZES.strip.ring;
-
-/**
- * A cell's label shares the strip's fixed height, so it stops growing where a
- * pill's label does (apps/mobile/AGENTS.md, Styling).
- */
-function CellLabel({ children }: { children: string }) {
-  return (
-    <Text
-      maxFontSizeMultiplier={PILL_FONT_SCALE_CAP}
-      numberOfLines={1}
-      className="text-xs text-text-secondary"
-    >
-      {children}
-    </Text>
-  );
-}
-
-const CELL = "flex-1 items-center justify-center gap-1.5 px-1.5 py-3";
 
 /**
  * The ring's place when there is no rating to draw: no ring at all, since
@@ -67,10 +49,10 @@ export function CommunityCell({
         accessible
         accessibilityRole="image"
         accessibilityLabel={`${source} rating: ${DETAIL_PAGE_COPY.noVotes}`}
-        className={CELL}
+        className={STAT_CELL}
       >
         <NoRating />
-        <CellLabel>{`${source} · ${DETAIL_PAGE_COPY.noVotes}`}</CellLabel>
+        <StatLabel>{`${source} · ${DETAIL_PAGE_COPY.noVotes}`}</StatLabel>
       </View>
     );
   }
@@ -83,10 +65,10 @@ export function CommunityCell({
       accessible
       accessibilityRole="image"
       accessibilityLabel={`${source} rating ${text} out of 10, ${label}`}
-      className={CELL}
+      className={STAT_CELL}
     >
       <ScoreRing value={value} tone="community" text={text} />
-      <CellLabel>{`${source} · ${label}`}</CellLabel>
+      <StatLabel>{`${source} · ${label}`}</StatLabel>
     </View>
   );
 }
@@ -182,7 +164,7 @@ export function PersonalCell({ view }: { view: PersonalCellView }) {
         accessible
         accessibilityRole="progressbar"
         accessibilityLabel="Loading your rating"
-        className={CELL}
+        className={STAT_CELL}
       >
         <Skeleton inset shape="pill" style={{ width: RING, height: RING }} />
         <Skeleton inset shape="line" style={{ width: 64, height: 12 }} />
@@ -209,10 +191,10 @@ export function PersonalCell({ view }: { view: PersonalCellView }) {
         accessible
         accessibilityRole="image"
         accessibilityLabel={look.spoken}
-        className={CELL}
+        className={STAT_CELL}
       >
         {ring}
-        <CellLabel>{look.label}</CellLabel>
+        <StatLabel>{look.label}</StatLabel>
       </View>
     );
   }
@@ -223,10 +205,10 @@ export function PersonalCell({ view }: { view: PersonalCellView }) {
       accessibilityState={look.disabled ? { disabled: true } : undefined}
       accessibilityLabel={look.spoken}
       onPress={look.onPress}
-      className={look.disabled ? `${CELL} opacity-60` : CELL}
+      className={look.disabled ? `${STAT_CELL} opacity-60` : STAT_CELL}
     >
       {ring}
-      <CellLabel>{look.label}</CellLabel>
+      <StatLabel>{look.label}</StatLabel>
     </Pressable>
   );
 }
@@ -239,14 +221,13 @@ export function PersonalCell({ view }: { view: PersonalCellView }) {
  */
 export function SizeCell({ value, label }: { value: string; label: string }) {
   return (
-    <View accessible accessibilityLabel={`${value} ${label}`} className={CELL}>
-      <Text
-        maxFontSizeMultiplier={PILL_FONT_SCALE_CAP}
-        className="text-xl font-bold text-foreground"
-      >
-        {value}
-      </Text>
-      <CellLabel>{label}</CellLabel>
+    <View
+      accessible
+      accessibilityLabel={`${value} ${label}`}
+      className={STAT_CELL}
+    >
+      <StatValue>{value}</StatValue>
+      <StatLabel>{label}</StatLabel>
     </View>
   );
 }
@@ -258,22 +239,9 @@ export function SizeCell({ value, label }: { value: string; label: string }) {
  * panels are flat).
  */
 export function StatStrip({ children }: { children: ReactNode }) {
-  const cells = Children.toArray(children).filter(Boolean);
   return (
-    <GroupedSurface className="mx-4 flex-row">
-      {cells.map((cell, index) => (
-        <View
-          // biome-ignore lint/suspicious/noArrayIndexKey: the cells keep their order
-          key={index}
-          className={
-            index === 0
-              ? "flex-1 flex-row"
-              : "flex-1 flex-row border-l border-border"
-          }
-        >
-          {cell}
-        </View>
-      ))}
+    <GroupedSurface className="mx-4">
+      <StatRow>{children}</StatRow>
     </GroupedSurface>
   );
 }
