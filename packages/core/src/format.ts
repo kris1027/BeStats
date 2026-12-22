@@ -44,12 +44,38 @@ export function formatVoteCount(count: number): string {
  */
 export function formatVoteCountCompact(count: number): string {
   const noun = count === 1 ? "vote" : "votes";
-  if (count < 1000) return `${count} ${noun}`;
+  return `${count < 1000 ? count : compact(count)} ${noun}`;
+}
+
+/** A count of 1000 or more as `5.6K` or `1.2M`, no decimal when it is 0. */
+function compact(count: number): string {
   const [value, unit] =
     count < 999_950 ? [count / 1000, "K"] : [count / 1_000_000, "M"];
   const rounded = Math.round(value * 10) / 10;
   const text = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
-  return `${text}${unit} ${noun}`;
+  return `${text}${unit}`;
+}
+
+/**
+ * A whole count with English comma grouping, `1,234`, for a screen reader
+ * (spec 0045, AC-9). Grouped by hand because the copy is English whatever the
+ * device's locale, and Hermes and Node format through different ICU builds.
+ *
+ * @param count A non negative whole number.
+ */
+export function formatCountFull(count: number): string {
+  return String(count).replace(/\B(?=(\d{3})+$)/g, ",");
+}
+
+/**
+ * A count in a profile's narrow cells (spec 0045, AC-9): whole and grouped
+ * below 10,000 (`1,234`), compact from there (`12.3K`), so four cells fit one
+ * row. Zero reads `0`, a real count and never a dash (AGENTS.md section 14).
+ *
+ * @param count A non negative whole number.
+ */
+export function formatCount(count: number): string {
+  return count < 10_000 ? formatCountFull(count) : compact(count);
 }
 
 /**

@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+
+import { v1ProfileSummarySchema } from "../api/v1/people";
+import { profileBadge, profileCardSummary } from "./messages";
+
+const COUNTS = {
+  followerCount: 1,
+  followingCount: 12,
+  moviesWatched: 1,
+  episodesWatched: 12_345,
+  showsTracked: 0,
+  gamesFinished: 1,
+};
+
+describe("profileBadge · covers spec 0045 AC-3", () => {
+  it("names a chosen visibility and says when none was chosen", () => {
+    const badge = (visibility: "public" | "private", visibilityChosen = true) =>
+      profileBadge({ visibility, visibilityChosen });
+    expect(badge("public")).toBe("Public");
+    expect(badge("private")).toBe("Private");
+    expect(badge("private", false)).toBe("Not shared yet");
+  });
+});
+
+describe("profileCardSummary · covers spec 0045 AC-9", () => {
+  const card = { username: "kris", badge: "Public" };
+
+  it("reads every count whole, in card order, one or many", () => {
+    expect(
+      profileCardSummary({ ...card, state: { kind: "ready", counts: COUNTS } }),
+    ).toBe(
+      "kris, Public, 1 follower, 12 following, 1 movie watched, 12,345 episodes watched, 0 shows tracked, 1 game finished",
+    );
+  });
+
+  it("says it is loading or failed, never a zero", () => {
+    expect(profileCardSummary({ ...card, state: { kind: "loading" } })).toBe(
+      "kris, Public, Loading counts",
+    );
+    expect(profileCardSummary({ ...card, state: { kind: "error" } })).toBe(
+      "kris, Public, Couldn't load your counts",
+    );
+  });
+});
+
+describe("v1ProfileSummarySchema · covers spec 0045 AC-2, AC-10", () => {
+  it("takes zeros and refuses a missing, negative or broken count", () => {
+    expect(v1ProfileSummarySchema.safeParse(COUNTS).success).toBe(true);
+    for (const bad of [null, -1, 1.5, undefined]) {
+      expect(
+        v1ProfileSummarySchema.safeParse({ ...COUNTS, showsTracked: bad })
+          .success,
+      ).toBe(false);
+    }
+  });
+});
