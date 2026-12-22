@@ -19,6 +19,7 @@ import {
 } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import type { z } from "zod";
+import { profileSummaryKey } from "@/features/account/account";
 import { libraryKeys } from "@/features/library/library";
 import { ApiError, apiRequest } from "@/lib/api";
 import { PRIVATE_QUERY_ROOT } from "@/lib/query-client";
@@ -241,6 +242,10 @@ export function useTrackingWrite<TState, TVars, TResult>({
     },
     onSettled: async () => {
       if (queries.isMutating({ mutationKey: stateKey }) > 1) return;
+      // Any write can change the counts on the Account card (spec 0045, AC-8).
+      // Not awaited: the native tabs keep Account mounted, so this fetches at
+      // once, and the control must not stay busy for another tab's numbers.
+      void queries.invalidateQueries({ queryKey: profileSummaryKey });
       // Every write can move a title between library pages, so the pages
       // reload when the Library tab is opened again (AGENTS.md section 9).
       // A key `libraryKeys.all` already covers (a library card's own page)

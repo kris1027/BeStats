@@ -5,6 +5,7 @@ import {
 } from "@tanstack/react-query";
 import { act, render, waitFor } from "@testing-library/react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { profileSummaryKey } from "@/features/account/account";
 import { libraryKeys } from "@/features/library/library";
 import { ApiError } from "@/lib/api";
 import { Text } from "@/ui/text";
@@ -160,4 +161,41 @@ describe("haptics", () => {
     expect(haptics.confirmedWriteHaptic).not.toHaveBeenCalled();
     queries.clear();
   });
+});
+
+// covers: spec 0045, AC-8
+test("a write asks for the profile counts again without waiting for them", async () => {
+  const queries = new QueryClient({
+    defaultOptions: {
+      queries: { retry: false, gcTime: Infinity },
+      mutations: { gcTime: Infinity },
+    },
+  });
+  let reads = 0;
+  function Counts() {
+    useQuery({
+      queryKey: profileSummaryKey,
+      // The first read answers; the one after the write never does.
+      queryFn: () => {
+        reads += 1;
+        return reads === 1 ? Promise.resolve(1) : new Promise<number>(() => {});
+      },
+    });
+    return null;
+  }
+  await render(
+    <QueryClientProvider client={queries}>
+      <ToastProvider>
+        <Counts />
+        <Probe fetchPage={async () => "page"} />
+      </ToastProvider>
+    </QueryClientProvider>,
+  );
+  await waitFor(() => expect(queries.isFetching()).toBe(0));
+  await act(async () => {
+    await write?.mutateAsync();
+  });
+  expect(reads).toBe(2);
+  expect(queries.isMutating()).toBe(0);
+  queries.clear();
 });

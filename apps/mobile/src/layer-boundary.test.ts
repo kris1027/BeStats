@@ -115,6 +115,7 @@ const FEATURES = [
   "cards",
   "catalog",
   "library",
+  "people",
   "search",
   "titles",
   "tracking",
