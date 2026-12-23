@@ -11,6 +11,7 @@ import {
   HStack,
   Picker,
   ProgressView,
+  RNHostView,
   Section,
   Text,
   TextField,
@@ -37,6 +38,7 @@ import {
   tint,
 } from "@expo/ui/swift-ui/modifiers";
 import { useEffect } from "react";
+import { ProfileCard } from "@/features/account/profile-card";
 import { NATIVE_COPY } from "@/ui/native/native-copy";
 import { buttonLook } from "@/ui/native/system-glass";
 import { tokenColor } from "@/ui/theme/token-vars";
@@ -52,7 +54,8 @@ const SECONDARY = { type: "hierarchical", style: "secondary" } as const;
 /**
  * Account on iOS as SwiftUI's own inset grouped `Form`, filling the screen
  * under the large title (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2,
- * decision 11): who you are with Sign out, the username field with its
+ * decision 11): your profile card (spec 0045, React Native, so a profile page
+ * can draw the same pieces) with Sign out, the username field with its
  * hint, error and Save, Profile visibility (spec 0043, AC-7), and the rows to Change password, Delete account and
  * About. Signed out, Sign in, Create an account and About.
  *
@@ -119,14 +122,15 @@ function Who({
 }) {
   return (
     <Section>
-      <VStack alignment="leading" spacing={2}>
+      {model.card ? (
+        <RNHostView matchContents={{ vertical: true }}>
+          <ProfileCard card={model.card} />
+        </RNHostView>
+      ) : (
         <Text modifiers={[font({ textStyle: "headline", weight: "bold" })]}>
-          {model.name}
+          {model.email}
         </Text>
-        {model.email ? (
-          <Text modifiers={[foregroundStyle(SECONDARY)]}>{model.email}</Text>
-        ) : null}
-      </VStack>
+      )}
       <Button label={NATIVE_COPY.signOut} onPress={model.onSignOut} />
     </Section>
   );

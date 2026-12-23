@@ -57,8 +57,10 @@ export const BACKDROP_HEADER_OPTIONS = {
  * prompts/mobile-look-search.md at v0.0.105, decisions 1 and 7; prompts/mobile-look-library.md at v0.0.105,
  * decision 7): an iOS large title in Inter over the same seamless bar
  * colour, collapsing into the bar as the screen's list scrolls. Android has
- * no large title and shows the plain bar. The screen must draw every state
- * inside its scroll view, which the translucent bar lies over.
+ * no large title and shows the plain opaque bar, with the screen below it:
+ * nothing there insets a list under a clear bar, so its first line would be
+ * hidden. On iOS the screen must draw every state inside its scroll view,
+ * which the translucent bar lies over.
  */
 export function largeTitleScreenOptions(title: string) {
   return {
@@ -68,7 +70,7 @@ export function largeTitleScreenOptions(title: string) {
     // UIKit then loses track of the list's scroll position. Expanded, the
     // bar is clear over the page; collapsed, it takes the bar
     // colour.
-    headerTransparent: true,
+    headerTransparent: Platform.OS === "ios",
     headerLargeStyle: { backgroundColor: "transparent" },
     headerLargeTitle: true,
     headerLargeTitleShadowVisible: false,

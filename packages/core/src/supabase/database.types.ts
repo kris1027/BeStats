@@ -201,6 +201,11 @@ export type Database = {
               "list_position": number,"user_id": string,"username": string
             }[]
                            },
+"my_profile":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "access": Database["public"]['Enums']["profile_access_level"],"episodes_watched": number,"follower_count": number,"following_count": number,"games_finished": number,"movies_watched": number,"my_follow": Database["public"]['Enums']["follow_state"],"shows_tracked": number,"their_follow": Database["public"]['Enums']["follow_state"],"user_id": string,"username": string,"visibility": Database["public"]['Enums']["profile_visibility"]
+            }[]
+                           },
 "my_sent_requests":
 { Args: Record<PropertyKey, never>; Returns: {
               "list_position": number,"user_id": string,"username": string

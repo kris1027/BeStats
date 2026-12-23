@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   formatAirDate,
   formatAirSpan,
+  formatCount,
+  formatCountFull,
   formatEpisodeCount,
   formatGameReleaseDate,
   formatMonthYear,
@@ -332,5 +334,30 @@ describe("formatVoteCountCompact", () => {
     expect(formatVoteCountCompact(40_978)).toBe("41K votes");
     expect(formatVoteCountCompact(999_960)).toBe("1M votes");
     expect(formatVoteCountCompact(1_234_567)).toBe("1.2M votes");
+  });
+});
+
+describe("formatCount and formatCountFull · covers spec 0045 AC-9", () => {
+  it("groups with commas below 10,000 and compacts from there", () => {
+    expect(formatCount(0)).toBe("0");
+    expect(formatCount(1)).toBe("1");
+    expect(formatCount(999)).toBe("999");
+    expect(formatCount(1234)).toBe("1,234");
+    expect(formatCount(9999)).toBe("9,999");
+    expect(formatCount(10_000)).toBe("10K");
+    expect(formatCount(12_345)).toBe("12.3K");
+    expect(formatCount(1_234_567)).toBe("1.2M");
+  });
+
+  it("moves from K to M where rounding would read 1000K", () => {
+    expect(formatCount(999_949)).toBe("999.9K");
+    expect(formatCount(999_950)).toBe("1M");
+  });
+
+  it("keeps every digit in the full form", () => {
+    expect(formatCountFull(0)).toBe("0");
+    expect(formatCountFull(100)).toBe("100");
+    expect(formatCountFull(12_345)).toBe("12,345");
+    expect(formatCountFull(1_234_567)).toBe("1,234,567");
   });
 });

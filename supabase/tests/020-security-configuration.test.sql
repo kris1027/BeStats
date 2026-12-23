@@ -11,7 +11,7 @@
 -- only place the full requirement is actually proven.
 
 begin;
-select plan(18);
+select plan(19);
 
 -- Row level security enabled AND forced. Forced is the half nothing else
 -- checks: without it the rules do not apply to the table owner.
@@ -198,6 +198,17 @@ select is(
   ),
   5::bigint,
   'authenticated may execute all five game functions'
+);
+
+-- The caller's own counts (spec 0045, AC-11): signed in users only.
+select is(
+  (
+    select array_agg(r.role order by r.role)
+    from unnest(array['anon', 'authenticated']) as r(role)
+    where has_function_privilege(r.role, 'public.my_profile()', 'execute')
+  ),
+  array['authenticated'],
+  'of the client roles only authenticated may execute my_profile()'
 );
 
 -- The social tables (spec 0042, AC-18): no client role holds anything, on the

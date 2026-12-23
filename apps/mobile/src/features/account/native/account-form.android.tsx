@@ -13,6 +13,7 @@ import {
   LoadingIndicator,
   OutlinedButton,
   OutlinedTextField,
+  RNHostView,
   SegmentedButton,
   SingleChoiceSegmentedButtonRow,
   Text,
@@ -24,6 +25,7 @@ import {
   semantics,
 } from "@expo/ui/jetpack-compose/modifiers";
 import { useEffect } from "react";
+import { ProfileCard } from "@/features/account/profile-card";
 import { GROUPED_CARD_COLORS } from "@/ui/native/grouped-card";
 import { NATIVE_COPY } from "@/ui/native/native-copy";
 import { tokenColor } from "@/ui/theme/token-vars";
@@ -113,12 +115,15 @@ function Who({
         verticalArrangement={{ spacedBy: 12 }}
         modifiers={[padding(20, 20, 20, 20)]}
       >
-        <Text style={{ typography: "titleMedium", fontWeight: "bold" }}>
-          {model.name}
-        </Text>
-        {model.email ? (
-          <Text color={tokenColor("color-text-secondary")}>{model.email}</Text>
-        ) : null}
+        {model.card ? (
+          <RNHostView matchContents={{ vertical: true }}>
+            <ProfileCard card={model.card} />
+          </RNHostView>
+        ) : (
+          <Text style={{ typography: "titleMedium", fontWeight: "bold" }}>
+            {model.email}
+          </Text>
+        )}
         <OutlinedButton onClick={model.onSignOut} modifiers={[fillMaxWidth()]}>
           <Text>{NATIVE_COPY.signOut}</Text>
         </OutlinedButton>

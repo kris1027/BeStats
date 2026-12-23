@@ -75,4 +75,5 @@ test("the strip leaves out a cell with nothing to show", async () => {
     </StatStrip>,
   );
   expect(screen.getByLabelText("2h 28m runtime")).toBeOnTheScreen();
+  expect(screen.getByText("2h 28m").props.numberOfLines).toBeUndefined();
 });

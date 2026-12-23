@@ -1,4 +1,5 @@
 import type { V1AccountDeleteBody } from "@bestats/core/api/v1/account";
+import { v1ProfileSummarySchema } from "@bestats/core/api/v1/people";
 import {
   type V1Profile,
   type V1Visibility,
@@ -44,6 +45,33 @@ export function useProfile(
     // it mounted (spec 0043, AC-3), so it reads again even when the persisted
     // copy is still inside the stale time.
     ...(options.fresh ? { refetchOnMount: "always" as const } : {}),
+  });
+}
+
+/**
+ * The key of the caller's own counts (spec 0045). It sits beside `profileKey`,
+ * not under it: queries match by prefix, so a username save or a visibility
+ * change would otherwise recount everything. Under the private root, so sign
+ * out wipes it (AGENTS.md section 11).
+ */
+export const profileSummaryKey = [
+  PRIVATE_QUERY_ROOT,
+  "profile-summary",
+] as const;
+
+/**
+ * `GET /api/v1/me/profile/summary`: the six counts others see on the caller's
+ * profile (spec 0045, AC-2). Asked only once a username exists, since without
+ * one there is no profile to show (AC-4).
+ */
+export function useProfileSummary(enabled: boolean) {
+  return useQuery({
+    queryKey: profileSummaryKey,
+    queryFn: () =>
+      apiRequest("/api/v1/me/profile/summary", v1ProfileSummarySchema, {
+        auth: true,
+      }),
+    enabled,
   });
 }
 

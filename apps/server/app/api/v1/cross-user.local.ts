@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 
 import { v1LibrarySchema } from "@bestats/core/api/v1/library";
+import { v1ProfileSummarySchema } from "@bestats/core/api/v1/people";
 import { type V1Profile, v1ProfileSchema } from "@bestats/core/api/v1/profile";
 import { v1SeasonStateSchema } from "@bestats/core/api/v1/show";
 import { v1TitlesSchema } from "@bestats/core/api/v1/titles";
@@ -95,6 +96,7 @@ const profile = await import("./me/profile/route");
 const accountDelete = await import("./me/account/delete/route");
 const visibility = await import("./me/profile/visibility/route");
 const visibilityPrompt = await import("./me/profile/visibility-prompt/route");
+const summary = await import("./me/profile/summary/route");
 
 // Set by `scripts/api-local.sh` from `supabase status`, never from a file.
 const API_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
@@ -702,6 +704,21 @@ describe("the visibility writes of a throwaway user (spec 0043)", () => {
       visibilityChosen: false,
       visibilityPromptDismissed: false,
     });
+
+    // The counts (spec 0045) follow the token: a new account reads its own
+    // zeros, and B, who has no profile, gets 404 rather than anyone's row.
+    const counts = await json(
+      await summary.GET(req("/api/v1/me/profile/summary", auth(token)), ctx()),
+    );
+    expect(counts.status).toBe(200);
+    expect(Object.values(v1ProfileSummarySchema.parse(counts.body))).toEqual([
+      0, 0, 0, 0, 0, 0,
+    ]);
+    const none = await summary.GET(
+      req("/api/v1/me/profile/summary", auth(tokenB)),
+      ctx(),
+    );
+    expect(none.status).toBe(404);
 
     // B reaches for the row directly: RLS gives zero rows and no error, and
     // the visibility column is refused outright.
