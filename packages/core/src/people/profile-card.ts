@@ -3,7 +3,8 @@ import { type VisibilityOption, visibilityOption } from "../auth/messages";
 import { formatCountFull } from "../format";
 
 /**
- * The words of the profile card and, later, a profile page (spec 0045). The
+ * The words of the profile card (spec 0045); a profile page shares its count
+ * labels and keeps its own words in `profile-page.ts`. The
  * visible labels are one word each because four cells share a row; the spoken
  * sentence (`profileCardSummary`) says what each count means in full.
  */
@@ -69,6 +70,20 @@ const SPOKEN_COUNTS: readonly [
 ];
 
 /**
+ * The counts as they are heard, whole numbers with singular and plural. A
+ * private profile carries no tracking counts, so an absent one is left out,
+ * never read as zero (spec 0044, AC-9; AGENTS.md section 11).
+ */
+export function spokenCounts(counts: Partial<V1ProfileCounts>): string[] {
+  return SPOKEN_COUNTS.flatMap(([key, one, many]) => {
+    const value = counts[key];
+    return value === undefined
+      ? []
+      : [`${formatCountFull(value)} ${value === 1 ? one : many}`];
+  });
+}
+
+/**
  * The card as one sentence for a screen reader (spec 0045, AC-9), so it is
  * heard once instead of as eight stops. Counts are read whole, never compact,
  * and a refused read says so rather than reading zeros (AGENTS.md section 11).
@@ -84,9 +99,6 @@ export function profileCardSummary(card: {
       ? [PROFILE_CARD_COPY.loading]
       : state.kind === "error"
         ? [PROFILE_CARD_COPY.failed]
-        : SPOKEN_COUNTS.map(([key, one, many]) => {
-            const value = state.counts[key];
-            return `${formatCountFull(value)} ${value === 1 ? one : many}`;
-          });
+        : spokenCounts(state.counts);
   return [card.username, card.badge, ...rest].join(", ");
 }
