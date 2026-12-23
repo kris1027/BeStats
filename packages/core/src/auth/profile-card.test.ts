@@ -33,6 +33,22 @@ describe("profileCardSummary · covers spec 0045 AC-9", () => {
     );
   });
 
+  it("says movies, shows and episodes in the plural or singular they need", () => {
+    const counts = {
+      followerCount: 2,
+      followingCount: 1,
+      moviesWatched: 0,
+      episodesWatched: 1,
+      showsTracked: 1,
+      gamesFinished: 2,
+    };
+    expect(
+      profileCardSummary({ ...card, state: { kind: "ready", counts } }),
+    ).toBe(
+      "kris, Public, 2 followers, 1 following, 0 movies watched, 1 episode watched, 1 show tracked, 2 games finished",
+    );
+  });
+
   it("says it is loading or failed, never a zero", () => {
     expect(profileCardSummary({ ...card, state: { kind: "loading" } })).toBe(
       "kris, Public, Loading counts",

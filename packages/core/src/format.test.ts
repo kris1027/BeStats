@@ -349,6 +349,11 @@ describe("formatCount and formatCountFull · covers spec 0045 AC-9", () => {
     expect(formatCount(1_234_567)).toBe("1.2M");
   });
 
+  it("moves from K to M where rounding would read 1000K", () => {
+    expect(formatCount(999_949)).toBe("999.9K");
+    expect(formatCount(999_950)).toBe("1M");
+  });
+
   it("keeps every digit in the full form", () => {
     expect(formatCountFull(0)).toBe("0");
     expect(formatCountFull(100)).toBe("100");

@@ -8,6 +8,7 @@ import {
   req,
   resetDb,
   setDbResult,
+  VERSION,
 } from "../../../test-kit";
 
 /**
@@ -84,6 +85,36 @@ describe("GET /api/v1/me/profile/summary", () => {
     expect(calls).toEqual([]);
   });
 
+  it("answers 401 with no token at all, private and reading nothing", async () => {
+    verifyBearer.mockImplementationOnce(
+      (
+        await vi.importActual<typeof import("@/lib/supabase/bearer")>(
+          "@/lib/supabase/bearer",
+        )
+      ).verifyBearer,
+    );
+    const response = await get(VERSION);
+    expect(response.status).toBe(401);
+    expect((await response.json()).error.code).toBe("unauthenticated");
+    expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+    expect(calls).toEqual([]);
+  });
+
+  it("answers 500 when the client itself throws", async () => {
+    verifyBearer.mockResolvedValueOnce({
+      userId: "user-a",
+      client: {
+        rpc: () => {
+          throw new Error("socket closed for a.b.c");
+        },
+      },
+    });
+    const response = await get();
+    expect(response.status).toBe(500);
+    expect(await response.text()).not.toContain("socket closed");
+    expect(warn.mock.calls.flat().join(" ")).not.toContain("a.b.c");
+  });
+
   it("answers 404 when the caller has no profile row", async () => {
     setDbResult({ data: null, error: null });
     const response = await get();
@@ -97,6 +128,10 @@ describe("GET /api/v1/me/profile/summary", () => {
     [
       "a count is null",
       { data: { ...ROW, games_finished: null }, error: null },
+    ],
+    [
+      "a count is negative",
+      { data: { ...ROW, shows_tracked: -1 }, error: null },
     ],
     [
       "the row is not the caller's own view",

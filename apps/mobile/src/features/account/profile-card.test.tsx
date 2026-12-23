@@ -17,6 +17,7 @@ import { renderRouter } from "expo-router/testing-library";
 import { profileSummaryKey } from "@/features/account/account";
 import { AccountScreen } from "@/features/account/account-screen";
 import { ApiError } from "@/lib/api";
+import { clearPrivateQueries } from "@/lib/query-client";
 import { deferred } from "@/test-utils/deferred";
 import {
   createApiMock,
@@ -149,6 +150,28 @@ describe("the profile card", () => {
     expect(screen.getByText(PROFILE_CARD_COPY.notShared)).toBeOnTheScreen();
   });
 
+  it.each([
+    ["moviesWatched"],
+    ["episodesWatched"],
+    ["showsTracked"],
+    ["gamesFinished"],
+  ])("drops the hint once %s is not zero", async (key) => {
+    mockApi.on("GET", SUMMARY, () => ({ ...NONE, [key]: 1 }));
+    await open();
+    expect(await screen.findAllByText("0")).toHaveLength(5);
+    expect(screen.queryByText(PROFILE_CARD_COPY.empty)).toBeNull();
+  });
+
+  it("keeps the hint for someone followed who tracked nothing", async () => {
+    mockApi.on("GET", SUMMARY, () => ({
+      ...NONE,
+      followerCount: 2,
+      followingCount: 3,
+    }));
+    await open();
+    expect(await screen.findByText(PROFILE_CARD_COPY.empty)).toBeOnTheScreen();
+  });
+
   it("fails alone, with Retry beside it and no zero", async () => {
     mockApi.on("GET", SUMMARY, refuse);
     await open();
@@ -167,11 +190,32 @@ describe("the profile card", () => {
     expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
   });
 
+  it("shows the failure again when Retry is refused too", async () => {
+    mockApi.on("GET", SUMMARY, refuse);
+    await open();
+    await screen.findByLabelText(FAILED);
+    await userEvent.press(screen.getByRole("button", { name: "Retry" }));
+    await waitFor(() => expect(summaryCalls()).toBe(2));
+    expect(await screen.findByLabelText(FAILED)).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeEnabled();
+    expect(screen.queryByText("0")).toBeNull();
+  });
+
   it("reads as failed offline with nothing cached, not an endless skeleton", async () => {
     client.setQueryData(["me", "profile"], NAMED);
     onlineManager.setOnline(false);
     await open();
     expect(await screen.findByLabelText(FAILED)).toBeOnTheScreen();
+    expect(summaryCalls()).toBe(0);
+  });
+
+  it("keeps cached counts offline, with no error", async () => {
+    client.setQueryData(["me", "profile"], NAMED);
+    client.setQueryData(profileSummaryKey, COUNTS);
+    onlineManager.setOnline(false);
+    await open();
+    expect(await screen.findByLabelText(READY)).toBeOnTheScreen();
+    expect(screen.queryByText(PROFILE_CARD_COPY.failed)).toBeNull();
     expect(summaryCalls()).toBe(0);
   });
 
@@ -207,6 +251,28 @@ describe("the profile card", () => {
     expect(summaryCalls()).toBe(1);
   });
 
+  it("keeps the old badge when a choice is refused", async () => {
+    mockApi.on("PUT", VISIBILITY, () => {
+      throw new ApiError(500, "internal", "Something went wrong.");
+    });
+    await open();
+    await screen.findByLabelText(READY);
+    await userEvent.press(
+      screen.getByRole("tab", { name: VISIBILITY_COPY.privateLabel }),
+    );
+    expect(await screen.findByText(/Something went wrong\./)).toBeOnTheScreen();
+    expect(screen.getByLabelText(READY)).toBeOnTheScreen();
+    expect(summaryCalls()).toBe(1);
+  });
+
+  it("leaves out the email line when the account has none", async () => {
+    mockSession = { user: {} };
+    await open();
+    const card = await screen.findByLabelText(READY);
+    expect(within(card).getByText("kris")).toBeOnTheScreen();
+    expect(screen.queryByText("a@example.test")).toBeNull();
+  });
+
   it("is absent with no username, and asks once a name is claimed", async () => {
     let username: string | null = null;
     mockApi.on("GET", PROFILE, () => ({ ...NAMED, username }));
@@ -232,6 +298,14 @@ describe("the profile card", () => {
     expect(screen.getByText(ACCOUNT_COPY.signedOutTitle)).toBeOnTheScreen();
     expect(screen.queryByText("Movies")).toBeNull();
     expect(mockApi.calls).toEqual([]);
+  });
+
+  it("forgets the counts on sign out, so the next account never sees them", async () => {
+    await open();
+    await screen.findByLabelText(READY);
+    await screen.unmount();
+    await clearPrivateQueries(client);
+    expect(client.getQueryData(profileSummaryKey)).toBeUndefined();
   });
 
   it.each([
