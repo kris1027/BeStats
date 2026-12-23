@@ -97,6 +97,17 @@ describe("/privacy", () => {
     );
   });
 
+  /** covers: spec 0044, AC-19 */
+  it("names the hourly lookup limit, what it records and how long", () => {
+    const { container } = render(<PrivacyPage />);
+    const text = (container.textContent ?? "").replace(/\s+/g, " ");
+
+    expect(text).toContain("an hourly limit on profile lookups");
+    expect(text).toContain("We never record the name you looked up");
+    expect(text).toContain("counts for one hour");
+    expect(text).toContain("or with your account");
+  });
+
   /** covers: scope M4 */
   it("says the functions run on Netlify, outside the EEA, and names no Vercel", () => {
     const { container } = render(<PrivacyPage />);

@@ -89,6 +89,12 @@ export default function PrivacyPage() {
             sign in providers keep. The sign in events BeStats logs itself carry
             no email address, password or token.
           </li>
+          <li>
+            <strong className="text-foreground">Profile lookups:</strong> when
+            you look someone up by username, we record that you did and when, to
+            keep an hourly limit. We never record the name you looked up or who
+            you found.
+          </li>
         </LegalList>
         <p>
           Nothing else. We collect no payment data, no contacts, and no location
@@ -158,8 +164,9 @@ export default function PrivacyPage() {
           </li>
           <li>
             To keep the service secure and stop abuse, for example through rate
-            limits, a daily limit on new follows, and logs. The legal basis is
-            our legitimate interest in a safe service (GDPR Art. 6(1)(f)).
+            limits, a daily limit on new follows, an hourly limit on profile
+            lookups, and logs. The legal basis is our legitimate interest in a
+            safe service (GDPR Art. 6(1)(f)).
           </li>
         </LegalList>
         <p>
@@ -250,6 +257,10 @@ export default function PrivacyPage() {
           directions, and cannot be undone. You can also ask us by email, and we
           then delete them within {DELETION_DAYS} days. Logs kept by our
           providers follow those providers&rsquo; own retention periods.
+        </p>
+        <p>
+          A record of a profile lookup counts for one hour. We delete it the
+          next time you look someone up after that, or with your account.
         </p>
       </LegalSection>
 
