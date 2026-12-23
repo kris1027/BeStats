@@ -26,7 +26,7 @@ _2026-12-11: the decisions came from a grilling session on this date (plan `prom
 |---|---------|-------|--------|
 | S1 | Visibility, follow and block model | Foundation | done |
 | S2 | Visibility choice and legal update | Foundation | done |
-| S3 | Your own profile card | Profiles | in-progress |
+| S3 | Your own profile card | Profiles | done |
 | S4 | People search and profile pages | Profiles | in-progress |
 | S5 | Following and follow requests | Connections | planned |
 | S6 | Blocking | Connections | planned |
@@ -70,7 +70,7 @@ Sign up gains a Public (preselected) or Private step, existing accounts get the 
 
 ## Profiles
 
-### S3. Your own profile card · in-progress
+### S3. Your own profile card · done
 spec [0045](../specs/0045-own-profile-card/index.md) · code in `apps/mobile/src/features/people/` and `features/account/profile-card.tsx` · built before S4, which reuses its header and stat strip
 The top of the Account tab shows your profile as others see it: handle, counts, follower and following counts, and your visibility. Your ratings and library pages stay in the Library tab, which already shows them.
 **Done when:** the card shows real counts by the section 9 rules (specials and unaired episodes excluded); loading, empty, error and signed out states render; the layout is approved in its plan.
@@ -82,7 +82,7 @@ The top of the Account tab shows your profile as others see it: handle, counts, 
   - [x] States, accessibility, formatting and freshness (AC-5, AC-6, AC-8, AC-9)
   - [x] `AGENTS.md` files, checks and the production migration (AC-11, AC-12)
 - [x] Verify it: `/check verify your own profile card`
-- [ ] Test it: `/test your own profile card`
+- [x] Test it: `/test your own profile card`
 
 ### S4. People search and profile pages · in-progress · GA
 spec [0044](../specs/0044-people-search-profile-pages/index.md)

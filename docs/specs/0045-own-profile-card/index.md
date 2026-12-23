@@ -1,7 +1,7 @@
 # 0045. Your own profile card
 
 **Date**: 2026-12-22
-**Status**: In Progress
+**Status**: Accepted
 
 Scope feature: [S3. Your own profile card](../../scope/social.md) · Beta tier
 

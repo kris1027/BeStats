@@ -8,7 +8,7 @@ Code comments cite this file by section number ("AGENTS.md section 11"), so keep
 
 ## 1. Product
 
-In the app. Public: the movie, TV and game catalogs, title pages (cast, seasons, episodes), and search with filters. Private (Google or email/password sign-in): planned and watched movies, episode and season marks, tracked shows, game statuses, and 1 to 10 ratings. Every tracked show, planned movie and listed game sits on one library page (section 9). Shared inside the app, with signed in users only and only as the owner chose: a profile (username, counts, ratings, library), follows and blocks ([docs/scope/social.md](docs/scope/social.md)). The database rules exist (spec 0042); no route or screen uses them yet. No web profile, no activity feed, no comments or other user written content.
+In the app. Public: the movie, TV and game catalogs, title pages (cast, seasons, episodes), and search with filters. Private (Google or email/password sign-in): planned and watched movies, episode and season marks, tracked shows, game statuses, and 1 to 10 ratings. Every tracked show, planned movie and listed game sits on one library page (section 9). Shared inside the app, with signed in users only and only as the owner chose: a profile (username, counts, ratings, library), follows and blocks ([docs/scope/social.md](docs/scope/social.md)). The database rules exist (spec 0042); so far the app shows you only your own profile, as a card in Account (spec 0045). No web profile, no activity feed, no comments or other user written content.
 
 ## 2. Workflow
 
