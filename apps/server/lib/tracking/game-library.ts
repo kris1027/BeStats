@@ -151,10 +151,10 @@ export type WantToPlayPage = Extract<
  * never an empty list. `total` counts the page's games across pages;
  * `capped` says the ceiling left older games unchecked.
  */
-export type WantToPlayTab =
+export type WantToPlayTab<Row = GameLibraryRow> =
   | {
       kind: "ok";
-      rows: GameLibraryRow[];
+      rows: Row[];
       games: Map<number, GameSummary>;
       total: number;
       capped: boolean;
@@ -212,7 +212,18 @@ export async function getWantToPlayTab({
   } catch {
     return listReadFailed();
   }
+  return placeWantToPlay({ tab, page, today }, { rows, capped });
+}
 
+/**
+ * Splits a person's Want to play games, given newest added first, into Want to
+ * play and Coming soon, whoever the person is: the one path your own Library
+ * and a profile's library both go through (spec 0044, Key invariants).
+ */
+export async function placeWantToPlay<Row extends { gameId: number }>(
+  { tab, page, today }: { tab: WantToPlayPage; page: number; today: string },
+  { rows, capped }: { rows: readonly Row[]; capped: boolean },
+): Promise<Exclude<WantToPlayTab<Row>, { kind: "failed" }>> {
   const read = await getLibraryGames(rows.map((row) => row.gameId));
   if (read.kind === "failed") return { kind: "igdb_failed" };
   const { games } = read;

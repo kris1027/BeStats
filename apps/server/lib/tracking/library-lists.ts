@@ -118,6 +118,15 @@ export type LibraryTabQuery<Tab extends LibraryList> = {
   today: string;
 };
 
+/** What placement itself needs: whose rows they are is already settled. */
+export type PlacementQuery<Tab extends LibraryList> = Omit<
+  LibraryTabQuery<Tab>,
+  "userId"
+>;
+
+/** A placed tab. Its rows are already read, so only the catalog can fail. */
+export type PlacedTab<Card> = Exclude<LibraryTab<Card>, { kind: "failed" }>;
+
 /**
  * One show card: the page `classifyShow` gave it, with the title. A show
  * TMDB no longer has is `missing`, and only ever on the Watchlist tab, at its
@@ -216,7 +225,7 @@ async function classifyTab<Row extends { id: number }, Title, Placed, Card>({
   card,
   missing,
 }: {
-  query: LibraryTabQuery<LibraryList>;
+  query: PlacementQuery<LibraryList>;
   rows: readonly Row[];
   capped: boolean;
   read: (ids: readonly number[]) => Promise<SettledBatch<Title>>;
@@ -224,7 +233,7 @@ async function classifyTab<Row extends { id: number }, Title, Placed, Card>({
   order?: (a: Placed, b: Placed) => number;
   card: (placed: Placed) => Card;
   missing: (id: number) => Card;
-}): Promise<LibraryTab<Card>> {
+}): Promise<PlacedTab<Card>> {
   if (rows.length === 0) {
     return { kind: "ok", cards: [], total: 0, failedCount: 0, capped };
   }
@@ -257,11 +266,29 @@ async function classifyTab<Row extends { id: number }, Title, Placed, Card>({
   };
 }
 
-/** One tracked show, as `user_tracked_shows` gives it. */
-type TrackedShowRow = {
+/**
+ * One tracked show, with its place in the two orders that need more than the
+ * rows' own order, lowest first. Numbers rather than times, so your own tab and
+ * a profile's, which may never read a time, sort by one rule (spec 0044, Server
+ * design; AGENTS.md section 7).
+ */
+export type TrackedShowRow = {
   id: number;
-  trackedAt: string;
-  lastWatchedAt: string | null;
+  /** By when it was tracked, newest first. */
+  trackedOrder: number;
+  /** By its newest watched episode, else when it was tracked, newest first. */
+  watchedOrder: number;
+};
+
+/**
+ * What a show tab is placed from: the shows, last activity newest first, and
+ * enough of each one's watched regular episodes for `classifyShow`, which reads
+ * only the furthest.
+ */
+export type ShowRows = {
+  rows: TrackedShowRow[];
+  capped: boolean;
+  watched: ReadonlyMap<number, ReadonlySet<EpisodeKey>>;
 };
 
 /** A show placed on the tab, with the row its order reads. */
@@ -292,7 +319,7 @@ export async function getShowLibraryTab(
   query: LibraryTabQuery<ShowTab>,
   getClient: LibraryClient,
 ): Promise<LibraryTab<ShowTabCard>> {
-  const { userId, tab, today } = query;
+  const { userId } = query;
   let rows: TrackedShowRow[];
   let capped: boolean;
   let watched: Map<number, Set<EpisodeKey>>;
@@ -316,8 +343,10 @@ export async function getShowLibraryTab(
           : [
               {
                 id: row.show_id,
-                trackedAt: row.tracked_at,
-                lastWatchedAt: row.last_watched_at,
+                trackedOrder: newestFirst(row.tracked_at),
+                watchedOrder: newestFirst(
+                  row.last_watched_at ?? row.tracked_at,
+                ),
               },
             ],
       ),
@@ -338,7 +367,20 @@ export async function getShowLibraryTab(
     // as in the actions: its message can carry request details.
     return listReadFailed();
   }
+  return placeShowTab(query, { rows, capped, watched });
+}
 
+/**
+ * Places a person's shows on one tab, in its order, whoever the person is: the
+ * one path your own Library and a profile's library both go through, so the two
+ * can never disagree (spec 0044, Key invariants). The orders are
+ * `getShowLibraryTab`'s.
+ */
+export function placeShowTab(
+  query: PlacementQuery<ShowTab>,
+  { rows, capped, watched }: ShowRows,
+): Promise<PlacedTab<ShowTabCard>> {
+  const { tab, today } = query;
   return classifyTab({
     query,
     rows,
@@ -369,25 +411,20 @@ export async function getShowLibraryTab(
   });
 }
 
-/** Dated first, soonest first; then `tracked_at` newest first; then the id. */
+/** Dated first, soonest first; then newest tracked first; then the id. */
 function upcomingShowOrder(a: PlacedShow, b: PlacedShow): number {
   const dateA = a.card.page === "upcoming" ? a.card.airDate : null;
   const dateB = b.card.page === "upcoming" ? b.card.airDate : null;
   return (
     compareDates(dateA, dateB) ||
-    compareDesc(a.row.trackedAt, b.row.trackedAt) ||
+    a.row.trackedOrder - b.row.trackedOrder ||
     a.row.id - b.row.id
   );
 }
 
 /** The newest watched episode, else `tracked_at`, newest first; then the id. */
 function watchedShowOrder(a: PlacedShow, b: PlacedShow): number {
-  return (
-    compareDesc(
-      a.row.lastWatchedAt ?? a.row.trackedAt,
-      b.row.lastWatchedAt ?? b.row.trackedAt,
-    ) || a.row.id - b.row.id
-  );
+  return a.row.watchedOrder - b.row.watchedOrder || a.row.id - b.row.id;
 }
 
 /**
@@ -404,9 +441,9 @@ export function compareDates(a: string | null, b: string | null): number {
   return a < b ? -1 : 1;
 }
 
-/** Two instants as PostgREST writes them, newest first. */
-function compareDesc(a: string, b: string): number {
-  return Date.parse(b) - Date.parse(a);
+/** An instant as PostgREST writes it, as an order with the newest lowest. */
+function newestFirst(instant: string): number {
+  return -Date.parse(instant);
 }
 
 /**
@@ -467,7 +504,7 @@ export async function readWatchedRegular(
 }
 
 /** One planned movie not yet watched, as `user_movie_state` holds it. */
-type PlannedMovieRow = { id: number };
+export type PlannedMovieRow = { id: number };
 
 /**
  * One page of a movie tab: Watchlist or Upcoming (AC-13, AC-16, AC-17).
@@ -482,7 +519,7 @@ export async function getMovieLibraryTab(
   query: LibraryTabQuery<MovieTab>,
   getClient: LibraryClient,
 ): Promise<LibraryTab<MovieTabCard>> {
-  const { userId, tab, today } = query;
+  const { userId } = query;
   let rows: PlannedMovieRow[];
   let capped: boolean;
   try {
@@ -507,7 +544,19 @@ export async function getMovieLibraryTab(
   } catch {
     return listReadFailed();
   }
+  return placeMovieTab(query, { rows, capped });
+}
 
+/**
+ * Places a person's planned movies, given in plan order, on Watchlist or Coming
+ * soon, whoever the person is (spec 0044, Key invariants). The orders are
+ * `getMovieLibraryTab`'s.
+ */
+export function placeMovieTab(
+  query: PlacementQuery<MovieTab>,
+  { rows, capped }: { rows: readonly PlannedMovieRow[]; capped: boolean },
+): Promise<PlacedTab<MovieTabCard>> {
+  const { tab, today } = query;
   // The rows are already in plan order, so a stable sort on the date alone
   // keeps that order, and the id after it, within a day (AC-13).
   return classifyTab({
@@ -630,13 +679,15 @@ type ServerClient = TrackingClient;
  * @param query.map The page's rows, as the tab hands them on.
  * @param query.getClient The caller's RLS bound client.
  */
-export async function readCountedPage<Raw, Row>({
-  page,
-  getClient,
-  read,
-  count,
-  map,
-}: {
+export async function readCountedPage<Raw, Row>(
+  query: CountedQuery<Raw, Row>,
+): Promise<LibraryPage<Row>> {
+  const result = await readCounted(query);
+  return result.kind === "failed" ? listReadFailed() : result;
+}
+
+/** What one counted page is read with; `readCountedPage` says what each is. */
+export type CountedQuery<Raw, Row> = {
   page: number;
   getClient: LibraryClient;
   read: (
@@ -652,7 +703,23 @@ export async function readCountedPage<Raw, Row>({
     supabase: ServerClient,
   ) => PromiseLike<{ error: unknown; count: number | null }>;
   map: (rows: Raw[]) => Row[];
-}): Promise<LibraryPage<Row>> {
+};
+
+/**
+ * `readCountedPage` before the failure is logged, with the database's error
+ * code kept, so a profile's read can tell "you may not see this" from a broken
+ * one (spec 0044, AC-13). A code only, never a message.
+ */
+export async function readCounted<Raw, Row>({
+  page,
+  getClient,
+  read,
+  count,
+  map,
+}: CountedQuery<Raw, Row>): Promise<
+  | Extract<LibraryPage<Row>, { kind: "ok" }>
+  | { kind: "failed"; code: string | null }
+> {
   try {
     const supabase = await getClient();
     const from = (page - 1) * LIBRARY_PAGE_SIZE;
@@ -660,18 +727,20 @@ export async function readCountedPage<Raw, Row>({
 
     if (result.error?.code === RANGE_NOT_SATISFIABLE) {
       const head = await count(supabase);
-      if (head.error || head.count === null) return listReadFailed();
+      if (head.error || head.count === null) return FAILED_UNKNOWN;
       return { kind: "ok", rows: [], total: head.count };
     }
-    if (result.error || result.data === null || result.count === null) {
-      return listReadFailed();
-    }
+    if (result.error) return { kind: "failed", code: result.error.code };
+    if (result.data === null || result.count === null) return FAILED_UNKNOWN;
 
     return { kind: "ok", total: result.count, rows: map(result.data) };
   } catch {
-    return listReadFailed();
+    return FAILED_UNKNOWN;
   }
 }
+
+/** A counted read that failed with no database code to go by. */
+const FAILED_UNKNOWN = { kind: "failed", code: null } as const;
 
 /** A page's movie titles, keyed by TMDB id, or a systemic TMDB failure. */
 export type LibraryMovieTitles =
