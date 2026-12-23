@@ -109,15 +109,21 @@ export function communityBadge(
       };
 }
 
-function personalBadge(value: number | null): CardBadge | null {
+/**
+ * A person's own score in cyan. `whose` starts what a screen reader hears, so
+ * a profile page can say "Their score" for the same ring (AGENTS.md section 9;
+ * spec 0044, AC-7). A show's rating is calculated, so it prints one decimal.
+ */
+export function personalBadge(
+  value: number | null,
+  whose: string = LIBRARY_CARD_MESSAGES.yourScore,
+  calculated = false,
+): CardBadge | null {
   if (value === null) return null;
-  const text = formatPersonalScore(value);
-  return {
-    tone: "personal",
-    value,
-    text,
-    label: `${LIBRARY_CARD_MESSAGES.yourScore} ${text}`,
-  };
+  const text = calculated
+    ? formatCalculatedRating(value)
+    : formatPersonalScore(value);
+  return { tone: "personal", value, text, label: `${whose} ${text}` };
 }
 
 function releasePill(releaseDate: string | null): CardPill {
@@ -194,18 +200,14 @@ export function showFace(
   showRating: number | null,
   tmdbRating: number | null,
 ): CardFace {
-  const text = showRating === null ? null : formatCalculatedRating(showRating);
   const badge: CardBadge | null =
     libraryCardBadge("tv", place.page) !== "show-rating-else-community"
       ? null
-      : showRating !== null && text !== null
-        ? {
-            tone: "personal",
-            value: showRating,
-            text,
-            label: `${LIBRARY_CARD_MESSAGES.yourShowRating} ${text}`,
-          }
-        : communityBadge("tv", tmdbRating);
+      : (personalBadge(
+          showRating,
+          LIBRARY_CARD_MESSAGES.yourShowRating,
+          true,
+        ) ?? communityBadge("tv", tmdbRating));
   if (place.page === "watchlist") {
     const { season, episode } = place.next;
     return {

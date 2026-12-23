@@ -77,16 +77,19 @@ export function PreListState({
 /**
  * The list's footer: a spinner while the next page loads, or its own failure
  * with Retry, since a failed next page never fails the cards already shown
- * (AGENTS.md section 11, no false success).
+ * (AGENTS.md section 11, no false success). A profile page passes its own
+ * `message`, since the Library's says "your".
  */
 export function LibraryFooter({
   loading,
   failed,
   onRetry,
+  message = LIBRARY_LIST_FAILED,
 }: {
   loading: boolean;
   failed: boolean;
   onRetry: () => void;
+  message?: string;
 }) {
   if (loading) {
     return (
@@ -96,7 +99,7 @@ export function LibraryFooter({
   if (!failed) return null;
   return (
     <View accessibilityRole="alert" className="items-center gap-3 py-6">
-      <Text className="text-text-secondary">{LIBRARY_LIST_FAILED}</Text>
+      <Text className="text-text-secondary">{message}</Text>
       <PlatformButton label={RETRY_ACTION_LABEL} onPress={onRetry} />
     </View>
   );

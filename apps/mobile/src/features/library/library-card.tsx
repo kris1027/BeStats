@@ -23,10 +23,9 @@ import {
   fetchSeason,
   findEpisode,
 } from "@/features/catalog/catalog";
+import { CardCaption, CardLine } from "@/features/library/card-caption";
 import { libraryCardView } from "@/features/library/library-card-view";
 import { PlateSolid } from "@/ui/glass/plate";
-import { Text } from "@/ui/text";
-import { CARD_FONT_SCALE_CAP } from "@/ui/theme/font-scale";
 
 /** A card's quick action, wired by the library screen. */
 export type CardActionSlot = {
@@ -34,25 +33,6 @@ export type CardActionSlot = {
   disabled: boolean;
   onPress: () => void;
 };
-
-/** A grey line under a card's name, capped as the poster's width asks. */
-function CardLine({
-  numberOfLines,
-  children,
-}: {
-  numberOfLines?: number;
-  children: string;
-}) {
-  return (
-    <Text
-      numberOfLines={numberOfLines}
-      maxFontSizeMultiplier={CARD_FONT_SCALE_CAP}
-      className="text-xs text-text-secondary"
-    >
-      {children}
-    </Text>
-  );
-}
 
 /** What `CardLink` draws for a library card, besides its href and menu. */
 type LinkProps = {
@@ -194,23 +174,13 @@ export function LibraryCard({
         ) : null}
       </PosterFrame>
       {isTitle ? (
-        // Its own width, as on `PosterCard`: inside `Link asChild` the
-        // Pressable's function style may not reach layout, and a long title
-        // would widen the card past its column (prompts/mobile-look-search.md at v0.0.105).
-        <View className="gap-0.5" style={{ width }}>
-          <Text
-            numberOfLines={2}
-            maxFontSizeMultiplier={CARD_FONT_SCALE_CAP}
-            className="text-sm font-semibold text-foreground"
-          >
-            {view.name}
-          </Text>
+        <CardCaption name={view.name} width={width}>
           {episodeName ? (
             <CardLine numberOfLines={2}>{episodeName}</CardLine>
           ) : null}
           {view.episodeLine ? <CardLine>{view.episodeLine}</CardLine> : null}
           {view.meta ? <CardLine>{view.meta}</CardLine> : null}
-        </View>
+        </CardCaption>
       ) : null}
     </>
   );

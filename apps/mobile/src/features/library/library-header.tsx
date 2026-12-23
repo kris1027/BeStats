@@ -53,6 +53,10 @@ function PageSegments({
  * page, the classify cap and the titles the catalog failed to place, with
  * Retry (AGENTS.md section 9: placement is the server's; section 11: a
  * failure shows visibly).
+ *
+ * A profile page draws it too, so the pages and notes cannot drift apart
+ * (spec 0044, AC-5, AC-6); it passes its own `checked`, since the Library's
+ * says "your".
  */
 export function LibraryHeader({
   type,
@@ -60,19 +64,21 @@ export function LibraryHeader({
   first,
   onSelect,
   onRetry,
+  checked = LIBRARY_NOTES.checked,
 }: {
   type: LibraryType;
   page: LibraryPageKey;
-  first: V1Library | undefined;
+  first: Pick<V1Library, "capped" | "failedCount"> | undefined;
   onSelect: (next: LibraryPageKey) => void;
   onRetry: () => void;
+  checked?: (limit: number, type: LibraryType) => string;
 }) {
   return (
     <View className="gap-3 pb-2">
       <PageSegments type={type} page={page} onSelect={onSelect} />
       {first?.capped ? (
         <Text className="px-4 text-sm text-text-secondary">
-          {LIBRARY_NOTES.checked(LIBRARY_CLASSIFY_LIMIT, type)}
+          {checked(LIBRARY_CLASSIFY_LIMIT, type)}
         </Text>
       ) : null}
       {first && first.failedCount > 0 ? (
