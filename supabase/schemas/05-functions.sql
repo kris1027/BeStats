@@ -964,8 +964,8 @@ grant execute on function public.delete_own_account() to authenticated;
 -- Social (spec 0042, AGENTS.md section 11): who may see a profile, who follows
 -- whom and who is blocked.
 --
--- No client role holds any grant on `user_follows`, `user_blocks` or
--- `user_follow_log`, so the functions below are the only way in. Each one a
+-- No client role holds any grant on `user_follows`, `user_blocks`,
+-- `user_follow_log` or `profile_lookup_log`, so the functions below are the only way in. Each one a
 -- client may call is SECURITY DEFINER, because it has to read another person's
 -- rows, and is therefore a boundary of its own. All of them:
 --
@@ -985,7 +985,7 @@ grant execute on function public.delete_own_account() to authenticated;
 --
 -- App error codes: `BS005` not found, `BS006` follow limit reached, `BS007`
 -- the caller has no username or has not chosen a visibility, `BS008` the caller
--- blocked this person. `BS005` is one answer for a missing account, a block and
+-- blocked this person, `BS009` lookup limit reached. `BS005` is one answer for a missing account, a block and
 -- a profile whose owner has not chosen, so a refusal never says which it was.
 
 -- The signed in caller, or `42501`. The one place a social function learns who
@@ -1105,7 +1105,8 @@ as $$
   end::public.follow_state;
 $$;
 
--- A profile by exact username, ignoring case. No row means not found, the same
+-- A profile by exact username, ignoring case. Clients reach it only through
+-- `find_profile` and `my_profile`, never directly (spec 0044). No row means not found, the same
 -- answer for a block, a profile whose owner has not chosen and a name nobody
 -- has. A `limited` row leaves the four tracking counts null and a
 -- `blocked_by_you` row leaves everything but the identity null.
@@ -1242,6 +1243,51 @@ begin
   end if;
 
   return query select g.* from public.get_profile(v_username) as g;
+end;
+$$;
+
+-- The only way a client reads a profile (spec 0044, AC-14): `get_profile` with a
+-- cap of 300 lookups per caller in any rolling hour, so nobody can script
+-- guesses at usernames. Every lookup counts, one that finds nothing too, or the
+-- cap would not slow a sweep. A refused one writes nothing, so the cap clears by
+-- itself. There is no lock: a burst at the same instant may pass it by a few,
+-- which the owner accepted.
+create or replace function public.find_profile(p_username text)
+returns table (
+  user_id uuid,
+  username text,
+  access public.profile_access_level,
+  visibility public.profile_visibility,
+  follower_count bigint,
+  following_count bigint,
+  my_follow public.follow_state,
+  their_follow public.follow_state,
+  movies_watched bigint,
+  episodes_watched bigint,
+  shows_tracked bigint,
+  games_finished bigint
+)
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_caller uuid := public.require_caller();
+begin
+  delete from public.profile_lookup_log as l
+  where l.user_id = v_caller and l.created_at <= now() - interval '1 hour';
+
+  if (
+    select count(*) from public.profile_lookup_log as l
+    where l.user_id = v_caller and l.created_at > now() - interval '1 hour'
+  ) >= 300 then
+    raise exception 'lookup_limit_reached' using errcode = 'BS009';
+  end if;
+
+  insert into public.profile_lookup_log (user_id) values (v_caller);
+
+  return query select g.* from public.get_profile(p_username) as g;
 end;
 $$;
 
@@ -1760,6 +1806,7 @@ alter function public.require_library_access(uuid) owner to postgres;
 alter function public.sender_follow_state(public.follow_status) owner to postgres;
 alter function public.get_profile(text) owner to postgres;
 alter function public.my_profile() owner to postgres;
+alter function public.find_profile(text) owner to postgres;
 alter function public.profile_movies(uuid) owner to postgres;
 alter function public.profile_shows(uuid) owner to postgres;
 alter function public.profile_games(uuid) owner to postgres;
@@ -1783,6 +1830,7 @@ revoke all on function public.require_library_access(uuid) from public, anon, au
 revoke all on function public.sender_follow_state(public.follow_status) from public, anon, authenticated, service_role;
 revoke all on function public.get_profile(text) from public, anon, authenticated;
 revoke all on function public.my_profile() from public, anon, authenticated;
+revoke all on function public.find_profile(text) from public, anon, authenticated;
 revoke all on function public.profile_movies(uuid) from public, anon, authenticated;
 revoke all on function public.profile_shows(uuid) from public, anon, authenticated;
 revoke all on function public.profile_games(uuid) from public, anon, authenticated;
@@ -1799,8 +1847,8 @@ revoke all on function public.decline_follow(uuid) from public, anon, authentica
 revoke all on function public.remove_follower(uuid) from public, anon, authenticated;
 revoke all on function public.block_user(uuid) from public, anon, authenticated;
 revoke all on function public.unblock_user(uuid) from public, anon, authenticated;
-grant execute on function public.get_profile(text) to authenticated;
 grant execute on function public.my_profile() to authenticated;
+grant execute on function public.find_profile(text) to authenticated;
 grant execute on function public.profile_movies(uuid) to authenticated;
 grant execute on function public.profile_shows(uuid) to authenticated;
 grant execute on function public.profile_games(uuid) to authenticated;

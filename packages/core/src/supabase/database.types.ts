@@ -5,7 +5,21 @@ export type Database = {
   
   "public": {
           Tables: {
-            "profiles": {
+            "profile_lookup_log": {
+                  Row: {
+                    "created_at": string,"id": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: never,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: never,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"profiles": {
                   Row: {
                     "created_at": string,"updated_at": string,"user_id": string,"username": string,"username_changed_at": string,"visibility": Database["public"]['Enums']["profile_visibility"],"visibility_chosen_at": string | null,"visibility_prompt_dismissed": boolean
                   }
@@ -142,6 +156,11 @@ export type Database = {
                            },
 "delete_own_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"find_profile":
+{ Args: { "p_username": string }; Returns: {
+              "access": Database["public"]['Enums']["profile_access_level"],"episodes_watched": number,"follower_count": number,"following_count": number,"games_finished": number,"movies_watched": number,"my_follow": Database["public"]['Enums']["follow_state"],"shows_tracked": number,"their_follow": Database["public"]['Enums']["follow_state"],"user_id": string,"username": string,"visibility": Database["public"]['Enums']["profile_visibility"]
+            }[]
                            },
 "follow_user":
 { Args: { "p_user_id": string }; Returns: Database["public"]['Enums']["follow_state"]

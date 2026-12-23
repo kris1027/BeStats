@@ -8,7 +8,7 @@
 -- Everything runs inside a transaction that is rolled back.
 
 begin;
-select plan(14);
+select plan(15);
 
 -- User A and user B come from supabase/seed.sql. A profile row for A is added
 -- here so all five tables hold something of A's to cascade.
@@ -31,6 +31,8 @@ values
   ('33333333-3333-3333-3333-333333333333', '11111111-1111-1111-1111-111111111111'),
   ('33333333-3333-3333-3333-333333333333', '22222222-2222-2222-2222-222222222222');
 insert into public.user_follow_log (user_id)
+values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222');
+insert into public.profile_lookup_log (user_id)
 values ('11111111-1111-1111-1111-111111111111'), ('22222222-2222-2222-2222-222222222222');
 
 select is(
@@ -121,6 +123,11 @@ select results_eq(
   $$select user_id from public.user_follow_log$$,
   $$values ('22222222-2222-2222-2222-222222222222'::uuid)$$,
   'and their follow log'
+);
+select results_eq(
+  $$select user_id from public.profile_lookup_log$$,
+  $$values ('22222222-2222-2222-2222-222222222222'::uuid)$$,
+  'and their lookup log (spec 0044)'
 );
 
 -- anon has no execute grant, so the call fails before the body runs.

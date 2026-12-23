@@ -42,7 +42,7 @@ language sql as $$
          coalesce(g.my_follow::text, '~') || '/' || coalesce(g.their_follow::text, '~'),
          coalesce(g.movies_watched::text, '~') || '/' || coalesce(g.episodes_watched::text, '~')
            || '/' || coalesce(g.shows_tracked::text, '~') || '/' || coalesce(g.games_finished::text, '~'))
-       from public.get_profile(%L) as g$q$, p_username)), 'not found')
+       from public.find_profile(%L) as g$q$, p_username)), 'not found')
 $$;
 
 insert into auth.users (id, aud, role, email)
@@ -228,7 +228,7 @@ select is(
   'the case of the name does not matter'
 );
 select is(
-  pg_temp.run_as(pg_temp.uid('stranger'), $$select g.username from public.get_profile('OWNER') as g$$),
+  pg_temp.run_as(pg_temp.uid('stranger'), $$select g.username from public.find_profile('OWNER') as g$$),
   'Owner',
   'the name comes back as its owner typed it'
 );
@@ -238,7 +238,7 @@ select is(
   'a part of it, a space, a wildcard and an empty name match nothing'
 );
 select is(
-  pg_temp.run_as(pg_temp.uid('stranger'), $$select count(*) from public.get_profile(null)$$),
+  pg_temp.run_as(pg_temp.uid('stranger'), $$select count(*) from public.find_profile(null)$$),
   '0',
   'a null name matches nothing, without an error'
 );
@@ -301,7 +301,7 @@ select is(
   'no caller, no choice'
 );
 select is(
-  pg_temp.run_as(null, $$select count(*) from public.get_profile('open')$$),
+  pg_temp.run_as(null, $$select count(*) from public.find_profile('open')$$),
   '42501',
   'and no profile read'
 );

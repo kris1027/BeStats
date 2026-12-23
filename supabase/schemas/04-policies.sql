@@ -39,6 +39,8 @@ alter table public.user_blocks enable row level security;
 alter table public.user_blocks force row level security;
 alter table public.user_follow_log enable row level security;
 alter table public.user_follow_log force row level security;
+alter table public.profile_lookup_log enable row level security;
+alter table public.profile_lookup_log force row level security;
 
 revoke all on table public.user_movie_state from anon, public;
 revoke all on table public.user_show_state from anon, public;
@@ -88,6 +90,7 @@ grant insert (user_id, username, username_changed_at),
 revoke all on table public.user_follows from public, anon, authenticated;
 revoke all on table public.user_blocks from public, anon, authenticated;
 revoke all on table public.user_follow_log from public, anon, authenticated;
+revoke all on table public.profile_lookup_log from public, anon, authenticated;
 
 -- user_movie_state
 
@@ -270,6 +273,29 @@ create policy "Users update their own follow log"
 
 create policy "Users delete their own follow log"
   on public.user_follow_log for delete
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+-- profile_lookup_log (spec 0044)
+
+create policy "Users select their own lookup log"
+  on public.profile_lookup_log for select
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+create policy "Users insert their own lookup log"
+  on public.profile_lookup_log for insert
+  to authenticated
+  with check ((select auth.uid()) = user_id);
+
+create policy "Users update their own lookup log"
+  on public.profile_lookup_log for update
+  to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+create policy "Users delete their own lookup log"
+  on public.profile_lookup_log for delete
   to authenticated
   using ((select auth.uid()) = user_id);
 
