@@ -1,11 +1,12 @@
 import "server-only";
 
-import type { V1ProfileSummary } from "@bestats/core/api/v1/people";
+import {
+  type V1ProfileSummary,
+  v1CountSchema,
+} from "@bestats/core/api/v1/people";
 import { z } from "zod";
 
 import type { TrackingDeps } from "@/lib/tracking/commands/run";
-
-const count = z.number().int().nonnegative();
 
 /**
  * The `my_profile()` row as this read needs it. The type generator marks every
@@ -15,12 +16,12 @@ const count = z.number().int().nonnegative();
  */
 const ownProfileRowSchema = z.object({
   access: z.literal("self"),
-  follower_count: count,
-  following_count: count,
-  movies_watched: count,
-  episodes_watched: count,
-  shows_tracked: count,
-  games_finished: count,
+  follower_count: v1CountSchema,
+  following_count: v1CountSchema,
+  movies_watched: v1CountSchema,
+  episodes_watched: v1CountSchema,
+  shows_tracked: v1CountSchema,
+  games_finished: v1CountSchema,
 });
 
 /**

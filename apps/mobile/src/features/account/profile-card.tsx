@@ -2,7 +2,7 @@ import {
   PROFILE_CARD_COPY,
   type ProfileCountsState,
   profileCardSummary,
-} from "@bestats/core/auth/messages";
+} from "@bestats/core/people/profile-card";
 import { RETRY_ACTION_LABEL } from "@bestats/core/tracking/messages";
 import { View } from "react-native";
 import { ProfileHeader } from "@/features/people/profile-header";
@@ -16,6 +16,8 @@ export type ProfileCardModel = {
   email: string | null;
   badge: string;
   state: ProfileCountsState;
+  /** Nothing marked yet, so the card says how to fill it in. */
+  empty: boolean;
   onRetry: () => void;
 };
 
@@ -29,12 +31,6 @@ export type ProfileCardModel = {
  */
 export function ProfileCard({ card }: { card: ProfileCardModel }) {
   const { state } = card;
-  const untracked =
-    state.kind === "ready" &&
-    state.counts.moviesWatched === 0 &&
-    state.counts.episodesWatched === 0 &&
-    state.counts.showsTracked === 0 &&
-    state.counts.gamesFinished === 0;
   return (
     <View className="gap-3 py-2">
       <View
@@ -55,7 +51,7 @@ export function ProfileCard({ card }: { card: ProfileCardModel }) {
           <PlatformButton label={RETRY_ACTION_LABEL} onPress={card.onRetry} />
         </View>
       ) : null}
-      {untracked ? (
+      {card.empty ? (
         <Text className="text-sm text-text-secondary">
           {PROFILE_CARD_COPY.empty}
         </Text>

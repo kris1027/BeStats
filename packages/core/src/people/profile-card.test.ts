@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { v1ProfileSummarySchema } from "../api/v1/people";
-import { profileBadge, profileCardSummary } from "./messages";
+import {
+  hasTrackedNothing,
+  profileBadge,
+  profileCardSummary,
+} from "./profile-card";
 
 const COUNTS = {
   followerCount: 1,
@@ -19,6 +23,29 @@ describe("profileBadge · covers spec 0045 AC-3", () => {
     expect(badge("public")).toBe("Public");
     expect(badge("private")).toBe("Private");
     expect(badge("private", false)).toBe("Not shared yet");
+  });
+});
+
+describe("hasTrackedNothing · covers spec 0045 AC-5", () => {
+  const none = {
+    followerCount: 2,
+    followingCount: 3,
+    moviesWatched: 0,
+    episodesWatched: 0,
+    showsTracked: 0,
+    gamesFinished: 0,
+  };
+
+  it("ignores follows and turns false on any tracked count", () => {
+    expect(hasTrackedNothing(none)).toBe(true);
+    for (const key of [
+      "moviesWatched",
+      "episodesWatched",
+      "showsTracked",
+      "gamesFinished",
+    ]) {
+      expect(hasTrackedNothing({ ...none, [key]: 1 })).toBe(false);
+    }
   });
 });
 

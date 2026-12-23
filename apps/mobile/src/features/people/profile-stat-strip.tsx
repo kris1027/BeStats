@@ -2,7 +2,7 @@ import type { V1ProfileCounts } from "@bestats/core/api/v1/people";
 import {
   PROFILE_CARD_COPY,
   type ProfileCountsState,
-} from "@bestats/core/auth/messages";
+} from "@bestats/core/people/profile-card";
 import { formatCount } from "@bestats/core/format";
 import { View } from "react-native";
 import { GroupedSurface } from "@/ui/grouped-surface";

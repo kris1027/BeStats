@@ -7,7 +7,7 @@ import { z } from "zod";
  */
 
 /** A count can be zero, but a missing one is an error, never a guessed zero. */
-const count = z.number().int().nonnegative();
+export const v1CountSchema = z.number().int().nonnegative();
 
 /**
  * The six counts of a full profile, by the rules of AGENTS.md section 9 as
@@ -15,12 +15,12 @@ const count = z.number().int().nonnegative();
  * episodes, untracked shows' episodes included.
  */
 export const v1ProfileCountsSchema = z.object({
-  followerCount: count,
-  followingCount: count,
-  moviesWatched: count,
-  episodesWatched: count,
-  showsTracked: count,
-  gamesFinished: count,
+  followerCount: v1CountSchema,
+  followingCount: v1CountSchema,
+  moviesWatched: v1CountSchema,
+  episodesWatched: v1CountSchema,
+  showsTracked: v1CountSchema,
+  gamesFinished: v1CountSchema,
 });
 
 export type V1ProfileCounts = z.infer<typeof v1ProfileCountsSchema>;

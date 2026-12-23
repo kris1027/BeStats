@@ -1,5 +1,8 @@
 import type { V1Profile } from "@bestats/core/api/v1/profile";
-import { profileBadge } from "@bestats/core/auth/messages";
+import {
+  hasTrackedNothing,
+  profileBadge,
+} from "@bestats/core/people/profile-card";
 import { useQueryClient } from "@tanstack/react-query";
 import { useIsFocused } from "expo-router";
 import { useEffect } from "react";
@@ -49,6 +52,7 @@ export function useProfileCard(
       : summary.isError || summary.isPaused
         ? { kind: "error" }
         : { kind: "loading" },
+    empty: summary.data !== undefined && hasTrackedNothing(summary.data),
     onRetry: () => void summary.refetch(),
   };
 }

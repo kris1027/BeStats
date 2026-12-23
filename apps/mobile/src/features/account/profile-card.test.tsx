@@ -1,8 +1,5 @@
-import {
-  ACCOUNT_COPY,
-  PROFILE_CARD_COPY,
-  VISIBILITY_COPY,
-} from "@bestats/core/auth/messages";
+import { ACCOUNT_COPY, VISIBILITY_COPY } from "@bestats/core/auth/messages";
+import { PROFILE_CARD_COPY } from "@bestats/core/people/profile-card";
 import { onlineManager, type QueryClient } from "@tanstack/react-query";
 import {
   act,

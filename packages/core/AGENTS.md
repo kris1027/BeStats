@@ -11,6 +11,8 @@
 
 `src/search/` holds search's shared rules and copy: params, catalogs and caps, counts, `messages.ts` (empty states and the filter pickers' words) and `picker.ts` (`filterByName`, `isPickerFull`), which the web's filter bar and the phone's filters sheet both run.
 
+`src/people/profile-card.ts` holds a profile's words and rules (`PROFILE_CARD_COPY`, `profileBadge`, `ProfileCountsState`, `hasTrackedNothing`, `profileCardSummary`), shared by Account's card and, later, a profile page (spec 0045).
+
 `src/brand/mark.ts` holds the BeStats mark's geometry and launch timeline as plain numbers (no colours; those are the `color-background` and `color-brand-mark` tokens), so the mobile icon PNGs and the app's launch animation never drift apart.
 
 `src/catalog/icon-key.ts` holds the card marks' key: `ICON_KEY_ENTRIES` (each mark's id and label) and `ICON_KEY_LABEL`. Only the app's About reads it since the web footer's key went (spec 0038); the app maps each id to its icon (`apps/mobile/src/features/account/icon-key.tsx`), so a new card mark adds its entry here and its icon there.

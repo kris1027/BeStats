@@ -1,8 +1,8 @@
+import { formatCount } from "@bestats/core/format";
 import {
   PROFILE_CARD_COPY,
   type ProfileCountsState,
-} from "@bestats/core/auth/messages";
-import { formatCount } from "@bestats/core/format";
+} from "@bestats/core/people/profile-card";
 import { useWindowDimensions, View } from "react-native";
 import { Skeleton } from "@/ui/skeleton";
 import { Text } from "@/ui/text";
