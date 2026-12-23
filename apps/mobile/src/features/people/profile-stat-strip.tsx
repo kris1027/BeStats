@@ -1,9 +1,9 @@
 import type { V1ProfileCounts } from "@bestats/core/api/v1/people";
+import { formatCount } from "@bestats/core/format";
 import {
   PROFILE_CARD_COPY,
   type ProfileCountsState,
 } from "@bestats/core/people/profile-card";
-import { formatCount } from "@bestats/core/format";
 import { View } from "react-native";
 import { GroupedSurface } from "@/ui/grouped-surface";
 import { Skeleton } from "@/ui/skeleton";
@@ -48,7 +48,9 @@ export function ProfileStatStrip({
         {CELLS.map(({ key, label }) => (
           <View key={key} className={STAT_CELL}>
             {state.kind === "ready" ? (
-              <StatValue>{formatCount(state.counts[key])}</StatValue>
+              <StatValue numberOfLines={1}>
+                {formatCount(state.counts[key])}
+              </StatValue>
             ) : (
               <LoadingValue />
             )}

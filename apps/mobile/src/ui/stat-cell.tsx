@@ -24,12 +24,22 @@ export function StatLabel({ children }: { children: string }) {
   );
 }
 
-/** A cell's plain value, capped with its label so the two keep their ratio. */
-export function StatValue({ children }: { children: string }) {
+/**
+ * A cell's plain value, capped with its label so the two keep their ratio. It
+ * wraps unless `numberOfLines` says otherwise: a title's runtime can break
+ * between words, while a profile's count must never break inside a number.
+ */
+export function StatValue({
+  children,
+  numberOfLines,
+}: {
+  children: string;
+  numberOfLines?: number;
+}) {
   return (
     <Text
       maxFontSizeMultiplier={PILL_FONT_SCALE_CAP}
-      numberOfLines={1}
+      numberOfLines={numberOfLines}
       className="text-xl font-bold text-foreground"
     >
       {children}

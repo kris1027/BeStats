@@ -32,6 +32,7 @@ test("numbers and labels stop growing at the same cap", async () => {
     screen.getByText(text).props.maxFontSizeMultiplier;
   expect(cap("Movies")).toBe(1.4);
   expect(cap("12.3K")).toBe(1.4);
+  expect(screen.getByText("12.3K").props.numberOfLines).toBe(1);
 });
 
 test("the header leaves out a missing line, and counts it could not read", async () => {

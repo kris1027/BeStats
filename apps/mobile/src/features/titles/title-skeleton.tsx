@@ -7,6 +7,7 @@ import { backdropHeight } from "@/features/titles/title-header";
 import { heroArtworkHeight } from "@/lib/images";
 import { SCORE_RING_SIZES } from "@/ui/score-ring";
 import { Skeleton } from "@/ui/skeleton";
+import { STAT_CELL } from "@/ui/stat-cell";
 
 const RING = SCORE_RING_SIZES.strip.ring;
 
@@ -27,7 +28,7 @@ function slotKeys(name: string, count: number): string[] {
 /** A stat strip cell's footprint: its ring over its label line. */
 function CellSkeleton() {
   return (
-    <View className="flex-1 items-center justify-center gap-1.5 px-1.5 py-3">
+    <View className={STAT_CELL}>
       <Skeleton inset shape="pill" style={{ width: RING, height: RING }} />
       <View className="h-4 justify-center">
         <Skeleton inset shape="line" style={{ width: 56, height: 12 }} />
