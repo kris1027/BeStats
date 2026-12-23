@@ -28,6 +28,13 @@ export const PRIVATE_QUERY_ROOT = "me";
  */
 export const CATALOG_QUERY_ROOT = "catalog";
 
+/**
+ * The second segment of every key that holds another person's profile or
+ * library, under `PRIVATE_QUERY_ROOT` so sign out wipes them, and named here
+ * so `shouldPersistQuery` can keep them off the disk (spec 0044).
+ */
+export const PEOPLE_QUERY_KIND = "people";
+
 /** The AsyncStorage entry that holds the persisted query cache. */
 export const QUERY_CACHE_STORAGE_KEY = "bestats-query-cache";
 
@@ -84,10 +91,15 @@ export const queryPersister = createAsyncStoragePersister({
  * never stored (apps/server/app/AGENTS.md, Visitor region) and time-sensitive
  * metadata refreshes rather than caching for a day (AGENTS.md section 12;
  * prompts/mobile-look-review-fixes.md at v0.0.105, decision 7).
+ *
+ * Nor is anything about another person: their library must not stay readable
+ * on this phone for a day after they go private
+ * (prompts/people-search-profile-pages.md, decision 6; AGENTS.md section 11).
  */
 export function shouldPersistQuery(query: Query): boolean {
   const [root, kind] = query.queryKey;
   if (root === CATALOG_QUERY_ROOT && kind === "extras") return false;
+  if (root === PRIVATE_QUERY_ROOT && kind === PEOPLE_QUERY_KIND) return false;
   return defaultShouldDehydrateQuery(query);
 }
 
@@ -115,7 +127,8 @@ function configuredBuildId(): string | undefined {
  * The persistence rules from child 0036: 24 hours, dropped by an app update
  * or a build from a new commit (`cacheBuster`, so an old answer shape is
  * never read), and
- * only successful queries, never a title's extras (`shouldPersistQuery`). Mutations are never written: their input can be
+ * only successful queries, never a title's extras or another person's profile
+ * (`shouldPersistQuery`). Mutations are never written: their input can be
  * private, and an offline write fails rather than waiting to be replayed.
  */
 export const persistOptions: PersistQueryClientProviderProps["persistOptions"] =

@@ -1,5 +1,6 @@
 import type { V1Search } from "@bestats/core/api/v1/browse";
 import { CATALOG_SOURCES } from "@bestats/core/catalog/media-type";
+import { PEOPLE_SEARCH_COPY } from "@bestats/core/people/profile-page";
 import {
   FILTER_DEBOUNCE_MS,
   MAX_QUERY_LENGTH,
@@ -13,19 +14,22 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { HeaderHeightContext } from "expo-router/react-navigation";
 import { type ReactNode, use, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Platform, Pressable, View } from "react-native";
+import { ActivityIndicator, Pressable, View } from "react-native";
 import type { SearchBarCommands } from "react-native-screens";
 import { PosterGrid } from "@/features/cards/poster-grid";
 import { catalogKeys, fetchSearch } from "@/features/catalog/catalog";
-import { MediaSwitch } from "@/features/catalog/media-switch";
 import { useMediaType } from "@/features/catalog/media-type";
 import { joinPageResults } from "@/features/catalog/page-results";
+import { PeopleResults } from "@/features/people/people-results";
 import { FiltersSheet } from "@/features/search/filters-sheet";
 import { searchView } from "@/features/search/search-results";
+import {
+  type SearchSegment,
+  SearchSwitch,
+} from "@/features/search/search-switch";
+import { SearchToolbar } from "@/features/search/search-toolbar";
 import { ApiError } from "@/lib/api";
 import { LoadingState, StatePanel } from "@/ui/centered-state";
-import { MATERIAL_ICONS } from "@/ui/icons";
-import { NATIVE_COPY } from "@/ui/native/native-copy";
 import { PlatformButton } from "@/ui/native/platform-button";
 import { PinnedBar, usePinnedBar } from "@/ui/pinned-bar";
 import { Text } from "@/ui/text";
@@ -46,10 +50,12 @@ function isPastEnd(error: unknown): boolean {
  * scroll; a filtered title search loads its next TMDB range on Load more,
  * since each range may keep none. The query and filters live in this
  * screen, which the tab's stack keeps mounted, so they survive opening a
- * title and coming back.
+ * title and coming back. The People segment draws `PeopleResults` over the
+ * same search bar and text (spec 0044, AC-1).
  */
 export function SearchScreen() {
-  const { mediaType } = useMediaType();
+  const { mediaType, setMediaType } = useMediaType();
+  const [people, setPeople] = useState(false);
   const [text, setText] = useState("");
   const [params, setParams] = useState<SearchParams>(() =>
     emptySearchParams(mediaType),
@@ -76,7 +82,15 @@ export function SearchScreen() {
     return () => clearTimeout(timer);
   }, [text]);
 
-  const placeholder = `Search ${mediaNoun(params.type)} by title`;
+  const placeholder = people
+    ? PEOPLE_SEARCH_COPY.placeholder
+    : `Search ${mediaNoun(params.type)} by title`;
+
+  /** People stays here; a media type is shared with Home (spec 0044, AC-1). */
+  function choose(next: SearchSegment) {
+    setPeople(next === "people");
+    if (next !== "people") setMediaType(next);
+  }
 
   /**
    * The native bar has no length limit, so text past `MAX_QUERY_LENGTH` is
@@ -99,6 +113,8 @@ export function SearchScreen() {
     queryFn: ({ pageParam }) => fetchSearch(params, pageParam),
     initialPageParam: 1,
     getNextPageParam: (last: V1Search) => last.nextPage ?? undefined,
+    // A username typed on People is never sent to the catalog.
+    enabled: !people,
   });
 
   const filterCount =
@@ -106,11 +122,6 @@ export function SearchScreen() {
     params.platformIds.length +
     (params.year === null ? 0 : 1) +
     (params.rating === null ? 0 : 1);
-
-  const filtersLabel =
-    filterCount > 0
-      ? `${NATIVE_COPY.filters} (${filterCount})`
-      : NATIVE_COPY.filters;
 
   const header =
     filterCount > 0 || params.q !== null ? (
@@ -203,42 +214,46 @@ export function SearchScreen() {
 
   return (
     <View className="flex-1">
-      <PosterGrid
-        paddingTop={pinned.paddingTop}
-        accessibilityLabel="Search results"
-        items={view?.kind === "results" ? items : []}
-        type={params.type}
-        onEndReached={() => {
-          if (
-            view?.kind === "results" &&
-            !filteredSearch &&
-            !ended &&
-            !nextFailed &&
-            !query.isFetchingNextPage
-          ) {
-            query.fetchNextPage();
+      {people ? (
+        <PeopleResults text={params.q} paddingTop={pinned.paddingTop} />
+      ) : (
+        <PosterGrid
+          paddingTop={pinned.paddingTop}
+          accessibilityLabel="Search results"
+          items={view?.kind === "results" ? items : []}
+          type={params.type}
+          onEndReached={() => {
+            if (
+              view?.kind === "results" &&
+              !filteredSearch &&
+              !ended &&
+              !nextFailed &&
+              !query.isFetchingNextPage
+            ) {
+              query.fetchNextPage();
+            }
+          }}
+          header={
+            <View>
+              {header}
+              {view?.kind === "results" && view.countLine ? (
+                <Text className="px-4 pb-3 text-sm text-muted-foreground">
+                  {view.countLine}
+                </Text>
+              ) : null}
+            </View>
           }
-        }}
-        header={
-          <View>
-            {header}
-            {view?.kind === "results" && view.countLine ? (
-              <Text className="px-4 pb-3 text-sm text-muted-foreground">
-                {view.countLine}
-              </Text>
-            ) : null}
-          </View>
-        }
-        footer={
-          <View>
-            {status}
-            {view?.kind === "no_matches" || view?.kind === "scan_empty" ? (
-              <StatePanel title={view.title} description={view.description} />
-            ) : null}
-            {view === null || view.kind === "no_matches" ? null : more}
-          </View>
-        }
-      />
+          footer={
+            <View>
+              {status}
+              {view?.kind === "no_matches" || view?.kind === "scan_empty" ? (
+                <StatePanel title={view.title} description={view.description} />
+              ) : null}
+              {view === null || view.kind === "no_matches" ? null : more}
+            </View>
+          }
+        />
+      )}
       <Stack.SearchBar
         ref={searchBar}
         placeholder={placeholder}
@@ -250,38 +265,16 @@ export function SearchScreen() {
         onChangeText={(event) => onSearchText(event.nativeEvent.text)}
         onCancelButtonPress={() => onSearchText("")}
       />
-      <Stack.Toolbar placement="right">
-        {/* iOS shows words, not an icon, so the count shows: the toolbar's
-            own badge and spoken name did not follow a change on iOS 27.
-            Android's toolbar draws only an icon button and drops one without
-            an image, so there Filters is Material's filter icon with the
-            count in a badge, read as "Filters, 2" (spec 0041, AC-5). */}
-        <Stack.Toolbar.Button
-          accessibilityLabel={
-            Platform.OS === "android" ? NATIVE_COPY.filters : filtersLabel
-          }
+      {people ? null : (
+        <SearchToolbar
+          count={filterCount}
           onPress={() => setFiltersOpen(true)}
-        >
-          {/* An array, not a fragment: the toolbar finds its icon and badge
-              among its direct children, and a fragment hides them. */}
-          {Platform.OS === "android" ? (
-            [
-              <Stack.Toolbar.Icon key="icon" src={MATERIAL_ICONS.filterList} />,
-              filterCount > 0 ? (
-                <Stack.Toolbar.Badge key="badge">
-                  {String(filterCount)}
-                </Stack.Toolbar.Badge>
-              ) : null,
-            ]
-          ) : (
-            <Stack.Toolbar.Label>{filtersLabel}</Stack.Toolbar.Label>
-          )}
-        </Stack.Toolbar.Button>
-      </Stack.Toolbar>
+        />
+      )}
       <PinnedBar barTop={pinned.barTop} onLayout={pinned.onLayout}>
-        <MediaSwitch />
+        <SearchSwitch value={people ? "people" : mediaType} onChange={choose} />
       </PinnedBar>
-      {sheet}
+      {people ? null : sheet}
     </View>
   );
 }

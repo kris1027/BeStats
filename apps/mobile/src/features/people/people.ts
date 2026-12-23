@@ -1,0 +1,100 @@
+import {
+  type V1ProfileLibrary,
+  v1PersonProfileSchema,
+  v1ProfileLibrarySchema,
+} from "@bestats/core/api/v1/people";
+import type { LibraryPath } from "@bestats/core/catalog/library-list";
+import type { LibraryType } from "@bestats/core/catalog/media-type";
+import {
+  type QueryClient,
+  useInfiniteQuery,
+  useQuery,
+} from "@tanstack/react-query";
+import { ApiError, apiRequest } from "@/lib/api";
+import { PEOPLE_QUERY_KIND, PRIVATE_QUERY_ROOT } from "@/lib/query-client";
+
+const ROOT = [PRIVATE_QUERY_ROOT, PEOPLE_QUERY_KIND] as const;
+
+/**
+ * Query keys of other people's profiles. They sit under the private root, so
+ * sign out wipes them, and under the kind `shouldPersistQuery` keeps off the
+ * disk (spec 0044; AGENTS.md section 11). A profile is keyed by the lower
+ * cased username, so the search row and the page it opens share one lookup.
+ */
+export const peopleKeys = {
+  profile: (username: string) =>
+    [...ROOT, "profile", username.toLowerCase()] as const,
+  library: (userId: string) => [...ROOT, "library", userId] as const,
+  libraryPage: (userId: string, type: LibraryType, path: LibraryPath) =>
+    [...ROOT, "library", userId, type, path] as const,
+};
+
+/**
+ * `GET /api/v1/profiles/{username}`: one person's profile as this user may see
+ * it (spec 0044). Every call counts toward the hourly cap in the database, so
+ * coming back online never repeats it by itself; the app's stale time keeps a
+ * row's answer for the page it opens, and a refusal is never retried
+ * (`lib/query-client.ts`).
+ */
+export function usePerson(username: string, enabled: boolean) {
+  return useQuery({
+    queryKey: peopleKeys.profile(username),
+    queryFn: () =>
+      apiRequest(
+        `/api/v1/profiles/${encodeURIComponent(username)}`,
+        v1PersonProfileSchema,
+        { auth: true },
+      ),
+    enabled,
+    refetchOnReconnect: false,
+  });
+}
+
+/**
+ * `GET /api/v1/profiles/{userId}/library`: one of that person's library pages
+ * with infinite scroll, asked for by route and type like `/me/library`, so
+ * placement stays the server's (AGENTS.md section 9).
+ */
+export function usePersonLibrary(
+  userId: string,
+  type: LibraryType,
+  path: LibraryPath,
+) {
+  return useInfiniteQuery({
+    queryKey: peopleKeys.libraryPage(userId, type, path),
+    queryFn: ({ pageParam }) => {
+      const query = new URLSearchParams({
+        type,
+        path,
+        page: String(pageParam),
+      });
+      return apiRequest(
+        `/api/v1/profiles/${userId}/library?${query}`,
+        v1ProfileLibrarySchema,
+        { auth: true },
+      );
+    },
+    initialPageParam: 1,
+    getNextPageParam: (last: V1ProfileLibrary) => last.nextPage ?? undefined,
+  });
+}
+
+/**
+ * Whether any page of someone's library loaded since their pages were last
+ * dropped, which means access was real after the last check (spec 0044, AC-13).
+ */
+export function hasLoadedLibrary(client: QueryClient, userId: string): boolean {
+  return client
+    .getQueriesData({ queryKey: peopleKeys.library(userId) })
+    .some(([, data]) => data !== undefined);
+}
+
+/** True for the one answer every hidden or missing person gets. */
+export function isNotFound(error: unknown): boolean {
+  return error instanceof ApiError && error.code === "not_found";
+}
+
+/** True once the hourly lookup cap is reached (spec 0044, AC-15). */
+export function isLookupLimit(error: unknown): boolean {
+  return error instanceof ApiError && error.code === "rate_limited";
+}

@@ -4,7 +4,7 @@ import {
   profileBadge,
 } from "@bestats/core/people/profile-card";
 import { useQueryClient } from "@tanstack/react-query";
-import { useIsFocused } from "expo-router";
+import { useIsFocused, useRouter } from "expo-router";
 import { useEffect } from "react";
 import {
   profileSummaryKey,
@@ -33,6 +33,7 @@ export function useProfileCard(
   const username = profile?.username ?? null;
   const summary = useProfileSummary(username !== null);
   const client = useQueryClient();
+  const router = useRouter();
   const focused = useIsFocused();
   useEffect(() => {
     if (!focused) return;
@@ -54,5 +55,7 @@ export function useProfileCard(
         : { kind: "loading" },
     empty: summary.data !== undefined && hasTrackedNothing(summary.data),
     onRetry: () => void summary.refetch(),
+    onOpen: () =>
+      router.push({ pathname: "/users/[username]", params: { username } }),
   };
 }

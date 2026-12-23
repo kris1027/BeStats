@@ -6,6 +6,7 @@ import {
   persistQueryClientSave,
 } from "@tanstack/react-query-persist-client";
 import { catalogKeys } from "@/features/catalog/catalog";
+import { peopleKeys } from "@/features/people/people";
 import { appVersion } from "./api";
 import {
   CATALOG_QUERY_ROOT,
@@ -115,6 +116,26 @@ test("a title's extras are never written to disk; other catalog answers are", as
   expect(persistOptions.dehydrateOptions?.shouldDehydrateQuery).toBe(
     shouldPersistQuery,
   );
+});
+
+/**
+ * covers: prompts/people-search-profile-pages.md, decision 6 (another
+ * person's profile and library never reach the disk, and sign out wipes them)
+ */
+test("another person's pages are never saved to disk", async () => {
+  const client = testClient();
+  const keys = [
+    peopleKeys.profile("Anna"),
+    peopleKeys.libraryPage("id", "tv", "/up-next"),
+  ];
+  for (const key of keys) {
+    client.setQueryData(key, {});
+    const query = client.getQueryCache().find({ queryKey: key });
+    if (!query) throw new Error("query not cached");
+    expect(shouldPersistQuery(query)).toBe(false);
+  }
+  await clearPrivateQueries(client);
+  expect(client.getQueryCache().getAll()).toEqual([]);
 });
 
 /**

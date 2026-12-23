@@ -1,4 +1,5 @@
 import { CHANGE_PASSWORD_COPY } from "@bestats/core/auth/messages";
+import { PROFILE_PAGE_COPY } from "@bestats/core/people/profile-page";
 import { Stack, ThemeProvider, useTheme } from "expo-router";
 import { View } from "react-native";
 
@@ -85,6 +86,10 @@ export default function TabStack() {
           <Stack.Screen
             name="games/[id]/screenshots"
             options={{ presentation: "fullScreenModal", title: "" }}
+          />
+          <Stack.Screen
+            name="users/[username]"
+            options={{ title: PROFILE_PAGE_COPY.title }}
           />
         </Stack>
       </ThemeProvider>

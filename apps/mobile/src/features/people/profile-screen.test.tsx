@@ -1,0 +1,258 @@
+import type { V1PersonProfile } from "@bestats/core/api/v1/people";
+import type { QueryClient } from "@tanstack/react-query";
+import {
+  act,
+  fireEvent,
+  screen,
+  userEvent,
+  waitFor,
+  within,
+} from "@testing-library/react-native";
+import { renderRouter } from "expo-router/testing-library";
+
+import { peopleKeys } from "@/features/people/people";
+import { ProfileScreen } from "@/features/people/profile-screen";
+import { ApiError } from "@/lib/api";
+import {
+  ANNA,
+  ANNA_BLOCKED,
+  ANNA_ID,
+  ANNA_MOVIE,
+  ANNA_PRIVATE,
+  annaLibraryPath,
+  profileLibrary,
+} from "@/test-utils/people-fixtures";
+import {
+  createApiMock,
+  testQueryClient,
+  titleWrapper,
+} from "@/test-utils/title-harness";
+
+/** covers: spec 0044, AC-5 and AC-7 to AC-13, AC-15, on the profile page. */
+const mockApi = createApiMock();
+jest.mock("@/lib/api", () => ({
+  ...jest.requireActual("@/lib/api"),
+  apiRequest: (...args: [string, unknown, Record<string, unknown>]) =>
+    mockApi.handle(...args),
+}));
+let mockSession: object | null = null;
+jest.mock("@/lib/session", () => ({
+  useSession: () => ({ session: mockSession, loading: false }),
+}));
+
+const PROFILE = "/api/v1/profiles/anna";
+const UP_NEXT = annaLibraryPath("tv", "/up-next");
+const WATCHED = annaLibraryPath("movie", "/watched");
+const FULL_LABEL =
+  "anna, Public, 12 followers, 8 following, 120 movies watched, 2,310 episodes watched, 41 shows tracked, 9 games finished";
+const CARD = "The Matrix, Their score 9";
+const PRIVATE_LINE = "This profile is private";
+
+let client: QueryClient;
+const refuse = (status: number, code: "not_found" | "rate_limited") => () => {
+  throw new ApiError(status, code, "shared copy that must not show");
+};
+const notFound = refuse(404, "not_found");
+const answer = (profile: V1PersonProfile) =>
+  mockApi.on("GET", PROFILE, () => profile);
+const lookups = () => mockApi.callsTo("GET", PROFILE).length;
+
+async function open(username = "anna") {
+  await renderRouter(
+    {
+      "users/[username]": ProfileScreen,
+      "movies/[id]": () => null,
+      "sign-in": () => null,
+      index: () => null,
+    },
+    { initialUrl: `/users/${username}`, wrapper: titleWrapper(client) },
+  );
+}
+
+beforeEach(() => {
+  client = testQueryClient();
+  mockApi.reset();
+  mockSession = { user: { email: "a@example.test" } };
+  answer(ANNA);
+  mockApi.on("GET", UP_NEXT, () => profileLibrary("tv", "/up-next"));
+  mockApi.on("GET", annaLibraryPath("movie", "/watchlist"), () =>
+    profileLibrary("movie", "/watchlist"),
+  );
+  mockApi.on("GET", WATCHED, () =>
+    profileLibrary("movie", "/watched", [ANNA_MOVIE]),
+  );
+});
+
+async function openWatchedMovies() {
+  await open();
+  await screen.findByText("Nothing here yet");
+  await userEvent.press(screen.getByRole("tab", { name: "Movies" }));
+  await userEvent.press(screen.getByRole("tab", { name: "Watched" }));
+}
+
+describe("the full view", () => {
+  it("shows the counts as one element, then Library's own pages", async () => {
+    await open();
+    expect(await screen.findByLabelText(FULL_LABEL)).toBeOnTheScreen();
+    expect(screen.getByText("2,310")).toBeOnTheScreen();
+    expect(
+      screen.getAllByRole("tab").map((tab) => tab.props.children),
+    ).toHaveLength(6);
+    for (const name of ["Shows", "Up next", "Upcoming", "Watched"]) {
+      expect(screen.getByRole("tab", { name })).toBeOnTheScreen();
+    }
+    expect(await screen.findByText("Nothing here yet")).toBeOnTheScreen();
+  });
+
+  it("shows the owner's score on a card that opens the title", async () => {
+    await openWatchedMovies();
+    const card = await screen.findByLabelText(CARD);
+    // The link itself sits inside the element a screen reader names.
+    await userEvent.press(within(card).getAllByText("The Matrix")[0]);
+    expect(screen).toHavePathname("/movies/603");
+  });
+
+  it("notes the ceiling without saying your", async () => {
+    mockApi.on("GET", UP_NEXT, () =>
+      profileLibrary("tv", "/up-next", [], { capped: true }),
+    );
+    await open();
+    expect(
+      await screen.findByText("Checked the 500 most recent shows"),
+    ).toBeOnTheScreen();
+  });
+
+  it("shows a catalog failure with Retry, never an empty page", async () => {
+    mockApi.on("GET", UP_NEXT, () => {
+      throw new ApiError(502, "catalog_unavailable", "down");
+    });
+    await open();
+    expect(
+      await screen.findByText("Couldn't load this list"),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText("Nothing here yet")).toBeNull();
+    expect(screen.getByLabelText(FULL_LABEL)).toBeOnTheScreen();
+    mockApi.on("GET", UP_NEXT, () => profileLibrary("tv", "/up-next"));
+    await userEvent.press(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByText("Nothing here yet")).toBeOnTheScreen();
+    expect(lookups()).toBe(1);
+  });
+});
+
+describe("the closed views", () => {
+  it("shows a private profile's name and follows alone", async () => {
+    answer(ANNA_PRIVATE);
+    await open();
+    expect(await screen.findByText(PRIVATE_LINE)).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText("anna, Private, 12 followers, 8 following"),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText("Request sent")).toBeNull();
+    expect(screen.queryByText("Movies")).toBeNull();
+    expect(mockApi.calls).toHaveLength(1);
+  });
+
+  it("says when your request is waiting", async () => {
+    answer({ ...ANNA_PRIVATE, myFollow: "requested" });
+    await open();
+    expect(await screen.findByText("Request sent")).toBeOnTheScreen();
+  });
+
+  it("shows only the name of someone you blocked", async () => {
+    answer(ANNA_BLOCKED);
+    await open();
+    expect(
+      await screen.findByText("You blocked this person"),
+    ).toBeOnTheScreen();
+    expect(screen.getByLabelText("anna")).toBeOnTheScreen();
+    expect(screen.queryByText("Followers")).toBeNull();
+    expect(screen.queryByText("Private")).toBeNull();
+  });
+
+  it("reads not found, with no request for an impossible name", async () => {
+    mockApi.on("GET", PROFILE, notFound);
+    await open();
+    expect(
+      await screen.findByText("No one with that username"),
+    ).toBeOnTheScreen();
+    await screen.unmount();
+    mockApi.calls.length = 0;
+    await open("a");
+    expect(screen.getByText("No one with that username")).toBeOnTheScreen();
+    expect(mockApi.calls).toEqual([]);
+  });
+
+  it("asks nothing signed out", async () => {
+    mockSession = null;
+    await open();
+    expect(screen.getByText("Sign in to find people")).toBeOnTheScreen();
+    expect(mockApi.calls).toEqual([]);
+  });
+});
+
+describe("a refused refresh", () => {
+  it("replaces the page at the cap, and Retry asks again", async () => {
+    await open();
+    await screen.findByLabelText(FULL_LABEL);
+    mockApi.on("GET", PROFILE, refuse(429, "rate_limited"));
+    await act(() =>
+      client.refetchQueries({ queryKey: peopleKeys.profile("anna") }),
+    );
+    expect(
+      await screen.findByText("Too many lookups. Try again in a while."),
+    ).toBeOnTheScreen();
+    expect(screen.queryByLabelText(FULL_LABEL)).toBeNull();
+    expect(screen.queryByText("shared copy that must not show")).toBeNull();
+    answer(ANNA);
+    await userEvent.press(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByLabelText(FULL_LABEL)).toBeOnTheScreen();
+  });
+});
+
+describe("access lost · AC-13", () => {
+  const cached = () =>
+    client.getQueriesData({ queryKey: peopleKeys.library(ANNA_ID) });
+
+  it("drops every page and shows the view a fresh lookup names", async () => {
+    await openWatchedMovies();
+    await screen.findByLabelText(CARD);
+    answer(ANNA_PRIVATE);
+    mockApi.on("GET", annaLibraryPath("movie", "/coming-soon"), notFound);
+    await userEvent.press(screen.getByRole("tab", { name: "Coming soon" }));
+    expect(await screen.findByText(PRIVATE_LINE)).toBeOnTheScreen();
+    expect(screen.queryByLabelText(CARD)).toBeNull();
+    expect(lookups()).toBe(2);
+    await waitFor(() => expect(cached()).toEqual([]));
+  });
+
+  it("notices it on the next page of a long list", async () => {
+    mockApi.on("GET", WATCHED, () =>
+      profileLibrary("movie", "/watched", [ANNA_MOVIE], { nextPage: 2 }),
+    );
+    mockApi.on("GET", annaLibraryPath("movie", "/watched", 2), notFound);
+    await openWatchedMovies();
+    await screen.findByLabelText(CARD);
+    answer(ANNA_PRIVATE);
+    await fireEvent(
+      screen.getByLabelText("Watched", { exact: true }),
+      "endReached",
+    );
+    expect(await screen.findByText(PRIVATE_LINE)).toBeOnTheScreen();
+    expect(screen.queryByLabelText(CARD)).toBeNull();
+  });
+
+  it("looks up once by itself when the two answers disagree", async () => {
+    mockApi.on("GET", UP_NEXT, notFound);
+    await open();
+    expect(
+      await screen.findByText("Couldn't load this list"),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText("Nothing here yet")).toBeNull();
+    expect(lookups()).toBe(2);
+    await userEvent.press(screen.getByRole("button", { name: "Retry" }));
+    expect(
+      await screen.findByText("Couldn't load this list"),
+    ).toBeOnTheScreen();
+    expect(lookups()).toBe(3);
+  });
+});
