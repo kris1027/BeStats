@@ -119,7 +119,7 @@ function PersonLookup({ text }: { text: string }) {
 function PersonLoading() {
   return (
     <LoadingState label={PEOPLE_SEARCH_COPY.loading}>
-      <View className="px-4">
+      <View className="px-4 pt-2">
         <Skeleton shape="line" style={{ height: 56 }} />
       </View>
     </LoadingState>
@@ -136,7 +136,7 @@ function PersonRow({
 }) {
   const badge = personBadge(profile);
   return (
-    <View className="px-4">
+    <View className="px-4 pt-2">
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={personRowLabel(profile)}
