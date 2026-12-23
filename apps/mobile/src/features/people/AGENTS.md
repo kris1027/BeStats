@@ -1,11 +1,16 @@
 # features/people
 
-The pieces of a profile that Account's own card and another person's page both draw (spec 0045; spec 0044 adds the People search and the profile page here): `profile-header.tsx` (username, an optional line under it, the visibility badge, the follow counts) and `profile-stat-strip.tsx` (Movies, Episodes, Shows, Games). Read `apps/mobile/AGENTS.md` first; its app wide rules apply here. Paths are under `apps/mobile/src/`.
+People search and the profile page (spec 0044), and the pieces of a profile that Account's own card draws too (spec 0045): `profile-header.tsx` (username, an optional line under it, the visibility badge, the follow counts) and `profile-stat-strip.tsx` (Movies, Episodes, Shows, Games). `people.ts` holds the keys and reads, `people-results.tsx` what Search shows for People, `profile-screen.tsx` the page, `profile-library.tsx` its library, `profile-library-card.tsx` the card, drawn from `profile-card-view.ts`. Read `apps/mobile/AGENTS.md` first; its app wide rules apply here. Paths are under `apps/mobile/src/`.
 
 ## Rules
 
-- These components fetch nothing: they take plain values and core's `ProfileCountsState` (`loading`, `error`, `ready`), so the caller decides where the counts come from.
+- `profile-header.tsx` and `profile-stat-strip.tsx` fetch nothing: they take plain values and core's `ProfileCountsState` (`loading`, `error`, `ready`), so the caller decides where the counts come from.
 - Never pass them a time or a date: a profile shows none (root AGENTS.md section 7).
 - A refused read is `error`, never zeros. The strip shows the line; the caller draws Retry beside the accessible element, never inside it.
 - Counts print through core's `formatCount` and are spoken through `profileCardSummary` (whole numbers, singular or plural). The words live in core's `PROFILE_CARD_COPY` (`people/profile-card.ts`).
 - `ProfileStatStrip` takes `surface` on a page of its own; inside a native grouped section it draws none, since the section is the plate. Its cells come from `ui/stat-cell.tsx`, shared with the title page's strip.
+- A lookup is one exact username, never a partial match, and each one counts toward an hourly cap in the database. So the search row and the page share one key (`peopleKeys.profile`, lower cased), and coming back online never repeats a lookup.
+- Every key sits under `PRIVATE_QUERY_ROOT` and `PEOPLE_QUERY_KIND`: sign out wipes it, and it is never saved to disk, so a library does not stay readable after its owner goes private.
+- A missing person, someone who blocked you and an owner who has not chosen all read the same not found text. Never word them apart.
+- A library read answered `not_found` means access was lost: the page drops that person's library and looks the profile up again, and never shows an empty library.
+- A card shows the owner's score in the personal cyan, spoken as theirs ("Their score"), never a community rating, your own state, a quick action or a time. On your own profile the words say "Your".
