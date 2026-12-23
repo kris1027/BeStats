@@ -8,7 +8,7 @@
 -- transaction that is rolled back, so the fixture is untouched.
 
 begin;
-select plan(45);
+select plan(46);
 
 -- The three tables and their composite primary keys. The key is what makes a
 -- repeated write idempotent, so it is part of the contract, not an detail.
@@ -128,6 +128,10 @@ select col_type_is(
 select has_function(
   'public'::name, 'set_game_timestamps'::name, '{}'::name[],
   'set_game_timestamps() exists'
+);
+select has_function(
+  'public'::name, 'my_profile'::name, '{}'::name[],
+  'my_profile() exists and takes no argument (spec 0045)'
 );
 select is(
   (

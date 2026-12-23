@@ -8,7 +8,7 @@
 -- `set local` confines both to this transaction, which is rolled back.
 
 begin;
-select plan(55);
+select plan(57);
 
 -- User A and user B come from supabase/seed.sql.
 -- A owns: movie 603 and 27205, show 1396 and 1399, episodes 62085 to 62087 and 62131,
@@ -416,6 +416,26 @@ select throws_ok(
 );
 select throws_ok('update public.user_follow_log set created_at = now()', '42501', null, 'user A cannot age the log to pass the cap');
 select throws_ok('delete from public.user_follow_log', '42501', null, 'user A cannot clear the log to pass the cap');
+
+reset role;
+-- Spec 0045 AC-11: `my_profile()` runs with its owner's rights, so row level
+-- security does not hold it; only the caller's own id does. 260 has the rest.
+insert into public.profiles (user_id, username)
+values
+  ('11111111-1111-1111-1111-111111111111', 'isolation_a'),
+  ('22222222-2222-2222-2222-222222222222', 'isolation_b');
+set local role authenticated;
+select results_eq(
+  'select username::text from public.my_profile()',
+  array['isolation_a'],
+  'user A gets their own profile from my_profile() and no other'
+);
+set local request.jwt.claims = '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}';
+select results_eq(
+  'select username::text from public.my_profile()',
+  array['isolation_b'],
+  'and user B gets theirs'
+);
 
 reset role;
 
