@@ -9,6 +9,7 @@ import {
   within,
 } from "@testing-library/react-native";
 import { router } from "expo-router";
+import { NativeTabs } from "expo-router/native-tabs";
 import { renderRouter } from "expo-router/testing-library";
 
 import { profileSummaryKey } from "@/features/account/account";
@@ -78,7 +79,7 @@ const refuse = () => {
 
 async function open() {
   await renderRouter(
-    { account: () => <AccountScreen />, library: () => <Text>Other</Text> },
+    { account: () => <AccountScreen /> },
     { initialUrl: "/account", wrapper: titleWrapper(client) },
   );
 }
@@ -308,15 +309,30 @@ describe("the profile card", () => {
   it.each([
     ["refetches stale counts", 0, 2],
     ["leaves fresh counts alone", 60_000, 1],
-  ])("on coming back to Account, %s", async (_, staleTime, reads) => {
-    client.setDefaultOptions({ queries: { retry: false, staleTime } });
-    await open();
-    await screen.findByLabelText(READY);
-    expect(summaryCalls()).toBe(1);
-    await act(async () => router.push("/library"));
-    expect(await screen.findByText("Other")).toBeOnTheScreen();
-    await act(async () => router.back());
-    expect(await screen.findByLabelText(READY)).toBeOnTheScreen();
-    await waitFor(() => expect(summaryCalls()).toBe(reads));
-  });
+  ])(
+    "on coming back by a native tab, which keeps Account mounted, %s",
+    async (_, staleTime, reads) => {
+      client.setDefaultOptions({ queries: { retry: false, staleTime } });
+      await renderRouter(
+        {
+          _layout: () => (
+            <NativeTabs>
+              <NativeTabs.Trigger name="account" />
+              <NativeTabs.Trigger name="library" />
+            </NativeTabs>
+          ),
+          account: () => <AccountScreen />,
+          library: () => <Text>Other</Text>,
+        },
+        { initialUrl: "/account", wrapper: titleWrapper(client) },
+      );
+      await screen.findByLabelText(READY);
+      await act(async () => router.navigate("/library"));
+      expect(screen).toHavePathname("/library");
+      expect(summaryCalls()).toBe(1);
+      await act(async () => router.navigate("/account"));
+      expect(screen).toHavePathname("/account");
+      await waitFor(() => expect(summaryCalls()).toBe(reads));
+    },
+  );
 });
