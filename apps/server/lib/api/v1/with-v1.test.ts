@@ -410,7 +410,9 @@ describe("every /api/v1 handler", () => {
       );
       expect(auths.length, route).toBeGreaterThan(0);
 
-      if (route === "me" || route.startsWith("me/")) {
+      // Other people's profiles are as private as your own state (spec 0044,
+      // AC-17), though they do not live under `me`.
+      if (/^(me|profiles)(\/|$)/.test(route)) {
         // `withV1` answers every bearer route `private, no-store`, success
         // and error alike, and a bearer route takes no `cache` option.
         expect(new Set(auths), route).toEqual(new Set(["bearer"]));
