@@ -7,7 +7,7 @@ Scope feature: [S4. People search and profile pages](../../scope/social.md) · G
 
 ## Summary
 
-Search gets a fourth segment, People. Type someone's exact username and one row shows up, and tapping it opens their profile. You see what their owner allows: the full view (counts and every library page, with their own scores), the limited view of a private profile, or "No one with that username". The server reads everything through spec 0042's database functions, places library pages with the same rules your own Library uses, and never sends a time. A new hourly cap of 300 lookups per user, enforced in Postgres, keeps anyone from scripting guesses at usernames.
+Search gets a fourth segment, People. Type someone's exact username and one row shows up, and tapping it opens their profile. You see what their owner allows: the full view (counts and every library page, with their own scores), the limited view of a private profile, or "No one with that username". The server reads everything through spec 0042's database functions, places library pages with the same rules your own Library uses, and never sends a time. A new hourly cap of 300 lookups per user, enforced in Postgres, limits how fast anyone can guess usernames through the app (its known limit is in *Security model*).
 
 ## Requirements
 
@@ -15,7 +15,7 @@ Search gets a fourth segment, People. Type someone's exact username and one row 
 - As a signed in user, I want to look up a friend by their exact username, so that I can see what they watch, play and rate.
 - As a user with a public profile, I want others to see my library with my own scores, so that friends can follow my taste.
 - As a user with a private profile, I want strangers to see only my name and follow counts, so that my library stays mine until I approve someone.
-- As the owner of BeStats, I want lookups capped per user in the database, so that nobody can sweep usernames to find out who has an account.
+- As the owner of BeStats, I want lookups capped per user in the database, so that nobody can sweep usernames through the app to find out who has an account (its known limit is in *Security model*).
 
 **Acceptance criteria**. "Not found" always reads the same: "No one with that username".
 
@@ -33,7 +33,7 @@ Profile page:
 - **AC-9**: The limited view (a private profile you may not see) shows the username, Private, the follower and following counts and "This profile is private". When your request is waiting (`my_follow` is `requested`) it also says "Request sent". It shows no stat strip, no library and no follow button.
 - **AC-10**: A profile you blocked shows the username and "You blocked this person", and nothing else.
 - **AC-11**: Opening a username that is not found (including one renamed since you looked it up) shows the not found state.
-- **AC-12**: Every part has its states: a skeleton while loading, an error panel with Retry on failure, "Nothing here yet" on an empty library page, and the missing image placeholder. When the catalog is down, the counted pages built from stored rows (Watched movies, Playing, Finished) still list one card per title, each as a failed card (AC-7), and the pages placed by catalog dates show the catalog error.
+- **AC-12**: Every part has its states: a skeleton while loading, an error panel with Retry on failure, "Nothing here yet" on an empty library page, and the missing image placeholder. When the catalog is down, the counted pages built from stored rows (Watched movies, Playing, Finished) still list one card per title, each as a failed card (AC-7), and the pages placed by catalog dates show the catalog error, whether the catalog refuses the read or every title fails on its own. When only some titles fail, the note above the list says how many, with Retry, and an empty page shows that note alone, never "Nothing here yet".
 - **AC-13**: When a library read answers not found (the owner went private, removed or blocked you), the app removes every cached library page of that user, looks the profile up again, and shows whatever view it now returns. It never shows an empty library or keeps the old cards.
 
 Lookup cap:
