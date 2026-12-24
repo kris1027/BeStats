@@ -1,5 +1,5 @@
 import type { V1PersonProfile } from "@bestats/core/api/v1/people";
-import type { QueryClient } from "@tanstack/react-query";
+import { onlineManager, type QueryClient } from "@tanstack/react-query";
 import {
   act,
   fireEvent,
@@ -83,6 +83,16 @@ beforeEach(() => {
   );
 });
 
+afterEach(() => act(() => onlineManager.setOnline(true)));
+
+/** Pulls the page down, through the control its scroll view was given. */
+async function pullToRefresh() {
+  const [scroll] = screen.container.queryAll(
+    (node) => node.props.refreshControl !== undefined,
+  );
+  await act(async () => scroll.props.refreshControl.props.onRefresh());
+}
+
 async function openWatchedMovies() {
   await open();
   await screen.findByText("Nothing here yet");
@@ -135,6 +145,101 @@ describe("the full view", () => {
     mockApi.on("GET", UP_NEXT, () => profileLibrary("tv", "/up-next"));
     await userEvent.press(screen.getByRole("button", { name: "Retry" }));
     expect(await screen.findByText("Nothing here yet")).toBeOnTheScreen();
+    expect(lookups()).toBe(1);
+  });
+});
+
+describe("moving around the full view", () => {
+  it("says Your on your own profile", async () => {
+    answer({ ...ANNA, access: "self" });
+    await openWatchedMovies();
+    expect(
+      await screen.findByLabelText("The Matrix, Your score 9"),
+    ).toBeOnTheScreen();
+  });
+
+  it("keeps the page when the type changes, under that type's name", async () => {
+    mockApi.on("GET", annaLibraryPath("game", "/finished"), () =>
+      profileLibrary("game", "/finished"),
+    );
+    await openWatchedMovies();
+    await screen.findByLabelText(CARD);
+    await userEvent.press(screen.getByRole("tab", { name: "Games" }));
+    expect(screen.getByRole("tab", { name: "Finished" })).toBeSelected();
+    expect(await screen.findByText("Nothing here yet")).toBeOnTheScreen();
+    expect(screen.queryByLabelText(CARD)).toBeNull();
+    expect(lookups()).toBe(1);
+  });
+
+  it("keeps the cards when the next page fails, and Retry reads it", async () => {
+    const next = annaLibraryPath("movie", "/watched", 2);
+    mockApi.on("GET", WATCHED, () =>
+      profileLibrary("movie", "/watched", [ANNA_MOVIE], { nextPage: 2 }),
+    );
+    mockApi.on("GET", next, () => {
+      throw new ApiError(502, "catalog_unavailable", "down");
+    });
+    await openWatchedMovies();
+    await screen.findByLabelText(CARD);
+    await fireEvent(
+      screen.getByLabelText("Watched", { exact: true }),
+      "endReached",
+    );
+    expect(
+      await screen.findByText("This list didn't load. Try again in a moment."),
+    ).toBeOnTheScreen();
+    expect(screen.getByLabelText(CARD)).toBeOnTheScreen();
+
+    mockApi.on("GET", next, () =>
+      profileLibrary(
+        "movie",
+        "/watched",
+        [{ ...ANNA_MOVIE, id: 604, path: "/movies/604", rating: 4 }],
+        { page: 2 },
+      ),
+    );
+    await userEvent.press(screen.getByRole("button", { name: "Retry" }));
+    expect(
+      await screen.findByLabelText("The Matrix, Their score 4"),
+    ).toBeOnTheScreen();
+    expect(screen.getByLabelText(CARD)).toBeOnTheScreen();
+  });
+});
+
+describe("waiting and offline · AC-12", () => {
+  it("shows a skeleton for the profile, then for its library", async () => {
+    let showProfile: (profile: V1PersonProfile) => void = () => {};
+    mockApi.on(
+      "GET",
+      PROFILE,
+      () =>
+        new Promise((resolve) => {
+          showProfile = resolve;
+        }),
+    );
+    mockApi.on("GET", UP_NEXT, () => new Promise(() => {}));
+    await open();
+    expect(screen.getByLabelText("Loading profile")).toBeOnTheScreen();
+    await act(async () => showProfile(ANNA));
+    expect(await screen.findByLabelText("Loading Up next")).toBeOnTheScreen();
+    expect(screen.queryByText("Nothing here yet")).toBeNull();
+  });
+
+  it("shows an error, not an endless skeleton, when opened offline", async () => {
+    await act(() => onlineManager.setOnline(false));
+    await open();
+    expect(
+      await screen.findByText("Couldn't load this profile"),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeOnTheScreen();
+    expect(mockApi.calls).toEqual([]);
+  });
+
+  it("spends no lookup by itself when the connection comes back", async () => {
+    await open();
+    await screen.findByText("Nothing here yet");
+    await act(() => onlineManager.setOnline(false));
+    await act(() => onlineManager.setOnline(true));
     expect(lookups()).toBe(1);
   });
 });
@@ -206,6 +311,60 @@ describe("a refused refresh", () => {
     answer(ANNA);
     await userEvent.press(screen.getByRole("button", { name: "Retry" }));
     expect(await screen.findByLabelText(FULL_LABEL)).toBeOnTheScreen();
+  });
+});
+
+describe("pull to refresh", () => {
+  it("looks the person up again and reads the open page again", async () => {
+    await open();
+    await screen.findByText("Nothing here yet");
+    answer({ ...ANNA, moviesWatched: 121 });
+    await pullToRefresh();
+    expect(await screen.findByText("121")).toBeOnTheScreen();
+    expect(lookups()).toBe(2);
+    expect(mockApi.callsTo("GET", UP_NEXT)).toHaveLength(2);
+  });
+
+  it("closes the page of someone gone private, without asking for it", async () => {
+    await openWatchedMovies();
+    await screen.findByLabelText(CARD);
+    answer(ANNA_PRIVATE);
+    await pullToRefresh();
+    expect(await screen.findByText(PRIVATE_LINE)).toBeOnTheScreen();
+    expect(screen.queryByLabelText(CARD)).toBeNull();
+    expect(mockApi.callsTo("GET", WATCHED)).toHaveLength(1);
+    await waitFor(() =>
+      expect(
+        client.getQueriesData({ queryKey: peopleKeys.library(ANNA_ID) }),
+      ).toEqual([]),
+    );
+  });
+
+  it("opens a private profile once its owner lets you in", async () => {
+    answer(ANNA_PRIVATE);
+    await open();
+    await screen.findByText(PRIVATE_LINE);
+    answer({ ...ANNA, visibility: "private", myFollow: "following" });
+    await pullToRefresh();
+    expect(await screen.findByText("Nothing here yet")).toBeOnTheScreen();
+    expect(screen.queryByText(PRIVATE_LINE)).toBeNull();
+  });
+
+  // covers: spec 0044, AC-11 (a rename) and AC-13
+  it("reads not found once the name is gone, and drops the pages", async () => {
+    await openWatchedMovies();
+    await screen.findByLabelText(CARD);
+    mockApi.on("GET", PROFILE, notFound);
+    await pullToRefresh();
+    expect(
+      await screen.findByText("No one with that username"),
+    ).toBeOnTheScreen();
+    expect(screen.queryByLabelText(CARD)).toBeNull();
+    await waitFor(() =>
+      expect(
+        client.getQueriesData({ queryKey: peopleKeys.library(ANNA_ID) }),
+      ).toEqual([]),
+    );
   });
 });
 

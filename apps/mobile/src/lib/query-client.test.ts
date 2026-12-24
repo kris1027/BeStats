@@ -7,7 +7,7 @@ import {
 } from "@tanstack/react-query-persist-client";
 import { catalogKeys } from "@/features/catalog/catalog";
 import { peopleKeys } from "@/features/people/people";
-import { appVersion } from "./api";
+import { ApiError, appVersion } from "./api";
 import {
   CATALOG_QUERY_ROOT,
   cacheBuster,
@@ -136,6 +136,22 @@ test("another person's pages are never saved to disk", async () => {
   }
   await clearPrivateQueries(client);
   expect(client.getQueryCache().getAll()).toEqual([]);
+});
+
+/** covers: spec 0044, AC-15 (the app never retries a 429 by itself) */
+test("never repeats a refusal, and tries a broken read once more", () => {
+  const retry = queryClient.getDefaultOptions().queries?.retry;
+  if (typeof retry !== "function") throw new Error("no retry rule");
+  const retries = (error: Error) => [retry(0, error), retry(1, error)];
+  expect(retries(new ApiError(429, "rate_limited", ""))).toEqual([
+    false,
+    false,
+  ]);
+  expect(retries(new ApiError(404, "not_found", ""))).toEqual([false, false]);
+  expect(retries(new ApiError(502, "catalog_unavailable", ""))).toEqual([
+    true,
+    false,
+  ]);
 });
 
 /**

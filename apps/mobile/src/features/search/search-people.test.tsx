@@ -1,5 +1,5 @@
 import { FILTER_DEBOUNCE_MS } from "@bestats/core/search/constants";
-import type { QueryClient } from "@tanstack/react-query";
+import { onlineManager, type QueryClient } from "@tanstack/react-query";
 import {
   act,
   fireEvent,
@@ -15,6 +15,7 @@ import { SearchScreen } from "@/features/search/search-screen";
 import { ApiError } from "@/lib/api";
 import {
   ANNA,
+  ANNA_BLOCKED,
   ANNA_PRIVATE,
   annaLibraryPath,
   profileLibrary,
@@ -101,7 +102,10 @@ beforeEach(() => {
     scanned: null,
   });
 });
-afterEach(() => jest.useRealTimers());
+afterEach(async () => {
+  await act(() => onlineManager.setOnline(true));
+  jest.useRealTimers();
+});
 
 it("adds People last, swaps the placeholder and hides Filters", async () => {
   await openPeople();
@@ -211,4 +215,62 @@ it("asks a signed out visitor to sign in, with no request", async () => {
   expect(mockApi.calls).toEqual([]);
   await user.press(screen.getByRole("button", { name: "Sign in" }));
   expect(screen).toHavePathname("/sign-in");
+});
+
+// Each lookup counts toward the hour's 300, so a half typed name costs none.
+it("looks up only the name left when typing stops", async () => {
+  mockApi.on("GET", PROFILE, () => ANNA);
+  await openPeople();
+  for (const text of ["an", "ann", "anna"]) {
+    await act(async () => {
+      fireEvent.changeText(screen.getByLabelText(FIELD), text);
+    });
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(FILTER_DEBOUNCE_MS - 1);
+    });
+  }
+  expect(mockApi.calls).toEqual([]);
+  await act(async () => {
+    await jest.advanceTimersByTimeAsync(1);
+  });
+  expect(await screen.findByLabelText("anna, Public")).toBeOnTheScreen();
+  expect(mockApi.calls.map(({ path }) => path)).toEqual([PROFILE]);
+});
+
+it("spends no second lookup on the same name in other letters", async () => {
+  mockApi.on("GET", PROFILE, () => ANNA);
+  await openPeople();
+  await typed("anna");
+  await screen.findByLabelText("anna, Public");
+  await typed(" ANNA ");
+  expect(screen.getByLabelText("anna, Public")).toBeOnTheScreen();
+  expect(mockApi.calls).toHaveLength(1);
+});
+
+it("goes back to the prompt when the text is cleared", async () => {
+  mockApi.on("GET", PROFILE, () => ANNA);
+  await openPeople();
+  await typed("anna");
+  await screen.findByLabelText("anna, Public");
+  await typed("   ");
+  expect(screen.queryByLabelText("anna, Public")).toBeNull();
+  expect(screen.getByText("Type someone's exact username.")).toBeOnTheScreen();
+});
+
+it("shows only the name of someone you blocked", async () => {
+  mockApi.on("GET", PROFILE, () => ANNA_BLOCKED);
+  await openPeople();
+  await typed("anna");
+  expect(await screen.findByRole("button", { name: "anna" })).toBeOnTheScreen();
+  expect(screen.queryByText("Public")).toBeNull();
+  expect(screen.queryByText("Private")).toBeNull();
+});
+
+it("shows an error, not an endless skeleton, when offline", async () => {
+  await openPeople();
+  await act(() => onlineManager.setOnline(false));
+  await typed("anna");
+  expect(screen.getByText("Couldn't load this profile")).toBeOnTheScreen();
+  expect(screen.getByRole("button", { name: "Retry" })).toBeOnTheScreen();
+  expect(mockApi.calls).toEqual([]);
 });
