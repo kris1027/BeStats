@@ -10,20 +10,16 @@ import {
 import type { LibraryType } from "@bestats/core/catalog/media-type";
 import { PROFILE_PAGE_COPY } from "@bestats/core/people/profile-page";
 import { RETRY_ACTION_LABEL } from "@bestats/core/tracking/messages";
-import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
-import { RefreshControl, useWindowDimensions, View } from "react-native";
+import { type ReactNode, useEffect, useEffectEvent } from "react";
+import { useWindowDimensions, View } from "react-native";
 import { MediaSwitchView } from "@/features/catalog/media-switch";
+import { LibraryGrid } from "@/features/library/library-grid";
 import { LibraryHeader } from "@/features/library/library-header";
-import {
-  LibraryFooter,
-  LibrarySkeleton,
-} from "@/features/library/library-states";
+import { LibrarySkeleton } from "@/features/library/library-states";
 import { isNotFound, usePersonLibrary } from "@/features/people/people";
 import { ProfileLibraryCard } from "@/features/people/profile-library-card";
 import { StatePanel } from "@/ui/centered-state";
 import { gridCardWidth } from "@/ui/grid-layout";
-import { GridList } from "@/ui/grid-list";
-import { tokenColor } from "@/ui/theme/token-vars";
 
 /** The library page a profile is open on, kept by the screen. */
 export type ProfileLibraryPlace = { type: LibraryType; path: LibraryPath };
@@ -74,7 +70,6 @@ export function ProfileLibrary({
   const page: LibraryPageKey = libraryPageAt(path, type) ?? "watchlist";
   const query = usePersonLibrary(profile.userId, type, path);
   const { width } = useWindowDimensions();
-  const [pulling, setPulling] = useState(false);
 
   const lost = isNotFound(query.error);
   const reportLost = useEffectEvent(onAccessLost);
@@ -111,18 +106,13 @@ export function ProfileLibrary({
     <StatePanel title={PROFILE_PAGE_COPY.empty} />
   );
 
-  async function refresh() {
-    setPulling(true);
-    if (await onRefresh()) await query.refetch();
-    setPulling(false);
-  }
-
   return (
-    <GridList
-      accessibilityLabel={libraryPageName(page, type)}
-      contentInsetAdjustmentBehavior="automatic"
-      data={loaded.flatMap((one) => one.entries)}
-      keyExtractor={(entry) => `${entry.type}:${entry.id}`}
+    <LibraryGrid
+      label={libraryPageName(page, type)}
+      query={query}
+      entries={loaded.flatMap((one) => one.entries)}
+      nextFailed={nextFailed}
+      failedMessage={PROFILE_PAGE_COPY.listFailed}
       header={
         <View className="gap-3">
           {header}
@@ -146,29 +136,9 @@ export function ProfileLibrary({
         </View>
       }
       empty={empty}
-      footer={
-        query.isFetchingNextPage || nextFailed ? (
-          <LibraryFooter
-            loading={query.isFetchingNextPage}
-            failed={nextFailed}
-            onRetry={() => void query.fetchNextPage()}
-            message={PROFILE_PAGE_COPY.listFailed}
-          />
-        ) : undefined
-      }
-      onEndReached={() => {
-        if (query.hasNextPage && !query.isError && !query.isFetchingNextPage) {
-          void query.fetchNextPage();
-        }
+      onRefresh={async () => {
+        if (await onRefresh()) await query.refetch();
       }}
-      onEndReachedThreshold={0.6}
-      refreshControl={
-        <RefreshControl
-          refreshing={pulling}
-          onRefresh={() => void refresh()}
-          tintColor={tokenColor("color-foreground")}
-        />
-      }
       renderCard={(entry, cardWidth) => (
         <ProfileLibraryCard
           entry={entry}
