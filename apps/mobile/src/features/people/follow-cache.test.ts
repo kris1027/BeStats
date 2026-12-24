@@ -262,6 +262,29 @@ describe("leaveLists", () => {
     expect(after?.pages[0]).toMatchObject({ people: [BOB], total: 1 });
   });
 
+  it.each(["approve", "decline"] as const)(
+    "lowers the waiting count on %s of someone on a page not loaded yet",
+    async (action) => {
+      const key = followKeys.list("follow-requests");
+      const loaded = pages([BOB], [ANNA_ROW]);
+      client.setQueryData(key, {
+        pages: loaded.pages.slice(0, 1),
+        pageParams: [1],
+      });
+      await leaveLists(client, ANNA_ID, action);
+      const after = client.getQueryData<InfiniteData<V1PeoplePage>>(key);
+      expect(after?.pages).toMatchObject([{ people: [BOB], total: 1 }]);
+    },
+  );
+
+  it("keeps the waiting count when every page is loaded without them", async () => {
+    const key = followKeys.list("follow-requests");
+    const before = pages([BOB]);
+    client.setQueryData(key, before);
+    await leaveLists(client, ANNA_ID, "approve");
+    expect(client.getQueryData(key)).toBe(before);
+  });
+
   it("leaves a list alone that does not hold the person", async () => {
     const key = followKeys.list("followers");
     const before = pages([BOB]);

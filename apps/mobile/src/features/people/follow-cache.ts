@@ -186,6 +186,11 @@ const LEAVES: Record<FollowAction, readonly FollowList[]> = {
  * Takes a person off the lists a confirmed action ended, and lowers each total
  * in the same update, so the Account tab's badge is right even when the reload
  * after it fails (AC-10).
+ *
+ * A request can also be answered on the profile of someone whose page of the
+ * list never loaded. The total counted them, so it falls too, but only while
+ * pages remain: a list loaded to its end without them never did. The other
+ * lists keep their total, which no screen shows and an unfollow cannot place.
  */
 export async function leaveLists(
   client: QueryClient,
@@ -199,7 +204,9 @@ export async function leaveLists(
       const listed = data?.pages.some((page) =>
         page.people.some((person) => person.userId === userId),
       );
-      if (!data || !listed) return data;
+      const unloaded =
+        list === "follow-requests" && data?.pages.at(-1)?.nextPage != null;
+      if (!data || !(listed || unloaded)) return data;
       return {
         ...data,
         pages: data.pages.map((page) => ({
