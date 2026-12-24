@@ -134,6 +134,18 @@ describe.each(LISTS)("GET /api/v1/me/%s", (name, GET, fn) => {
     expect((await list()).status).toBe(500);
   });
 
+  it("fails, and logs no one, when only the count past the end is refused", async () => {
+    setDbResult(
+      { data: null, error: { code: "PGRST103" } },
+      { data: null, error: { code: "XX000", message: ANNA }, count: null },
+    );
+    expect((await list("?page=9")).status).toBe(500);
+    expect(warn).toHaveBeenCalled();
+    expect(JSON.stringify(warn.mock.calls)).not.toMatch(
+      new RegExp(`${ANNA}|user-a|a\\.b\\.c`),
+    );
+  });
+
   it("answers 400 for a bad page and 401 without a token", async () => {
     expect((await list("?page=0")).status).toBe(400);
     verifyBearer.mockResolvedValue(null);
@@ -168,6 +180,19 @@ describe.each(ACTIONS)("%s/{userId}", (_, route, fn) => {
     const response = await act(route);
     expect(response.status).toBe(500);
     expect(JSON.stringify(warn.mock.calls)).not.toContain(ANNA);
+  });
+
+  it("answers 500 when the database cannot be reached, and leaks nothing", async () => {
+    const rpc = () => {
+      throw new Error(`connect failed for ${ANNA}`);
+    };
+    verifyBearer.mockResolvedValue({ userId: "user-a", client: { rpc } });
+    const response = await act(route);
+    expect(response.status).toBe(500);
+    expect(await response.text()).not.toContain(ANNA);
+    expect(JSON.stringify(warn.mock.calls)).not.toMatch(
+      new RegExp(`${ANNA}|user-a|a\\.b\\.c`),
+    );
   });
 });
 

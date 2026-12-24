@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { V1_ERROR_MESSAGES } from "../api/v1/errors";
 import {
+  FOLLOW_BUTTON,
   FOLLOW_COPY,
   FOLLOW_ERROR_MESSAGES,
   FOLLOW_ERROR_TO_V1,
+  FOLLOW_QUESTIONS,
   followBadge,
 } from "./follow";
 
@@ -40,4 +42,17 @@ it("has no refusal that names a decline", () => {
     ...Object.values(FOLLOW_ERROR_MESSAGES),
   ].join(" ");
   expect(said).not.toMatch(/declin/i);
+});
+
+/** covers: spec 0046, AC-20: heard alone, a button still says about whom. */
+it.each([
+  ...Object.values(FOLLOW_BUTTON).map(({ spoken }) => spoken("anna")),
+  FOLLOW_COPY.approveSpoken("anna"),
+  FOLLOW_COPY.declineSpoken("anna"),
+  FOLLOW_COPY.removeSpoken("anna"),
+  FOLLOW_COPY.unfollowSpoken("anna"),
+  FOLLOW_COPY.cancelSpoken("anna"),
+  ...Object.values(FOLLOW_QUESTIONS).map((ask) => ask("anna").title),
+])("names the person in %j", (words) => {
+  expect(words).toContain("anna");
 });
