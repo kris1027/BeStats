@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import {
   classifyAccountDeleteError,
   classifyAuthError,
+  classifyFollowError,
   classifyLookupError,
   classifyProfileWriteError,
   classifyVisibilityWriteError,
@@ -167,5 +168,19 @@ describe("classifyLookupError", () => {
     ["no code", undefined, "failed"],
   ])("maps a refusal from %s", (_, code, outcome) => {
     expect(classifyLookupError({ code })).toBe(outcome);
+  });
+});
+
+/** covers: spec 0046, AC-6, AC-18 */
+describe("classifyFollowError", () => {
+  it.each([
+    ["a missing person", "BS005", "not_found"],
+    ["the daily limit", "BS006", "follow_limit_reached"],
+    ["no visibility choice", "BS007", "profile_not_ready"],
+    ["the caller's own block", "BS008", "blocked_by_you"],
+    ["anything else", "42501", "unexpected"],
+    ["no code", undefined, "unexpected"],
+  ])("maps a refusal from %s", (_, code, outcome) => {
+    expect(classifyFollowError({ code })).toBe(outcome);
   });
 });
