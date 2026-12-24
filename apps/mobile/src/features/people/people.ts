@@ -31,6 +31,22 @@ export const peopleKeys = {
     [...ROOT, "library", userId, type, path] as const,
 };
 
+/** The caller's four follow lists, named as their routes are (spec 0046). */
+export type FollowList =
+  | "following"
+  | "followers"
+  | "follow-requests"
+  | "sent-requests";
+
+/**
+ * Query keys of the caller's own follow lists. They name other people, so they
+ * sit beside `peopleKeys`: wiped at sign out and never saved to disk (AGENTS.md
+ * section 11).
+ */
+export const followKeys = {
+  list: (list: FollowList) => [...ROOT, "follows", list] as const,
+};
+
 /**
  * `GET /api/v1/profiles/{username}`: one person's profile as this user may see
  * it (spec 0044). Every call counts toward the hourly cap in the database, so
@@ -130,17 +146,41 @@ export function setOwnProfileVisibility(
   }
 }
 
-/** The caller's own cached lookups, known by the access the server gave. */
-function ownProfiles(client: QueryClient) {
+/** Every lookup in the cache, answered or not. */
+export function profileQueries(client: QueryClient) {
   return client
     .getQueryCache()
     .findAll({ queryKey: [...ROOT, "profile"] })
-    .flatMap(({ queryKey, state }) => {
-      const profile = state.data as V1PersonProfile | undefined;
-      return profile?.access === "self"
-        ? [{ queryKey, updatedAt: state.dataUpdatedAt, profile }]
-        : [];
-    });
+    .map(({ queryKey, state }) => ({
+      queryKey,
+      updatedAt: state.dataUpdatedAt,
+      fetching: state.fetchStatus === "fetching",
+      profile: state.data as V1PersonProfile | undefined,
+    }));
+}
+
+/** The caller's own cached lookups, known by the access the server gave. */
+function ownProfiles(client: QueryClient) {
+  return profileQueries(client).flatMap(({ queryKey, updatedAt, profile }) =>
+    profile?.access === "self" ? [{ queryKey, updatedAt, profile }] : [],
+  );
+}
+
+/**
+ * Drops someone's library pages and their profile, for when this viewer's
+ * access may have changed (spec 0044, AC-13; spec 0046, Cached profile). An
+ * open page looks them up at once, from a skeleton; a closed one waits until
+ * it opens, so no lookup is spent on a page nobody sees.
+ */
+export function lookUpAgain(
+  client: QueryClient,
+  person: { userId: string; username: string },
+) {
+  client.removeQueries({ queryKey: peopleKeys.library(person.userId) });
+  void client.resetQueries({
+    queryKey: peopleKeys.profile(person.username),
+    exact: true,
+  });
 }
 
 /** Why a lookup has nothing to show. */

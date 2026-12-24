@@ -34,6 +34,9 @@ export const FOLLOW_ERROR_TO_V1: Record<FollowError, V1ErrorCode> = {
 /** Said when nothing more exact is known. */
 const FAILED = "Something went wrong. Try again.";
 
+/** Said to the person who was asked, when the request is not there to answer. */
+const GONE = "This request is no longer waiting.";
+
 /**
  * The English line each refusal answers with. The limit has its own, since the
  * shared `rate_limited` line promises a minute (spec 0046, AC-6).
@@ -44,7 +47,7 @@ export const FOLLOW_ERROR_MESSAGES: Record<FollowError, string> = {
   blocked_by_you: "You blocked this person.",
   follow_limit_reached:
     "You've reached the limit of 100 new follows in 24 hours. Try again later.",
-  request_gone: "This request is no longer waiting.",
+  request_gone: GONE,
   unexpected: FAILED,
 };
 
@@ -63,6 +66,7 @@ export const FOLLOW_COPY = {
   saving: "Saving",
   noUsername: "Choose a username in Account first.",
   failed: FAILED,
+  gone: GONE,
   segments: "People you follow",
   loading: "Loading people",
   listFailedTitle: "Couldn't load this list",
