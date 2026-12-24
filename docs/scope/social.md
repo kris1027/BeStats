@@ -108,12 +108,12 @@ spec [0046](../specs/0046-following-follow-requests/index.md) · code in `apps/m
 Follow, Requested and Unfollow on a profile; a Follow requests list with a count in Account to approve or decline; your followers and following lists; removing a follower.
 **Done when:** following a public profile is instant and a private one shows Requested until approved; cancel, decline and remove work and a decline is never shown to the sender; switching visibility applies the keep and auto approve rules; the daily cap shows a clear error; only the owner sees their lists.
 - [x] Design it (spec): `/architect following and follow requests`
-- [ ] Build it: `/develop following and follow requests`
+- [x] Build it: `/develop following and follow requests`
   - [x] Follow and unfollow end to end: contracts, `PUT` and `DELETE /me/following/{userId}`, the button and the cached profile (AC-1 to AC-4, AC-6, AC-17)
   - [x] Following before a visibility choice, through the existing sheet (AC-5)
   - [x] The list, approve, decline and remove routes, the three screens and the Account rows (AC-8 to AC-13, AC-18)
   - [x] "Follows you" and the request panel on the profile, the tab badge and its refresh (AC-7, AC-14 to AC-16)
-  - [ ] The access matrix on the local database, accessibility on both platforms, `AGENTS.md` files and checks (AC-19, AC-20)
+  - [x] The access matrix on the local database, accessibility on both platforms, `AGENTS.md` files and checks (AC-19, AC-20)
 - [ ] Verify it: `/check verify following and follow requests`
 - [ ] Test it: `/test following and follow requests`
 - [ ] Review it (fresh model): `/check review following and follow requests`
