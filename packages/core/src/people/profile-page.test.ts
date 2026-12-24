@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { type V1PersonProfile, v1PersonProfileSchema } from "../api/v1/people";
 import {
+  followsYou,
   PROFILE_PAGE_COPY,
   personBadge,
   personRowLabel,
@@ -45,6 +46,16 @@ describe("a profile's spoken words · covers spec 0044 AC-2, AC-5, AC-9, AC-10",
     );
     expect(personSummary(blocked)).toBe("anna");
     expect(personBadge(blocked)).toBeNull();
+  });
+
+  /** covers: spec 0046, AC-7 */
+  it("says who follows you, and never calls a waiting request a follow", () => {
+    const follower: V1PersonProfile = { ...limited, theirFollow: "following" };
+    expect(personSummary(follower)).toBe(
+      "anna, Private, Follows you, 1 follower, 8 following",
+    );
+    expect(followsYou({ ...limited, theirFollow: "requested" })).toBeNull();
+    expect(followsYou(blocked)).toBeNull();
   });
 
   it("says You on your own row", () => {

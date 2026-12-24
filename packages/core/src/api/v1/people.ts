@@ -179,3 +179,54 @@ export const v1ProfileLibrarySchema = z.object({
 });
 
 export type V1ProfileLibrary = z.infer<typeof v1ProfileLibrarySchema>;
+
+/**
+ * The path of every follow action (spec 0046, API surface). The ID only names
+ * the other side of the caller's own relation; it grants nothing (AGENTS.md
+ * section 11).
+ */
+export const v1FollowParamsSchema = z.object({ userId: z.guid() });
+
+/**
+ * `PUT /api/v1/me/following/{userId}`: what the database decided. It is never
+ * worked out from a visibility the app saw earlier (spec 0046, AC-2).
+ */
+export const v1FollowOkSchema = z.object({
+  ok: z.literal(true),
+  follow: v1FollowStateSchema.exclude(["none"]),
+});
+
+/** Every other follow action: it holds, whether or not it changed anything. */
+export const v1FollowActionOkSchema = z.object({ ok: z.literal(true) });
+
+/** People per page of the caller's own follow lists (spec 0046, AC-9). */
+export const V1_PEOPLE_PAGE_SIZE = 50;
+
+/**
+ * The query of the four follow lists. It has no 500 page ceiling like
+ * `v1PageQuerySchema`, which is the catalog's: a long follower list goes on.
+ */
+export const v1PeopleQuerySchema = z.object({
+  page: z
+    .string()
+    .regex(/^[1-9]\d{0,6}$/)
+    .default("1")
+    .transform(Number),
+});
+
+/**
+ * One page of the caller's followers, follows or requests (spec 0046, API
+ * surface). Only who, never when, and never that a request was declined
+ * (AGENTS.md section 7).
+ */
+export const v1PeoplePageSchema = z.object({
+  page: z.number().int().min(1),
+  pageSize: z.literal(V1_PEOPLE_PAGE_SIZE),
+  people: z.array(z.object(identity)),
+  total: v1CountSchema,
+  nextPage: z.number().int().min(2).nullable(),
+});
+
+export type V1PeoplePage = z.infer<typeof v1PeoplePageSchema>;
+
+export type V1ListedPerson = V1PeoplePage["people"][number];

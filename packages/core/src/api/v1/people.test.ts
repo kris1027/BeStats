@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  v1FollowOkSchema,
+  v1PeoplePageSchema,
+  v1PeopleQuerySchema,
   v1PersonProfileSchema,
   v1ProfileIdParamsSchema,
   v1ProfileLibraryEntrySchema,
@@ -162,5 +165,50 @@ describe("a profile's library · covers spec 0044 AC-7, AC-8, AC-12", () => {
     expect(
       v1ProfileLibrarySchema.safeParse({ ...page, nextPage: 1 }).success,
     ).toBe(false);
+  });
+});
+
+describe("the follow contracts · covers spec 0046 AC-2, AC-9, AC-12, AC-18", () => {
+  const anna = {
+    userId: "6f9619ff-8b86-4d01-b42d-00c04fc964ff",
+    username: "anna",
+  };
+  const page = {
+    page: 1,
+    pageSize: 50,
+    people: [anna],
+    total: 1,
+    nextPage: null,
+  };
+
+  it.each(["0", "-1", "1.5", "", "abc", "1e3"])("refuses page %j", (value) => {
+    expect(v1PeopleQuerySchema.safeParse({ page: value }).success).toBe(false);
+  });
+
+  it("reads no page as the first, and goes past the catalog's 500", () => {
+    expect(v1PeopleQuerySchema.parse({})).toEqual({ page: 1 });
+    expect(v1PeopleQuerySchema.parse({ page: "501" })).toEqual({ page: 501 });
+  });
+
+  it("drops a position or a status a row might carry", () => {
+    expect(
+      v1PeoplePageSchema.parse({
+        ...page,
+        people: [{ ...anna, listPosition: 1, status: "declined" }],
+      }),
+    ).toEqual(page);
+  });
+
+  it("takes only the two states a follow can end in", () => {
+    for (const follow of ["following", "requested"]) {
+      expect(v1FollowOkSchema.safeParse({ ok: true, follow }).success).toBe(
+        true,
+      );
+    }
+    for (const follow of ["none", "declined"]) {
+      expect(v1FollowOkSchema.safeParse({ ok: true, follow }).success).toBe(
+        false,
+      );
+    }
   });
 });
