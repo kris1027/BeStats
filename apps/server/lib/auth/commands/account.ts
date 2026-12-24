@@ -2,6 +2,7 @@ import "server-only";
 
 import { AUTH_OUTCOME, type AuthOutcome } from "@bestats/core/auth/messages";
 
+import { classifyAccountDeleteError } from "@/lib/auth/supabase-error";
 import type { TrackingDeps } from "@/lib/tracking/commands/run";
 
 /**
@@ -28,13 +29,7 @@ export async function deleteOwnAccountCommand(
     const supabase = await deps.getClient();
     const { error } = await supabase.rpc("delete_own_account");
     if (!error) return { ok: true };
-    return {
-      ok: false,
-      error:
-        error.code === "42501"
-          ? AUTH_OUTCOME.sessionExpired
-          : AUTH_OUTCOME.unexpected,
-    };
+    return { ok: false, error: classifyAccountDeleteError(error) };
   } catch {
     return { ok: false, error: AUTH_OUTCOME.unexpected };
   }
