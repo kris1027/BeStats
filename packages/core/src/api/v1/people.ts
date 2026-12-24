@@ -1,7 +1,9 @@
 import { z } from "zod";
 
 import { usernameSchema } from "../../auth/username";
+import type { FollowError } from "../../people/follow";
 import { V1_PAGE_SIZE, v1CatalogTypeSchema } from "./browse";
+import type { V1ErrorCode } from "./errors";
 import { v1LibraryQuerySchema } from "./library";
 import { v1VisibilitySchema } from "./profile";
 import { showPlaceSchema } from "./titles";
@@ -198,6 +200,19 @@ export const v1FollowOkSchema = z.object({
 
 /** Every other follow action: it holds, whether or not it changed anything. */
 export const v1FollowActionOkSchema = z.object({ ok: z.literal(true) });
+
+/**
+ * How a refused follow action answers over HTTP (spec 0046, API surface). A
+ * block, a missing account and an owner who has not chosen are one 404.
+ */
+export const FOLLOW_ERROR_TO_V1: Record<FollowError, V1ErrorCode> = {
+  not_found: "not_found",
+  profile_not_ready: "conflict",
+  blocked_by_you: "conflict",
+  follow_limit_reached: "rate_limited",
+  request_gone: "not_found",
+  unexpected: "internal",
+};
 
 /** People per page of the caller's own follow lists (spec 0046, AC-9). */
 export const V1_PEOPLE_PAGE_SIZE = 50;

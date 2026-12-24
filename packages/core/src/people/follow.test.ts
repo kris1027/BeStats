@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { V1_ERROR_MESSAGES } from "../api/v1/errors";
+import { FOLLOW_ERROR_TO_V1 } from "../api/v1/people";
 import {
   FOLLOW_BUTTON,
   FOLLOW_COPY,
   FOLLOW_ERROR_MESSAGES,
-  FOLLOW_ERROR_TO_V1,
   FOLLOW_QUESTIONS,
   followBadge,
 } from "./follow";

@@ -1,5 +1,3 @@
-import type { V1ErrorCode } from "../api/v1/errors";
-
 /**
  * The rules and words of following (spec 0046), shared by the server's
  * refusals and the app's screens so both say the same thing.
@@ -17,19 +15,6 @@ export type FollowError =
   | "follow_limit_reached"
   | "request_gone"
   | "unexpected";
-
-/**
- * How a refused follow action answers over HTTP (spec 0046, API surface). A
- * block, a missing account and an owner who has not chosen are one 404.
- */
-export const FOLLOW_ERROR_TO_V1: Record<FollowError, V1ErrorCode> = {
-  not_found: "not_found",
-  profile_not_ready: "conflict",
-  blocked_by_you: "conflict",
-  follow_limit_reached: "rate_limited",
-  request_gone: "not_found",
-  unexpected: "internal",
-};
 
 /** Said when nothing more exact is known. */
 const FAILED = "Something went wrong. Try again.";

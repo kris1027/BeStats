@@ -1,12 +1,12 @@
 import "server-only";
 
 import {
+  FOLLOW_ERROR_TO_V1,
   V1_PEOPLE_PAGE_SIZE,
   type V1PeoplePage,
 } from "@bestats/core/api/v1/people";
 import {
   FOLLOW_ERROR_MESSAGES,
-  FOLLOW_ERROR_TO_V1,
   type FollowError,
 } from "@bestats/core/people/follow";
 import { z } from "zod";
