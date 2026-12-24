@@ -7,7 +7,9 @@ import { act, render, waitFor } from "@testing-library/react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { profileSummaryKey } from "@/features/account/account";
 import { libraryKeys } from "@/features/library/library";
+import { peopleKeys } from "@/features/people/people";
 import { ApiError } from "@/lib/api";
+import { ANNA, ANNA_ID } from "@/test-utils/people-fixtures";
 import { Text } from "@/ui/text";
 import { ToastProvider } from "@/ui/toast";
 import { useTrackingWrite } from "./tracking";
@@ -197,5 +199,39 @@ test("a write asks for the profile counts again without waiting for them", async
   });
   expect(reads).toBe(2);
   expect(queries.isMutating()).toBe(0);
+  queries.clear();
+});
+
+// covers: spec 0044, AC-6 and AC-14
+test("a write marks your own profile's pages old, never a lookup or someone else's pages", async () => {
+  const queries = new QueryClient({
+    defaultOptions: {
+      queries: { retry: false, gcTime: Infinity },
+      mutations: { gcTime: Infinity },
+    },
+  });
+  const OWN_ID = "22222222-2222-4222-8222-222222222222";
+  const me = { ...ANNA, access: "self", userId: OWN_ID, username: "me" };
+  queries.setQueryData(peopleKeys.profile("anna"), ANNA);
+  queries.setQueryData(peopleKeys.profile("me"), me);
+  const page = (id: string) => peopleKeys.libraryPage(id, "movie", "/watched");
+  queries.setQueryData(page(OWN_ID), "mine");
+  queries.setQueryData(page(ANNA_ID), "theirs");
+  await render(
+    <QueryClientProvider client={queries}>
+      <ToastProvider>
+        <Probe fetchPage={async () => "page"} />
+      </ToastProvider>
+    </QueryClientProvider>,
+  );
+  await act(async () => {
+    await write?.mutateAsync();
+  });
+  const old = (key: readonly unknown[]) =>
+    queries.getQueryState(key)?.isInvalidated;
+  expect(old(page(OWN_ID))).toBe(true);
+  expect(old(page(ANNA_ID))).toBe(false);
+  expect(old(peopleKeys.profile("me"))).toBe(false);
+  expect(old(peopleKeys.profile("anna"))).toBe(false);
   queries.clear();
 });

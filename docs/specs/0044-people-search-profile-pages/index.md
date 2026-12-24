@@ -1,13 +1,13 @@
 # 0044. People search and profile pages
 
 **Date**: 2026-12-19
-**Status**: In Progress
+**Status**: Accepted
 
 Scope feature: [S4. People search and profile pages](../../scope/social.md) · GA tier
 
 ## Summary
 
-Search gets a fourth segment, People. Type someone's exact username and one row shows up, and tapping it opens their profile. You see what their owner allows: the full view (counts and every library page, with their own scores), the limited view of a private profile, or "No one with that username". The server reads everything through spec 0042's database functions, places library pages with the same rules your own Library uses, and never sends a time. A new hourly cap of 300 lookups per user, enforced in Postgres, keeps anyone from scripting guesses at usernames.
+Search gets a fourth segment, People. Type someone's exact username and one row shows up, and tapping it opens their profile. You see what their owner allows: the full view (counts and every library page, with their own scores), the limited view of a private profile, or "No one with that username". The server reads everything through spec 0042's database functions, places library pages with the same rules your own Library uses, and never sends a time. A new hourly cap of 300 lookups per user, enforced in Postgres, limits how fast anyone can guess usernames through the app (its known limit is in *Security model*).
 
 ## Requirements
 
@@ -15,7 +15,7 @@ Search gets a fourth segment, People. Type someone's exact username and one row 
 - As a signed in user, I want to look up a friend by their exact username, so that I can see what they watch, play and rate.
 - As a user with a public profile, I want others to see my library with my own scores, so that friends can follow my taste.
 - As a user with a private profile, I want strangers to see only my name and follow counts, so that my library stays mine until I approve someone.
-- As the owner of BeStats, I want lookups capped per user in the database, so that nobody can sweep usernames to find out who has an account.
+- As the owner of BeStats, I want lookups capped per user in the database, so that nobody can sweep usernames through the app to find out who has an account (its known limit is in *Security model*).
 
 **Acceptance criteria**. "Not found" always reads the same: "No one with that username".
 
@@ -33,11 +33,11 @@ Profile page:
 - **AC-9**: The limited view (a private profile you may not see) shows the username, Private, the follower and following counts and "This profile is private". When your request is waiting (`my_follow` is `requested`) it also says "Request sent". It shows no stat strip, no library and no follow button.
 - **AC-10**: A profile you blocked shows the username and "You blocked this person", and nothing else.
 - **AC-11**: Opening a username that is not found (including one renamed since you looked it up) shows the not found state.
-- **AC-12**: Every part has its states: a skeleton while loading, an error panel with Retry on failure, "Nothing here yet" on an empty library page, and the missing image placeholder. When the catalog is down, the counted pages built from stored rows (Watched movies, Playing, Finished) still list one card per title, each as a failed card (AC-7), and the pages placed by catalog dates show the catalog error.
+- **AC-12**: Every part has its states: a skeleton while loading, an error panel with Retry on failure, "Nothing here yet" on an empty library page, and the missing image placeholder. When the catalog is down, the counted pages built from stored rows (Watched movies, Playing, Finished) still list one card per title, each as a failed card (AC-7), and the pages placed by catalog dates show the catalog error, whether the catalog refuses the read or every title fails on its own. When only some titles fail, the note above the list says how many, with Retry, and an empty page shows that note alone, never "Nothing here yet".
 - **AC-13**: When a library read answers not found (the owner went private, removed or blocked you), the app removes every cached library page of that user, looks the profile up again, and shows whatever view it now returns. It never shows an empty library or keeps the old cards.
 
 Lookup cap:
-- **AC-14**: `find_profile` is the only way to read a profile: `authenticated` can no longer run `get_profile`. A user's 301st lookup inside any rolling hour is refused with `BS009`, writes nothing, and the route answers 429 `rate_limited`. Lookups that find nothing count too. Two lookups at the same instant may pass the cap by a few (accepted).
+- **AC-14**: `find_profile` is the only way to read a profile: `authenticated` can no longer run `get_profile`. A user's 301st lookup inside any rolling hour is refused with `BS009`, writes nothing, and the route answers 429 `rate_limited`. Lookups that find nothing count too. Two lookups at the same instant may pass the cap by a few (accepted). A caller who goes to the database directly can avoid being counted (accepted, *Security model*).
 - **AC-15**: Hitting the cap shows "Too many lookups. Try again in a while." (its own copy in core, not the shared `rate_limited` message) in the People results area, or on the profile screen if a refresh hits it. The typed name stays, the app never shows not found for it, and the app never retries a 429 by itself.
 - **AC-16**: The log keeps only who looked something up and when, never the name looked up. A user's rows older than one hour are deleted at their next lookup, and deleting the account deletes its rows. No client role can read or write the log.
 
@@ -140,7 +140,7 @@ A `BS005` from any profile RPC ends the request as 404 `not_found`, never an emp
 - **Route**: `apps/mobile/src/app/(tabs)/(index,search,library,account)/users/[username].tsx`, beside `movies/[id]`. Not a deep link target.
 - **Feature folder**: `apps/mobile/src/features/people/`, which S3 creates with its `AGENTS.md`, `profile-header.tsx` and `profile-stat-strip.tsx` (spec 0045). S4 adds `people.ts` (query keys and fetchers), `people-results.tsx` (the People segment body), `profile-screen.tsx`, `profile-library.tsx`, `profile-card-view.ts`.
 - **Segment**: Search holds a local `SearchSegment = LibraryType | "people"`. `MediaSwitch` takes an optional options list; Search passes `MEDIA_OPTIONS` plus People. Choosing People sets only Search's local state; choosing a media type clears it and calls `useMediaType`'s setter as today. The one native search bar keeps one text for every segment.
-- **Queries**: `peopleKeys` live under `PRIVATE_QUERY_ROOT`, so sign out clears them. The profile key is the lower cased username. A lookup's answer seeds the profile screen's query, so opening the row costs no second lookup, and the app's 60 second `staleTime` keeps that seed from being fetched again on mount. The lookup and profile queries never retry a 429 (`rate_limited`); other errors keep the app's retry rule. The profile is fetched again only on pull to refresh, on Retry, and on access lost (AC-13). Library pages use an infinite query keyed by user ID, type and path, with the app's defaults.
+- **Queries**: `peopleKeys` live under `PRIVATE_QUERY_ROOT`, so sign out clears them. The profile key is the lower cased username. A lookup's answer seeds the profile screen's query, so opening the row costs no second lookup: on the profile screen a cached answer never goes stale, however long the row waited for the tap. The search row keeps the app's 60 second `staleTime`, so typing the same name again later is a new lookup. The lookup and profile queries never retry a 429 (`rate_limited`); other errors keep the app's retry rule. The profile screen fetches it again only on pull to refresh, on Retry, and on access lost (AC-13). On your own profile, a tracking write also reloads the library pages and the counts, the counts through `GET /me/profile/summary`, so neither costs a lookup. Library pages use an infinite query keyed by user ID, type and path, with the app's defaults.
 - **Navigation**: the row opens `users/[username]` with the canonical username from the server's answer, never the typed text.
 - **Copy**: the cap message, "Nothing here yet", "This profile is private", "Request sent", "You blocked this person", "Title unavailable" and "No one with that username" live in `packages/core` beside `libraryCopy`.
 - **Layout**: built from the existing UI (owner's choice): the header and stat strip are S3's `features/people/profile-header.tsx` and `profile-stat-strip.tsx` (spec 0045, built first; the strip with `surface` on, since this page has no grouped section around it), and the switch and page segments reuse Library's. Each card reuses the library card's drawing with `profile-card-view.ts` producing the face: no action button, no menu. As a screen with no precedent, its layout is approved in the `/develop` plan (AGENTS.md section 3).
@@ -201,6 +201,7 @@ Both are wrapped in `withV1`, answer `private, no-store`, and need no new `MIN_A
 - Compliance scope: GDPR. Viewing history and ratings are personal data shown only as their owner chose (spec 0042, 0043). The lookup log is personal data kept for abuse control for one hour, named in `/privacy`.
 - A user ID in the library URL grants nothing: every RPC checks access again. IDs are only handed to people who may see the profile.
 - Accepted limits: `username_available` still answers whether a name is taken (0042). A burst can pass the cap by a few. A lookup the cap refuses still costs one database round trip.
+- Accepted limit, the cap stops the app and ordinary callers, not a determined one (owner, 2026-12-24, after the code review): a signed in user who calls the database API directly can avoid being counted. This reveals only whether a profile with that name is visible to the caller, a little more than `username_available` already answers with no cap. No way to read a whole profile uncounted was found. Closing it means keeping a digest of the name for a short time, against AC-16.
 - `find_profile` joins the security sweep's named exceptions by exact signature, and 140's no time or date check covers its return columns.
 
 ### Configuration required
@@ -236,7 +237,7 @@ Ordered for the Tracer Bullet approach: the thinnest thread (look up a name, see
 
 **Positive**:
 - A profile's pages can never place a title differently from its owner's own Library.
-- Lookups are capped in the database, so a direct RPC call gets no way around it.
+- Lookups are capped in the database, so calling the RPC directly meets the same cap, except for the accepted limit in *Security model*.
 - S5 and S6 add their buttons to a screen and routes that already exist.
 
 **Negative / tradeoffs**:
@@ -254,4 +255,4 @@ Ordered for the Tracer Bullet approach: the thinnest thread (look up a name, see
 
 - [ ] S5: add Follow, Requested and Unfollow to the header, map `BS006` to `BS008` to `/api/v1` errors, and read the owner lists in pages.
 - [ ] S6: add Unblock to the blocked view.
-- [ ] Watch the cap in production logs (the `rate_limited` outcome class). Raise or lower 300 if real use hits it.
+- [ ] Watch the cap in production logs (the `rate_limited` outcome class). Raise or lower 300 if real use hits it. If sweeping ever shows up, revisit the accepted limit (*Security model*) with `/architect`.

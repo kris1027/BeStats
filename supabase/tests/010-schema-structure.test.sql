@@ -8,7 +8,7 @@
 -- transaction that is rolled back, so the fixture is untouched.
 
 begin;
-select plan(46);
+select plan(50);
 
 -- The three tables and their composite primary keys. The key is what makes a
 -- repeated write idempotent, so it is part of the contract, not an detail.
@@ -133,6 +133,10 @@ select has_function(
   'public'::name, 'my_profile'::name, '{}'::name[],
   'my_profile() exists and takes no argument (spec 0045)'
 );
+select has_function(
+  'public'::name, 'find_profile'::name, array['text'],
+  'find_profile(text) exists (spec 0044)'
+);
 select is(
   (
     select array_agg(t.tgname::text order by t.tgname)
@@ -192,6 +196,21 @@ select columns_are(
 select columns_are(
   'public', 'user_follow_log', array['id', 'user_id', 'created_at'],
   'the follow log never records who was followed'
+);
+select columns_are(
+  'public', 'profile_lookup_log', array['id', 'user_id', 'created_at'],
+  'the lookup log never records who was looked up (spec 0044)'
+);
+select index_is_type('public', 'profile_lookup_log', 'profile_lookup_log_user_created_idx', 'btree', 'the lookup cap count has its index');
+select is(
+  (
+    select count(*) from pg_constraint
+    where contype = 'f' and confdeltype = 'c'
+      and confrelid = 'auth.users'::regclass
+      and conrelid = 'public.profile_lookup_log'::regclass
+  ),
+  1::bigint,
+  'and its rows go with the account'
 );
 select col_is_pk(
   'public', 'user_follows', array['user_id', 'followed_id'],

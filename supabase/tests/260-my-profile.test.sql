@@ -83,14 +83,14 @@ select is(
 );
 select is(
   pg_temp.run_as(pg_temp.uid('Owner'), $$select m::text from public.my_profile() as m$$),
-  pg_temp.run_as(pg_temp.uid('Owner'), $$select g::text from public.get_profile('owner') as g$$),
-  'and it equals get_profile on their own name, column for column'
+  pg_temp.run_as(pg_temp.uid('Owner'), $$select g::text from public.find_profile('owner') as g$$),
+  'and it equals a lookup of their own name, column for column'
 );
 select is(
   pg_temp.run_as(pg_temp.uid('fan'), $$
     select concat_ws(' ', g.follower_count, g.following_count, g.movies_watched,
       g.episodes_watched, g.shows_tracked, g.games_finished)
-    from public.get_profile('Owner') as g$$),
+    from public.find_profile('Owner') as g$$),
   pg_temp.run_as(pg_temp.uid('Owner'), $$
     select concat_ws(' ', m.follower_count, m.following_count, m.movies_watched,
       m.episodes_watched, m.shows_tracked, m.games_finished)
@@ -143,12 +143,11 @@ select is_empty(
   'and returns no time and no date'
 );
 
--- S4 takes `get_profile` away from clients (spec 0044). The card must not care.
-revoke execute on function public.get_profile(text) from authenticated;
+-- Clients cannot run `get_profile` (spec 0044). The card must not care.
 select is(
   pg_temp.run_as(pg_temp.uid('Owner'), $$select count(*) from public.get_profile('Owner')$$),
   '42501',
-  'with get_profile revoked, a client cannot call it'
+  'a client cannot call get_profile'
 );
 select is(
   pg_temp.run_as(pg_temp.uid('Owner'), $$select m.movies_watched from public.my_profile() as m$$),

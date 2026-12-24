@@ -21,8 +21,7 @@ import {
 } from "@bestats/core/tracking/messages";
 import { todayUtc } from "@bestats/core/tv/air-status";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
-import { RefreshControl, useWindowDimensions, View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   cardActionFor,
@@ -32,18 +31,16 @@ import { MediaSwitchView } from "@/features/catalog/media-switch";
 import { useMediaType } from "@/features/catalog/media-type";
 import { useLibraryPage } from "@/features/library/library";
 import { LibraryCard } from "@/features/library/library-card";
+import { LibraryGrid } from "@/features/library/library-grid";
 import { LibraryHeader } from "@/features/library/library-header";
 import {
-  LibraryFooter,
   LibrarySkeleton,
   PreListState,
 } from "@/features/library/library-states";
 import { useSession } from "@/lib/session";
 import { LoadingState, StatePanel } from "@/ui/centered-state";
 import { gridCardWidth } from "@/ui/grid-layout";
-import { GridList } from "@/ui/grid-list";
 import { PinnedBar, usePinnedBar } from "@/ui/pinned-bar";
-import { tokenColor } from "@/ui/theme/token-vars";
 
 /**
  * The type and page the params name, or the defaults: Shows, and the type's
@@ -83,12 +80,6 @@ export function LibraryScreen() {
   const { width } = useWindowDimensions();
   const cardWidth = gridCardWidth(width);
   const today = todayUtc(new Date());
-  // The spinner shows only for a pull the user started. Tied to
-  // `isRefetching`, every write's background reload switched it on, and
-  // under the large title's translucent bar iOS then left the list pushed
-  // down by the spinner's height (prompts/mobile-look-library.md at v0.0.105, build
-  // deviations).
-  const [pulling, setPulling] = useState(false);
   // The switch floats over the list under the status bar, Library's header
   // hidden; the page pills scroll with the list
   // (prompts/mobile-media-switch-glass.md at v0.0.105, decisions 5 and 12).
@@ -171,7 +162,9 @@ export function LibraryScreen() {
       description={LIBRARY_LIST_FAILED}
       action={{ label: RETRY_ACTION_LABEL, onPress: () => query.refetch() }}
     />
-  ) : (
+  ) : first.failedCount > 0 ? null : (
+    // With titles that failed to load, the header's note and its Retry stand
+    // alone: nobody knows yet whether the page is empty (section 11).
     <StatePanel
       title={copy.empty.title}
       description={copy.empty.description}
@@ -187,40 +180,16 @@ export function LibraryScreen() {
 
   return (
     <View className="flex-1">
-      <GridList
-        accessibilityLabel={name}
-        contentInsetAdjustmentBehavior="automatic"
-        data={entries}
-        keyExtractor={(entry) => `${entry.type}:${entry.id}`}
-        paddingTop={pinned.paddingTop}
+      <LibraryGrid
+        label={name}
+        query={query}
+        entries={entries}
+        nextFailed={nextFailed}
         header={header}
         empty={empty}
-        footer={
-          query.isFetchingNextPage || nextFailed ? (
-            <LibraryFooter
-              loading={query.isFetchingNextPage}
-              failed={nextFailed}
-              onRetry={() => query.fetchNextPage()}
-            />
-          ) : undefined
-        }
-        onEndReached={() => {
-          if (query.hasNextPage && !nextFailed && !query.isFetchingNextPage) {
-            query.fetchNextPage();
-          }
-        }}
-        onEndReachedThreshold={0.6}
-        refreshControl={
-          <RefreshControl
-            refreshing={pulling}
-            onRefresh={() => {
-              setPulling(true);
-              query.refetch().finally(() => setPulling(false));
-            }}
-            progressViewOffset={pinned.refreshOffset}
-            tintColor={tokenColor("color-foreground")}
-          />
-        }
+        paddingTop={pinned.paddingTop}
+        refreshOffset={pinned.refreshOffset}
+        onRefresh={() => query.refetch()}
         renderCard={(item) => {
           // The web card's quick action for this page, if it has one
           // (prompts/mobile-card-quick-actions.md at v0.0.105, decision 1).

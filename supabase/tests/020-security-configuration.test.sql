@@ -11,7 +11,7 @@
 -- only place the full requirement is actually proven.
 
 begin;
-select plan(19);
+select plan(20);
 
 -- Row level security enabled AND forced. Forced is the half nothing else
 -- checks: without it the rules do not apply to the table owner.
@@ -210,22 +210,31 @@ select is(
   array['authenticated'],
   'of the client roles only authenticated may execute my_profile()'
 );
+select is(
+  (
+    select array_agg(r.role order by r.role)
+    from unnest(array['anon', 'authenticated']) as r(role)
+    where has_function_privilege(r.role, 'public.find_profile(text)', 'execute')
+  ),
+  array['authenticated'],
+  'nor anyone but authenticated find_profile(text) (spec 0044)'
+);
 
 -- The social tables (spec 0042, AC-18): no client role holds anything, on the
 -- table or on any one column.
 select is_empty(
   $$select r || ' ' || t || ' ' || p
     from unnest(array['anon', 'authenticated']) as r
-    cross join unnest(array['user_follows', 'user_blocks', 'user_follow_log']) as t
+    cross join unnest(array['user_follows', 'user_blocks', 'user_follow_log', 'profile_lookup_log']) as t
     cross join unnest(array['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE',
                             'REFERENCES', 'TRIGGER', 'MAINTAIN']) as p
     where has_table_privilege(r, ('public.' || t)::regclass, p)$$,
-  'no client role holds any privilege on the three social tables'
+  'no client role holds any privilege on the four social tables'
 );
 select is_empty(
   $$select r || ' ' || t || ' ' || p
     from unnest(array['anon', 'authenticated']) as r
-    cross join unnest(array['user_follows', 'user_blocks', 'user_follow_log']) as t
+    cross join unnest(array['user_follows', 'user_blocks', 'user_follow_log', 'profile_lookup_log']) as t
     cross join unnest(array['SELECT', 'INSERT', 'UPDATE', 'REFERENCES']) as p
     where has_any_column_privilege(r, ('public.' || t)::regclass, p)$$,
   'nor on any column of them'

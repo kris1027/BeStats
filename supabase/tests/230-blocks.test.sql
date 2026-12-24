@@ -43,7 +43,7 @@ language sql as $$
          coalesce(g.my_follow::text, '~') || '/' || coalesce(g.their_follow::text, '~'),
          coalesce(g.movies_watched::text, '~') || '/' || coalesce(g.episodes_watched::text, '~')
            || '/' || coalesce(g.shows_tracked::text, '~') || '/' || coalesce(g.games_finished::text, '~'))
-       from public.get_profile(%L) as g$q$, p_username)), 'not found')
+       from public.find_profile(%L) as g$q$, p_username)), 'not found')
 $$;
 
 insert into auth.users (id, aud, role, email)

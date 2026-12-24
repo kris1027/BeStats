@@ -27,7 +27,7 @@ _2026-12-11: the decisions came from a grilling session on this date (plan `prom
 | S1 | Visibility, follow and block model | Foundation | done |
 | S2 | Visibility choice and legal update | Foundation | done |
 | S3 | Your own profile card | Profiles | done |
-| S4 | People search and profile pages | Profiles | in-progress |
+| S4 | People search and profile pages | Profiles | done |
 | S5 | Following and follow requests | Connections | planned |
 | S6 | Blocking | Connections | planned |
 
@@ -84,21 +84,21 @@ The top of the Account tab shows your profile as others see it: handle, counts, 
 - [x] Verify it: `/check verify your own profile card`
 - [x] Test it: `/test your own profile card`
 
-### S4. People search and profile pages · in-progress · GA
-spec [0044](../specs/0044-people-search-profile-pages/index.md)
+### S4. People search and profile pages · done · GA
+spec [0044](../specs/0044-people-search-profile-pages/index.md) · code in `apps/mobile/src/features/people/` and `apps/server/app/api/v1/profiles/`
 Search gains a People option for an exact username lookup that opens another user's profile: the full view (counts, ratings, library pages, titles open their title page) or the limited private view.
 **Done when:** an exact username opens the profile and a partial one finds nothing; the full and limited views match S1's function; personal ratings stay visibly distinct from TMDB and IGDB ratings; responses stay out of shared caches; no timestamp appears anywhere.
 - [x] Design it (spec): `/architect people search and profile pages`
-- [ ] Build it: `/develop people search and profile pages`
-  - [ ] The lookup cap: `profile_lookup_log`, `find_profile`, the `get_profile` revoke, pgTAP and types (AC-14, AC-16, AC-20)
-  - [ ] Lookup end to end: core contracts, `GET /api/v1/profiles/{username}`, the People segment and its states (AC-1 to AC-4, AC-15, AC-17, AC-18)
-  - [ ] The profile screen: header, stat strip, limited, blocked and not found views (AC-5, AC-9 to AC-12)
-  - [ ] The profile library: the row source seam, the library route, cards and access lost (AC-5 to AC-8, AC-12, AC-13, AC-17)
-  - [ ] Legal, `AGENTS.md` files, checks and the production migration (AC-19, AC-20)
-- [ ] Verify it: `/check verify people search and profile pages`
-- [ ] Test it: `/test people search and profile pages`
-- [ ] Review it (fresh model): `/check review people search and profile pages`
-- [ ] Document it: `/document people search and profile pages`
+- [x] Build it: `/develop people search and profile pages`
+  - [x] The lookup cap: `profile_lookup_log`, `find_profile`, the `get_profile` revoke, pgTAP and types (AC-14, AC-16, AC-20)
+  - [x] Lookup end to end: core contracts, `GET /api/v1/profiles/{username}`, the People segment and its states (AC-1 to AC-4, AC-15, AC-17, AC-18)
+  - [x] The profile screen: header, stat strip, limited, blocked and not found views (AC-5, AC-9 to AC-12)
+  - [x] The profile library: the row source seam, the library route, cards and access lost (AC-5 to AC-8, AC-12, AC-13, AC-17)
+  - [x] Legal, `AGENTS.md` files, checks and the production migration (AC-19, AC-20)
+- [x] Verify it: `/check verify people search and profile pages`
+- [x] Test it: `/test people search and profile pages`
+- [x] Review it (fresh model): `/check review people search and profile pages`
+- [x] Document it: `/document people search and profile pages`
 
 ## Connections
 

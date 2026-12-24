@@ -7,7 +7,9 @@ import {
 } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 import {
+  classifyAccountDeleteError,
   classifyAuthError,
+  classifyLookupError,
   classifyProfileWriteError,
   classifyVisibilityWriteError,
 } from "./supabase-error";
@@ -143,5 +145,27 @@ describe("classifyVisibilityWriteError", () => {
     ["no code", undefined, AUTH_OUTCOME.unexpected],
   ])("maps a refusal from %s", (_, code, outcome) => {
     expect(classifyVisibilityWriteError({ code })).toBe(outcome);
+  });
+});
+
+/** covers: spec 0033, AC-12 */
+describe("classifyAccountDeleteError", () => {
+  it.each([
+    ["an ended session", "42501", AUTH_OUTCOME.sessionExpired],
+    ["anything else", "08006", AUTH_OUTCOME.unexpected],
+    ["no code", undefined, AUTH_OUTCOME.unexpected],
+  ])("maps a refusal from %s", (_, code, outcome) => {
+    expect(classifyAccountDeleteError({ code })).toBe(outcome);
+  });
+});
+
+/** covers: spec 0044, AC-14 */
+describe("classifyLookupError", () => {
+  it.each([
+    ["the hourly cap", "BS009", "limit_reached"],
+    ["anything else", "BS005", "failed"],
+    ["no code", undefined, "failed"],
+  ])("maps a refusal from %s", (_, code, outcome) => {
+    expect(classifyLookupError({ code })).toBe(outcome);
   });
 });

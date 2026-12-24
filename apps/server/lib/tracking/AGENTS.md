@@ -39,9 +39,11 @@ Placement is worked out per request and never stored. No page writes when it loa
 
 ## Reads
 
-Library tabs (`library-lists.ts`): a shows or movies tab classifies every tracked show or planned unwatched movie, at most 500 per media type, from one cached TMDB details read per title. Games (`game-library.ts`): Playing and Finished read one counted `user_game_state` page of 24 plus one `getGamesByIds` batch, with no 500 limit; Want to play and Coming soon read up to 500 Want to play rows and one batch, split and paged in memory (`getWantToPlayTab`).
+Library tabs (`library-lists.ts`): a shows or movies tab classifies every tracked show or planned unwatched movie, at most 500 per media type, from one cached TMDB details read per title. Titles that fail on their own are counted in `failedCount`; when every one fails the tab is `tmdb_failed` (502), never an empty page. Games (`game-library.ts`): Playing and Finished read one counted `user_game_state` page of 24 plus one `getGamesByIds` batch, with no 500 limit; Want to play and Coming soon read up to 500 Want to play rows and one batch, split and paged in memory (`getWantToPlayTab`).
 
 Every library read takes a `getClient` input and never makes its own client: `/api/v1/me/library` (`lib/api/v1/library.ts`, `readLibraryPage`) passes the bearer one, so the queries run under RLS (spec 0035).
+
+Another person's library (spec 0044): reading rows and placing them are separate steps, so both libraries share one placement. `placeShowTab` and `placeMovieTab` (`library-lists.ts`) and `placeWantToPlay` (`game-library.ts`) take rows from either source: the owner's own tables, or `profile-source.ts`, which reads the `profile_*` functions and gets positions in place of times. `lib/api/v1/profile-library.ts` (`readProfileLibraryPage`) builds the answer; `lib/api/v1/library-page.ts` holds what it shares with `library.ts` (which placer a page goes to, the notes and the paging). Change placement or order only in the shared step, never in one source. A refused read is `not_found`, never an empty page, and an entry never carries the caller's own state, a community rating or a time.
 
 ## Games
 

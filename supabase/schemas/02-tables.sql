@@ -275,3 +275,16 @@ create table public.user_follow_log (
 
 create index user_follow_log_user_created_idx
   on public.user_follow_log (user_id, created_at);
+
+-- One bare time per profile lookup, for the cap of 300 in any rolling hour
+-- (spec 0044, AC-16). It never records the name looked up or whose account
+-- answered, and `find_profile` deletes the entries older than the window.
+create table public.profile_lookup_log (
+  id bigint generated always as identity,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  constraint profile_lookup_log_pkey primary key (id)
+);
+
+create index profile_lookup_log_user_created_idx
+  on public.profile_lookup_log (user_id, created_at);

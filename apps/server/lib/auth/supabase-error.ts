@@ -82,3 +82,35 @@ export function classifyVisibilityWriteError(error: {
     ? AUTH_OUTCOME.usernameRequired
     : AUTH_OUTCOME.unexpected;
 }
+
+/**
+ * Maps a refused `delete_own_account()` to its outcome (spec 0033, child 0036;
+ * AC-12). Lives here so this file stays the only reader of a raw Supabase
+ * error (`lib/auth/AGENTS.md`):
+ *
+ * - `42501`, raised with no `auth.uid()`: the session ended.
+ *
+ * @param error Anything with an optional string `code`, as PostgREST returns.
+ * @returns The outcome to answer and log.
+ */
+export function classifyAccountDeleteError(error: {
+  code?: string | null;
+}): AuthOutcome {
+  return error.code === "42501"
+    ? AUTH_OUTCOME.sessionExpired
+    : AUTH_OUTCOME.unexpected;
+}
+
+/**
+ * Maps a refused `find_profile` to why there is no answer (spec 0044, AC-14),
+ * here for the same reason as the ones above:
+ *
+ * - `BS009`: the caller already made this hour's 300 lookups.
+ *
+ * @param error Anything with an optional string `code`, as PostgREST returns.
+ */
+export function classifyLookupError(error: {
+  code?: string | null;
+}): "limit_reached" | "failed" {
+  return error.code === "BS009" ? "limit_reached" : "failed";
+}

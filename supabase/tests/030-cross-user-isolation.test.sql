@@ -8,7 +8,7 @@
 -- `set local` confines both to this transaction, which is rolled back.
 
 begin;
-select plan(57);
+select plan(62);
 
 -- User A and user B come from supabase/seed.sql.
 -- A owns: movie 603 and 27205, show 1396 and 1399, episodes 62085 to 62087 and 62131,
@@ -416,6 +416,14 @@ select throws_ok(
 );
 select throws_ok('update public.user_follow_log set created_at = now()', '42501', null, 'user A cannot age the log to pass the cap');
 select throws_ok('delete from public.user_follow_log', '42501', null, 'user A cannot clear the log to pass the cap');
+select throws_ok('select 1 from public.profile_lookup_log', '42501', null, 'user A cannot read the lookup log');
+select throws_ok(
+  $$insert into public.profile_lookup_log (user_id) values ('22222222-2222-2222-2222-222222222222')$$,
+  '42501', null, 'user A cannot use up user B''s lookups'
+);
+select throws_ok('update public.profile_lookup_log set created_at = now()', '42501', null, 'user A cannot age the lookup log');
+select throws_ok('delete from public.profile_lookup_log', '42501', null, 'user A cannot clear the lookup log');
+select throws_ok($$select 1 from public.get_profile('isolation_b')$$, '42501', null, 'user A cannot read a profile around the lookup cap');
 
 reset role;
 -- Spec 0045 AC-11: `my_profile()` runs with its owner's rights, so row level

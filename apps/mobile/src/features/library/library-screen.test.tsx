@@ -338,6 +338,19 @@ test("the notes show for capped and failed titles", async () => {
   expect(screen.getByText(LIBRARY_NOTES.failed(2, "tv"))).toBeOnTheScreen();
 });
 
+test("a page whose titles failed to load is never called empty", async () => {
+  mockApi.on("GET", libraryPath("tv", "/up-next"), () =>
+    answer("tv", "/up-next", [], { failedCount: 2 }),
+  );
+  await openLibrary();
+  expect(
+    await screen.findByText(LIBRARY_NOTES.failed(2, "tv")),
+  ).toBeOnTheScreen();
+  expect(
+    screen.queryByText(libraryCopy("watchlist", "tv").empty.title),
+  ).toBeNull();
+});
+
 test("scrolling to the end asks for the next page", async () => {
   mockApi.on("GET", libraryPath("tv", "/up-next"), () =>
     answer("tv", "/up-next", [UP_NEXT_SHOW], { total: 30, nextPage: 2 }),

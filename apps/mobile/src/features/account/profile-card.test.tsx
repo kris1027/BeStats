@@ -94,7 +94,7 @@ beforeEach(() => {
 afterEach(() => onlineManager.setOnline(true));
 
 describe("the profile card", () => {
-  it("shows the profile once, as one element that is not a button", async () => {
+  it("shows the profile once, as one button", async () => {
     await open();
     const card = await screen.findByLabelText(READY);
     for (const text of [
@@ -113,11 +113,22 @@ describe("the profile card", () => {
       expect(within(card).getByText(text)).toBeOnTheScreen();
     }
     expect(screen.getAllByText("kris")).toHaveLength(1);
-    expect(card.props.accessibilityRole).toBeUndefined();
+    expect(card.props.accessibilityRole).toBe("button");
+    expect(card.props.accessibilityHint).toBe("Opens your profile");
     expect(screen.queryByText(PROFILE_CARD_COPY.empty)).toBeNull();
     expect(
       screen.getByRole("button", { name: NATIVE_COPY.signOut }),
     ).toBeOnTheScreen();
+  });
+
+  // covers: spec 0044, build plan step 6
+  it("opens your own profile page", async () => {
+    await renderRouter(
+      { account: () => <AccountScreen />, "users/[username]": () => null },
+      { initialUrl: "/account", wrapper: titleWrapper(client) },
+    );
+    await userEvent.press(await screen.findByLabelText(READY));
+    expect(screen).toHavePathname("/users/kris");
   });
 
   it("shows the name and badge at once and a skeleton per count", async () => {

@@ -1,19 +1,12 @@
 import "server-only";
 
-import { nextPageOf, V1_PAGE_SIZE } from "@bestats/core/api/v1/browse";
 import type { V1Library, V1LibraryEntry } from "@bestats/core/api/v1/library";
 import { pickTitleState, type V1Titles } from "@bestats/core/api/v1/titles";
 import type {
   LibraryList,
   LibraryPageKey,
-  LibraryPath,
 } from "@bestats/core/catalog/library-list";
-import {
-  gameHref,
-  type LibraryType,
-  titleHref,
-} from "@bestats/core/catalog/media-type";
-import { todayUtc } from "@bestats/core/tv/air-status";
+import { gameHref, titleHref } from "@bestats/core/catalog/media-type";
 
 import type { GameSummary } from "@/lib/igdb";
 import type { BearerUser } from "@/lib/supabase/bearer";
@@ -23,6 +16,7 @@ import {
   getGameLibraryPage,
   getLibraryGames,
   getWantToPlayTab,
+  isWantToPlayPage,
 } from "@/lib/tracking/game-library";
 import {
   getLibraryMovieTitles,
@@ -31,11 +25,18 @@ import {
   getWatchedMoviesPage,
   type LibraryClient,
   type LibraryTabQuery,
-  libraryLastPage,
   type MovieTabCard,
   type ShowTabCard,
 } from "@/lib/tracking/library-lists";
 
+import {
+  CATALOG_FAILED,
+  type LibraryPageRequest,
+  libraryPageBody,
+  MISSING,
+  type PlacedPage as PlacedLibraryPage,
+  placeLibraryPage,
+} from "./library-page";
 import { bearerDeps } from "./tracking";
 import { type V1Outcome, v1Fail, v1Ok } from "./with-v1";
 
@@ -46,25 +47,10 @@ type Placed = V1LibraryEntry extends infer E
     : never
   : never;
 
-/** A library page's placed entries and its notes, or a refusal. */
-type PlacedPage =
-  | {
-      kind: "ok";
-      placed: Placed[];
-      total: number;
-      failedCount: number;
-      capped: boolean;
-    }
-  | { kind: "failure"; outcome: V1Outcome };
+type PlacedPage = PlacedLibraryPage<Placed>;
 
 /** A failed Postgres read, already logged by the loader. */
 const DB_FAILED: PlacedPage = { kind: "failure", outcome: v1Fail("internal") };
-
-/** A systemic catalog failure on a page that places titles by its dates. */
-const CATALOG_FAILED: PlacedPage = {
-  kind: "failure",
-  outcome: v1Fail("catalog_unavailable"),
-};
 
 /**
  * `GET /api/v1/me/library` (spec 0035, `LibraryEntry`): one page of one
@@ -85,57 +71,33 @@ const CATALOG_FAILED: PlacedPage = {
  */
 export async function readLibraryPage(
   user: BearerUser,
-  request: { type: LibraryType; path: LibraryPath; page: number },
+  request: LibraryPageRequest,
   pageKey: LibraryPageKey,
 ): Promise<V1Outcome> {
-  const { type, path, page } = request;
+  const { userId } = user;
   const getClient: LibraryClient = async () => user.client;
-  const today = todayUtc(new Date());
-
-  let placed: PlacedPage;
-  if (type === "game") {
-    placed = await placeGames(user.userId, pageKey, page, today, getClient);
-  } else if (pageKey === "coming-soon") {
-    // `libraryPageAt` never gives a shows or movies tab this key.
-    return v1Fail("not_found");
-  } else {
-    const query: LibraryTabQuery<LibraryList> = {
-      userId: user.userId,
-      tab: pageKey,
-      page,
-      today,
-    };
-    placed =
-      type === "tv"
-        ? await placeShows(query, getClient)
-        : await placeMovies(query, getClient);
-  }
+  const placed = await placeLibraryPage<Placed>(request, pageKey, {
+    shows: (query) => placeShows({ userId, ...query }, getClient),
+    movies: (query) => placeMovies({ userId, ...query }, getClient),
+    games: (key, page, today) =>
+      placeGames(userId, key, page, today, getClient),
+  });
   if (placed.kind === "failure") return placed.outcome;
 
   const titles = await readTitles(
     bearerDeps(user),
-    placed.placed.map(({ type, id }) => ({ type, id })),
+    placed.entries.map(({ type, id }) => ({ type, id })),
   );
   if (titles === null) return v1Fail("internal");
 
   const entries: V1LibraryEntry[] = [];
-  for (const entry of placed.placed) {
+  for (const entry of placed.entries) {
     const withState = withUser(entry, titles);
     if (withState === null) return v1Fail("internal");
     entries.push(withState);
   }
 
-  const body: V1Library = {
-    type,
-    path,
-    page,
-    pageSize: V1_PAGE_SIZE,
-    entries,
-    total: placed.total,
-    failedCount: placed.failedCount,
-    capped: placed.capped,
-    nextPage: nextPageOf(page, libraryLastPage(placed.total)),
-  };
+  const body: V1Library = libraryPageBody(request, placed, entries);
   return v1Ok(body);
 }
 
@@ -164,8 +126,6 @@ function withUser(entry: Placed, titles: V1Titles): V1LibraryEntry | null {
   }
 }
 
-const MISSING = { kind: "missing" } as const;
-
 /** Up next, Upcoming or Watched shows, placed by `classifyShow`. */
 async function placeShows(
   query: LibraryTabQuery<LibraryList>,
@@ -176,7 +136,7 @@ async function placeShows(
   if (tab.kind === "tmdb_failed") return CATALOG_FAILED;
   return {
     kind: "ok",
-    placed: tab.cards.map((card) => ({
+    entries: tab.cards.map((card) => ({
       type: "tv",
       id: card.showId,
       card: showCard(card),
@@ -206,7 +166,7 @@ async function placeMovies(
   if (tab.kind === "tmdb_failed") return CATALOG_FAILED;
   return {
     kind: "ok",
-    placed: tab.cards.map((card) => ({
+    entries: tab.cards.map((card) => ({
       type: "movie",
       id: card.movieId,
       card: movieCard(card),
@@ -240,7 +200,7 @@ async function placeWatchedMovies(
   );
   return {
     kind: "ok",
-    placed: rows.rows.map((row) => {
+    entries: rows.rows.map((row) => {
       if (titles.kind === "failed") {
         return { type: "movie", id: row.tmdbId, card: null };
       }
@@ -277,7 +237,7 @@ async function placeGames(
   today: string,
   getClient: LibraryClient,
 ): Promise<PlacedPage> {
-  if (pageKey === "watchlist" || pageKey === "coming-soon") {
+  if (isWantToPlayPage(pageKey)) {
     const tab = await getWantToPlayTab({
       userId,
       tab: pageKey,
@@ -289,7 +249,7 @@ async function placeGames(
     if (tab.kind === "igdb_failed") return CATALOG_FAILED;
     return {
       kind: "ok",
-      placed: tab.rows.map((row) => gameEntry(row, tab.games)),
+      entries: tab.rows.map((row) => gameEntry(row, tab.games)),
       total: tab.total,
       failedCount: 0,
       capped: tab.capped,
@@ -306,7 +266,7 @@ async function placeGames(
   const games = await getLibraryGames(rows.rows.map((row) => row.gameId));
   return {
     kind: "ok",
-    placed: rows.rows.map((row) =>
+    entries: rows.rows.map((row) =>
       games.kind === "failed"
         ? { type: "game", id: row.gameId, card: null }
         : gameEntry(row, games.games),

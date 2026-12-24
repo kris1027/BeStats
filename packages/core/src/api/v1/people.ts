@@ -1,9 +1,15 @@
 import { z } from "zod";
 
+import { usernameSchema } from "../../auth/username";
+import { V1_PAGE_SIZE, v1CatalogTypeSchema } from "./browse";
+import { v1LibraryQuerySchema } from "./library";
+import { v1VisibilitySchema } from "./profile";
+import { showPlaceSchema } from "./titles";
+
 /**
- * The contracts of `/api/v1` for profiles as others see them (spec 0045).
- * Counts only: no time or date about a person ever joins them (AGENTS.md
- * section 7).
+ * The contracts of `/api/v1` for profiles as others see them (specs 0045 and
+ * 0044). No time or date about a person ever joins them (AGENTS.md section 7);
+ * the only dates here are the catalog's.
  */
 
 /** A count can be zero, but a missing one is an error, never a guessed zero. */
@@ -33,3 +39,143 @@ export type V1ProfileCounts = z.infer<typeof v1ProfileCountsSchema>;
 export const v1ProfileSummarySchema = v1ProfileCountsSchema;
 
 export type V1ProfileSummary = z.infer<typeof v1ProfileSummarySchema>;
+
+/**
+ * `GET /api/v1/profiles/{username}`'s path. The segment is called `profile`
+ * because Next.js wants one name for it across both profile routes. A name
+ * that breaks the username rules is null rather than a failed parse: nobody
+ * can have it, so the route answers the same 404 as for a name nobody has,
+ * with no database call (spec 0044, AC-17).
+ */
+export const v1ProfileUsernameParamsSchema = z.object({
+  profile: usernameSchema.nullable().catch(null),
+});
+
+/**
+ * `GET /api/v1/profiles/{userId}/library`'s path. A malformed ID is a 400. The
+ * ID grants nothing: the database checks the caller's access to it again
+ * (AGENTS.md section 11).
+ */
+export const v1ProfileIdParamsSchema = z.object({ profile: z.guid() });
+
+/** One person's follow of another, as its sender may know it (spec 0042). */
+export const v1FollowStateSchema = z.enum(["none", "requested", "following"]);
+
+const identity = { userId: z.guid(), username: z.string() };
+
+/** What everyone who can find a profile sees of it (AGENTS.md section 7). */
+const limitedFields = {
+  ...identity,
+  visibility: v1VisibilitySchema,
+  followerCount: v1CountSchema,
+  followingCount: v1CountSchema,
+  myFollow: v1FollowStateSchema,
+  theirFollow: v1FollowStateSchema,
+};
+
+const fullFields = { ...limitedFields, ...v1ProfileCountsSchema.shape };
+
+/**
+ * `GET /api/v1/profiles/{username}` (spec 0044, API surface): a person's
+ * profile as the database lets this caller see it. Each view is its own member,
+ * so a private profile's counts cannot be read by mistake: they are absent, not
+ * null. Named apart from `v1ProfileSchema`, which is the caller's own settings.
+ */
+export const v1PersonProfileSchema = z.discriminatedUnion("access", [
+  z.object({ access: z.literal("self"), ...fullFields }),
+  z.object({ access: z.literal("full"), ...fullFields }),
+  z.object({ access: z.literal("limited"), ...limitedFields }),
+  z.object({ access: z.literal("blocked_by_you"), ...identity }),
+]);
+
+export type V1PersonProfile = z.infer<typeof v1PersonProfileSchema>;
+
+/**
+ * The library query, `/me/library`'s own fields, so a profile's pages are
+ * asked for by the same type and route (spec 0044, API surface).
+ */
+export const v1ProfileLibraryQuerySchema = v1LibraryQuerySchema;
+
+const missingCardSchema = z.object({ kind: z.literal("missing") });
+
+const titleCard = { kind: z.literal("title"), name: z.string() };
+
+const profileEntryBase = {
+  id: z.number().int().positive(),
+  /** The title's own route, as in `v1LibraryEntrySchema`. */
+  path: z.string(),
+  /**
+   * The profile owner's score at full precision: a movie's or game's, or a
+   * show's calculated rating. Null reads as no badge, never zero (AGENTS.md
+   * section 9).
+   */
+  rating: z.number().min(1).max(10).nullable(),
+};
+
+/**
+ * One title on a profile's library page. It has no `user` state and no
+ * community rating, so a stranger's card can show neither by accident, and no
+ * time from the owner's history (spec 0044, AC-7, AC-8). `card` is null when
+ * the catalog read failed, as in `v1LibraryEntrySchema`.
+ */
+export const v1ProfileLibraryEntrySchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("movie"),
+    ...profileEntryBase,
+    card: z
+      .union([
+        z.object({
+          ...titleCard,
+          posterUrl: z.string().nullable(),
+          releaseDate: z.string().nullable(),
+        }),
+        missingCardSchema,
+      ])
+      .nullable(),
+  }),
+  z.object({
+    type: z.literal("tv"),
+    ...profileEntryBase,
+    card: z
+      .union([
+        z.object({
+          ...titleCard,
+          posterUrl: z.string().nullable(),
+          place: showPlaceSchema,
+        }),
+        missingCardSchema,
+      ])
+      .nullable(),
+  }),
+  z.object({
+    type: z.literal("game"),
+    ...profileEntryBase,
+    card: z
+      .union([
+        z.object({
+          ...titleCard,
+          coverUrl: z.string().nullable(),
+          releaseDate: z.string().nullable(),
+        }),
+        missingCardSchema,
+      ])
+      .nullable(),
+  }),
+]);
+
+export type V1ProfileLibraryEntry = z.infer<typeof v1ProfileLibraryEntrySchema>;
+
+/** One page of a profile's library, with `v1LibrarySchema`'s own notes. */
+export const v1ProfileLibrarySchema = z.object({
+  type: v1CatalogTypeSchema,
+  path: z.string(),
+  page: z.number().int().min(1),
+  pageSize: z.literal(V1_PAGE_SIZE),
+  entries: z.array(v1ProfileLibraryEntrySchema),
+  total: z.number().int().min(0),
+  failedCount: z.number().int().min(0),
+  capped: z.boolean(),
+  nextPage: z.number().int().min(2).nullable(),
+});
+
+export type V1ProfileLibrary = z.infer<typeof v1ProfileLibrarySchema>;

@@ -11,13 +11,15 @@ export const AUTH = { ...VERSION, Authorization: "Bearer a.b.c" };
 
 export const calls: { method: string; args: unknown[] }[] = [];
 
-let results: { data: unknown; error: unknown }[] = [];
+type DbResult = { data: unknown; error: unknown; count?: number | null };
+
+let results: DbResult[] = [];
 
 /**
  * Queues what the next awaited queries resolve to, in order; the last one
  * repeats. One result is the common case.
  */
-export function setDbResult(...next: { data: unknown; error: unknown }[]) {
+export function setDbResult(...next: DbResult[]) {
   results = next;
 }
 
