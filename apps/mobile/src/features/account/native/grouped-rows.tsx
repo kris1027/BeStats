@@ -33,7 +33,7 @@ export function Rows({ rows }: { rows: readonly GroupedRow[] }) {
           key={row.label}
           onPress={row.onPress}
           modifiers={[
-            accessibilityLabel(row.label),
+            accessibilityLabel(row.spoken ?? row.label),
             ...(row.hint ? [accessibilityHint(row.hint)] : []),
             ...(row.role === "link"
               ? [accessibilityAddTraits(["isLink"])]
@@ -55,6 +55,15 @@ export function Rows({ rows }: { rows: readonly GroupedRow[] }) {
               {row.label}
             </Text>
             <Spacer />
+            {row.value ? (
+              <Text
+                modifiers={[
+                  foregroundStyle(tokenColor("color-text-secondary")),
+                ]}
+              >
+                {row.value}
+              </Text>
+            ) : null}
             <Image
               systemName={
                 row.role === "link" ? "arrow.up.right" : "chevron.right"

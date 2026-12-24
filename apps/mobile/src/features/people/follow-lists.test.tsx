@@ -1,0 +1,266 @@
+import type { V1ListedPerson, V1PeoplePage } from "@bestats/core/api/v1/people";
+import { FOLLOW_COPY, FOLLOW_QUESTIONS } from "@bestats/core/people/follow";
+import { onlineManager, type QueryClient } from "@tanstack/react-query";
+import {
+  act,
+  fireEvent,
+  screen,
+  userEvent,
+  waitFor,
+} from "@testing-library/react-native";
+import { renderRouter } from "expo-router/testing-library";
+import { Alert } from "react-native";
+import {
+  FollowersScreen,
+  FollowingScreen,
+  FollowRequestsScreen,
+} from "@/features/people/follow-lists";
+import { peopleKeys } from "@/features/people/people";
+import { ApiError } from "@/lib/api";
+import { deferred } from "@/test-utils/deferred";
+import { ANNA, ANNA_ID } from "@/test-utils/people-fixtures";
+import {
+  createApiMock,
+  testQueryClient,
+  titleWrapper,
+} from "@/test-utils/title-harness";
+
+/** covers: spec 0046, AC-9 to AC-13 and AC-17, on the three list screens. */
+const mockApi = createApiMock();
+jest.mock("@/lib/api", () => ({
+  ...jest.requireActual("@/lib/api"),
+  apiRequest: (...args: [string, unknown, Record<string, unknown>]) =>
+    mockApi.handle(...args),
+}));
+let mockSession: object | null = null;
+jest.mock("@/lib/session", () => ({
+  useSession: () => ({ session: mockSession, loading: false }),
+}));
+
+const ANNA_ROW: V1ListedPerson = { userId: ANNA_ID, username: "anna" };
+const BOB: V1ListedPerson = {
+  userId: "22222222-2222-4222-8222-222222222222",
+  username: "bob",
+};
+const page = (
+  people: V1ListedPerson[],
+  extra: Partial<V1PeoplePage> = {},
+): V1PeoplePage => ({
+  people,
+  total: people.length,
+  page: 1,
+  pageSize: 50,
+  nextPage: null,
+  ...extra,
+});
+const list = (name: string, number = 1) => `/api/v1/me/${name}?page=${number}`;
+const answer = (name: string, value: V1PeoplePage) =>
+  mockApi.on("GET", list(name), () => value);
+const fail = (status: number, code: "internal" | "network") => () => {
+  throw new ApiError(status, code, "It broke.");
+};
+
+let client: QueryClient;
+let alert: jest.SpyInstance;
+
+const open = (name: "follow-requests" | "followers" | "following") =>
+  renderRouter(
+    {
+      "follow-requests": FollowRequestsScreen,
+      followers: FollowersScreen,
+      following: FollowingScreen,
+      "users/[username]": () => null,
+      "sign-in": () => null,
+    },
+    { initialUrl: `/${name}`, wrapper: titleWrapper(client) },
+  );
+const press = async (name: string) =>
+  userEvent.press(await screen.findByRole("button", { name }));
+
+beforeEach(() => {
+  client = testQueryClient();
+  mockApi.reset();
+  mockSession = { user: { id: "user-a" } };
+  alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+});
+afterEach(() => {
+  alert.mockRestore();
+  client.clear();
+});
+afterEach(() => act(() => onlineManager.setOnline(true)));
+
+describe("answering requests · AC-10", () => {
+  beforeEach(() => answer("follow-requests", page([ANNA_ROW, BOB])));
+
+  it("takes the row off only once the server confirms", async () => {
+    const write = deferred<object>();
+    mockApi.on(
+      "PUT",
+      `/api/v1/me/follow-requests/${ANNA_ID}`,
+      () => write.promise,
+    );
+    await open("follow-requests");
+    await press("Approve anna's request");
+    expect(alert).not.toHaveBeenCalled();
+    for (const name of ["Approve anna's request", "Decline anna's request"]) {
+      expect(screen.getByRole("button", { name })).toBeDisabled();
+    }
+    expect(
+      screen.getByRole("button", { name: "Approve bob's request" }),
+    ).toBeEnabled();
+    answer("follow-requests", page([BOB]));
+    await act(async () => write.settle({ ok: true }));
+    await waitFor(() => expect(screen.queryByText("anna")).toBeNull());
+    expect(screen.getByText("bob")).toBeOnTheScreen();
+    await waitFor(() =>
+      expect(mockApi.callsTo("GET", list("follow-requests"))).toHaveLength(2),
+    );
+  });
+
+  it("keeps the row and offers Retry when the answer never came", async () => {
+    mockApi.on(
+      "PUT",
+      `/api/v1/me/follow-requests/${ANNA_ID}`,
+      fail(0, "network"),
+    );
+    await open("follow-requests");
+    await press("Approve anna's request");
+    expect(await screen.findByRole("button", { name: "Retry" })).toBeTruthy();
+    expect(screen.getByText("anna")).toBeOnTheScreen();
+    // The write may still have been saved, so the list reads again.
+    await waitFor(() =>
+      expect(mockApi.callsTo("GET", list("follow-requests"))).toHaveLength(2),
+    );
+  });
+
+  it("says when a request is gone, and reloads · AC-11", async () => {
+    mockApi.on("PUT", `/api/v1/me/follow-requests/${ANNA_ID}`, () => {
+      throw new ApiError(404, "not_found", FOLLOW_COPY.gone, "request_gone");
+    });
+    await open("follow-requests");
+    await screen.findByText("anna");
+    answer("follow-requests", page([BOB]));
+    await press("Approve anna's request");
+    expect(await screen.findByText(FOLLOW_COPY.gone)).toBeOnTheScreen();
+    await waitFor(() => expect(screen.queryByText("anna")).toBeNull());
+  });
+});
+
+describe("what asks first · AC-10", () => {
+  it.each([
+    [
+      "follow-requests",
+      "Decline anna's request",
+      FOLLOW_QUESTIONS.decline("anna"),
+    ],
+    ["followers", "Remove anna", FOLLOW_QUESTIONS.remove("anna")],
+    ["following", "Unfollow anna", FOLLOW_QUESTIONS.unfollowListed("anna")],
+  ] as const)("%s", async (name, spoken, question) => {
+    const path = `/api/v1/me/${name}/${ANNA_ID}`;
+    answer(name, page([ANNA_ROW]));
+    mockApi.on("DELETE", path, () => ({ ok: true }));
+    await open(name);
+    await press(spoken);
+    expect(alert).toHaveBeenCalledWith(
+      question.title,
+      question.body,
+      expect.any(Array),
+    );
+    expect(mockApi.callsTo("DELETE", path)).toEqual([]);
+    const [cancel, confirm] = alert.mock.lastCall?.[2] ?? [];
+    expect(cancel).toMatchObject({ style: "cancel" });
+    answer(name, page([]));
+    await act(async () => confirm.onPress());
+    expect(mockApi.callsTo("DELETE", path)).toHaveLength(1);
+    await waitFor(() => expect(screen.queryByText("anna")).toBeNull());
+  });
+
+  it("cancels a sent request in one tap", async () => {
+    const path = `/api/v1/me/following/${ANNA_ID}`;
+    answer("following", page([]));
+    answer("sent-requests", page([ANNA_ROW]));
+    mockApi.on("DELETE", path, () => ({ ok: true }));
+    await open("following");
+    expect(
+      await screen.findByText(FOLLOW_COPY.emptyFollowing),
+    ).toBeOnTheScreen();
+    await userEvent.press(screen.getByRole("tab", { name: "Requested" }));
+    await screen.findByText("anna");
+    answer("sent-requests", page([]));
+    await press("Cancel your request to anna");
+    expect(alert).not.toHaveBeenCalled();
+    expect(
+      await screen.findByText(FOLLOW_COPY.emptyRequested),
+    ).toBeOnTheScreen();
+  });
+});
+
+describe("opening someone · AC-9", () => {
+  it("drops a cached profile that disagrees with the list", async () => {
+    client.setQueryData(peopleKeys.profile("anna"), ANNA);
+    answer("follow-requests", page([ANNA_ROW]));
+    await open("follow-requests");
+    await press("anna");
+    expect(screen).toHavePathname("/users/anna");
+    expect(client.getQueryData(peopleKeys.profile("anna"))).toBeUndefined();
+  });
+});
+
+describe("the states · AC-13", () => {
+  it("loads, then reads empty", async () => {
+    const read = deferred<V1PeoplePage>();
+    mockApi.on("GET", list("followers"), () => read.promise);
+    await open("followers");
+    expect(screen.getByLabelText(FOLLOW_COPY.loading)).toBeOnTheScreen();
+    await act(async () => read.settle(page([])));
+    expect(
+      await screen.findByText(FOLLOW_COPY.emptyFollowers),
+    ).toBeOnTheScreen();
+  });
+
+  it("fails with Retry", async () => {
+    mockApi.on("GET", list("followers"), fail(500, "internal"));
+    await open("followers");
+    expect(
+      await screen.findByText(FOLLOW_COPY.listFailedTitle),
+    ).toBeOnTheScreen();
+    answer("followers", page([ANNA_ROW]));
+    await press("Retry");
+    expect(await screen.findByText("anna")).toBeOnTheScreen();
+  });
+
+  it("fails offline, never an endless skeleton", async () => {
+    await act(() => onlineManager.setOnline(false));
+    await open("followers");
+    expect(
+      await screen.findByText(FOLLOW_COPY.listFailedTitle),
+    ).toBeOnTheScreen();
+    expect(screen.queryByLabelText(FOLLOW_COPY.loading)).toBeNull();
+  });
+
+  it("asks nothing signed out", async () => {
+    mockSession = null;
+    await open("followers");
+    expect(screen.getByText(FOLLOW_COPY.signedOutTitle)).toBeOnTheScreen();
+    expect(mockApi.calls).toEqual([]);
+  });
+
+  it("keeps the people when the next page fails, and shows nobody twice", async () => {
+    answer("followers", page([ANNA_ROW], { total: 2, nextPage: 2 }));
+    mockApi.on("GET", list("followers", 2), fail(500, "internal"));
+    await open("followers");
+    await screen.findByText("anna");
+    await fireEvent(
+      screen.getByLabelText(FOLLOW_COPY.followers, { exact: true }),
+      "endReached",
+    );
+    expect(await screen.findByText(FOLLOW_COPY.listFailed)).toBeOnTheScreen();
+    expect(screen.getByText("anna")).toBeOnTheScreen();
+    mockApi.on("GET", list("followers", 2), () =>
+      page([ANNA_ROW, BOB], { total: 2, page: 2 }),
+    );
+    await press("Retry");
+    expect(await screen.findByText("bob")).toBeOnTheScreen();
+    expect(screen.getAllByText("anna")).toHaveLength(1);
+  });
+});

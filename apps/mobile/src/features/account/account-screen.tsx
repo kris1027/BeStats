@@ -20,6 +20,7 @@ import { useRouter } from "expo-router";
 import { type ReactNode, useEffect, useState } from "react";
 import { ScrollView } from "react-native";
 import { useProfile, useSaveUsername } from "@/features/account/account";
+import { usePeopleRows } from "@/features/account/account-people";
 import { useProfileCard } from "@/features/account/account-profile-card";
 import { useVisibilitySection } from "@/features/account/account-visibility";
 import { AccountForm } from "@/features/account/native/account-form";
@@ -42,8 +43,8 @@ const LOCK_FORMAT: Intl.DateTimeFormatOptions = {
  * state shown only once the server confirms it (AGENTS.md section 11).
  * Signed in or out it is the platform's own grouped list
  * (`features/account/native/account-form.tsx`; prompts/mobile-native-segmented-switch.md at v0.0.105,
- * part 2, decision 11): your profile card (spec 0045) with Sign out, the username field and
- * Save, then the rows Change password (only for an account with an email
+ * part 2, decision 11): your profile card (spec 0045) with Sign out, your people (spec 0046,
+ * AC-8), the username field and Save, then the rows Change password (only for an account with an email
  * password), Delete account and About. While the username is unclaimed its
  * section comes first, with the taken notice when sign up lost the name in
  * between (`notice` param, only a known key shows anything, as on the web).
@@ -73,6 +74,7 @@ export function AccountScreen({ notice }: { notice?: string }) {
     session ? profile.data : undefined,
     session?.user.email ?? null,
   );
+  const people = usePeopleRows(Boolean(session));
   const aboutRow = {
     label: "About",
     onPress: () => router.push("/account/about"),
@@ -126,6 +128,7 @@ export function AccountScreen({ notice }: { notice?: string }) {
       model={{
         kind: "signed-in",
         card,
+        people: profile.data.username ? people : [],
         email: session.user.email ?? "",
         onSignOut: signOut,
         usernameFirst: !profile.data.username,

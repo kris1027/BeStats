@@ -28,10 +28,12 @@ export function Rows({ rows }: { rows: readonly GroupedRow[] }) {
             colors={GROUPED_CARD_COLORS}
             modifiers={[
               clickable(row.onPress),
-              ...(row.hint
+              ...(row.hint || row.spoken
                 ? [
                     semantics({
-                      contentDescription: `${row.label}. ${row.hint}`,
+                      contentDescription: [row.spoken ?? row.label, row.hint]
+                        .filter(Boolean)
+                        .join(". "),
                     }),
                   ]
                 : []),
@@ -50,7 +52,9 @@ export function Rows({ rows }: { rows: readonly GroupedRow[] }) {
             </ListItem.HeadlineContent>
             <ListItem.TrailingContent>
               <Text color={tokenColor("color-text-secondary")}>
-                {row.role === "link" ? "↗" : "›"}
+                {[row.value, row.role === "link" ? "↗" : "›"]
+                  .filter(Boolean)
+                  .join("  ")}
               </Text>
             </ListItem.TrailingContent>
           </ListItem>
