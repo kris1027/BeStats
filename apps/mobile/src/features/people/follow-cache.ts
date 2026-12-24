@@ -47,28 +47,62 @@ export function isOtherProfile(
 
 type FollowState = OtherProfile["myFollow"];
 
-/** The state each action leaves, on the viewer's side or on the other's. */
-function changeOf(
-  action: FollowAction,
-  outcome: FollowOutcome,
-): { myFollow?: FollowState; theirFollow?: FollowState } {
-  switch (action) {
-    case "follow":
-      return outcome === "following" || outcome === "requested"
+type FollowRules = {
+  /** `/api/v1/me/{list}/{userId}` and the method that asks for it. */
+  route: { method: "PUT" | "DELETE"; list: FollowList };
+  /** The lists it can change, which reload once it ends. */
+  touches: readonly FollowList[];
+  /** The lists a confirmed one takes the person off. */
+  leaves: readonly FollowList[];
+  /** The state it leaves, on the viewer's side or on the other person's. */
+  change: (outcome: FollowOutcome) => {
+    myFollow?: FollowState;
+    theirFollow?: FollowState;
+  };
+};
+
+/** Everything that differs between the actions (spec 0046), in one place. */
+export const FOLLOW_ACTIONS: Record<FollowAction, FollowRules> = {
+  follow: {
+    route: { method: "PUT", list: "following" },
+    touches: ["following", "sent-requests"],
+    leaves: [],
+    change: (outcome) =>
+      outcome === "following" || outcome === "requested"
         ? { myFollow: outcome }
-        : {};
-    case "unfollow":
-      return { myFollow: "none" };
-    // A request gone when approved was taken back; one gone when declined was
-    // approved on another device.
-    case "approve":
-      return { theirFollow: outcome === "gone" ? "none" : "following" };
-    case "decline":
-      return { theirFollow: outcome === "gone" ? "following" : "none" };
-    case "remove":
-      return { theirFollow: "none" };
-  }
-}
+        : {},
+  },
+  unfollow: {
+    route: { method: "DELETE", list: "following" },
+    touches: ["following", "sent-requests"],
+    leaves: ["following", "sent-requests"],
+    change: () => ({ myFollow: "none" }),
+  },
+  approve: {
+    route: { method: "PUT", list: "follow-requests" },
+    touches: ["follow-requests", "followers"],
+    leaves: ["follow-requests"],
+    // A request gone by then was taken back.
+    change: (outcome) => ({
+      theirFollow: outcome === "gone" ? "none" : "following",
+    }),
+  },
+  decline: {
+    route: { method: "DELETE", list: "follow-requests" },
+    touches: ["follow-requests", "followers"],
+    leaves: ["follow-requests"],
+    // A request gone by then was approved on another device.
+    change: (outcome) => ({
+      theirFollow: outcome === "gone" ? "following" : "none",
+    }),
+  },
+  remove: {
+    route: { method: "DELETE", list: "followers" },
+    touches: ["follow-requests", "followers"],
+    leaves: ["followers"],
+    change: () => ({ theirFollow: "none" }),
+  },
+};
 
 /** One count's move: only a follow that really started or ended counts. */
 const moved = (before: FollowState, after: FollowState) =>
@@ -96,7 +130,7 @@ export function profileAfter(
   const next = {
     myFollow: profile.myFollow,
     theirFollow: profile.theirFollow,
-    ...changeOf(action, outcome),
+    ...FOLLOW_ACTIONS[action].change(outcome),
   };
   return {
     ...profile,
@@ -164,24 +198,6 @@ export function settleProfiles(
   );
 }
 
-/** The lists each action can change. */
-export const TOUCHED_LISTS: Record<FollowAction, readonly FollowList[]> = {
-  follow: ["following", "sent-requests"],
-  unfollow: ["following", "sent-requests"],
-  approve: ["follow-requests", "followers"],
-  decline: ["follow-requests", "followers"],
-  remove: ["follow-requests", "followers"],
-};
-
-/** The lists a confirmed action takes the person off. */
-const LEAVES: Record<FollowAction, readonly FollowList[]> = {
-  follow: [],
-  unfollow: ["following", "sent-requests"],
-  approve: ["follow-requests"],
-  decline: ["follow-requests"],
-  remove: ["followers"],
-};
-
 /**
  * Takes a person off the lists a confirmed action ended, and lowers each total
  * in the same update, so the Account tab's badge is right even when the reload
@@ -197,7 +213,7 @@ export async function leaveLists(
   userId: string,
   action: FollowAction,
 ): Promise<void> {
-  for (const list of LEAVES[action]) {
+  for (const list of FOLLOW_ACTIONS[action].leaves) {
     const queryKey = followKeys.list(list);
     await client.cancelQueries({ queryKey, exact: true });
     client.setQueryData<InfiniteData<V1PeoplePage>>(queryKey, (data) => {
@@ -220,11 +236,8 @@ export async function leaveLists(
 }
 
 /** Marks the lists an action touches old, so they reload. */
-export function reloadLists(
-  client: QueryClient,
-  lists: readonly FollowList[],
-): void {
-  for (const list of lists) {
+export function reloadLists(client: QueryClient, action: FollowAction): void {
+  for (const list of FOLLOW_ACTIONS[action].touches) {
     void client.invalidateQueries({ queryKey: followKeys.list(list) });
   }
 }
@@ -244,7 +257,7 @@ export async function approveCachedRequests(
       ? profileAfter(profile, "approve", "done")
       : profile,
   );
-  reloadLists(client, TOUCHED_LISTS.approve);
+  reloadLists(client, "approve");
 }
 
 /** What a list says about each person on it (spec 0046, Cached profile). */

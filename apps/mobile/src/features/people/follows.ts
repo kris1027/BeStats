@@ -23,12 +23,12 @@ import {
 } from "@/features/account/account";
 import { holdVisibilitySheet } from "@/features/account/visibility-gate-signals";
 import {
+  FOLLOW_ACTIONS,
   type FollowAction,
   type FollowOutcome,
   leaveLists,
   reloadLists,
   settleProfiles,
-  TOUCHED_LISTS,
 } from "@/features/people/follow-cache";
 import { type FollowList, followKeys } from "@/features/people/people";
 import {
@@ -130,15 +130,18 @@ type SentWrite = FollowWrite & {
  */
 type SentOutcome = FollowOutcome | "needs-choice" | "needs-username";
 
-const ROUTES: Record<
-  Exclude<FollowAction, "follow">,
-  { method: "PUT" | "DELETE"; list: FollowList }
-> = {
-  unfollow: { method: "DELETE", list: "following" },
-  approve: { method: "PUT", list: "follow-requests" },
-  decline: { method: "DELETE", list: "follow-requests" },
-  remove: { method: "DELETE", list: "followers" },
-};
+/** Sends one action to its own route. */
+function request<T>(
+  action: FollowAction,
+  userId: string,
+  schema: Parameters<typeof apiRequest<T>>[1],
+): Promise<T> {
+  const { method, list } = FOLLOW_ACTIONS[action].route;
+  return apiRequest(`/api/v1/me/${list}/${userId}`, schema, {
+    method,
+    auth: true,
+  });
+}
 
 /** A person's one toast, whichever control about them it speaks for. */
 const toastId = (userId: string) => `follow-${userId}`;
@@ -169,11 +172,7 @@ const sessionEnded = () =>
  */
 async function putFollow(userId: string): Promise<FollowOutcome> {
   try {
-    const answer = await apiRequest(
-      `/api/v1/me/following/${userId}`,
-      v1FollowOkSchema,
-      { method: "PUT", auth: true },
-    );
+    const answer = await request("follow", userId, v1FollowOkSchema);
     return answer.follow;
   } catch (error) {
     if (codeOf(error) === "not_found" || reasonOf(error) === "blocked_by_you") {
@@ -234,13 +233,8 @@ async function send(
   write: SentWrite,
 ): Promise<SentOutcome> {
   if (write.action === "follow") return sendFollow(client, write);
-  const { method, list } = ROUTES[write.action];
   try {
-    await apiRequest(
-      `/api/v1/me/${list}/${write.person.userId}`,
-      v1FollowActionOkSchema,
-      { method, auth: true },
-    );
+    await request(write.action, write.person.userId, v1FollowActionOkSchema);
     return "done";
   } catch (error) {
     if (reasonOf(error) === "request_gone") return "gone";
@@ -315,7 +309,7 @@ export function useFollowWrite(
     });
   const reload = ({ action }: SentWrite) => {
     void client.invalidateQueries({ queryKey: profileSummaryKey });
-    reloadLists(client, TOUCHED_LISTS[action]);
+    reloadLists(client, action);
   };
 
   const { mutate } = useMutation({
