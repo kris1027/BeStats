@@ -9,7 +9,7 @@ import {
   waitFor,
 } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
-import { Alert } from "react-native";
+import { AccessibilityInfo, Alert } from "react-native";
 import {
   FollowersScreen,
   FollowingScreen,
@@ -254,6 +254,51 @@ describe("what asks first · AC-10", () => {
     ).toBeOnTheScreen();
   });
 });
+
+it.each([
+  ["follow-requests", "PUT", "approve"],
+  ["follow-requests", "DELETE", "decline"],
+  ["followers", "DELETE", "remove"],
+  ["following", "DELETE", "unfollow"],
+  ["sent-requests", "DELETE", "cancel"],
+] as const)(
+  "in %s, %s: says the %s is done aloud · AC-20",
+  async (name, method, action) => {
+    const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+    announce.mockClear();
+    const write = deferred<object>();
+    const sent = name === "sent-requests";
+    const screenName = sent ? "following" : name;
+    const said = {
+      approve: FOLLOW_COPY.approvedSpoken,
+      decline: FOLLOW_COPY.declinedSpoken,
+      remove: FOLLOW_COPY.removedSpoken,
+      unfollow: FOLLOW_COPY.unfollowedSpoken,
+      cancel: FOLLOW_COPY.canceledSpoken,
+    }[action]("anna");
+    answer("following", page([]));
+    answer(name, page([ANNA_ROW]));
+    mockApi.on(
+      method,
+      `/api/v1/me/${screenName}/${ANNA_ID}`,
+      () => write.promise,
+    );
+    await open(screenName);
+    if (sent) {
+      await userEvent.press(
+        await screen.findByRole("tab", { name: "Requested" }),
+      );
+    }
+    await press(FOLLOW_COPY[`${action}Spoken`]("anna"));
+    answer(name, page([]));
+    const confirm = alert.mock.lastCall?.[2][1];
+    if (confirm) await act(async () => confirm.onPress());
+    expect(announce).not.toHaveBeenCalledWith(said);
+    await act(async () => write.settle({ ok: true }));
+    await waitFor(() => expect(announce).toHaveBeenCalledWith(said));
+    announce.mockRestore();
+  },
+);
 
 describe("opening someone · AC-9", () => {
   it("drops a cached profile that disagrees with the list", async () => {

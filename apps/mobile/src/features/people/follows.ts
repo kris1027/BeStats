@@ -14,7 +14,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { AppState } from "react-native";
+import { AccessibilityInfo, AppState } from "react-native";
 import {
   fetchProfile,
   profileKey,
@@ -110,6 +110,12 @@ const FOLLOW_WRITES = [
 export type FollowWrite = {
   action: FollowAction;
   person: V1ListedPerson;
+  /**
+   * Said aloud once the server confirms, for a control that goes away with its
+   * row or panel (AC-20). It travels with the write, since the list can change
+   * its buttons before the answer comes.
+   */
+  said?: string;
 };
 
 type SentWrite = FollowWrite & {
@@ -319,6 +325,7 @@ export function useFollowWrite(
       } else {
         confirmedWriteHaptic();
         await leaveLists(client, person.userId, action);
+        if (write.said) AccessibilityInfo.announceForAccessibility(write.said);
       }
       reload(write);
       options.onSettled?.(outcome);

@@ -83,6 +83,12 @@ export const FOLLOW_COPY = {
   removeSpoken: (name: string) => `Remove ${name}`,
   unfollowSpoken: (name: string) => `Unfollow ${name}`,
   cancelSpoken: (name: string) => `Cancel your request to ${name}`,
+  /** Said aloud once confirmed, since the row or panel they were on is gone. */
+  approvedSpoken: (name: string) => `Approved ${name}'s request`,
+  declinedSpoken: (name: string) => `Declined ${name}'s request`,
+  removedSpoken: (name: string) => `Removed ${name}`,
+  unfollowedSpoken: (name: string) => `Unfollowed ${name}`,
+  canceledSpoken: (name: string) => `Canceled your request to ${name}`,
   /** Account's row as it is heard: "Follow requests, 3 waiting". */
   requestsSpoken: (waiting: number): string =>
     waiting > 0

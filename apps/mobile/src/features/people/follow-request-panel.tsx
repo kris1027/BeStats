@@ -36,7 +36,13 @@ export function FollowRequestPanel({ profile }: { profile: OtherProfile }) {
               label={FOLLOW_COPY.approve}
               accessibilityLabel={FOLLOW_COPY.approveSpoken(username)}
               disabled={busy}
-              onPress={() => write({ action: "approve", person })}
+              onPress={() =>
+                write({
+                  action: "approve",
+                  person,
+                  said: FOLLOW_COPY.approvedSpoken(username),
+                })
+              }
             />
           </View>
           <View className={stacked ? "flex-row" : "flex-1 flex-row"}>
@@ -47,7 +53,11 @@ export function FollowRequestPanel({ profile }: { profile: OtherProfile }) {
               disabled={busy}
               onPress={() =>
                 askFirst(FOLLOW_QUESTIONS.decline(username), () =>
-                  write({ action: "decline", person }),
+                  write({
+                    action: "decline",
+                    person,
+                    said: FOLLOW_COPY.declinedSpoken(username),
+                  }),
                 )
               }
             />

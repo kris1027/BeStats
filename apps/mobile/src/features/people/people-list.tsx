@@ -32,11 +32,15 @@ import { Text } from "@/ui/text";
 import { tokenColor } from "@/ui/theme/token-vars";
 import { useToast } from "@/ui/toast";
 
-/** One button of a row: what it says, what it does, and what it asks first. */
+/**
+ * One button of a row: what it says, what it does, what it asks first, and what
+ * is said aloud once it is done.
+ */
 export type RowAction = {
   action: FollowAction;
   label: string;
   spoken: (name: string) => string;
+  said: (name: string) => string;
   question?: (name: string) => FollowQuestion;
 };
 
@@ -179,8 +183,9 @@ export function PeopleList({
           person={item}
           actions={actions}
           onOpen={() => open(item)}
-          onAction={({ action, question }) => {
-            const run = () => write({ action, person: item });
+          onAction={({ action, question, said }) => {
+            const run = () =>
+              write({ action, person: item, said: said(item.username) });
             if (question) askFirst(question(item.username), run);
             else run();
           }}

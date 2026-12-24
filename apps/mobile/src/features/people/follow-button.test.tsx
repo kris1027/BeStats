@@ -583,6 +583,24 @@ describe("someone who follows you, or asked to · AC-7", () => {
     expect(lookups()).toBe(1);
   });
 
+  it.each([
+    ["Approve", "PUT", FOLLOW_COPY.approvedSpoken("anna")],
+    ["Decline", "DELETE", FOLLOW_COPY.declinedSpoken("anna")],
+  ] as const)("says %s is done aloud · AC-20", async (label, method, said) => {
+    const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+    announce.mockClear();
+    const answer = deferred<object>();
+    mockApi.on(method, REQUEST, () => answer.promise);
+    await open(ASKED);
+    await press(`${label} anna's request`);
+    if (label === "Decline") await answerQuestion(FOLLOW_COPY.decline);
+    expect(mockApi.callsTo(method, REQUEST)).toHaveLength(1);
+    expect(announce).not.toHaveBeenCalledWith(said);
+    await act(async () => answer.settle({ ok: true }));
+    await waitFor(() => expect(announce).toHaveBeenLastCalledWith(said));
+    announce.mockRestore();
+  });
+
   it("turns every control about them off while one answer is out", async () => {
     const answer = deferred<object>();
     mockApi.on("PUT", REQUEST, () => answer.promise);

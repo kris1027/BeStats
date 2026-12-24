@@ -52,6 +52,11 @@ it.each([
   FOLLOW_COPY.removeSpoken("anna"),
   FOLLOW_COPY.unfollowSpoken("anna"),
   FOLLOW_COPY.cancelSpoken("anna"),
+  FOLLOW_COPY.approvedSpoken("anna"),
+  FOLLOW_COPY.declinedSpoken("anna"),
+  FOLLOW_COPY.removedSpoken("anna"),
+  FOLLOW_COPY.unfollowedSpoken("anna"),
+  FOLLOW_COPY.canceledSpoken("anna"),
   ...Object.values(FOLLOW_QUESTIONS).map((ask) => ask("anna").title),
 ])("names the person in %j", (words) => {
   expect(words).toContain("anna");

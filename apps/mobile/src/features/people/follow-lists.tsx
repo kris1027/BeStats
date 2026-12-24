@@ -14,11 +14,13 @@ const REQUEST_ACTIONS: readonly RowAction[] = [
     action: "approve",
     label: FOLLOW_COPY.approve,
     spoken: FOLLOW_COPY.approveSpoken,
+    said: FOLLOW_COPY.approvedSpoken,
   },
   {
     action: "decline",
     label: FOLLOW_COPY.decline,
     spoken: FOLLOW_COPY.declineSpoken,
+    said: FOLLOW_COPY.declinedSpoken,
     question: FOLLOW_QUESTIONS.decline,
   },
 ];
@@ -28,6 +30,7 @@ const FOLLOWER_ACTIONS: readonly RowAction[] = [
     action: "remove",
     label: FOLLOW_COPY.remove,
     spoken: FOLLOW_COPY.removeSpoken,
+    said: FOLLOW_COPY.removedSpoken,
     question: FOLLOW_QUESTIONS.remove,
   },
 ];
@@ -37,6 +40,7 @@ const FOLLOWING_ACTIONS: readonly RowAction[] = [
     action: "unfollow",
     label: FOLLOW_COPY.unfollow,
     spoken: FOLLOW_COPY.unfollowSpoken,
+    said: FOLLOW_COPY.unfollowedSpoken,
     question: FOLLOW_QUESTIONS.unfollowListed,
   },
 ];
@@ -46,6 +50,7 @@ const REQUESTED_ACTIONS: readonly RowAction[] = [
     action: "unfollow",
     label: FOLLOW_COPY.cancel,
     spoken: FOLLOW_COPY.cancelSpoken,
+    said: FOLLOW_COPY.canceledSpoken,
   },
 ];
 
