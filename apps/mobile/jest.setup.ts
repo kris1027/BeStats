@@ -791,6 +791,7 @@ jest.mock("@expo/ui/jetpack-compose", () => {
     ModalBottomSheet,
     OutlinedButton: MockButton,
     OutlinedTextField,
+    RNHostView: Box,
     Row: Box,
     Spacer: () => null,
     Text: MockText,
