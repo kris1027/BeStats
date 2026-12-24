@@ -207,7 +207,8 @@ function PersonRow({
             accessibilityLabel={person.username}
             onPress={onOpen}
             style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
-            className="min-h-11 max-w-full grow justify-center"
+            // In points, since a native rem is 14 and `min-h-11` gives 38.5.
+            className="min-h-[44px] max-w-full grow justify-center"
           >
             <Text className="text-base font-semibold text-foreground">
               {person.username}
