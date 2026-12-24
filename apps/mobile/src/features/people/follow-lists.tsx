@@ -1,6 +1,10 @@
 import { FOLLOW_COPY, FOLLOW_QUESTIONS } from "@bestats/core/people/follow";
 import { useState } from "react";
-import { PeopleList, type RowAction } from "@/features/people/people-list";
+import {
+  type PersonAction,
+  REQUEST_ACTIONS,
+} from "@/features/people/follow-actions";
+import { PeopleList } from "@/features/people/people-list";
 import { Segments } from "@/ui/native/segments";
 
 /**
@@ -9,23 +13,7 @@ import { Segments } from "@/ui/native/segments";
  * says a request was declined (AGENTS.md section 7).
  */
 
-const REQUEST_ACTIONS: readonly RowAction[] = [
-  {
-    action: "approve",
-    label: FOLLOW_COPY.approve,
-    spoken: FOLLOW_COPY.approveSpoken,
-    said: FOLLOW_COPY.approvedSpoken,
-  },
-  {
-    action: "decline",
-    label: FOLLOW_COPY.decline,
-    spoken: FOLLOW_COPY.declineSpoken,
-    said: FOLLOW_COPY.declinedSpoken,
-    question: FOLLOW_QUESTIONS.decline,
-  },
-];
-
-const FOLLOWER_ACTIONS: readonly RowAction[] = [
+const FOLLOWER_ACTIONS: readonly PersonAction[] = [
   {
     action: "remove",
     label: FOLLOW_COPY.remove,
@@ -35,7 +23,7 @@ const FOLLOWER_ACTIONS: readonly RowAction[] = [
   },
 ];
 
-const FOLLOWING_ACTIONS: readonly RowAction[] = [
+const FOLLOWING_ACTIONS: readonly PersonAction[] = [
   {
     action: "unfollow",
     label: FOLLOW_COPY.unfollow,
@@ -45,7 +33,7 @@ const FOLLOWING_ACTIONS: readonly RowAction[] = [
   },
 ];
 
-const REQUESTED_ACTIONS: readonly RowAction[] = [
+const REQUESTED_ACTIONS: readonly PersonAction[] = [
   {
     action: "unfollow",
     label: FOLLOW_COPY.cancel,

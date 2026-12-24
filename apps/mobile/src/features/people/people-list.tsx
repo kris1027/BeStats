@@ -1,5 +1,5 @@
 import type { V1ListedPerson } from "@bestats/core/api/v1/people";
-import { FOLLOW_COPY, type FollowQuestion } from "@bestats/core/people/follow";
+import { FOLLOW_COPY } from "@bestats/core/people/follow";
 import {
   RETRY_ACTION_LABEL,
   SIGN_IN_ACTION_LABEL,
@@ -10,11 +10,11 @@ import { useRouter } from "expo-router";
 import { type ReactNode, useState } from "react";
 import { Pressable, RefreshControl, View } from "react-native";
 import { LibraryFooter } from "@/features/library/library-states";
-import { askFirst } from "@/features/people/ask-first";
 import {
-  type FollowAction,
-  matchProfileToList,
-} from "@/features/people/follow-cache";
+  type PersonAction,
+  runPersonAction,
+} from "@/features/people/follow-actions";
+import { matchProfileToList } from "@/features/people/follow-cache";
 import {
   useFollowBusy,
   useFollowList,
@@ -31,18 +31,6 @@ import { Skeleton } from "@/ui/skeleton";
 import { Text } from "@/ui/text";
 import { tokenColor } from "@/ui/theme/token-vars";
 import { useToast } from "@/ui/toast";
-
-/**
- * One button of a row: what it says, what it does, what it asks first, and what
- * is said aloud once it is done.
- */
-export type RowAction = {
-  action: FollowAction;
-  label: string;
-  spoken: (name: string) => string;
-  said: (name: string) => string;
-  question?: (name: string) => FollowQuestion;
-};
 
 /**
  * One of the caller's follow lists (spec 0046, AC-9 to AC-13): names newest
@@ -64,7 +52,7 @@ export function PeopleList({
   list: FollowList;
   label: string;
   empty: string;
-  actions: readonly RowAction[];
+  actions: readonly PersonAction[];
   header?: ReactNode;
 }) {
   const client = useQueryClient();
@@ -183,12 +171,7 @@ export function PeopleList({
           person={item}
           actions={actions}
           onOpen={() => open(item)}
-          onAction={({ action, question, said }) => {
-            const run = () =>
-              write({ action, person: item, said: said(item.username) });
-            if (question) askFirst(question(item.username), run);
-            else run();
-          }}
+          onAction={(action) => runPersonAction(action, item, write)}
         />
       )}
     />
@@ -219,9 +202,9 @@ function PersonRow({
   onAction,
 }: {
   person: V1ListedPerson;
-  actions: readonly RowAction[];
+  actions: readonly PersonAction[];
   onOpen: () => void;
-  onAction: (action: RowAction) => void;
+  onAction: (action: PersonAction) => void;
 }) {
   const busy = useFollowBusy(person.userId);
   return (

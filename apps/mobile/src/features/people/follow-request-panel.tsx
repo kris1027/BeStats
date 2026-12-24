@@ -1,6 +1,9 @@
-import { FOLLOW_COPY, FOLLOW_QUESTIONS } from "@bestats/core/people/follow";
+import { FOLLOW_COPY } from "@bestats/core/people/follow";
 import { useWindowDimensions, View } from "react-native";
-import { askFirst } from "@/features/people/ask-first";
+import {
+  REQUEST_ACTIONS,
+  runPersonAction,
+} from "@/features/people/follow-actions";
 import type { OtherProfile } from "@/features/people/follow-cache";
 import { useFollowBusy, useFollowWrite } from "@/features/people/follows";
 import { GroupedSurface } from "@/ui/grouped-surface";
@@ -30,38 +33,20 @@ export function FollowRequestPanel({ profile }: { profile: OtherProfile }) {
         </Text>
         <View className={stacked ? "gap-3" : "flex-row gap-3"}>
           {/* Each in its own row, since a filled button takes its share of one. */}
-          <View className={stacked ? "flex-row" : "flex-1 flex-row"}>
-            <PlatformButton
-              fill
-              label={FOLLOW_COPY.approve}
-              accessibilityLabel={FOLLOW_COPY.approveSpoken(username)}
-              disabled={busy}
-              onPress={() =>
-                write({
-                  action: "approve",
-                  person,
-                  said: FOLLOW_COPY.approvedSpoken(username),
-                })
-              }
-            />
-          </View>
-          <View className={stacked ? "flex-row" : "flex-1 flex-row"}>
-            <PlatformButton
-              fill
-              label={FOLLOW_COPY.decline}
-              accessibilityLabel={FOLLOW_COPY.declineSpoken(username)}
-              disabled={busy}
-              onPress={() =>
-                askFirst(FOLLOW_QUESTIONS.decline(username), () =>
-                  write({
-                    action: "decline",
-                    person,
-                    said: FOLLOW_COPY.declinedSpoken(username),
-                  }),
-                )
-              }
-            />
-          </View>
+          {REQUEST_ACTIONS.map((action) => (
+            <View
+              key={action.action}
+              className={stacked ? "flex-row" : "flex-1 flex-row"}
+            >
+              <PlatformButton
+                fill
+                label={action.label}
+                accessibilityLabel={action.spoken(username)}
+                disabled={busy}
+                onPress={() => runPersonAction(action, person, write)}
+              />
+            </View>
+          ))}
         </View>
       </View>
     </GroupedSurface>
