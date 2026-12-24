@@ -95,10 +95,10 @@ Search gains a People option for an exact username lookup that opens another use
   - [x] The profile screen: header, stat strip, limited, blocked and not found views (AC-5, AC-9 to AC-12)
   - [x] The profile library: the row source seam, the library route, cards and access lost (AC-5 to AC-8, AC-12, AC-13, AC-17)
   - [x] Legal, `AGENTS.md` files, checks and the production migration (AC-19, AC-20)
-- [ ] Verify it: `/check verify people search and profile pages`
-- [ ] Test it: `/test people search and profile pages`
-- [ ] Review it (fresh model): `/check review people search and profile pages`
-- [ ] Document it: `/document people search and profile pages`
+- [x] Verify it: `/check verify people search and profile pages`
+- [x] Test it: `/test people search and profile pages`
+- [x] Review it (fresh model): `/check review people search and profile pages`
+- [x] Document it: `/document people search and profile pages`
 
 ## Connections
 
