@@ -115,7 +115,7 @@ Follow, Requested and Unfollow on a profile; a Follow requests list with a count
   - [x] "Follows you" and the request panel on the profile, the tab badge and its refresh (AC-7, AC-14 to AC-16)
   - [x] The access matrix on the local database, accessibility on both platforms, `AGENTS.md` files and checks (AC-19, AC-20)
 - [x] Verify it: `/check verify following and follow requests`
-- [ ] Test it: `/test following and follow requests`
+- [x] Test it: `/test following and follow requests`
 - [ ] Review it (fresh model): `/check review following and follow requests`
 - [ ] Document it: `/document following and follow requests`
 
