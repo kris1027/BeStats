@@ -28,7 +28,7 @@ _2026-12-11: the decisions came from a grilling session on this date (plan `prom
 | S2 | Visibility choice and legal update | Foundation | done |
 | S3 | Your own profile card | Profiles | done |
 | S4 | People search and profile pages | Profiles | done |
-| S5 | Following and follow requests | Connections | planned |
+| S5 | Following and follow requests | Connections | in-progress |
 | S6 | Blocking | Connections | planned |
 
 ## Foundation
@@ -102,10 +102,22 @@ Search gains a People option for an exact username lookup that opens another use
 
 ## Connections
 
-### S5. Following and follow requests · planned · needs a decision · GA
+### S5. Following and follow requests · in-progress · GA
+spec [0046](../specs/0046-following-follow-requests/index.md)
+
 Follow, Requested and Unfollow on a profile; a Follow requests list with a count in Account to approve or decline; your followers and following lists; removing a follower.
 **Done when:** following a public profile is instant and a private one shows Requested until approved; cancel, decline and remove work and a decline is never shown to the sender; switching visibility applies the keep and auto approve rules; the daily cap shows a clear error; only the owner sees their lists.
-- [ ] Design it (spec): `/architect following and follow requests`
+- [x] Design it (spec): `/architect following and follow requests`
+- [ ] Build it: `/develop following and follow requests`
+  - [ ] Follow and unfollow end to end: contracts, `PUT` and `DELETE /me/following/{userId}`, the button and the cached profile (AC-1 to AC-4, AC-6, AC-17)
+  - [ ] Following before a visibility choice, through the existing sheet (AC-5)
+  - [ ] The list, approve, decline and remove routes, the three screens and the Account rows (AC-8 to AC-13, AC-18)
+  - [ ] "Follows you" and the request panel on the profile, the tab badge and its refresh (AC-7, AC-14 to AC-16)
+  - [ ] The access matrix on the local database, accessibility on both platforms, `AGENTS.md` files and checks (AC-19, AC-20)
+- [ ] Verify it: `/check verify following and follow requests`
+- [ ] Test it: `/test following and follow requests`
+- [ ] Review it (fresh model): `/check review following and follow requests`
+- [ ] Document it: `/document following and follow requests`
 
 ### S6. Blocking · planned · needs a decision · GA
 Block from a profile or a follower row; a Blocked list in Account to unblock.
@@ -116,6 +128,7 @@ Block from a profile or a follower row; a Blocked list in Account to unblock.
 Out of scope for this pass, kept so the plan stays honest.
 - **Activity feed**: what the people you follow watched or rated.
 - **User written content** (reviews, comments, likes): needs moderation, reporting and the App Store's user content rules (guideline 1.2).
+- **Follow back from the follower list**: rows would need your own follow state, so a migration (from spec 0046).
 - **Push for follow requests**: waits for push notifications (Deferred in [scope.md](scope.md)).
 - **Profile pages on the web**: a shareable link would add a fourth page, signed out access and SEO.
 - **Display names and avatars**: an avatar needs file storage and an upload flow.
