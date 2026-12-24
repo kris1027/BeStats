@@ -164,6 +164,20 @@ describe("the full view", () => {
   });
 });
 
+describe("titles the catalog failed on · AC-12", () => {
+  it("never calls the page empty beside the note", async () => {
+    mockApi.on("GET", UP_NEXT, () =>
+      profileLibrary("tv", "/up-next", [], { failedCount: 2 }),
+    );
+    await open();
+    expect(
+      await screen.findByText("2 shows couldn't be loaded"),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText("Nothing here yet")).toBeNull();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeOnTheScreen();
+  });
+});
+
 describe("opened from an older search row", () => {
   // covers: spec 0044, Queries: opening the row costs no second lookup
   it("spends no lookup, however long the row waited for the tap", async () => {

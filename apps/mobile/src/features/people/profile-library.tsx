@@ -105,7 +105,9 @@ export function ProfileLibrary({
       description={PROFILE_PAGE_COPY.listFailed}
       action={{ label: RETRY_ACTION_LABEL, onPress: retry }}
     />
-  ) : (
+  ) : loaded[0]?.failedCount ? null : (
+    // With titles that failed to load, the header's note and its Retry stand
+    // alone: nobody knows yet whether the page is empty (AC-12).
     <StatePanel title={PROFILE_PAGE_COPY.empty} />
   );
 

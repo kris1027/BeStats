@@ -171,7 +171,9 @@ export function LibraryScreen() {
       description={LIBRARY_LIST_FAILED}
       action={{ label: RETRY_ACTION_LABEL, onPress: () => query.refetch() }}
     />
-  ) : (
+  ) : first.failedCount > 0 ? null : (
+    // With titles that failed to load, the header's note and its Retry stand
+    // alone: nobody knows yet whether the page is empty (section 11).
     <StatePanel
       title={copy.empty.title}
       description={copy.empty.description}
