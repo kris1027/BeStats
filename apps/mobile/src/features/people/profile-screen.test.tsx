@@ -15,6 +15,7 @@ import { profileSummaryKey } from "@/features/account/account";
 import {
   invalidateOwnProfileLibrary,
   peopleKeys,
+  setOwnProfileVisibility,
 } from "@/features/people/people";
 import { ProfileScreen } from "@/features/people/profile-screen";
 import { ApiError } from "@/lib/api";
@@ -206,6 +207,19 @@ describe("moving around the full view", () => {
       await screen.findByLabelText("The Matrix, Your score 4"),
     ).toBeOnTheScreen();
     expect(await screen.findByText("121")).toBeOnTheScreen();
+    expect(lookups()).toBe(1);
+  });
+
+  it("shows a new visibility at once, keeping the newer counts · AC-5", async () => {
+    answer({ ...ANNA, access: "self" });
+    mockApi.on("GET", SUMMARY, () => ({ ...COUNTS, moviesWatched: 121 }));
+    await open();
+    expect(await screen.findByText("121")).toBeOnTheScreen();
+    // What `useSetVisibility` does once the server confirms.
+    await act(async () => setOwnProfileVisibility(client, "private"));
+    expect(await screen.findByText("Private")).toBeOnTheScreen();
+    expect(screen.queryByText("Public")).toBeNull();
+    expect(screen.getByText("121")).toBeOnTheScreen();
     expect(lookups()).toBe(1);
   });
 

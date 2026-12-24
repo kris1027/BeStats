@@ -16,6 +16,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
+import { setOwnProfileVisibility } from "@/features/people/people";
 import { ApiError, apiRequest } from "@/lib/api";
 import { PRIVATE_QUERY_ROOT } from "@/lib/query-client";
 
@@ -107,7 +108,8 @@ export function putUsername(username: string) {
  * 0043, AC-4, AC-8). On success the cache takes the value the server echoed,
  * then the profile reloads, and the mutation stays pending until it has, so
  * a control never falls back to the old value between the two (AGENTS.md
- * section 11, only what the server confirmed).
+ * section 11, only what the server confirmed). Your own profile page takes it
+ * too (spec 0044, AC-5).
  */
 export function useSetVisibility() {
   const client = useQueryClient();
@@ -119,6 +121,7 @@ export function useSetVisibility() {
           ? { ...old, visibility: result.visibility, visibilityChosen: true }
           : old,
       );
+      setOwnProfileVisibility(client, result.visibility);
       return client.invalidateQueries({ queryKey: profileKey });
     },
   });

@@ -4,6 +4,7 @@ import {
   v1PersonProfileSchema,
   v1ProfileLibrarySchema,
 } from "@bestats/core/api/v1/people";
+import type { V1Visibility } from "@bestats/core/api/v1/profile";
 import type { LibraryPath } from "@bestats/core/catalog/library-list";
 import type { LibraryType } from "@bestats/core/catalog/media-type";
 import {
@@ -106,12 +107,40 @@ export function hasLoadedLibrary(client: QueryClient, userId: string): boolean {
  * itself is left alone, since each one counts toward the hourly cap.
  */
 export function invalidateOwnProfileLibrary(client: QueryClient) {
-  const own = client
-    .getQueriesData<V1PersonProfile>({ queryKey: [...ROOT, "profile"] })
-    .find(([, profile]) => profile?.access === "self")?.[1];
+  const own = ownProfiles(client)[0];
   return own
-    ? client.invalidateQueries({ queryKey: peopleKeys.library(own.userId) })
+    ? client.invalidateQueries({
+        queryKey: peopleKeys.library(own.profile.userId),
+      })
     : Promise.resolve();
+}
+
+/**
+ * Puts the visibility the server just confirmed on the caller's own cached
+ * profile, so its badge never names the old one and no lookup is spent (spec
+ * 0044, AC-5). The answer keeps its age: a newer one would beat the fresher
+ * counts of `useProfileSummary` on the profile screen.
+ */
+export function setOwnProfileVisibility(
+  client: QueryClient,
+  visibility: V1Visibility,
+) {
+  for (const { queryKey, updatedAt, profile } of ownProfiles(client)) {
+    client.setQueryData(queryKey, { ...profile, visibility }, { updatedAt });
+  }
+}
+
+/** The caller's own cached lookups, known by the access the server gave. */
+function ownProfiles(client: QueryClient) {
+  return client
+    .getQueryCache()
+    .findAll({ queryKey: [...ROOT, "profile"] })
+    .flatMap(({ queryKey, state }) => {
+      const profile = state.data as V1PersonProfile | undefined;
+      return profile?.access === "self"
+        ? [{ queryKey, updatedAt: state.dataUpdatedAt, profile }]
+        : [];
+    });
 }
 
 /** True for the one answer every hidden or missing person gets. */

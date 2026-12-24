@@ -23,8 +23,10 @@ import {
   clearVisibilitySheetHolds,
   useVisibilityGateSignals,
 } from "@/features/account/visibility-gate-signals";
+import { peopleKeys } from "@/features/people/people";
 import { ApiError } from "@/lib/api";
 import { deferred } from "@/test-utils/deferred";
+import { ANNA } from "@/test-utils/people-fixtures";
 import {
   createApiMock,
   testQueryClient,
@@ -294,6 +296,11 @@ describe("Profile visibility on Account", () => {
       saved = (body as { visibility: string }).visibility;
       return { ok: true, visibility: saved };
     });
+    // Your own profile page, opened earlier (spec 0044, AC-5).
+    client.setQueryData(peopleKeys.profile("anna"), {
+      ...ANNA,
+      access: "self",
+    });
     await openAccount();
     await screen.findByRole("tab", { name: "Public" });
     await userEvent.press(tab("Private"));
@@ -305,6 +312,9 @@ describe("Profile visibility on Account", () => {
     write.settle({});
     await waitFor(() => expect(tab("Private")).toBeSelected());
     expect(mockApi.callsTo("GET", PROFILE).length).toBeGreaterThan(1);
+    expect(client.getQueryData(peopleKeys.profile("anna"))).toMatchObject({
+      visibility: "private",
+    });
   });
 
   it("falls back to the server's value and adds the error under the footer", async () => {
