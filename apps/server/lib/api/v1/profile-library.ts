@@ -1,6 +1,5 @@
 import "server-only";
 
-import { nextPageOf, V1_PAGE_SIZE } from "@bestats/core/api/v1/browse";
 import type {
   V1ProfileLibrary,
   V1ProfileLibraryEntry,
@@ -8,14 +7,8 @@ import type {
 import type {
   LibraryList,
   LibraryPageKey,
-  LibraryPath,
 } from "@bestats/core/catalog/library-list";
-import {
-  gameHref,
-  type LibraryType,
-  titleHref,
-} from "@bestats/core/catalog/media-type";
-import { todayUtc } from "@bestats/core/tv/air-status";
+import { gameHref, titleHref } from "@bestats/core/catalog/media-type";
 
 import type { GameSummary } from "@/lib/igdb";
 import type { BearerUser } from "@/lib/supabase/bearer";
@@ -26,7 +19,6 @@ import {
 } from "@/lib/tracking/game-library";
 import {
   getLibraryMovieTitles,
-  libraryLastPage,
   type PlacementQuery,
   placeMovieTab,
   placeShowTab,
@@ -41,21 +33,17 @@ import {
   readProfileWatchedMovies,
 } from "@/lib/tracking/profile-source";
 
+import {
+  CATALOG_FAILED,
+  type LibraryPageRequest,
+  libraryPageBody,
+  MISSING,
+  type PlacedPage as PlacedLibraryPage,
+  placeLibraryPage,
+} from "./library-page";
 import { type V1Outcome, v1Fail, v1Ok } from "./with-v1";
 
-type Placed = Pick<
-  V1ProfileLibrary,
-  "entries" | "total" | "failedCount" | "capped"
->;
-
-type PlacedPage =
-  | ({ kind: "ok" } & Placed)
-  | { kind: "failure"; outcome: V1Outcome };
-
-const CATALOG_FAILED: PlacedPage = {
-  kind: "failure",
-  outcome: v1Fail("catalog_unavailable"),
-};
+type PlacedPage = PlacedLibraryPage<V1ProfileLibraryEntry>;
 
 /** A refused read is a 404, so lost access never looks like an empty page. */
 function readFailure({ kind }: ProfileReadFailure): PlacedPage {
@@ -82,43 +70,24 @@ function readFailure({ kind }: ProfileReadFailure): PlacedPage {
 export async function readProfileLibraryPage(
   user: BearerUser,
   ownerId: string,
-  request: { type: LibraryType; path: LibraryPath; page: number },
+  request: LibraryPageRequest,
   pageKey: LibraryPageKey,
 ): Promise<V1Outcome> {
-  const { type, path, page } = request;
   const owner: ProfileOwner = { ownerId, getClient: async () => user.client };
-  const today = todayUtc(new Date());
-
-  let placed: PlacedPage;
-  if (type === "game") {
-    placed = await placeGames(owner, pageKey, page, today);
-  } else if (pageKey === "coming-soon") {
-    // `libraryPageAt` never gives a shows or movies tab this key.
-    return v1Fail("not_found");
-  } else {
-    const query = { tab: pageKey, page, today };
-    placed =
-      type === "tv"
-        ? await placeShows(owner, query)
-        : await placeMovies(owner, query);
-  }
+  const placed = await placeLibraryPage(request, pageKey, {
+    shows: (query) => placeShows(owner, query),
+    movies: (query) => placeMovies(owner, query),
+    games: (key, page, today) => placeGames(owner, key, page, today),
+  });
   if (placed.kind === "failure") return placed.outcome;
 
-  const body: V1ProfileLibrary = {
-    type,
-    path,
-    page,
-    pageSize: V1_PAGE_SIZE,
-    entries: placed.entries,
-    total: placed.total,
-    failedCount: placed.failedCount,
-    capped: placed.capped,
-    nextPage: nextPageOf(page, libraryLastPage(placed.total)),
-  };
+  const body: V1ProfileLibrary = libraryPageBody(
+    request,
+    placed,
+    placed.entries,
+  );
   return v1Ok(body);
 }
-
-const MISSING = { kind: "missing" } as const;
 
 async function placeShows(
   owner: ProfileOwner,

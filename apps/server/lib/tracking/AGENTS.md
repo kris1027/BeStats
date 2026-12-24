@@ -43,7 +43,7 @@ Library tabs (`library-lists.ts`): a shows or movies tab classifies every tracke
 
 Every library read takes a `getClient` input and never makes its own client: `/api/v1/me/library` (`lib/api/v1/library.ts`, `readLibraryPage`) passes the bearer one, so the queries run under RLS (spec 0035).
 
-Another person's library (spec 0044): reading rows and placing them are separate steps, so both libraries share one placement. `placeShowTab` and `placeMovieTab` (`library-lists.ts`) and `placeWantToPlay` (`game-library.ts`) take rows from either source: the owner's own tables, or `profile-source.ts`, which reads the `profile_*` functions and gets positions in place of times. `lib/api/v1/profile-library.ts` (`readProfileLibraryPage`) builds the answer. Change placement or order only in the shared step, never in one source. A refused read is `not_found`, never an empty page, and an entry never carries the caller's own state, a community rating or a time.
+Another person's library (spec 0044): reading rows and placing them are separate steps, so both libraries share one placement. `placeShowTab` and `placeMovieTab` (`library-lists.ts`) and `placeWantToPlay` (`game-library.ts`) take rows from either source: the owner's own tables, or `profile-source.ts`, which reads the `profile_*` functions and gets positions in place of times. `lib/api/v1/profile-library.ts` (`readProfileLibraryPage`) builds the answer; `lib/api/v1/library-page.ts` holds what it shares with `library.ts` (which placer a page goes to, the notes and the paging). Change placement or order only in the shared step, never in one source. A refused read is `not_found`, never an empty page, and an entry never carries the caller's own state, a community rating or a time.
 
 ## Games
 
