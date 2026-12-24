@@ -435,3 +435,207 @@ describe("GET /api/v1/profiles/{userId}/library", () => {
     expect(calls).toEqual([]);
   });
 });
+
+/** A date no test run reaches, so nothing here depends on today. */
+const FUTURE = "2999-01-01";
+const found = <T>(entries: [number, T][], missingIds: number[] = []) => ({
+  found: new Map(entries),
+  missingIds,
+  failedIds: [] as number[],
+});
+const idsOf = async (response: Response) =>
+  (await pageOf(response)).entries.map((entry) => entry.id);
+
+describe("which titles a profile page holds, and in what order · AC-6", () => {
+  it("orders Watched shows by watch order, not by last activity", async () => {
+    const done = [season(2, 1, 3)];
+    rows([
+      { ...showRow(1, done), tracked_position: 1, watched_position: 3 },
+      { ...showRow(2, done), tracked_position: 2, watched_position: 1 },
+      { ...showRow(3, done), tracked_position: 3, watched_position: 2 },
+    ]);
+    getTvShowsSettled.mockResolvedValue(
+      found([1, 2, 3].map((id) => [id, { id, ...SHOW }])),
+    );
+    expect(await idsOf(await library("type=tv&path=/watched"))).toEqual([
+      2, 3, 1,
+    ]);
+  });
+
+  it("orders Upcoming shows by air date, then by tracked order", async () => {
+    const done = [season(2, 1, 3)];
+    rows([
+      { ...showRow(1, done), tracked_position: 3 },
+      { ...showRow(2, done), tracked_position: 2 },
+      { ...showRow(3, done), tracked_position: 1 },
+      { ...showRow(4, done), tracked_position: 4 },
+    ]);
+    const airing = (id: number, airDate: string) => ({
+      id,
+      ...SHOW,
+      status: "Returning Series",
+      nextEpisodeToAir: { seasonNumber: 3, episodeNumber: 1, airDate },
+    });
+    getTvShowsSettled.mockResolvedValue(
+      found([
+        [1, airing(1, "2999-02-01")],
+        [2, airing(2, "2999-03-01")],
+        [3, airing(3, "2999-02-01")],
+        [4, airing(4, FUTURE)],
+      ]),
+    );
+    const page = await pageOf(await library("type=tv&path=/upcoming"));
+    expect(page.entries.map((entry) => entry.id)).toEqual([4, 3, 1, 2]);
+    expect(page.entries[0].card).toMatchObject({
+      place: {
+        page: "upcoming",
+        airDate: FUTURE,
+        next: { season: 3, episode: 1 },
+      },
+    });
+  });
+
+  it("splits planned movies by release day, a lost one last on Watchlist", async () => {
+    rows([
+      { movie_id: 5, rating: null },
+      { movie_id: 1, rating: null },
+      { movie_id: 2, rating: null },
+      { movie_id: 603, rating: null },
+    ]);
+    getMoviesSettled.mockResolvedValue(
+      found(
+        [
+          [1, { ...MOVIE, id: 1, releaseDate: "2999-05-01" }],
+          [2, { ...MOVIE, id: 2, releaseDate: FUTURE }],
+          [603, MOVIE],
+        ],
+        [5],
+      ),
+    );
+    const list = await pageOf(await library("type=movie&path=/watchlist"));
+    expect(list.entries.map(({ id, card }) => [id, card?.kind])).toEqual([
+      [603, "title"],
+      [5, "missing"],
+    ]);
+    expect(await idsOf(await library("type=movie&path=/coming-soon"))).toEqual([
+      2, 1,
+    ]);
+    expect(calls).toContainEqual({ method: "eq", args: ["state", "planned"] });
+  });
+
+  it("splits Want to play games by release day", async () => {
+    rows([1, 2, 1942].map((game_id) => ({ game_id, rating: null })));
+    getGamesByIds.mockResolvedValue({
+      found: [
+        { ...GAME, id: 1, releaseDate: "2999-05-01" },
+        { ...GAME, id: 2, releaseDate: FUTURE },
+        GAME,
+      ],
+      missingIds: [],
+    });
+    expect(await idsOf(await library("type=game&path=/coming-soon"))).toEqual([
+      2, 1,
+    ]);
+    expect(await idsOf(await library("type=game&path=/want-to-play"))).toEqual([
+      1942,
+    ]);
+  });
+
+  it.each([
+    ["/playing", "playing"],
+    ["/finished", "finished"],
+    ["/want-to-play", "want_to_play"],
+    ["/coming-soon", "want_to_play"],
+  ])("reads games %s by the stored status %s", async (path, status) => {
+    rows([]);
+    getGamesByIds.mockResolvedValue({ found: [], missingIds: [] });
+    await pageOf(await library(`type=game&path=${path}`));
+    expect(calls).toContainEqual({ method: "eq", args: ["status", status] });
+  });
+
+  it.each([
+    [
+      "type=tv&path=/up-next",
+      (id: number) => showRow(id, [], id),
+      getTvShowsSettled,
+    ],
+    [
+      "type=movie&path=/watchlist",
+      (id: number) => ({ movie_id: id, rating: null }),
+      getMoviesSettled,
+    ],
+    [
+      "type=game&path=/want-to-play",
+      (id: number) => ({ game_id: id, rating: null }),
+      getGamesByIds,
+    ],
+  ])(
+    "checks 500 titles on %s and says there are more",
+    async (query, row, read) => {
+      const answer = (n: number) =>
+        rows(Array.from({ length: n }, (_, i) => row(i + 1)));
+      // Empty: IGDB's batch gives a list, TMDB's settled ones a map.
+      read.mockResolvedValue(
+        read === getGamesByIds ? { found: [], missingIds: [] } : found([]),
+      );
+
+      answer(501);
+      expect((await pageOf(await library(query))).capped).toBe(true);
+      expect(read.mock.calls[0][0]).toHaveLength(500);
+      expect(calls).toContainEqual({ method: "limit", args: [501] });
+
+      answer(500);
+      expect((await pageOf(await library(query))).capped).toBe(false);
+    },
+  );
+
+  it("counts the shows the catalog failed on, and lists the rest", async () => {
+    rows([showRow(1, []), showRow(2, [])]);
+    getTvShowsSettled.mockResolvedValue({
+      ...found([[1, { id: 1, ...SHOW }]]),
+      failedIds: [2],
+    });
+    const page = await pageOf(await library("type=tv&path=/up-next"));
+    expect(page).toMatchObject({ failedCount: 1, total: 1 });
+    expect(page.entries.map((entry) => entry.id)).toEqual([1]);
+  });
+
+  it("answers a page past the end empty, with the real total", async () => {
+    setDbResult(
+      { data: null, error: { code: "PGRST103" }, count: null },
+      { data: [], error: null, count: 55 },
+    );
+    getMovieSummaries.mockResolvedValue({ found: [], missingIds: [] });
+    expect(
+      await pageOf(await library("type=movie&path=/watched&page=9")),
+    ).toMatchObject({ entries: [], total: 55, nextPage: null });
+  });
+});
+
+describe("a database that cannot be reached · AC-17, AC-18", () => {
+  it("answers 500 on both routes and logs no name or ID", async () => {
+    verifyBearer.mockResolvedValue({
+      userId: "user-a",
+      client: {
+        rpc: () => {
+          throw new Error(`fetch failed for anna ${OWNER}`);
+        },
+      },
+    });
+    const responses = [
+      await profile("anna"),
+      await library("type=tv&path=/up-next"),
+      await library("type=movie&path=/watchlist"),
+      await library("type=movie&path=/watched"),
+      await library("type=game&path=/want-to-play"),
+      await library("type=game&path=/playing"),
+    ];
+    for (const response of responses) {
+      expect(response.status).toBe(500);
+      expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+      expect((await errorOf(response)).code).toBe("internal");
+    }
+    expect(logged()).not.toMatch(/anna|user-a/);
+    expect(logged()).not.toContain(OWNER);
+  });
+});
