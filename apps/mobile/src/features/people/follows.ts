@@ -133,6 +133,9 @@ const ROUTES: Record<
   remove: { method: "DELETE", list: "followers" },
 };
 
+/** A person's one toast, whichever control about them it speaks for. */
+const toastId = (userId: string) => `follow-${userId}`;
+
 const reasonOf = (error: unknown) =>
   error instanceof ApiError ? error.reason : undefined;
 const codeOf = (error: unknown) =>
@@ -246,7 +249,8 @@ export function useFollowBusy(userId: string): boolean {
  * success), unlike a tracking write, since only the database knows whether a
  * follow becomes Following or Requested. A failure keeps the last confirmed
  * state and shows the server's words; only a write that never reached the
- * server offers Retry, and nothing is sent again by itself (AC-17).
+ * server offers Retry, and nothing is sent again by itself (AC-17). A new write
+ * closes that person's earlier toast, so an old Retry never undoes it.
  *
  * The counts and lists reload after a failure too, since a write that timed out
  * may still have been saved. Sign out empties the mutation cache, so a write
@@ -280,7 +284,7 @@ export function useFollowWrite(
     action?: { label: string; onPress: () => void },
   ) =>
     toast.show({
-      id: `follow-${write.person.userId}`,
+      id: toastId(write.person.userId),
       message,
       tone: "error",
       action,
@@ -340,7 +344,9 @@ export function useFollowWrite(
   });
 
   const start = (write: SentWrite) => {
-    if (!isWriting(client, write.person.userId)) mutate(write);
+    if (isWriting(client, write.person.userId)) return;
+    toast.dismiss(toastId(write.person.userId));
+    mutate(write);
   };
   useEffect(() => {
     retry.current = start;

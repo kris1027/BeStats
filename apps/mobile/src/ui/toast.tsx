@@ -52,8 +52,8 @@ type ToastApi = {
   show: (toast: Toast) => number;
   /** Turns the toast's action off while it runs, so it cannot run twice. */
   busy: (key: number) => void;
-  /** Closes the toast, if it is still on screen. */
-  dismiss: (key: number) => void;
+  /** Closes the toast with this key or `id`, if it is still on screen. */
+  dismiss: (which: number | string) => void;
 };
 
 const ToastContext = createContext<ToastApi | null>(null);
@@ -93,8 +93,10 @@ export function ToastProvider({ children }: PropsWithChildren) {
       ),
     );
   };
-  const dismiss = (key: number) => {
-    setToasts((current) => current.filter((toast) => toast.key !== key));
+  const dismiss = (which: number | string) => {
+    setToasts((current) =>
+      current.filter((toast) => toast.key !== which && toast.id !== which),
+    );
   };
   // React Compiler keeps `api` the same object across renders, so the
   // screens that read it do not render again when a toast changes.

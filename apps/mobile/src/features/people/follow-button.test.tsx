@@ -351,6 +351,20 @@ describe("a write that fails · AC-6, AC-17", () => {
     expect(screen.queryByText("You're offline.")).toBeNull();
   });
 
+  it("closes an old Retry when the user acts again, so it undoes nothing", async () => {
+    mockApi.on("PUT", FOLLOW, offline);
+    mockApi.on("DELETE", FOLLOW, () => ({ ok: true }));
+    await open(ANNA);
+    await press("Follow anna");
+    await button("Retry");
+    mockApi.on("PUT", FOLLOW, () => ({ ok: true, follow: "following" }));
+    await press("Follow anna");
+    await press("Following anna");
+    await button("Follow anna");
+    expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+    expect(follows()).toBe(2);
+  });
+
   it("changes the page, with no toast, for someone who cannot be followed", async () => {
     const line = FOLLOW_ERROR_MESSAGES.not_found;
     mockApi.on("PUT", FOLLOW, refuse(404, "not_found", line, "not_found"));
