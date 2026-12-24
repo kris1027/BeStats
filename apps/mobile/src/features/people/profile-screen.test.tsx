@@ -163,6 +163,21 @@ describe("the full view", () => {
   });
 });
 
+describe("opened from an older search row", () => {
+  // covers: spec 0044, Queries: opening the row costs no second lookup
+  it("spends no lookup, however long the row waited for the tap", async () => {
+    client.setQueryData(peopleKeys.profile("anna"), ANNA, {
+      updatedAt: Date.now() - 10 * 60_000,
+    });
+    await open();
+    expect(await screen.findByLabelText(FULL_LABEL)).toBeOnTheScreen();
+    expect(await screen.findByText("Nothing here yet")).toBeOnTheScreen();
+    expect(lookups()).toBe(0);
+    await pullToRefresh();
+    expect(lookups()).toBe(1);
+  });
+});
+
 describe("moving around the full view", () => {
   it("says Your on your own profile", async () => {
     answer({ ...ANNA, access: "self" });

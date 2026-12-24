@@ -33,11 +33,18 @@ export const peopleKeys = {
 /**
  * `GET /api/v1/profiles/{username}`: one person's profile as this user may see
  * it (spec 0044). Every call counts toward the hourly cap in the database, so
- * coming back online never repeats it by itself; the app's stale time keeps a
- * row's answer for the page it opens, and a refusal is never retried
+ * coming back online never repeats it by itself, and a refusal is never retried
  * (`lib/query-client.ts`).
+ *
+ * @param options.keep The profile page's: an answer already cached never goes
+ *   stale, however long its row waited for the tap, so opening it spends no
+ *   second lookup. Only a pull, Retry or lost access asks again.
  */
-export function usePerson(username: string, enabled: boolean) {
+export function usePerson(
+  username: string,
+  enabled: boolean,
+  options: { keep?: boolean } = {},
+) {
   return useQuery({
     queryKey: peopleKeys.profile(username),
     queryFn: () =>
@@ -48,6 +55,7 @@ export function usePerson(username: string, enabled: boolean) {
       ),
     enabled,
     refetchOnReconnect: false,
+    ...(options.keep ? { staleTime: Number.POSITIVE_INFINITY } : {}),
   });
 }
 

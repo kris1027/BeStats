@@ -51,7 +51,9 @@ export function ProfileScreen() {
   const { session, loading } = useSession();
   const { username } = useLocalSearchParams<{ username: string }>();
   const possible = usernameSchema.safeParse(username).success;
-  const person = usePerson(username, possible && Boolean(session));
+  const person = usePerson(username, possible && Boolean(session), {
+    keep: true,
+  });
   // Your own counts also come from the summary read, which costs no lookup and
   // which every tracking write refreshes (spec 0045, AC-8).
   const summary = useProfileSummary(person.data?.access === "self");

@@ -9,7 +9,7 @@ People search and the profile page (spec 0044), and the pieces of a profile that
 - A refused read is `error`, never zeros. The strip shows the line; the caller draws Retry beside the accessible element, never inside it.
 - Counts print through core's `formatCount` and are spoken through `profileCardSummary` (whole numbers, singular or plural). The words live in core's `PROFILE_CARD_COPY` (`people/profile-card.ts`).
 - `ProfileStatStrip` takes `surface` on a page of its own; inside a native grouped section it draws none, since the section is the plate. Its cells come from `ui/stat-cell.tsx`, shared with the title page's strip.
-- A lookup is one exact username, never a partial match, and each one counts toward an hourly cap in the database. So the search row and the page share one key (`peopleKeys.profile`, lower cased), and coming back online never repeats a lookup.
+- A lookup is one exact username, never a partial match, and each one counts toward an hourly cap in the database. So the search row and the page share one key (`peopleKeys.profile`, lower cased), and coming back online never repeats a lookup. The page passes `keep`, so a cached answer never goes stale there: only a pull, Retry or lost access asks again.
 - Your own profile stays right after your own writes without spending a lookup: `useTrackingWrite` calls `invalidateOwnProfileLibrary` for the pages, and the header takes the counts of `useProfileSummary` when they are newer than the lookup's.
 - A library page paused offline with nothing cached is a failure with Retry, never a skeleton with no end.
 - Every key sits under `PRIVATE_QUERY_ROOT` and `PEOPLE_QUERY_KIND`: sign out wipes it, and it is never saved to disk, so a library does not stay readable after its owner goes private.
