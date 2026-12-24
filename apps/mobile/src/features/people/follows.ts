@@ -35,7 +35,11 @@ import {
   refusedWriteHaptic,
 } from "@/features/tracking/haptics";
 import { ApiError, apiRequest } from "@/lib/api";
-import { PEOPLE_QUERY_KIND, PRIVATE_QUERY_ROOT } from "@/lib/query-client";
+import {
+  PEOPLE_QUERY_KIND,
+  PRIVATE_QUERY_ROOT,
+  STALE_MS,
+} from "@/lib/query-client";
 import { useSession } from "@/lib/session";
 import { useToast } from "@/ui/toast";
 
@@ -66,13 +70,17 @@ export function useWaitingRequests(enabled: boolean): number | undefined {
   return enabled ? data?.pages[0]?.total : undefined;
 }
 
-/** Reads the waiting requests again, only when they are old (AC-15). */
+/**
+ * Reads the waiting requests again, only when they are old (AC-15). Their age
+ * comes from the clock: the `stale` filter waits for a timer, and Android runs
+ * none in the background, so on return it would still call an old answer fresh.
+ */
 export function refreshWaitingRequests(client: QueryClient): void {
   void client.refetchQueries(
     {
       queryKey: followKeys.list("follow-requests"),
       type: "active",
-      stale: true,
+      predicate: (query) => query.isStaleByTime(STALE_MS),
     },
     { cancelRefetch: false },
   );

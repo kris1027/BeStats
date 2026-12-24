@@ -173,6 +173,22 @@ describe("the Account tab's badge · AC-14", () => {
     );
     expect(reads()).toBe(2);
   });
+
+  it("reads again when no timer ran in the background, as on Android · AC-15", async () => {
+    waiting(2);
+    await openTabs();
+    await screen.findByTestId("badge");
+    waiting(3);
+    await act(async () => onAppState("background"));
+    // Only the clock moves: Android pauses timers, so nothing marked it stale.
+    const returned = Date.now() + 61_000;
+    jest.spyOn(Date, "now").mockImplementation(() => returned);
+    await act(async () => onAppState("active"));
+    await waitFor(() =>
+      expect(screen.getByTestId("badge")).toHaveTextContent("3"),
+    );
+    expect(reads()).toBe(2);
+  });
 });
 
 describe("Account's people rows · AC-8", () => {

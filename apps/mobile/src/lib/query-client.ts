@@ -45,6 +45,9 @@ export const QUERY_CACHE_STORAGE_KEY = "bestats-query-cache";
  */
 export const PERSIST_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
+/** How old an answer may be before the app asks again. */
+export const STALE_MS = 60_000;
+
 /**
  * The app's one query cache (spec 0033, child 0036, Offline cache).
  *
@@ -58,7 +61,7 @@ export const PERSIST_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 60_000,
+      staleTime: STALE_MS,
       gcTime: PERSIST_MAX_AGE_MS,
       retry: (failureCount, error) =>
         failureCount < 1 &&
