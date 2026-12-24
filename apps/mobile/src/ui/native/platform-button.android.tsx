@@ -33,6 +33,7 @@ export function PlatformButton({
   label,
   onPress,
   accessibilityLabel: spoken,
+  hint,
   variant = "glass",
   pressed,
   disabled: off,
@@ -53,7 +54,16 @@ export function PlatformButton({
     </Row>
   );
   const modifiers = [
-    ...(spoken ? [semantics({ contentDescription: spoken })] : []),
+    // Compose has no hint of its own, so it follows the name, as on a row.
+    ...(spoken || hint
+      ? [
+          semantics({
+            contentDescription: [spoken ?? label, hint]
+              .filter(Boolean)
+              .join(". "),
+          }),
+        ]
+      : []),
     ...(stretch ? [fillMaxWidth()] : []),
   ];
   return (

@@ -1,0 +1,324 @@
+import {
+  type V1ListedPerson,
+  type V1PeoplePage,
+  v1FollowActionOkSchema,
+  v1FollowOkSchema,
+  v1PeoplePageSchema,
+} from "@bestats/core/api/v1/people";
+import { FOLLOW_COPY } from "@bestats/core/people/follow";
+import { RETRY_ACTION_LABEL } from "@bestats/core/tracking/messages";
+import {
+  type QueryClient,
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { AppState } from "react-native";
+import {
+  fetchProfile,
+  profileKey,
+  profileSummaryKey,
+} from "@/features/account/account";
+import { holdVisibilitySheet } from "@/features/account/visibility-gate-signals";
+import {
+  type FollowAction,
+  type FollowOutcome,
+  leaveLists,
+  reloadLists,
+  settleProfiles,
+  TOUCHED_LISTS,
+} from "@/features/people/follow-cache";
+import { type FollowList, followKeys } from "@/features/people/people";
+import {
+  confirmedWriteHaptic,
+  refusedWriteHaptic,
+} from "@/features/tracking/haptics";
+import { ApiError, apiRequest } from "@/lib/api";
+import { PEOPLE_QUERY_KIND, PRIVATE_QUERY_ROOT } from "@/lib/query-client";
+import { useSession } from "@/lib/session";
+import { useToast } from "@/ui/toast";
+
+/**
+ * One of the caller's follow lists, 50 people a page with infinite scroll (spec
+ * 0046, AC-9).
+ */
+export function useFollowList(list: FollowList, enabled: boolean) {
+  return useInfiniteQuery({
+    queryKey: followKeys.list(list),
+    queryFn: ({ pageParam }) =>
+      apiRequest(`/api/v1/me/${list}?page=${pageParam}`, v1PeoplePageSchema, {
+        auth: true,
+      }),
+    initialPageParam: 1,
+    getNextPageParam: (last: V1PeoplePage) => last.nextPage ?? undefined,
+    enabled,
+  });
+}
+
+/**
+ * How many requests wait, for the Account tab's badge and the Account row. It
+ * is the first page of the Follow requests list itself, so the three can never
+ * disagree (AC-14). Undefined until the first answer, and signed out.
+ */
+export function useWaitingRequests(enabled: boolean): number | undefined {
+  const { data } = useFollowList("follow-requests", enabled);
+  return enabled ? data?.pages[0]?.total : undefined;
+}
+
+/** Reads the waiting requests again, only when they are old (AC-15). */
+export function refreshWaitingRequests(client: QueryClient): void {
+  void client.refetchQueries(
+    {
+      queryKey: followKeys.list("follow-requests"),
+      type: "active",
+      stale: true,
+    },
+    { cancelRefetch: false },
+  );
+}
+
+/**
+ * Refreshes the badge when the app returns to the front. This one query alone:
+ * turning on focus refetching for the whole app would spend profile lookups
+ * (spec 0046, Mobile design).
+ */
+export function useRefreshRequestsOnReturn(): void {
+  const client = useQueryClient();
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") refreshWaitingRequests(client);
+    });
+    return () => subscription.remove();
+  }, [client]);
+}
+
+const FOLLOW_WRITES = [
+  PRIVATE_QUERY_ROOT,
+  PEOPLE_QUERY_KIND,
+  "follow-write",
+] as const;
+
+export type FollowWrite = {
+  action: FollowAction;
+  person: V1ListedPerson;
+};
+
+type SentWrite = FollowWrite & {
+  /** Who tapped, so the visibility sheet is held for them alone. */
+  by: string;
+};
+
+/**
+ * How a sent write ended: settled by the server, or a follow that needs a
+ * visibility choice or a username first, which wrote nothing (AC-5).
+ */
+type SentOutcome = FollowOutcome | "needs-choice" | "needs-username";
+
+const ROUTES: Record<
+  Exclude<FollowAction, "follow">,
+  { method: "PUT" | "DELETE"; list: FollowList }
+> = {
+  unfollow: { method: "DELETE", list: "following" },
+  approve: { method: "PUT", list: "follow-requests" },
+  decline: { method: "DELETE", list: "follow-requests" },
+  remove: { method: "DELETE", list: "followers" },
+};
+
+const reasonOf = (error: unknown) =>
+  error instanceof ApiError ? error.reason : undefined;
+const codeOf = (error: unknown) =>
+  error instanceof ApiError ? error.code : undefined;
+
+async function putFollow(userId: string): Promise<FollowOutcome> {
+  const answer = await apiRequest(
+    `/api/v1/me/following/${userId}`,
+    v1FollowOkSchema,
+    { method: "PUT", auth: true },
+  );
+  return answer.follow;
+}
+
+/**
+ * Follow is always sent, and only a refusal asks why (spec 0046, Visibility
+ * sheet). The gate is held first, so it cannot open a second sheet on the
+ * reload. A choice made on another device sends the follow once more; a second
+ * refusal is a plain failure, so this can never loop.
+ */
+async function sendFollow(
+  client: QueryClient,
+  { person, by }: SentWrite,
+): Promise<SentOutcome> {
+  try {
+    return await putFollow(person.userId);
+  } catch (error) {
+    if (codeOf(error) === "not_found" || reasonOf(error) === "blocked_by_you") {
+      return "hidden";
+    }
+    if (reasonOf(error) !== "profile_not_ready") throw error;
+  }
+  holdVisibilitySheet(by);
+  const profile = await client
+    .fetchQuery({ queryKey: profileKey, queryFn: fetchProfile, staleTime: 0 })
+    .catch((error: unknown) => {
+      if (codeOf(error) === "unauthenticated") throw error;
+      throw new ApiError(0, "internal", FOLLOW_COPY.failed);
+    });
+  if (!profile.username) return "needs-username";
+  if (!profile.visibilityChosen) return "needs-choice";
+  return putFollow(person.userId);
+}
+
+async function send(
+  client: QueryClient,
+  write: SentWrite,
+): Promise<SentOutcome> {
+  if (write.action === "follow") return sendFollow(client, write);
+  const { method, list } = ROUTES[write.action];
+  try {
+    await apiRequest(
+      `/api/v1/me/${list}/${write.person.userId}`,
+      v1FollowActionOkSchema,
+      { method, auth: true },
+    );
+    return "done";
+  } catch (error) {
+    if (reasonOf(error) === "request_gone") return "gone";
+    throw error;
+  }
+}
+
+/**
+ * Whether a write about this person is running, wherever it was started. The
+ * same profile can be open in two tabs and in a list, so the lock belongs to
+ * the person, and two opposite writes never race.
+ */
+function isWriting(client: QueryClient, userId: string): boolean {
+  return client
+    .getMutationCache()
+    .findAll({ mutationKey: FOLLOW_WRITES, status: "pending" })
+    .some(
+      ({ state }) =>
+        (state.variables as SentWrite | undefined)?.person.userId === userId,
+    );
+}
+
+/** `isWriting`, followed live, for the controls to turn off (AC-2, AC-10). */
+export function useFollowBusy(userId: string): boolean {
+  const client = useQueryClient();
+  return useSyncExternalStore(
+    (listener) => client.getMutationCache().subscribe(listener),
+    () => isWriting(client, userId),
+  );
+}
+
+/**
+ * Sends one follow action and settles the app on the server's answer (spec
+ * 0046). Nothing on screen moves before it (AGENTS.md section 11, no false
+ * success), unlike a tracking write, since only the database knows whether a
+ * follow becomes Following or Requested. A failure keeps the last confirmed
+ * state and shows the server's words; only a write that never reached the
+ * server offers Retry, and nothing is sent again by itself (AC-17).
+ *
+ * The counts and lists reload after a failure too, since a write that timed out
+ * may still have been saved. Sign out empties the mutation cache, so a write
+ * that is no longer in it belongs to a session that ended: it changes nothing,
+ * says nothing and cannot be retried for the next user.
+ *
+ * @param options.onNeedsChoice A follow refused until the user picks who sees
+ *   their profile.
+ * @param options.onSettled The server's answer, for the button to announce.
+ */
+export function useFollowWrite(
+  options: {
+    onNeedsChoice?: (write: { by: string; userId: string }) => void;
+    onSettled?: (outcome: FollowOutcome) => void;
+  } = {},
+): (write: FollowWrite) => void {
+  const client = useQueryClient();
+  const toast = useToast();
+  const { session } = useSession();
+  const by = session?.user.id;
+  const retry = useRef<(write: SentWrite) => void>(() => {});
+
+  const isCurrent = (write: SentWrite) =>
+    client
+      .getMutationCache()
+      .findAll({ mutationKey: FOLLOW_WRITES })
+      .some(({ state }) => state.variables === write);
+  const complain = (
+    write: SentWrite,
+    message: string,
+    action?: { label: string; onPress: () => void },
+  ) =>
+    toast.show({
+      id: `follow-${write.person.userId}`,
+      message,
+      tone: "error",
+      action,
+    });
+  const reload = ({ action }: SentWrite) => {
+    void client.invalidateQueries({ queryKey: profileSummaryKey });
+    reloadLists(client, TOUCHED_LISTS[action]);
+  };
+
+  const { mutate } = useMutation({
+    mutationKey: FOLLOW_WRITES,
+    mutationFn: (write: SentWrite) => send(client, write),
+    onSuccess: async (outcome, write) => {
+      if (!isCurrent(write)) return;
+      const { action, person } = write;
+      if (outcome === "needs-username") {
+        refusedWriteHaptic();
+        complain(write, FOLLOW_COPY.noUsername);
+        return;
+      }
+      if (outcome === "needs-choice") {
+        options.onNeedsChoice?.({ by: write.by, userId: person.userId });
+        return;
+      }
+      await settleProfiles(client, person.userId, action, outcome);
+      if (outcome === "gone") {
+        refusedWriteHaptic();
+        complain(write, FOLLOW_COPY.gone);
+      } else if (outcome === "hidden") {
+        // No toast: the page looks the person up and changes itself (AC-17).
+        refusedWriteHaptic();
+      } else {
+        confirmedWriteHaptic();
+        await leaveLists(client, person.userId, action);
+      }
+      reload(write);
+      options.onSettled?.(outcome);
+    },
+    onError: (error, write) => {
+      if (codeOf(error) === "unauthenticated" || !isCurrent(write)) return;
+      refusedWriteHaptic();
+      const key = complain(
+        write,
+        error instanceof ApiError ? error.message : FOLLOW_COPY.failed,
+        codeOf(error) === "network"
+          ? {
+              label: RETRY_ACTION_LABEL,
+              onPress: () => {
+                toast.dismiss(key);
+                if (isCurrent(write)) retry.current(write);
+              },
+            }
+          : undefined,
+      );
+      reload(write);
+    },
+  });
+
+  const start = (write: SentWrite) => {
+    if (!isWriting(client, write.person.userId)) mutate(write);
+  };
+  useEffect(() => {
+    retry.current = start;
+  });
+
+  return (write) => {
+    if (by) start({ ...write, by });
+  };
+}

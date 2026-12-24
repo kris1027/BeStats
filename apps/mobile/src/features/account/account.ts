@@ -16,6 +16,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
+import { approveCachedRequests } from "@/features/people/follow-cache";
 import { setOwnProfileVisibility } from "@/features/people/people";
 import { ApiError, apiRequest } from "@/lib/api";
 import { PRIVATE_QUERY_ROOT } from "@/lib/query-client";
@@ -28,6 +29,11 @@ import { PRIVATE_QUERY_ROOT } from "@/lib/query-client";
  */
 export const profileKey = [PRIVATE_QUERY_ROOT, "profile"] as const;
 
+/** The read behind `useProfile`, for a write that must ask the server afresh. */
+export function fetchProfile() {
+  return apiRequest("/api/v1/me/profile", v1ProfileSchema, { auth: true });
+}
+
 /**
  * `GET /api/v1/me/profile`: the username (null while unclaimed) and when it
  * may change again. Only asked while signed in; a failed read is an error the
@@ -39,8 +45,7 @@ export function useProfile(
 ) {
   return useQuery({
     queryKey: profileKey,
-    queryFn: () =>
-      apiRequest("/api/v1/me/profile", v1ProfileSchema, { auth: true }),
+    queryFn: fetchProfile,
     enabled,
     // The visibility sheet's gate decides only from a server read made after
     // it mounted (spec 0043, AC-3), so it reads again even when the persisted
@@ -109,7 +114,8 @@ export function putUsername(username: string) {
  * then the profile reloads, and the mutation stays pending until it has, so
  * a control never falls back to the old value between the two (AGENTS.md
  * section 11, only what the server confirmed). Your own profile page takes it
- * too (spec 0044, AC-5).
+ * too (spec 0044, AC-5). Going public approves everyone who waited, so the
+ * follow lists and the counts reload as well (spec 0046, AC-16).
  */
 export function useSetVisibility() {
   const client = useQueryClient();
@@ -122,6 +128,10 @@ export function useSetVisibility() {
           : old,
       );
       setOwnProfileVisibility(client, result.visibility);
+      if (result.visibility === "public") {
+        approveCachedRequests(client);
+        void client.invalidateQueries({ queryKey: profileSummaryKey });
+      }
       return client.invalidateQueries({ queryKey: profileKey });
     },
   });

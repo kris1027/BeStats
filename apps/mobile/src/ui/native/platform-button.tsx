@@ -9,6 +9,7 @@ import {
 } from "@expo/ui/swift-ui";
 import {
   accessibilityAddTraits,
+  accessibilityHint,
   accessibilityLabel,
   buttonStyle,
   controlSize,
@@ -48,6 +49,7 @@ export function PlatformButton({
   label,
   onPress,
   accessibilityLabel: spoken,
+  hint,
   variant = "glass",
   pressed,
   disabled: off,
@@ -82,6 +84,7 @@ export function PlatformButton({
           ...(fill ? [tint(fill)] : []),
           disabled(Boolean(off || busy)),
           accessibilityLabel(spoken ?? label),
+          ...(hint ? [accessibilityHint(hint)] : []),
           ...(pressed ? [accessibilityAddTraits(["isSelected"])] : []),
           ...(link ? [accessibilityAddTraits(["isLink"])] : []),
         ]}

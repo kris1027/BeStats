@@ -14,6 +14,7 @@ import {
   setSheetSettled,
   useVisibilityGateSignals,
 } from "@/features/account/visibility-gate-signals";
+import { forgetWaitingFollow } from "@/features/people/waiting-follow";
 import { ApiError } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { useToast } from "@/ui/toast";
@@ -79,8 +80,12 @@ export function VisibilitySheetGate() {
   const onSheet = segments[0] === "visibility-choice";
   const [sheetUp, setSheetUp] = useState(false);
   const onSheetClosed = useEffectEvent(() => {
-    if (sheetSettled || userId === null) return;
-    if (pathname !== openedOver.current) return;
+    const landedBack = pathname === openedOver.current;
+    // Forgotten once this sheet is really closed: Follow opens the same sheet
+    // later, maybe over the same page, and closing that one is no Not now
+    // (spec 0046, AC-5). An app link over the sheet leaves it open below.
+    if (landedBack || sheetSettled) openedOver.current = null;
+    if (!landedBack || sheetSettled || userId === null) return;
     dismissVisibilityPrompt().then(
       () => client.invalidateQueries({ queryKey: profileKey }),
       (failure: unknown) => {
@@ -105,7 +110,9 @@ export function VisibilitySheetGate() {
   }, [onSheet, sheetUp]);
 
   useEffect(() => {
-    if (userId === null) clearVisibilitySheetHolds();
+    if (userId !== null) return;
+    clearVisibilitySheetHolds();
+    forgetWaitingFollow();
   }, [userId]);
 
   return null;

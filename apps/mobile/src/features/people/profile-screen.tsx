@@ -1,6 +1,7 @@
 import type { V1PersonProfile } from "@bestats/core/api/v1/people";
 import { usernameSchema } from "@bestats/core/auth/username";
 import {
+  followsYou,
   PEOPLE_SEARCH_COPY,
   PROFILE_PAGE_COPY,
   personBadge,
@@ -15,8 +16,11 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { type ReactNode, useEffect, useState } from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
 import { useProfileSummary } from "@/features/account/account";
+import { FollowButton } from "@/features/people/follow-button";
+import { FollowRequestPanel } from "@/features/people/follow-request-panel";
 import {
   hasLoadedLibrary,
+  lookUpAgain,
   peopleKeys,
   personFailure,
   usePerson,
@@ -73,11 +77,9 @@ export function ProfileScreen() {
     }
   }, [closedId, client]);
 
-  /** Drops the person's pages and looks them up afresh, from a skeleton. */
-  function lookUpAgain(userId: string) {
+  function recheck(userId: string) {
     setRechecked(true);
-    client.removeQueries({ queryKey: peopleKeys.library(userId) });
-    void client.resetQueries({ queryKey: peopleKeys.profile(username) });
+    lookUpAgain(client, { userId, username });
   }
 
   if (loading) return <LoadingState label={PROFILE_PAGE_COPY.loading} />;
@@ -142,7 +144,12 @@ export function ProfileScreen() {
     return (
       <ProfileLibrary
         profile={profile}
-        header={<ProfileTop profile={profile} />}
+        header={
+          <>
+            <ProfileTop profile={profile} />
+            <FollowControls profile={profile} />
+          </>
+        }
         place={place}
         onPlace={setPlace}
         rechecked={rechecked}
@@ -150,10 +157,10 @@ export function ProfileScreen() {
           // Once by itself for each time the library was really open, so two
           // answers that disagree can never loop through the hourly cap.
           if (!rechecked || hasLoadedLibrary(client, profile.userId)) {
-            lookUpAgain(profile.userId);
+            recheck(profile.userId);
           }
         }}
-        onRecheck={() => lookUpAgain(profile.userId)}
+        onRecheck={() => recheck(profile.userId)}
         onRefresh={async () => {
           const next = await person.refetch();
           return next.isSuccess && isOpen(next.data);
@@ -164,7 +171,10 @@ export function ProfileScreen() {
   const blocked = profile.access === "blocked_by_you";
   return (
     <Page onRefresh={() => person.refetch()}>
-      <ProfileTop profile={profile} />
+      <View className="gap-3">
+        <ProfileTop profile={profile} />
+        <FollowControls profile={profile} />
+      </View>
       <StatePanel
         title={blocked ? PROFILE_PAGE_COPY.blocked : PROFILE_PAGE_COPY.private}
         description={
@@ -194,6 +204,7 @@ function ProfileTop({ profile }: { profile: V1PersonProfile }) {
         <View className="p-4">
           <ProfileHeader
             username={profile.username}
+            secondary={followsYou(profile)}
             badge={personBadge(profile)}
             state={
               profile.access === "blocked_by_you"
@@ -206,6 +217,23 @@ function ProfileTop({ profile }: { profile: V1PersonProfile }) {
       {counts ? (
         <ProfileStatStrip state={{ kind: "ready", counts }} surface />
       ) : null}
+    </View>
+  );
+}
+
+/**
+ * The request panel and the follow button, on another person's full and
+ * limited view alone (spec 0046, AC-1, AC-7). They sit outside `ProfileTop`,
+ * whose single accessible element would hide them from a screen reader.
+ */
+function FollowControls({ profile }: { profile: V1PersonProfile }) {
+  if (profile.access !== "full" && profile.access !== "limited") return null;
+  return (
+    <View className="gap-3 px-4">
+      {profile.theirFollow === "requested" ? (
+        <FollowRequestPanel profile={profile} />
+      ) : null}
+      <FollowButton profile={profile} />
     </View>
   );
 }
