@@ -38,6 +38,13 @@ export type OtherProfile = Extract<
   { access: "full" | "limited" }
 >;
 
+/** True for a profile that carries follows, never your own or one you blocked. */
+export function isOtherProfile(
+  profile: V1PersonProfile,
+): profile is OtherProfile {
+  return profile.access === "full" || profile.access === "limited";
+}
+
 type FollowState = OtherProfile["myFollow"];
 
 /** The state each action leaves, on the viewer's side or on the other's. */
@@ -106,32 +113,55 @@ export function profileAfter(
 }
 
 /**
- * Puts a settled action on every cached copy of that person's profile, whatever
- * name it is keyed by, with no lookup unless access may have changed (AC-4). A
- * read still running is stopped first, since its answer may be from before the
- * write; one with no answer yet could be anyone's, so it starts again. The
- * answer keeps its age, as `setOwnProfileVisibility` does.
+ * Changes cached profiles after a confirmed write, with no lookup unless access
+ * may have changed (AC-4). A read still running is stopped first, since its
+ * answer may be from before the write; one with no answer yet could be anyone's,
+ * so it starts again. The answer keeps its age, as `setOwnProfileVisibility`
+ * does, and is read again after the stop, so a sign out or another write in
+ * between is never overwritten.
+ *
+ * @param concerns Whose cached profiles the write is about.
+ * @param change The profile after it, or null when only a new lookup can tell.
  */
-export async function settleProfiles(
+async function changeProfiles(
+  client: QueryClient,
+  concerns: (profile: V1PersonProfile) => boolean,
+  change: (profile: OtherProfile) => OtherProfile | null,
+): Promise<void> {
+  for (const { queryKey, fetching, profile } of profileQueries(client)) {
+    if (profile === undefined) {
+      if (fetching) void client.resetQueries({ queryKey, exact: true });
+      continue;
+    }
+    if (!concerns(profile)) continue;
+    await client.cancelQueries({ queryKey, exact: true });
+    const state = client.getQueryState<V1PersonProfile>(queryKey);
+    const current = state?.data;
+    if (!current || !concerns(current) || !isOtherProfile(current)) continue;
+    const next = change(current);
+    if (next) {
+      client.setQueryData(queryKey, next, { updatedAt: state.dataUpdatedAt });
+    } else {
+      lookUpAgain(client, current);
+    }
+  }
+}
+
+/**
+ * Puts a settled action on every cached copy of that person's profile, whatever
+ * name it is keyed by (spec 0046, Cached profile).
+ */
+export function settleProfiles(
   client: QueryClient,
   userId: string,
   action: FollowAction,
   outcome: FollowOutcome,
 ): Promise<void> {
-  for (const { queryKey, updatedAt, fetching, profile } of profileQueries(
+  return changeProfiles(
     client,
-  )) {
-    if (profile === undefined) {
-      if (fetching) void client.resetQueries({ queryKey, exact: true });
-      continue;
-    }
-    if (profile.userId !== userId) continue;
-    await client.cancelQueries({ queryKey, exact: true });
-    if (profile.access !== "full" && profile.access !== "limited") continue;
-    const next = profileAfter(profile, action, outcome);
-    if (next) client.setQueryData(queryKey, next, { updatedAt });
-    else lookUpAgain(client, profile);
-  }
+    (profile) => profile.userId === userId,
+    (profile) => profileAfter(profile, action, outcome),
+  );
 }
 
 /** The lists each action can change. */
@@ -195,22 +225,24 @@ export function reloadLists(
 /**
  * What going public does to the cache (spec 0046, AC-16): the database just
  * approved everyone who waited, so their cached profiles say so and the lists
- * reload.
+ * reload. Every other person's running read is stopped, not only those of the
+ * people known to wait, since an older answer may name a request this cache
+ * never saw, and the page would keep its dead panel.
  */
-export function approveCachedRequests(client: QueryClient): void {
-  for (const { queryKey, updatedAt, profile } of profileQueries(client)) {
-    if (profile?.access !== "full" && profile?.access !== "limited") continue;
-    if (profile.theirFollow !== "requested") continue;
-    client.setQueryData(queryKey, profileAfter(profile, "approve", "done"), {
-      updatedAt,
-    });
-  }
+export async function approveCachedRequests(
+  client: QueryClient,
+): Promise<void> {
+  await changeProfiles(client, isOtherProfile, (profile) =>
+    profile.theirFollow === "requested"
+      ? profileAfter(profile, "approve", "done")
+      : profile,
+  );
   reloadLists(client, TOUCHED_LISTS.approve);
 }
 
 /** What a list says about each person on it (spec 0046, Cached profile). */
 function agrees(list: FollowList, profile: V1PersonProfile): boolean {
-  if (profile.access !== "full" && profile.access !== "limited") return false;
+  if (!isOtherProfile(profile)) return false;
   switch (list) {
     case "follow-requests":
       return profile.theirFollow === "requested";

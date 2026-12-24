@@ -121,7 +121,7 @@ export function useSetVisibility() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (visibility: V1Visibility) => putVisibility(visibility),
-    onSuccess: (result) => {
+    onSuccess: async (result) => {
       client.setQueryData<V1Profile>(profileKey, (old) =>
         old
           ? { ...old, visibility: result.visibility, visibilityChosen: true }
@@ -129,10 +129,10 @@ export function useSetVisibility() {
       );
       setOwnProfileVisibility(client, result.visibility);
       if (result.visibility === "public") {
-        approveCachedRequests(client);
+        await approveCachedRequests(client);
         void client.invalidateQueries({ queryKey: profileSummaryKey });
       }
-      return client.invalidateQueries({ queryKey: profileKey });
+      await client.invalidateQueries({ queryKey: profileKey });
     },
   });
 }

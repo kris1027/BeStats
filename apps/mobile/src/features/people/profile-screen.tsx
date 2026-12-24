@@ -17,6 +17,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
 import { useProfileSummary } from "@/features/account/account";
 import { FollowButton } from "@/features/people/follow-button";
+import { isOtherProfile } from "@/features/people/follow-cache";
 import { FollowRequestPanel } from "@/features/people/follow-request-panel";
 import {
   hasLoadedLibrary,
@@ -227,7 +228,7 @@ function ProfileTop({ profile }: { profile: V1PersonProfile }) {
  * whose single accessible element would hide them from a screen reader.
  */
 function FollowControls({ profile }: { profile: V1PersonProfile }) {
-  if (profile.access !== "full" && profile.access !== "limited") return null;
+  if (!isOtherProfile(profile)) return null;
   return (
     <View className="gap-3 px-4">
       {profile.theirFollow === "requested" ? (

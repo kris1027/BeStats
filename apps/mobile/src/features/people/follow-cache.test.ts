@@ -272,12 +272,12 @@ describe("leaveLists", () => {
 });
 
 describe("approveCachedRequests · AC-16", () => {
-  it("approves only the people who waited, and reloads the lists", () => {
+  it("approves only the people who waited, and reloads the lists", async () => {
     client.setQueryData(annaKey, { ...ANNA, theirFollow: "requested" });
     client.setQueryData(followKeys.list("follow-requests"), pages([ANNA_ROW]));
     const stranger = { ...ANNA, userId: BOB_ID, username: "bob" };
     client.setQueryData(peopleKeys.profile("bob"), stranger);
-    approveCachedRequests(client);
+    await approveCachedRequests(client);
     expect(client.getQueryData(peopleKeys.profile("bob"))).toBe(stranger);
     expect(cachedAnna()).toMatchObject({
       theirFollow: "following",
@@ -286,6 +286,44 @@ describe("approveCachedRequests · AC-16", () => {
     expect(
       client.getQueryState(followKeys.list("follow-requests"))?.isInvalidated,
     ).toBe(true);
+  });
+
+  it.each<[string, V1PersonProfile]>([
+    ["waiting", { ...ANNA, theirFollow: "requested" }],
+    ["not yet waiting", ANNA],
+  ])(
+    "does not let an older read bring a request back for someone %s",
+    async (_, cached) => {
+      client.setQueryData(annaKey, cached);
+      const old = deferred<V1PersonProfile>();
+      const read = client
+        .fetchQuery({ queryKey: annaKey, queryFn: () => old.promise })
+        .catch(() => {});
+      await approveCachedRequests(client);
+      old.settle({ ...ANNA, theirFollow: "requested" });
+      await read;
+      const profile = cachedAnna();
+      expect(profile).toMatchObject({ access: "full" });
+      expect(profile).not.toMatchObject({ theirFollow: "requested" });
+    },
+  );
+
+  it("starts a first read again, since its answer may be older than the switch", async () => {
+    const answers = [deferred<V1PersonProfile>(), deferred<V1PersonProfile>()];
+    let asked = 0;
+    const observer = new QueryObserver<V1PersonProfile>(client, {
+      queryKey: annaKey,
+      queryFn: () => answers[asked++].promise,
+    });
+    const stop = observer.subscribe(() => {});
+    await approveCachedRequests(client);
+    expect(asked).toBe(2);
+    answers[0].settle({ ...ANNA, theirFollow: "requested" });
+    answers[1].settle({ ...ANNA, theirFollow: "following" });
+    await waitFor(() =>
+      expect(cachedAnna()).toMatchObject({ theirFollow: "following" }),
+    );
+    stop();
   });
 });
 
