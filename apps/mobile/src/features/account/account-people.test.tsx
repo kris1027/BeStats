@@ -211,6 +211,31 @@ describe("Account's people rows · AC-8", () => {
   });
 });
 
+describe("the rows on Android · AC-20", () => {
+  it("says the count once, not beside the label's own words", async () => {
+    const { Rows } = jest.requireActual<
+      typeof import("@/features/account/native/grouped-rows.android")
+    >("@/features/account/native/grouped-rows.android");
+    await render(
+      <Rows
+        rows={[
+          {
+            label: "Follow requests",
+            value: "3",
+            spoken: "Follow requests, 3 waiting",
+            onPress: () => {},
+          },
+        ]}
+      />,
+    );
+    // A description on the row itself is read as well as its texts.
+    expect(
+      screen.getByLabelText("Follow requests, 3 waiting", { exact: true }),
+    ).toHaveTextContent("Follow requests");
+    expect(screen.getByText("3  ›")).toHaveProp("accessibilityLabel", "›");
+  });
+});
+
 describe("going public · AC-16", () => {
   it("reloads the requests and the counts", async () => {
     let profile = NAMED;

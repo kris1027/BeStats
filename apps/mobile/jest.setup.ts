@@ -715,6 +715,7 @@ jest.mock("@expo/ui/jetpack-compose", () => {
   };
   ListItem.LeadingContent = Slot;
   ListItem.HeadlineContent = Slot;
+  ListItem.TrailingContent = Slot;
   // A checkbox with no handler is drawing only, hidden from screen readers.
   const Checkbox = ({
     value,
@@ -773,6 +774,7 @@ jest.mock("@expo/ui/jetpack-compose", () => {
   return {
     Button: MockButton,
     Checkbox,
+    Card: Box,
     Column: Box,
     DropdownMenu,
     DropdownMenuItem,
@@ -796,6 +798,7 @@ jest.mock("@expo/ui/jetpack-compose", () => {
   };
 });
 jest.mock("@expo/ui/jetpack-compose/modifiers", () => ({
+  clickable: () => ({}),
   size: () => ({}),
   fillMaxWidth: () => ({}),
   padding: () => ({}),
