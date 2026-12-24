@@ -17,24 +17,25 @@ import { RefreshControl, ScrollView, View } from "react-native";
 import { useProfileSummary } from "@/features/account/account";
 import {
   hasLoadedLibrary,
-  isLookupLimit,
-  isNotFound,
   peopleKeys,
+  personFailure,
   usePerson,
 } from "@/features/people/people";
 import { ProfileHeader } from "@/features/people/profile-header";
 import {
   FIRST_LIBRARY_PLACE,
+  type OpenProfile,
   ProfileLibrary,
 } from "@/features/people/profile-library";
 import { ProfileStatStrip } from "@/features/people/profile-stat-strip";
 import { useSession } from "@/lib/session";
+import { whileBusy } from "@/lib/while-busy";
 import { LoadingState, StatePanel } from "@/ui/centered-state";
 import { GroupedSurface } from "@/ui/grouped-surface";
 import { tokenColor } from "@/ui/theme/token-vars";
 
 /** Whether this view of a profile has a library at all. */
-function isOpen(profile: V1PersonProfile) {
+function isOpen(profile: V1PersonProfile): profile is OpenProfile {
   return profile.access === "self" || profile.access === "full";
 }
 
@@ -63,8 +64,9 @@ export function ProfileScreen() {
   // Pages loaded while the profile was open are not this viewer's any more
   // once a lookup says otherwise, so they never wait in memory (AC-13).
   const known = person.data;
+  const failure = personFailure(person);
   const closedId =
-    known && (isNotFound(person.error) || !isOpen(known)) ? known.userId : null;
+    known && (failure === "not_found" || !isOpen(known)) ? known.userId : null;
   useEffect(() => {
     if (closedId) {
       client.removeQueries({ queryKey: peopleKeys.library(closedId) });
@@ -94,7 +96,7 @@ export function ProfileScreen() {
       </Page>
     );
   }
-  if (!possible || isNotFound(person.error)) {
+  if (!possible || failure === "not_found") {
     return (
       <Page>
         <StatePanel title={PEOPLE_SEARCH_COPY.notFound} />
@@ -103,8 +105,8 @@ export function ProfileScreen() {
   }
   // A refresh that failed takes the page down too: what it showed may no
   // longer be this viewer's to see (the plan's decision 8).
-  if (person.isError || (person.isPending && person.isPaused)) {
-    const limited = isLookupLimit(person.error);
+  if (failure) {
+    const limited = failure === "limit";
     return (
       <Page>
         <StatePanel
@@ -125,18 +127,18 @@ export function ProfileScreen() {
       </Page>
     );
   }
-  if (person.isPending) {
+  if (!known) {
     return <LoadingState label={PROFILE_PAGE_COPY.loading} />;
   }
 
   // The newer of the two answers wins, so a pull to refresh still counts.
   const profile =
-    person.data.access === "self" &&
+    known.access === "self" &&
     summary.data &&
     summary.dataUpdatedAt > person.dataUpdatedAt
-      ? { ...person.data, ...summary.data }
-      : person.data;
-  if (profile.access === "self" || profile.access === "full") {
+      ? { ...known, ...summary.data }
+      : known;
+  if (isOpen(profile)) {
     return (
       <ProfileLibrary
         profile={profile}
@@ -181,8 +183,7 @@ export function ProfileScreen() {
  * Account's card (spec 0045, AC-9).
  */
 function ProfileTop({ profile }: { profile: V1PersonProfile }) {
-  const counts =
-    profile.access === "self" || profile.access === "full" ? profile : null;
+  const counts = isOpen(profile) ? profile : null;
   return (
     <View
       accessible
@@ -226,11 +227,7 @@ function Page({
         onRefresh ? (
           <RefreshControl
             refreshing={pulling}
-            onRefresh={async () => {
-              setPulling(true);
-              await onRefresh();
-              setPulling(false);
-            }}
+            onRefresh={() => void whileBusy(setPulling, onRefresh)}
             tintColor={tokenColor("color-foreground")}
           />
         ) : undefined

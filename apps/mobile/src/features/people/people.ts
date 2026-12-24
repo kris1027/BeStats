@@ -143,12 +143,35 @@ function ownProfiles(client: QueryClient) {
     });
 }
 
+/** Why a lookup has nothing to show. */
+export type PersonFailure = "not_found" | "limit" | "failed";
+
+/**
+ * Sorts a lookup's failure for the search row and the profile page alike, or
+ * null while it waits or once it answered (spec 0044, AC-11, AC-12, AC-15). A
+ * lookup paused offline with nothing loaded counts as failed, or its skeleton
+ * would never end. Each caller draws its own panel: only the page offers Retry
+ * at the cap.
+ */
+export function personFailure(
+  person: Pick<
+    ReturnType<typeof usePerson>,
+    "error" | "isError" | "isPending" | "isPaused"
+  >,
+): PersonFailure | null {
+  if (isNotFound(person.error)) return "not_found";
+  if (isLookupLimit(person.error)) return "limit";
+  return person.isError || (person.isPending && person.isPaused)
+    ? "failed"
+    : null;
+}
+
 /** True for the one answer every hidden or missing person gets. */
 export function isNotFound(error: unknown): boolean {
   return error instanceof ApiError && error.code === "not_found";
 }
 
 /** True once the hourly lookup cap is reached (spec 0044, AC-15). */
-export function isLookupLimit(error: unknown): boolean {
+function isLookupLimit(error: unknown): boolean {
   return error instanceof ApiError && error.code === "rate_limited";
 }

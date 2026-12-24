@@ -11,7 +11,7 @@ import {
 } from "@bestats/core/tracking/messages";
 import { useRouter } from "expo-router";
 import { Pressable, ScrollView, View } from "react-native";
-import { isLookupLimit, isNotFound, usePerson } from "@/features/people/people";
+import { personFailure, usePerson } from "@/features/people/people";
 import { ProfileBadge } from "@/features/people/profile-header";
 import { useSession } from "@/lib/session";
 import { LoadingState, StatePanel } from "@/ui/centered-state";
@@ -77,17 +77,16 @@ function PersonLookup({ text }: { text: string }) {
   const router = useRouter();
   const possible = usernameSchema.safeParse(text).success;
   const person = usePerson(text, possible);
+  const failure = personFailure(person);
 
-  if (!possible || isNotFound(person.error)) {
+  if (!possible || failure === "not_found") {
     return <StatePanel title={PEOPLE_SEARCH_COPY.notFound} />;
   }
-  if (isLookupLimit(person.error)) {
+  if (failure === "limit") {
     // No button: typing again later is the way on (AC-15).
     return <StatePanel title={PEOPLE_SEARCH_COPY.limitReached} />;
   }
-  // Paused offline with nothing loaded counts as failed, or its skeleton
-  // would never end.
-  if (person.isError || (person.isPending && person.isPaused)) {
+  if (failure === "failed") {
     return (
       <StatePanel
         tone="error"
@@ -100,8 +99,8 @@ function PersonLookup({ text }: { text: string }) {
       />
     );
   }
-  if (person.isPending) return <PersonLoading />;
   const { data } = person;
+  if (!data) return <PersonLoading />;
   return (
     <PersonRow
       profile={data}
