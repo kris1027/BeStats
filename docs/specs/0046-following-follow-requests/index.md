@@ -132,7 +132,7 @@ After every finished follow write the app invalidates (marks old, so it reloads)
 
 ### Mobile design
 
-- **Files** in `apps/mobile/src/features/people/`: `follows.ts` (list queries, the write hook, the badge count), `follow-button.tsx`, `follow-request-panel.tsx`, `people-list.tsx` (the shared list and row), `follow-lists.tsx` (the three screens). `followKeys` sit beside `peopleKeys` under the same root, so sign out wipes them and they are never saved to disk.
+- **Files** in `apps/mobile/src/features/people/`: `follows.ts` (list queries, the write hook, the badge count), `follow-button.tsx`, `follow-request-panel.tsx`, `follow-actions.ts` (Approve and Decline, shared by the panel and the list), `people-list.tsx` (the shared list and row), `follow-lists.tsx` (the three screens). `followKeys` sit beside `peopleKeys` under the same root, so sign out wipes them and they are never saved to disk.
 - **Routes** beside `account/about`: `account/follow-requests.tsx`, `account/followers.tsx`, `account/following.tsx`, each with its title from *Copy*. None is a deep link target.
 - **Profile page**: the button and the request panel sit outside `ProfileTop`'s single accessible element, or a screen reader could not reach them. They show on the full view (above the library) and the limited view. The limited view keeps "This profile is private", and "Request sent" while requested. This replaces "no follow button" in spec 0044, AC-9.
 - **Following screen**: the app's segmented control switches Following and Requested. It opens on Following.

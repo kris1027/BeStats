@@ -49,4 +49,15 @@ Not covered: line by line reading of the new mobile test files and the core test
 - **A failed reload takes the list away**: fixed. AC-17 wins: rows already shown stay, with the failure and Retry under them. A pull that fails also says so in a toast. The error panel is only for a list with nobody to show.
 - **An old Retry**: fixed. A new write about a person closes that person's earlier toast.
 - **Silent actions**: fixed. Approve, Decline, Remove, Unfollow and Cancel are spoken once the server confirms them, with words from core. Spec 0046 named only the button's new state, so its Feedback line and Copy table now cover these too.
-- **Nits**: left as they are.
+- **Nits**: the first, `approveCachedRequests` not cancelling running reads, was fixed after the two axis review below. The other two are left as they are.
+
+## Two axis review (Standards and Spec), 2026-12-24
+
+All settled on this branch (plan: `prompts/following-two-axis-review-fixes.md`).
+
+- **A follow could go on as the next user** after a sign out during the 409 path: fixed, it stops before its next request.
+- **Going public left older profile reads running**: fixed, they are stopped and first reads start again.
+- **The badge stayed too high** for a request answered from a page of the list not loaded: fixed. Someone who asked after the list loaded cannot be told apart, so the count may read one low until the reload.
+- **Haptics rule, core's guide**: brought up to date with `useFollowWrite` and the follow files.
+- **`FOLLOW_ERROR_TO_V1`**: moved beside its schemas in `api/v1/people.ts`.
+- **Repeated code**: one `isOtherProfile` guard, one definition of Approve and Decline, one table for the five actions.
