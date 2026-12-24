@@ -138,13 +138,25 @@ const reasonOf = (error: unknown) =>
 const codeOf = (error: unknown) =>
   error instanceof ApiError ? error.code : undefined;
 
+/**
+ * One send of a follow. Someone who cannot be followed is an outcome here, not
+ * an error, so the first send and the one after a choice made elsewhere both
+ * change the page instead of showing a toast (spec 0046, AC-17).
+ */
 async function putFollow(userId: string): Promise<FollowOutcome> {
-  const answer = await apiRequest(
-    `/api/v1/me/following/${userId}`,
-    v1FollowOkSchema,
-    { method: "PUT", auth: true },
-  );
-  return answer.follow;
+  try {
+    const answer = await apiRequest(
+      `/api/v1/me/following/${userId}`,
+      v1FollowOkSchema,
+      { method: "PUT", auth: true },
+    );
+    return answer.follow;
+  } catch (error) {
+    if (codeOf(error) === "not_found" || reasonOf(error) === "blocked_by_you") {
+      return "hidden";
+    }
+    throw error;
+  }
 }
 
 /**
@@ -160,9 +172,6 @@ async function sendFollow(
   try {
     return await putFollow(person.userId);
   } catch (error) {
-    if (codeOf(error) === "not_found" || reasonOf(error) === "blocked_by_you") {
-      return "hidden";
-    }
     if (reasonOf(error) !== "profile_not_ready") throw error;
   }
   holdVisibilitySheet(by);

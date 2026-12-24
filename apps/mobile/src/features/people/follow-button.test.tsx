@@ -336,6 +336,30 @@ describe("following before choosing who sees you · AC-5", () => {
     expect(follows()).toBe(2);
   });
 
+  it.each<[string, () => never]>([
+    ["not found", refuse(404, "not_found", "Refused.", "not_found")],
+    ["blocked by you", refuse(409, "conflict", "Refused.", "blocked_by_you")],
+  ])(
+    "changes the page, with no toast, when that second send is refused as %s · AC-17",
+    async (_, refusal) => {
+      let refused = false;
+      await open(ANNA);
+      mockApi.on("PUT", FOLLOW, () => {
+        if (refused) return refusal();
+        refused = true;
+        me = CHOSEN;
+        return notReady();
+      });
+      mockApi.on("GET", PERSON, refuse(404, "not_found", "No."));
+      await press("Follow anna");
+      expect(
+        await screen.findByText("No one with that username"),
+      ).toBeOnTheScreen();
+      expect(screen.queryByText("Refused.")).toBeNull();
+      expect(follows()).toBe(2);
+    },
+  );
+
   it("points to Account when there is no username", async () => {
     me = { ...UNCHOSEN, username: null };
     await open(ANNA);
