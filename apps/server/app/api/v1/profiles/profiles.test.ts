@@ -610,6 +610,21 @@ describe("which titles a profile page holds, and in what order · AC-6", () => {
       await pageOf(await library("type=movie&path=/watched&page=9")),
     ).toMatchObject({ entries: [], total: 55, nextPage: null });
   });
+
+  // covers: spec 0044, AC-13: the count is a second read, so it checks again.
+  it.each([
+    "type=movie&path=/watched&page=9",
+    "type=game&path=/playing&page=9",
+  ])(
+    "answers 404 when access is lost before the count of %s",
+    async (query) => {
+      setDbResult(
+        { data: null, error: { code: "PGRST103" }, count: null },
+        { data: null, error: { code: "BS005" }, count: null },
+      );
+      expect((await library(query)).status).toBe(404);
+    },
+  );
 });
 
 describe("a database that cannot be reached · AC-17, AC-18", () => {

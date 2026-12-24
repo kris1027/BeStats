@@ -701,7 +701,7 @@ export type CountedQuery<Raw, Row> = {
   }>;
   count: (
     supabase: ServerClient,
-  ) => PromiseLike<{ error: unknown; count: number | null }>;
+  ) => PromiseLike<{ error: { code: string } | null; count: number | null }>;
   map: (rows: Raw[]) => Row[];
 };
 
@@ -727,7 +727,8 @@ export async function readCounted<Raw, Row>({
 
     if (result.error?.code === RANGE_NOT_SATISFIABLE) {
       const head = await count(supabase);
-      if (head.error || head.count === null) return FAILED_UNKNOWN;
+      if (head.error) return { kind: "failed", code: head.error.code };
+      if (head.count === null) return FAILED_UNKNOWN;
       return { kind: "ok", rows: [], total: head.count };
     }
     if (result.error) return { kind: "failed", code: result.error.code };
