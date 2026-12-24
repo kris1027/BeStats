@@ -1249,7 +1249,8 @@ $$;
 -- The only way a client reads a profile (spec 0044, AC-14): `get_profile` with a
 -- cap of 300 lookups per caller in any rolling hour, so nobody can script
 -- guesses at usernames. Every lookup counts, one that finds nothing too, or the
--- cap would not slow a sweep. A refused one writes nothing, so the cap clears by
+-- cap would not slow a sweep. A determined direct caller can avoid the
+-- count (accepted, spec 0044, Security model). A refused one writes nothing, so the cap clears by
 -- itself. There is no lock: a burst at the same instant may pass it by a few,
 -- which the owner accepted.
 create or replace function public.find_profile(p_username text)
