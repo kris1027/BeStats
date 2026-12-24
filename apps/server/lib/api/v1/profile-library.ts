@@ -19,7 +19,11 @@ import { todayUtc } from "@bestats/core/tv/air-status";
 
 import type { GameSummary } from "@/lib/igdb";
 import type { BearerUser } from "@/lib/supabase/bearer";
-import { getLibraryGames, placeWantToPlay } from "@/lib/tracking/game-library";
+import {
+  getLibraryGames,
+  isWantToPlayPage,
+  placeWantToPlay,
+} from "@/lib/tracking/game-library";
 import {
   getLibraryMovieTitles,
   libraryLastPage,
@@ -28,7 +32,6 @@ import {
   placeShowTab,
 } from "@/lib/tracking/library-lists";
 import {
-  isWantToPlayPage,
   type ProfileOwner,
   type ProfileReadFailure,
   readProfileGames,

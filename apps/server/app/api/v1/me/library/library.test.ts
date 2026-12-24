@@ -36,6 +36,8 @@ vi.mock("@/lib/tracking/game-library", () => ({
   getWantToPlayTab,
   getGameLibraryPage,
   getLibraryGames,
+  isWantToPlayPage: (page: string) =>
+    page === "watchlist" || page === "coming-soon",
 }));
 
 const readTitles = vi.fn();

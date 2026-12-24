@@ -23,6 +23,7 @@ import {
   getGameLibraryPage,
   getLibraryGames,
   getWantToPlayTab,
+  isWantToPlayPage,
 } from "@/lib/tracking/game-library";
 import {
   getLibraryMovieTitles,
@@ -277,7 +278,7 @@ async function placeGames(
   today: string,
   getClient: LibraryClient,
 ): Promise<PlacedPage> {
-  if (pageKey === "watchlist" || pageKey === "coming-soon") {
+  if (isWantToPlayPage(pageKey)) {
     const tab = await getWantToPlayTab({
       userId,
       tab: pageKey,

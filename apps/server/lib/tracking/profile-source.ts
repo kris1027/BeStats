@@ -3,7 +3,6 @@ import "server-only";
 import {
   LIBRARY_CLASSIFY_LIMIT,
   type LibraryList,
-  type LibraryPageKey,
 } from "@bestats/core/catalog/library-list";
 import { ratingSchema } from "@bestats/core/tracking/schemas";
 import { type EpisodeKey, episodeKey } from "@bestats/core/tv/library-page";
@@ -295,11 +294,4 @@ export async function readProfileWantToPlay({
   } catch {
     return listReadFailed();
   }
-}
-
-/** The games pages placed by release date rather than read as stored. */
-export function isWantToPlayPage(
-  page: LibraryPageKey,
-): page is "watchlist" | "coming-soon" {
-  return page === "watchlist" || page === "coming-soon";
 }

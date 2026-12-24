@@ -145,6 +145,11 @@ export type WantToPlayPage = Extract<
   "watchlist" | "coming-soon"
 >;
 
+/** Whether a games page is placed by release date rather than read as stored. */
+export function isWantToPlayPage(page: LibraryPageKey): page is WantToPlayPage {
+  return page === "watchlist" || page === "coming-soon";
+}
+
 /**
  * One page of Want to play or Coming soon, or why there is none: a failed
  * Postgres read, or a systemic IGDB failure, each with its own panel and
