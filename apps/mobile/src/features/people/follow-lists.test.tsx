@@ -133,6 +133,26 @@ describe("answering requests · AC-10", () => {
     );
   });
 
+  it("keeps the rows when the reload fails too · AC-17", async () => {
+    mockApi.on(
+      "PUT",
+      `/api/v1/me/follow-requests/${ANNA_ID}`,
+      fail(500, "internal"),
+    );
+    await open("follow-requests");
+    await screen.findByText("anna");
+    mockApi.on("GET", list("follow-requests"), fail(500, "internal"));
+    await press("Approve anna's request");
+    expect(await screen.findByText(FOLLOW_COPY.listFailed)).toBeOnTheScreen();
+    expect(screen.getByText("anna")).toBeOnTheScreen();
+    expect(screen.queryByText(FOLLOW_COPY.listFailedTitle)).toBeNull();
+    answer("follow-requests", page([BOB]));
+    await press("Retry");
+    await waitFor(() => expect(screen.queryByText("anna")).toBeNull());
+    expect(screen.getByText("bob")).toBeOnTheScreen();
+    expect(screen.queryByText(FOLLOW_COPY.listFailed)).toBeNull();
+  });
+
   it("says when a request is gone, and reloads · AC-11", async () => {
     mockApi.on("PUT", `/api/v1/me/follow-requests/${ANNA_ID}`, () => {
       throw new ApiError(404, "not_found", FOLLOW_COPY.gone, "request_gone");
@@ -297,6 +317,22 @@ describe("the states · AC-13", () => {
     );
     await act(async () => scroll.props.refreshControl.props.onRefresh());
     expect(await screen.findByText("bob")).toBeOnTheScreen();
+  });
+
+  it("keeps the people when a pull fails, and says so", async () => {
+    answer("followers", page([ANNA_ROW]));
+    await open("followers");
+    await screen.findByText("anna");
+    mockApi.on("GET", list("followers"), fail(500, "internal"));
+    const [scroll] = screen.container.queryAll(
+      (node) => node.props.refreshControl !== undefined,
+    );
+    await act(async () => scroll.props.refreshControl.props.onRefresh());
+    // Once in the toast and once under the list, beside Retry.
+    await waitFor(() =>
+      expect(screen.getAllByText(FOLLOW_COPY.listFailed)).toHaveLength(2),
+    );
+    expect(screen.getByText("anna")).toBeOnTheScreen();
   });
 
   it("asks for no page past the last one", async () => {

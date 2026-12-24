@@ -30,6 +30,7 @@ import { PlatformButton } from "@/ui/native/platform-button";
 import { Skeleton } from "@/ui/skeleton";
 import { Text } from "@/ui/text";
 import { tokenColor } from "@/ui/theme/token-vars";
+import { useToast } from "@/ui/toast";
 
 /** One button of a row: what it says, what it does, and what it asks first. */
 export type RowAction = {
@@ -43,8 +44,9 @@ export type RowAction = {
  * One of the caller's follow lists (spec 0046, AC-9 to AC-13): names newest
  * first, each opening its profile, with its own visible buttons. A row leaves
  * only once the server confirmed the action. A first load paused offline is a
- * failure with Retry, never a skeleton with no end; a failed next page keeps
- * the people already shown.
+ * failure with Retry, never a skeleton with no end; a failed next page or
+ * reload keeps the people already shown (AC-17), with Retry under them. A pull
+ * that failed says so in a toast too, since that Retry may be far below.
  *
  * @param header Scrolls above the list, such as the Following switch.
  */
@@ -66,14 +68,30 @@ export function PeopleList({
   const { session, loading } = useSession();
   const query = useFollowList(list, Boolean(session));
   const write = useFollowWrite();
+  const toast = useToast();
   const [pulling, setPulling] = useState(false);
 
   const waiting = loading || (query.isPending && !query.isPaused);
+  const people = session
+    ? joinPages(query.data?.pages.map((p) => p.people))
+    : [];
   const failed =
     !waiting &&
+    people.length === 0 &&
     (query.isPending || query.isLoadingError || query.isRefetchError);
-  const people =
-    session && !failed ? joinPages(query.data?.pages.map((p) => p.people)) : [];
+  const loadingMore =
+    query.isFetchingNextPage || (query.isRefetchError && query.isFetching);
+
+  async function pull() {
+    const { isError } = await query.refetch();
+    if (isError && people.length > 0) {
+      toast.show({
+        id: `people-${list}`,
+        message: FOLLOW_COPY.listFailed,
+        tone: "error",
+      });
+    }
+  }
 
   function open(person: V1ListedPerson) {
     matchProfileToList(client, list, person);
@@ -128,12 +146,15 @@ export function PeopleList({
       }
       ListEmptyComponent={state}
       ListFooterComponent={
-        people.length > 0 &&
-        (query.isFetchingNextPage || query.isFetchNextPageError) ? (
+        people.length > 0 && (loadingMore || query.isError) ? (
           <LibraryFooter
-            loading={query.isFetchingNextPage}
-            failed={query.isFetchNextPageError}
-            onRetry={() => void query.fetchNextPage()}
+            loading={loadingMore}
+            failed={query.isError}
+            onRetry={() =>
+              void (query.isRefetchError
+                ? query.refetch()
+                : query.fetchNextPage())
+            }
             message={FOLLOW_COPY.listFailed}
           />
         ) : undefined
@@ -148,7 +169,7 @@ export function PeopleList({
         session ? (
           <RefreshControl
             refreshing={pulling}
-            onRefresh={() => void whileBusy(setPulling, () => query.refetch())}
+            onRefresh={() => void whileBusy(setPulling, pull)}
             tintColor={tokenColor("color-foreground")}
           />
         ) : undefined
