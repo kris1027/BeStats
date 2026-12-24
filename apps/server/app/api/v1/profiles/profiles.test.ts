@@ -600,6 +600,23 @@ describe("which titles a profile page holds, and in what order · AC-6", () => {
     expect(page.entries.map((entry) => entry.id)).toEqual([1]);
   });
 
+  // covers: spec 0044, AC-12: timeouts settle per title, so an outage never
+  // throws; it must still read as one, never as an empty page.
+  it.each(["/up-next", "/upcoming", "/watched"])(
+    "answers 502 on shows %s when every title fails",
+    async (path) => {
+      rows([showRow(1, []), showRow(2, [])]);
+      getTvShowsSettled.mockResolvedValue({ ...found([]), failedIds: [1, 2] });
+      expect((await library(`type=tv&path=${path}`)).status).toBe(502);
+    },
+  );
+
+  it("answers 502 on planned movies when every title fails", async () => {
+    rows([{ movie_id: 603, rating: null }]);
+    getMoviesSettled.mockResolvedValue({ ...found([]), failedIds: [603] });
+    expect((await library("type=movie&path=/watchlist")).status).toBe(502);
+  });
+
   it("answers a page past the end empty, with the real total", async () => {
     setDbResult(
       { data: null, error: { code: "PGRST103" }, count: null },

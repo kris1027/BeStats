@@ -596,6 +596,20 @@ describe("getShowLibraryTab (AC-7 to AC-12, AC-16)", () => {
     expect(upcoming).toMatchObject({ kind: "ok", total: 0, failedCount: 1 });
   });
 
+  it("reports an outage that failed every title one by one as tmdb_failed", async () => {
+    responses = [
+      { data: [tracked(1), tracked(2)], error: null },
+      { data: [], error: null, count: 0 },
+    ];
+    getTvShowsSettled.mockResolvedValue(settled([], [], [1, 2]));
+    expect(
+      await getShowLibraryTab(
+        { userId: "user-a", tab: "watched", page: 1, today: TODAY },
+        getClient,
+      ),
+    ).toEqual({ kind: "tmdb_failed" });
+  });
+
   it("reports a systemic TMDB failure as tmdb_failed (AC-17)", async () => {
     responses = [
       { data: [tracked(1)], error: null },

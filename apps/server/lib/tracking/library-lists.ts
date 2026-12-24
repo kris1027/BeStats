@@ -213,7 +213,7 @@ async function settledTmdbRead<T>(read: () => Promise<T>): Promise<T | null> {
  * capped titles' TMDB details, keep the ones `place` puts on this tab, order
  * them, add a "No longer on TMDB" card for each missing title on Watchlist
  * only, and slice the page. Titles whose own read failed are on no page and
- * only counted.
+ * only counted, unless every one failed, which is `tmdb_failed`.
  */
 async function classifyTab<Row extends { id: number }, Title, Placed, Card>({
   query,
@@ -240,6 +240,13 @@ async function classifyTab<Row extends { id: number }, Title, Placed, Card>({
 
   const titles = await settledTmdbRead(() => read(rows.map((row) => row.id)));
   if (titles === null) return { kind: "tmdb_failed" };
+  // Every title failing on its own is the catalog being down, not a list of
+  // bad titles: with nothing placed, the tab would read as empty (spec 0044,
+  // AC-12; AGENTS.md section 11, no false success).
+  if (titles.failedIds.length === rows.length) {
+    logTrackingEvent(TRACKING_EVENT.listRead, "tmdb_unavailable");
+    return { kind: "tmdb_failed" };
+  }
 
   const placed: Placed[] = [];
   const gone: Card[] = [];
