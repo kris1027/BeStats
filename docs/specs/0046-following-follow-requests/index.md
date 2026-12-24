@@ -1,7 +1,7 @@
 # 0046. Following and follow requests
 
 **Date**: 2026-12-24
-**Status**: In Progress
+**Status**: Accepted
 
 Scope feature: [S5. Following and follow requests](../../scope/social.md) · GA tier
 

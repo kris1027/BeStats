@@ -28,7 +28,7 @@ _2026-12-11: the decisions came from a grilling session on this date (plan `prom
 | S2 | Visibility choice and legal update | Foundation | done |
 | S3 | Your own profile card | Profiles | done |
 | S4 | People search and profile pages | Profiles | done |
-| S5 | Following and follow requests | Connections | in-progress |
+| S5 | Following and follow requests | Connections | done |
 | S6 | Blocking | Connections | planned |
 
 ## Foundation
@@ -102,7 +102,7 @@ Search gains a People option for an exact username lookup that opens another use
 
 ## Connections
 
-### S5. Following and follow requests · in-progress · GA
+### S5. Following and follow requests · done · GA
 spec [0046](../specs/0046-following-follow-requests/index.md) · code in `apps/mobile/`, `apps/server/`, `packages/core/`
 
 Follow, Requested and Unfollow on a profile; a Follow requests list with a count in Account to approve or decline; your followers and following lists; removing a follower.
@@ -117,7 +117,7 @@ Follow, Requested and Unfollow on a profile; a Follow requests list with a count
 - [x] Verify it: `/check verify following and follow requests`
 - [x] Test it: `/test following and follow requests`
 - [x] Review it (fresh model): `/check review following and follow requests`
-- [ ] Document it: `/document following and follow requests`
+- [x] Document it: `/document following and follow requests`
 
 ### S6. Blocking · planned · needs a decision · GA
 Block from a profile or a follower row; a Blocked list in Account to unblock.
