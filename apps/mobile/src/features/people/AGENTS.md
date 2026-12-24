@@ -20,7 +20,9 @@ People search and the profile page (spec 0044), and the pieces of a profile that
 ## Following (spec 0046)
 
 - `follows.ts` holds the list reads, the one write hook (`useFollowWrite`) and the busy lock, which belongs to the person, not the button. `follow-cache.ts` says what a confirmed write does to cached profiles and lists. `follow-button.tsx` and `follow-request-panel.tsx` sit on the profile, outside `ProfileTop`; `people-list.tsx` draws the lists of `follow-lists.tsx`.
-- Nothing moves before the server answers, and the state shown is the one it named, never worked out from a visibility. A failure keeps the last confirmed state; only a write that never reached the server offers Retry.
+- Nothing moves before the server answers, and the state shown is the one it named, never worked out from a visibility. A failure keeps the last confirmed state; only a write that never reached the server offers Retry. A new write about a person closes their earlier toast, so an old Retry never undoes it.
+- A list whose reload fails keeps its rows, with Retry under them; the error panel is only for a list with nobody to show.
+- A confirmed action whose control goes away passes `said`, which the hook speaks.
 - A settled write updates cached profiles in place, so it spends no lookup, except where access may have changed (`profileAfter` returns null).
 - The badge, the Account row and the requests list read one query (`useWaitingRequests`), so they never disagree. Do not add a second count.
 - A follow refused because its sender has not chosen a visibility waits in `waiting-follow.ts` while the sheet is up. It is in memory, for one user, and sent at most once.

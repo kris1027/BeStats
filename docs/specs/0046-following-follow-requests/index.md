@@ -142,7 +142,7 @@ After every finished follow write the app invalidates (marks old, so it reloads)
 - **Return to the front**: React Native reports no window focus, and nothing in the app refetches queries on return today, so one `AppState` listener refetches this query alone when it is stale. It does not turn on focus refetching for the whole app, which would spend profile lookups.
 - **Questions**: the platform's own dialog (`Alert.alert`), with Cancel and one destructive button.
 - **Visibility sheet**: Follow is always sent. On 409 `profile_not_ready` the app first marks the sheet held for this user, so the gate cannot open a second one, then reloads `/me/profile`. A failed reload shows the fallback line. With no username it shows the username line. With a choice already made it sends the follow again. Otherwise it remembers the follow, with the signed in user's ID and the person's ID, and opens `/visibility-choice`. Signing out drops it. When the profile page has focus again it sends the follow if `visibilityChosen` is now true, else forgets it. A second `profile_not_ready` is shown as a plain failure, so it cannot loop. `VisibilitySheetGate` must save a dismissal only for a sheet it opened itself.
-- **Feedback**: a confirmed write gives the existing confirm haptic, a refused one the refused haptic, as tracking writes do. The button's new state is announced.
+- **Feedback**: a confirmed write gives the existing confirm haptic, a refused one the refused haptic, as tracking writes do. The button's new state is announced, and so is each confirmed row or panel action, since its control goes away. A new write about a person closes their earlier failure toast, so an old Retry never undoes a later choice.
 - **Layout**: from existing pieces. These screens have no precedent, so the `/develop` plan gets their layout approved (AGENTS.md section 3).
 
 ### Copy
@@ -159,6 +159,7 @@ In core's `people/follow.ts`. `{name}` is the username.
 | Button while busy, spoken | Saving |
 | Row buttons | Approve · Decline · Remove · Unfollow · Cancel |
 | Row buttons, spoken | Approve {name}'s request · Decline {name}'s request · Remove {name} · Unfollow {name} · Cancel your request to {name} |
+| Row and panel actions once confirmed, spoken | Approved {name}'s request · Declined {name}'s request · Removed {name} · Unfollowed {name} · Canceled your request to {name} |
 | Dialog buttons | Cancel, then Unfollow, Decline or Remove |
 | Button hints | Cancels your request · Unfollows |
 | Label | Follows you |
@@ -173,7 +174,7 @@ In core's `people/follow.ts`. `{name}` is the username.
 | Failure fallback | Something went wrong. Try again. |
 | List loading, spoken | Loading people |
 | List failed or offline | Couldn't load this list · This list didn't load. Try again in a moment. · Retry |
-| Next page failed | This list didn't load. Try again in a moment. · Retry |
+| Next page failed, or a reload failed with people shown (they stay) | This list didn't load. Try again in a moment. · Retry |
 | Signed out | Sign in to see your people · Your followers and requests show only to you. · Sign in |
 | Empty lists | No follow requests · No followers yet · You don't follow anyone yet · No requests waiting for an answer |
 
