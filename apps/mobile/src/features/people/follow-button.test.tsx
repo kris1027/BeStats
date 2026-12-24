@@ -12,7 +12,7 @@ import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { router, Stack } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
 import { AccessibilityInfo, Alert } from "react-native";
-import { profileSummaryKey } from "@/features/account/account";
+import { profileKey, profileSummaryKey } from "@/features/account/account";
 import { VisibilityChoiceScreen } from "@/features/account/visibility-choice-screen";
 import {
   clearVisibilitySheetHolds,
@@ -488,6 +488,43 @@ describe("following before choosing who sees you · AC-5", () => {
     expect(await button("Follow anna")).toBeEnabled();
     expect(follows()).toBe(1);
   });
+
+  // The app's writes run offline (`lib/query-client.ts`) but its reads pause,
+  // and a new read of the same query would join one that already waits.
+  it.each<[string, () => void]>([
+    ["drops after the refusal", () => {}],
+    [
+      "had already paused a read of the choice",
+      () => {
+        onlineManager.setOnline(false);
+        void client.refetchQueries({ queryKey: profileKey });
+      },
+    ],
+  ])(
+    "neither hangs nor follows later when the connection %s · AC-17",
+    async (_, before) => {
+      client.setDefaultOptions({
+        queries: { retry: false },
+        mutations: { retry: false, networkMode: "always" },
+      });
+      await open(ANNA);
+      await waitFor(() => expect(client.isFetching()).toBe(0));
+      mockApi.on("PUT", FOLLOW, () => {
+        onlineManager.setOnline(false);
+        mockApi.on("GET", ME, offline);
+        return notReady();
+      });
+      await act(async () => before());
+      await press("Follow anna");
+      expect(await screen.findByText(FOLLOW_COPY.failed)).toBeOnTheScreen();
+      expect(await button("Follow anna")).toBeEnabled();
+      me = CHOSEN;
+      mockApi.on("GET", ME, () => me);
+      await act(async () => onlineManager.setOnline(true));
+      await waitFor(() => expect(client.isFetching()).toBe(0));
+      expect(follows()).toBe(1);
+    },
+  );
 
   it("points to Account when there is no username", async () => {
     me = { ...UNCHOSEN, username: null };

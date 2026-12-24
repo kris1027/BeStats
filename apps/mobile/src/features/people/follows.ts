@@ -164,6 +164,11 @@ async function putFollow(userId: string): Promise<FollowOutcome> {
  * sheet). The gate is held first, so it cannot open a second sheet on the
  * reload. A choice made on another device sends the follow once more; a second
  * refusal is a plain failure, so this can never loop.
+ *
+ * The reload is part of the write, so it runs offline like one: a paused read
+ * would keep the button on Saving and send the follow once back online, which
+ * nobody asked for by then (AC-17). A read already out is stopped first, since
+ * `fetchQuery` would join it, paused or older than the refusal.
  */
 async function sendFollow(
   client: QueryClient,
@@ -175,8 +180,14 @@ async function sendFollow(
     if (reasonOf(error) !== "profile_not_ready") throw error;
   }
   holdVisibilitySheet(by);
+  await client.cancelQueries({ queryKey: profileKey, exact: true });
   const profile = await client
-    .fetchQuery({ queryKey: profileKey, queryFn: fetchProfile, staleTime: 0 })
+    .fetchQuery({
+      queryKey: profileKey,
+      queryFn: fetchProfile,
+      staleTime: 0,
+      networkMode: "always",
+    })
     .catch((error: unknown) => {
       if (codeOf(error) === "unauthenticated") throw error;
       throw new ApiError(0, "internal", FOLLOW_COPY.failed);
