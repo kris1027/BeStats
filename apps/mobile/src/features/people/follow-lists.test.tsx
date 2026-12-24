@@ -146,6 +146,46 @@ describe("answering requests · AC-10", () => {
   });
 });
 
+it("keeps the follower when a declined request was approved elsewhere · AC-11", async () => {
+  answer("follow-requests", page([ANNA_ROW]));
+  mockApi.on("DELETE", `/api/v1/me/follow-requests/${ANNA_ID}`, () => {
+    throw new ApiError(404, "not_found", FOLLOW_COPY.gone, "request_gone");
+  });
+  client.setQueryData(peopleKeys.profile("anna"), {
+    ...ANNA,
+    theirFollow: "requested",
+  });
+  await open("follow-requests");
+  await press("Decline anna's request");
+  answer("follow-requests", page([]));
+  await act(async () => alert.mock.lastCall?.[2][1].onPress());
+  expect(await screen.findByText(FOLLOW_COPY.gone)).toBeOnTheScreen();
+  expect(await screen.findByText(FOLLOW_COPY.emptyRequests)).toBeOnTheScreen();
+  expect(client.getQueryData(peopleKeys.profile("anna"))).toMatchObject({
+    theirFollow: "following",
+  });
+});
+
+it("drops a private person's cached library when unfollowed here · AC-4", async () => {
+  answer("following", page([ANNA_ROW]));
+  mockApi.on("DELETE", `/api/v1/me/following/${ANNA_ID}`, () => ({ ok: true }));
+  client.setQueryData(peopleKeys.profile("anna"), {
+    ...ANNA,
+    visibility: "private",
+    myFollow: "following",
+  });
+  client.setQueryData([...peopleKeys.library(ANNA_ID), "tv"], "her shows");
+  await open("following");
+  await press("Unfollow anna");
+  answer("following", page([]));
+  await act(async () => alert.mock.lastCall?.[2][1].onPress());
+  await waitFor(() => expect(screen.queryByText("anna")).toBeNull());
+  expect(client.getQueryData(peopleKeys.profile("anna"))).toBeUndefined();
+  expect(
+    client.getQueriesData({ queryKey: peopleKeys.library(ANNA_ID) }),
+  ).toEqual([]);
+});
+
 describe("what asks first · AC-10", () => {
   it.each([
     [
@@ -243,6 +283,31 @@ describe("the states · AC-13", () => {
     await open("followers");
     expect(screen.getByText(FOLLOW_COPY.signedOutTitle)).toBeOnTheScreen();
     expect(mockApi.calls).toEqual([]);
+    await press("Sign in");
+    expect(screen).toHavePathname("/sign-in");
+  });
+
+  it("reads the list again on a pull", async () => {
+    answer("followers", page([ANNA_ROW]));
+    await open("followers");
+    await screen.findByText("anna");
+    answer("followers", page([BOB, ANNA_ROW]));
+    const [scroll] = screen.container.queryAll(
+      (node) => node.props.refreshControl !== undefined,
+    );
+    await act(async () => scroll.props.refreshControl.props.onRefresh());
+    expect(await screen.findByText("bob")).toBeOnTheScreen();
+  });
+
+  it("asks for no page past the last one", async () => {
+    answer("followers", page([ANNA_ROW]));
+    await open("followers");
+    await screen.findByText("anna");
+    await fireEvent(
+      screen.getByLabelText(FOLLOW_COPY.followers, { exact: true }),
+      "endReached",
+    );
+    expect(mockApi.calls).toHaveLength(1);
   });
 
   it("keeps the people when the next page fails, and shows nobody twice", async () => {

@@ -6,21 +6,24 @@ import {
   FOLLOW_ERROR_MESSAGES,
   FOLLOW_QUESTIONS,
 } from "@bestats/core/people/follow";
-import type { QueryClient } from "@tanstack/react-query";
+import { PROFILE_PAGE_COPY } from "@bestats/core/people/profile-page";
+import { onlineManager, type QueryClient } from "@tanstack/react-query";
 import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { router, Stack } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
-import { Alert } from "react-native";
+import { AccessibilityInfo, Alert } from "react-native";
+import { profileSummaryKey } from "@/features/account/account";
 import { VisibilityChoiceScreen } from "@/features/account/visibility-choice-screen";
 import {
   clearVisibilitySheetHolds,
   markLaunchDone,
 } from "@/features/account/visibility-gate-signals";
 import { VisibilitySheetGate } from "@/features/account/visibility-sheet-gate";
-import { peopleKeys } from "@/features/people/people";
+import { followKeys, peopleKeys } from "@/features/people/people";
 import { ProfileScreen } from "@/features/people/profile-screen";
 import { forgetWaitingFollow } from "@/features/people/waiting-follow";
 import { ApiError } from "@/lib/api";
+import { clearPrivateQueries } from "@/lib/query-client";
 import { deferred } from "@/test-utils/deferred";
 import {
   ANNA,
@@ -138,6 +141,7 @@ afterEach(() => {
   alert.mockRestore();
   client.clear();
 });
+afterEach(() => act(() => onlineManager.setOnline(true)));
 
 describe("where the button shows · AC-1", () => {
   it.each<[string, V1PersonProfile, string]>([
@@ -232,6 +236,93 @@ describe("following", () => {
   });
 });
 
+it("says the new state aloud once the server confirms it · AC-2, AC-20", async () => {
+  const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+  mockApi.on("PUT", FOLLOW, () => ({ ok: true, follow: "requested" }));
+  mockApi.on("DELETE", FOLLOW, () => ({ ok: true }));
+  await open(ANNA_PRIVATE);
+  await press("Follow anna");
+  await button("Requested, anna");
+  expect(announce).toHaveBeenLastCalledWith("Requested, anna");
+  await press("Requested, anna");
+  await button("Follow anna");
+  expect(announce).toHaveBeenLastCalledWith("Follow anna");
+  announce.mockRestore();
+});
+
+describe("what a finished follow reloads · AC-16", () => {
+  const summary = () => client.getQueryState(profileSummaryKey);
+  const following = () => client.getQueryState(followKeys.list("following"));
+  const sent = () => client.getQueryState(followKeys.list("sent-requests"));
+  beforeEach(() => {
+    client.setQueryData(profileSummaryKey, {});
+    client.setQueryData(followKeys.list("following"), {});
+    client.setQueryData(followKeys.list("sent-requests"), {});
+  });
+
+  it.each<[string, () => unknown]>([
+    ["confirmed", () => ({ ok: true, follow: "following" })],
+    ["timed out, which may still have been saved", offline],
+  ])("marks the counts and both lists old after one %s", async (_, reply) => {
+    mockApi.on("PUT", FOLLOW, reply);
+    await open(ANNA);
+    await press("Follow anna");
+    await waitFor(() => expect(summary()?.isInvalidated).toBe(true));
+    expect(following()?.isInvalidated).toBe(true);
+    expect(sent()?.isInvalidated).toBe(true);
+  });
+
+  it("leaves them alone when the session ended, and says nothing · AC-17", async () => {
+    mockApi.on("PUT", FOLLOW, refuse(401, "unauthenticated", "Sign in again."));
+    await open(ANNA);
+    await press("Follow anna");
+    await waitFor(() => expect(client.isMutating()).toBe(0));
+    expect(await button("Follow anna")).toBeEnabled();
+    expect(screen.queryByText("Sign in again.")).toBeNull();
+    expect(summary()?.isInvalidated).toBe(false);
+  });
+});
+
+describe("a write that outlives its session · AC-17", () => {
+  const signOut = () =>
+    act(() => clearPrivateQueries(client, { removeClient: async () => {} }));
+
+  it.each<[string, () => unknown]>([
+    ["is confirmed", () => ({ ok: true, follow: "following" })],
+    ["fails", offline],
+  ])("changes and says nothing when it %s", async (_, reply) => {
+    const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+    const answer = deferred<void>();
+    mockApi.on("PUT", FOLLOW, async () => {
+      await answer.promise;
+      return reply();
+    });
+    await open(ANNA);
+    await press("Follow anna");
+    await signOut();
+    announce.mockClear();
+    // The next user looks at the same person.
+    client.setQueryData(peopleKeys.profile("anna"), ANNA);
+    client.setQueryData(profileSummaryKey, {});
+    await act(async () => answer.settle());
+    expect(client.getQueryData(peopleKeys.profile("anna"))).toEqual(ANNA);
+    expect(client.getQueryState(profileSummaryKey)?.isInvalidated).toBe(false);
+    expect(screen.queryByText("You're offline.")).toBeNull();
+    expect(announce).not.toHaveBeenCalled();
+    announce.mockRestore();
+  });
+
+  it("cannot be sent by a Retry left on screen", async () => {
+    mockApi.on("PUT", FOLLOW, offline);
+    await open(ANNA);
+    await press("Follow anna");
+    await button("Retry");
+    await signOut();
+    await press("Retry");
+    expect(follows()).toBe(1);
+  });
+});
+
 describe("a write that fails · AC-6, AC-17", () => {
   it("says the limit and stays on Follow, with no Retry", async () => {
     const line = FOLLOW_ERROR_MESSAGES.follow_limit_reached;
@@ -271,6 +362,19 @@ describe("a write that fails · AC-6, AC-17", () => {
     ).toBeOnTheScreen();
     expect(screen.queryByText(line)).toBeNull();
   });
+});
+
+it("shows the blocked view, with no toast, for someone you blocked elsewhere · AC-17", async () => {
+  const line = FOLLOW_ERROR_MESSAGES.blocked_by_you;
+  mockApi.on("PUT", FOLLOW, refuse(409, "conflict", line, "blocked_by_you"));
+  await open(ANNA);
+  mockApi.on("GET", PERSON, () => ANNA_BLOCKED);
+  await press("Follow anna");
+  await waitFor(() =>
+    expect(screen.queryByRole("button", { name: /Follow/ })).toBeNull(),
+  );
+  expect(await screen.findByText(PROFILE_PAGE_COPY.blocked)).toBeOnTheScreen();
+  expect(screen.queryByText(line)).toBeNull();
 });
 
 describe("following before choosing who sees you · AC-5", () => {
@@ -360,6 +464,31 @@ describe("following before choosing who sees you · AC-5", () => {
     },
   );
 
+  it("stops at a second refusal, so it can never loop", async () => {
+    mockApi.on("PUT", FOLLOW, () => {
+      me = CHOSEN;
+      return notReady();
+    });
+    await open(ANNA);
+    await press("Follow anna");
+    expect(await screen.findByText("Not ready.")).toBeOnTheScreen();
+    expect(await button("Follow anna")).toBeEnabled();
+    expect(follows()).toBe(2);
+    expect(screen.queryByText(VISIBILITY_COPY.sheetTitle)).toBeNull();
+  });
+
+  it.each<[string, () => unknown]>([
+    ["fails", refuse(500, "internal", "It broke.")],
+    ["loses its connection", offline],
+  ])("says the plain line when reading the choice %s", async (_, reply) => {
+    await open(ANNA);
+    mockApi.on("GET", ME, reply);
+    await press("Follow anna");
+    expect(await screen.findByText(FOLLOW_COPY.failed)).toBeOnTheScreen();
+    expect(await button("Follow anna")).toBeEnabled();
+    expect(follows()).toBe(1);
+  });
+
   it("points to Account when there is no username", async () => {
     me = { ...UNCHOSEN, username: null };
     await open(ANNA);
@@ -403,6 +532,22 @@ describe("someone who follows you, or asked to · AC-7", () => {
     expect(lookups()).toBe(1);
   });
 
+  it("turns every control about them off while one answer is out", async () => {
+    const answer = deferred<object>();
+    mockApi.on("PUT", REQUEST, () => answer.promise);
+    await open(ASKED);
+    await press("Approve anna's request");
+    for (const name of [
+      "Approve anna's request",
+      "Decline anna's request",
+      FOLLOW_COPY.saving,
+    ]) {
+      expect(await button(name)).toBeDisabled();
+    }
+    await act(async () => answer.settle({ ok: true }));
+    expect(await button("Follow anna")).toBeEnabled();
+  });
+
   it("asks before declining", async () => {
     mockApi.on("DELETE", REQUEST, () => ({ ok: true }));
     await open(ASKED);
@@ -413,6 +558,19 @@ describe("someone who follows you, or asked to · AC-7", () => {
       expect(screen.queryByText("anna asked to follow you")).toBeNull(),
     );
     expect(screen.queryByText("Follows you")).toBeNull();
+  });
+
+  it("says so when a declined request was approved elsewhere · AC-11", async () => {
+    mockApi.on(
+      "DELETE",
+      REQUEST,
+      refuse(404, "not_found", FOLLOW_COPY.gone, "request_gone"),
+    );
+    await open(ASKED);
+    await press("Decline anna's request");
+    await answerQuestion(FOLLOW_COPY.decline);
+    expect(await screen.findByText(FOLLOW_COPY.gone)).toBeOnTheScreen();
+    expect(await screen.findByText("Follows you")).toBeOnTheScreen();
   });
 
   it("says so when the request was taken back · AC-11", async () => {

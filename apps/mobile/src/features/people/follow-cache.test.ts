@@ -3,7 +3,12 @@ import type {
   V1PeoplePage,
   V1PersonProfile,
 } from "@bestats/core/api/v1/people";
-import type { InfiniteData, QueryClient } from "@tanstack/react-query";
+import {
+  type InfiniteData,
+  type QueryClient,
+  QueryObserver,
+} from "@tanstack/react-query";
+import { waitFor } from "@testing-library/react-native";
 
 import {
   approveCachedRequests,
@@ -15,7 +20,12 @@ import {
 } from "@/features/people/follow-cache";
 import { followKeys, peopleKeys } from "@/features/people/people";
 import { deferred } from "@/test-utils/deferred";
-import { ANNA, ANNA_ID, ANNA_PRIVATE } from "@/test-utils/people-fixtures";
+import {
+  ANNA,
+  ANNA_BLOCKED,
+  ANNA_ID,
+  ANNA_PRIVATE,
+} from "@/test-utils/people-fixtures";
 import { testQueryClient } from "@/test-utils/title-harness";
 
 /** covers: spec 0046, Cached profile (AC-4, AC-7, AC-9, AC-10, AC-16). */
@@ -186,6 +196,35 @@ describe("settleProfiles", () => {
   });
 });
 
+describe("settleProfiles, for what it cannot settle", () => {
+  it("starts a first read again, since its answer may be older than the write", async () => {
+    const answers = [deferred<V1PersonProfile>(), deferred<V1PersonProfile>()];
+    let asked = 0;
+    const observer = new QueryObserver<V1PersonProfile>(client, {
+      queryKey: annaKey,
+      queryFn: () => answers[asked++].promise,
+    });
+    const stop = observer.subscribe(() => {});
+    await settleProfiles(client, ANNA_ID, "follow", "following");
+    expect(asked).toBe(2);
+    answers[1].settle({ ...ANNA, myFollow: "following" });
+    await waitFor(() => expect(cachedAnna()?.access).toBe("full"));
+    answers[0].settle(ANNA);
+    await Promise.resolve();
+    expect(cachedAnna()).toMatchObject({ myFollow: "following" });
+    stop();
+  });
+
+  it.each<[string, V1PersonProfile]>([
+    ["your own profile", { ...ANNA, access: "self" }],
+    ["someone you blocked", ANNA_BLOCKED],
+  ])("leaves %s as it was", async (_, profile) => {
+    client.setQueryData(annaKey, profile);
+    await settleProfiles(client, ANNA_ID, "unfollow", "done");
+    expect(cachedAnna()).toEqual(profile);
+  });
+});
+
 const BOB: V1ListedPerson = { userId: BOB_ID, username: "bob" };
 const ANNA_ROW: V1ListedPerson = { userId: ANNA_ID, username: "anna" };
 const pages = (...people: V1ListedPerson[][]): InfiniteData<V1PeoplePage> => ({
@@ -209,6 +248,20 @@ describe("leaveLists", () => {
     expect(after?.pages.flatMap((page) => page.people)).toEqual([BOB]);
   });
 
+  it("does not let an older read of the list bring the person back", async () => {
+    const queryKey = followKeys.list("followers");
+    client.setQueryData(queryKey, pages([ANNA_ROW, BOB]));
+    const old = deferred<InfiniteData<V1PeoplePage>>();
+    const read = client
+      .fetchQuery({ queryKey, queryFn: () => old.promise })
+      .catch(() => {});
+    await leaveLists(client, ANNA_ID, "remove");
+    old.settle(pages([ANNA_ROW, BOB]));
+    await read;
+    const after = client.getQueryData<InfiniteData<V1PeoplePage>>(queryKey);
+    expect(after?.pages[0]).toMatchObject({ people: [BOB], total: 1 });
+  });
+
   it("leaves a list alone that does not hold the person", async () => {
     const key = followKeys.list("followers");
     const before = pages([BOB]);
@@ -222,7 +275,10 @@ describe("approveCachedRequests · AC-16", () => {
   it("approves only the people who waited, and reloads the lists", () => {
     client.setQueryData(annaKey, { ...ANNA, theirFollow: "requested" });
     client.setQueryData(followKeys.list("follow-requests"), pages([ANNA_ROW]));
+    const stranger = { ...ANNA, userId: BOB_ID, username: "bob" };
+    client.setQueryData(peopleKeys.profile("bob"), stranger);
     approveCachedRequests(client);
+    expect(client.getQueryData(peopleKeys.profile("bob"))).toBe(stranger);
     expect(cachedAnna()).toMatchObject({
       theirFollow: "following",
       followingCount: 9,
@@ -234,9 +290,14 @@ describe("approveCachedRequests · AC-16", () => {
 });
 
 describe("matchProfileToList · AC-9", () => {
-  it("keeps a profile that agrees with the list", () => {
-    client.setQueryData(annaKey, { ...ANNA, theirFollow: "requested" });
-    matchProfileToList(client, "follow-requests", ANNA_ROW);
+  it.each([
+    ["follow-requests", { theirFollow: "requested" }],
+    ["followers", { theirFollow: "following" }],
+    ["following", { myFollow: "following" }],
+    ["sent-requests", { myFollow: "requested" }],
+  ] as const)("keeps a profile that agrees with %s", (list, state) => {
+    client.setQueryData(annaKey, { ...ANNA, ...state });
+    matchProfileToList(client, list, ANNA_ROW);
     expect(cachedAnna()).toBeDefined();
   });
 

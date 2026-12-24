@@ -9,6 +9,7 @@ import {
   userEvent,
   waitFor,
 } from "@testing-library/react-native";
+import { router } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
 import { AppState, type AppStateStatus } from "react-native";
 import TabsLayout from "@/app/(tabs)/_layout";
@@ -212,6 +213,28 @@ describe("Account's people rows · AC-8", () => {
     ).toBeOnTheScreen();
     await userEvent.press(screen.getByRole("button", { name }));
     expect(screen).toHavePathname(path);
+  });
+
+  it("reads again when Account opens, only when old · AC-15", async () => {
+    waiting(2);
+    await openAccount();
+    await screen.findByRole("button", { name: "Follow requests, 2 waiting" });
+    const visit = async () => {
+      await act(async () => router.push("/account/followers"));
+      await act(async () => router.back());
+    };
+    await visit();
+    expect(reads()).toBe(1);
+    await act(async () => router.push("/account/followers"));
+    await age();
+    waiting(1234);
+    await act(async () => router.back());
+    expect(
+      await screen.findByRole("button", {
+        name: "Follow requests, 1234 waiting",
+      }),
+    ).toBeOnTheScreen();
+    expect(reads()).toBe(2);
   });
 
   it("are not there without a username", async () => {
