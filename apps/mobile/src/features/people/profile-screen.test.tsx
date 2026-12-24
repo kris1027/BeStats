@@ -11,7 +11,11 @@ import {
 } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 
-import { peopleKeys } from "@/features/people/people";
+import { profileSummaryKey } from "@/features/account/account";
+import {
+  invalidateOwnProfileLibrary,
+  peopleKeys,
+} from "@/features/people/people";
 import { ProfileScreen } from "@/features/people/profile-screen";
 import { ApiError } from "@/lib/api";
 import {
@@ -44,6 +48,15 @@ jest.mock("@/lib/session", () => ({
 const PROFILE = "/api/v1/profiles/anna";
 const UP_NEXT = annaLibraryPath("tv", "/up-next");
 const WATCHED = annaLibraryPath("movie", "/watched");
+const SUMMARY = "/api/v1/me/profile/summary";
+const COUNTS = {
+  followerCount: 12,
+  followingCount: 8,
+  moviesWatched: 120,
+  episodesWatched: 2310,
+  showsTracked: 41,
+  gamesFinished: 9,
+};
 const FULL_LABEL =
   "anna, Public, 12 followers, 8 following, 120 movies watched, 2,310 episodes watched, 41 shows tracked, 9 games finished";
 const CARD = "The Matrix, Their score 9";
@@ -153,10 +166,32 @@ describe("the full view", () => {
 describe("moving around the full view", () => {
   it("says Your on your own profile", async () => {
     answer({ ...ANNA, access: "self" });
+    mockApi.on("GET", SUMMARY, () => COUNTS);
     await openWatchedMovies();
     expect(
       await screen.findByLabelText("The Matrix, Your score 9"),
     ).toBeOnTheScreen();
+  });
+
+  it("follows your own writes without spending a lookup · AC-6", async () => {
+    answer({ ...ANNA, access: "self" });
+    mockApi.on("GET", SUMMARY, () => COUNTS);
+    await openWatchedMovies();
+    await screen.findByLabelText("The Matrix, Your score 9");
+    mockApi.on("GET", SUMMARY, () => ({ ...COUNTS, moviesWatched: 121 }));
+    mockApi.on("GET", WATCHED, () =>
+      profileLibrary("movie", "/watched", [{ ...ANNA_MOVIE, rating: 4 }]),
+    );
+    // What `useTrackingWrite` does once a write settles.
+    await act(async () => {
+      await client.invalidateQueries({ queryKey: profileSummaryKey });
+      await invalidateOwnProfileLibrary(client);
+    });
+    expect(
+      await screen.findByLabelText("The Matrix, Your score 4"),
+    ).toBeOnTheScreen();
+    expect(await screen.findByText("121")).toBeOnTheScreen();
+    expect(lookups()).toBe(1);
   });
 
   it("keeps the page when the type changes, under that type's name", async () => {

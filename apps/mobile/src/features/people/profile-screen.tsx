@@ -14,6 +14,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { type ReactNode, useEffect, useState } from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
+import { useProfileSummary } from "@/features/account/account";
 import {
   hasLoadedLibrary,
   isLookupLimit,
@@ -51,6 +52,9 @@ export function ProfileScreen() {
   const { username } = useLocalSearchParams<{ username: string }>();
   const possible = usernameSchema.safeParse(username).success;
   const person = usePerson(username, possible && Boolean(session));
+  // Your own counts also come from the summary read, which costs no lookup and
+  // which every tracking write refreshes (spec 0045, AC-8).
+  const summary = useProfileSummary(person.data?.access === "self");
   const [place, setPlace] = useState(FIRST_LIBRARY_PLACE);
   const [rechecked, setRechecked] = useState(false);
 
@@ -123,7 +127,13 @@ export function ProfileScreen() {
     return <LoadingState label={PROFILE_PAGE_COPY.loading} />;
   }
 
-  const profile = person.data;
+  // The newer of the two answers wins, so a pull to refresh still counts.
+  const profile =
+    person.data.access === "self" &&
+    summary.data &&
+    summary.dataUpdatedAt > person.dataUpdatedAt
+      ? { ...person.data, ...summary.data }
+      : person.data;
   if (profile.access === "self" || profile.access === "full") {
     return (
       <ProfileLibrary

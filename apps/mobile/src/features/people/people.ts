@@ -1,4 +1,5 @@
 import {
+  type V1PersonProfile,
   type V1ProfileLibrary,
   v1PersonProfileSchema,
   v1ProfileLibrarySchema,
@@ -87,6 +88,22 @@ export function hasLoadedLibrary(client: QueryClient, userId: string): boolean {
   return client
     .getQueriesData({ queryKey: peopleKeys.library(userId) })
     .some(([, data]) => data !== undefined);
+}
+
+/**
+ * Marks the caller's own profile pages old after a tracking write, so a
+ * profile left open under a title page reloads its cards and scores and keeps
+ * matching the Library tab (spec 0044, AC-6). The caller's ID comes from their
+ * own cached profile: with none cached, no page of theirs is open. The lookup
+ * itself is left alone, since each one counts toward the hourly cap.
+ */
+export function invalidateOwnProfileLibrary(client: QueryClient) {
+  const own = client
+    .getQueriesData<V1PersonProfile>({ queryKey: [...ROOT, "profile"] })
+    .find(([, profile]) => profile?.access === "self")?.[1];
+  return own
+    ? client.invalidateQueries({ queryKey: peopleKeys.library(own.userId) })
+    : Promise.resolve();
 }
 
 /** True for the one answer every hidden or missing person gets. */
