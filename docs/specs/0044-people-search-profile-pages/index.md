@@ -1,7 +1,7 @@
 # 0044. People search and profile pages
 
 **Date**: 2026-12-19
-**Status**: In Progress
+**Status**: Accepted
 
 Scope feature: [S4. People search and profile pages](../../scope/social.md) · GA tier
 

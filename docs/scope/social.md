@@ -27,7 +27,7 @@ _2026-12-11: the decisions came from a grilling session on this date (plan `prom
 | S1 | Visibility, follow and block model | Foundation | done |
 | S2 | Visibility choice and legal update | Foundation | done |
 | S3 | Your own profile card | Profiles | done |
-| S4 | People search and profile pages | Profiles | in-progress |
+| S4 | People search and profile pages | Profiles | done |
 | S5 | Following and follow requests | Connections | planned |
 | S6 | Blocking | Connections | planned |
 
@@ -84,7 +84,7 @@ The top of the Account tab shows your profile as others see it: handle, counts, 
 - [x] Verify it: `/check verify your own profile card`
 - [x] Test it: `/test your own profile card`
 
-### S4. People search and profile pages · in-progress · GA
+### S4. People search and profile pages · done · GA
 spec [0044](../specs/0044-people-search-profile-pages/index.md) · code in `apps/mobile/src/features/people/` and `apps/server/app/api/v1/profiles/`
 Search gains a People option for an exact username lookup that opens another user's profile: the full view (counts, ratings, library pages, titles open their title page) or the limited private view.
 **Done when:** an exact username opens the profile and a partial one finds nothing; the full and limited views match S1's function; personal ratings stay visibly distinct from TMDB and IGDB ratings; responses stay out of shared caches; no timestamp appears anywhere.
