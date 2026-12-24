@@ -98,6 +98,7 @@ export function AccountForm({ model }: { model: AccountFormModel }) {
         ) : (
           <>
             <Who model={model} />
+            {model.people.length > 0 ? <Rows rows={model.people} /> : null}
             <UsernameForm section={model.username} />
             {model.visibility?.notice ? (
               <Section>

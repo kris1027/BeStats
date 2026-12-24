@@ -3,6 +3,7 @@ import "server-only";
 import type { VisibilityWriteError } from "@bestats/core/api/v1/profile";
 import { classifyAuthFailure } from "@bestats/core/auth/auth-error";
 import { AUTH_OUTCOME, type AuthOutcome } from "@bestats/core/auth/messages";
+import type { FollowError } from "@bestats/core/people/follow";
 import {
   type AuthError,
   isAuthSessionMissingError,
@@ -113,4 +114,32 @@ export function classifyLookupError(error: {
   code?: string | null;
 }): "limit_reached" | "failed" {
   return error.code === "BS009" ? "limit_reached" : "failed";
+}
+
+/**
+ * Maps a refused follow action to its error word (spec 0046, API surface),
+ * here for the same reason as the ones above, by SQLSTATE only:
+ *
+ * - `BS005`: nobody the caller may follow, or no request to answer.
+ * - `BS006`: 100 new follows in the last 24 hours.
+ * - `BS007`: the caller has no username or has not chosen a visibility.
+ * - `BS008`: the caller blocked this person.
+ *
+ * @param error Anything with an optional string `code`, as PostgREST returns.
+ */
+export function classifyFollowError(error: {
+  code?: string | null;
+}): Exclude<FollowError, "request_gone"> {
+  switch (error.code) {
+    case "BS005":
+      return "not_found";
+    case "BS006":
+      return "follow_limit_reached";
+    case "BS007":
+      return "profile_not_ready";
+    case "BS008":
+      return "blocked_by_you";
+    default:
+      return "unexpected";
+  }
 }

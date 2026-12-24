@@ -14,7 +14,9 @@ import type { GroupedRow } from "./grouped-rows-props";
  * A group of rows that open a screen or a page on Android, Material list
  * items on one card with a trailing chevron or outward arrow
  * (prompts/mobile-native-segmented-switch.md at v0.0.105, part 2, decision 11). Account
- * and About share it.
+ * and About share it. `spoken` sits on the texts, since a description on the
+ * row itself is read beside its words, not in place of them, and TalkBack would
+ * say the label and the number twice (spec 0046, AC-20).
  *
  * Governed by apps/mobile/AGENTS.md, Styling.
  */
@@ -44,13 +46,17 @@ export function Rows({ rows }: { rows: readonly GroupedRow[] }) {
                     ? "color-destructive"
                     : "color-foreground",
                 )}
+                modifiers={spokenAs(row.spoken)}
               >
                 {row.label}
               </Text>
             </ListItem.HeadlineContent>
             <ListItem.TrailingContent>
-              <Text color={tokenColor("color-text-secondary")}>
-                {row.role === "link" ? "↗" : "›"}
+              <Text
+                color={tokenColor("color-text-secondary")}
+                modifiers={spokenAs(row.spoken && mark(row))}
+              >
+                {[row.value, mark(row)].filter(Boolean).join("  ")}
               </Text>
             </ListItem.TrailingContent>
           </ListItem>
@@ -59,3 +65,10 @@ export function Rows({ rows }: { rows: readonly GroupedRow[] }) {
     </Card>
   );
 }
+
+/** The arrow at the end: out of the app, or further in. */
+const mark = (row: GroupedRow) => (row.role === "link" ? "↗" : "›");
+
+/** Replaces what TalkBack reads for one text, when there is something to say. */
+const spokenAs = (words: string | undefined) =>
+  words ? [semantics({ contentDescription: words })] : undefined;

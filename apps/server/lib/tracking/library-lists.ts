@@ -710,6 +710,8 @@ export type CountedQuery<Raw, Row> = {
     supabase: ServerClient,
   ) => PromiseLike<{ error: { code: string } | null; count: number | null }>;
   map: (rows: Raw[]) => Row[];
+  /** Rows per page; the library's own size unless a list says otherwise. */
+  pageSize?: number;
 };
 
 /**
@@ -723,14 +725,15 @@ export async function readCounted<Raw, Row>({
   read,
   count,
   map,
+  pageSize = LIBRARY_PAGE_SIZE,
 }: CountedQuery<Raw, Row>): Promise<
   | Extract<LibraryPage<Row>, { kind: "ok" }>
   | { kind: "failed"; code: string | null }
 > {
   try {
     const supabase = await getClient();
-    const from = (page - 1) * LIBRARY_PAGE_SIZE;
-    const result = await read(supabase, from, from + LIBRARY_PAGE_SIZE - 1);
+    const from = (page - 1) * pageSize;
+    const result = await read(supabase, from, from + pageSize - 1);
 
     if (result.error?.code === RANGE_NOT_SATISFIABLE) {
       const head = await count(supabase);

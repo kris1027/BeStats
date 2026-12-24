@@ -33,6 +33,7 @@ export function PlatformButton({
   label,
   onPress,
   accessibilityLabel: spoken,
+  hint,
   variant = "glass",
   pressed,
   disabled: off,
@@ -44,18 +45,28 @@ export function PlatformButton({
 }: PlatformButtonProps) {
   const filled = variant === "primary" || Boolean(pressed) || Boolean(score);
   const enabled = !(off || busy);
+  // On the text, since a description on the button itself is read beside its
+  // label, and TalkBack would say "Approve anna's request, Approve".
+  const spokenAs =
+    spoken || hint
+      ? [
+          semantics({
+            // Compose has no hint of its own, so it follows the name.
+            contentDescription: [spoken ?? label, hint]
+              .filter(Boolean)
+              .join(". "),
+          }),
+        ]
+      : undefined;
   const content = (
     <Row verticalAlignment="center" horizontalArrangement={{ spacedBy: 8 }}>
       {busy ? <LoadingIndicator /> : null}
       {icon && !iconAfter ? <Icon>{icon}</Icon> : null}
-      <Text>{label}</Text>
+      <Text modifiers={spokenAs}>{label}</Text>
       {icon && iconAfter ? <Icon>{icon}</Icon> : null}
     </Row>
   );
-  const modifiers = [
-    ...(spoken ? [semantics({ contentDescription: spoken })] : []),
-    ...(stretch ? [fillMaxWidth()] : []),
-  ];
+  const modifiers = stretch ? [fillMaxWidth()] : [];
   return (
     <Host
       colorScheme="dark"
@@ -73,7 +84,7 @@ export function PlatformButton({
             verticalAlignment="center"
             horizontalArrangement={{ spacedBy: 4 }}
           >
-            <Text>{label}</Text>
+            <Text modifiers={spokenAs}>{label}</Text>
             <Icon>
               <ExternalLinkIcon
                 size={14}

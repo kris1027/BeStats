@@ -54,7 +54,9 @@ export function NativeStatePanel({
       <ContentUnavailableView
         title={title}
         systemImage={SYMBOLS[tone]}
-        description={description}
+        // Never undefined: the native view skips a prop that goes away and
+        // would keep the old words on screen ("Request sent" after a cancel).
+        description={description ?? ""}
         actions={
           action ? (
             <Button

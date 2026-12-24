@@ -1,4 +1,5 @@
 import { CHANGE_PASSWORD_COPY } from "@bestats/core/auth/messages";
+import { FOLLOW_COPY } from "@bestats/core/people/follow";
 import { PROFILE_PAGE_COPY } from "@bestats/core/people/profile-page";
 import { Stack, ThemeProvider, useTheme } from "expo-router";
 import { View } from "react-native";
@@ -76,6 +77,18 @@ export default function TabStack() {
             options={{ title: CHANGE_PASSWORD_COPY.heading }}
           />
           <Stack.Screen name="account/about" options={{ title: "About" }} />
+          <Stack.Screen
+            name="account/follow-requests"
+            options={{ title: FOLLOW_COPY.requests }}
+          />
+          <Stack.Screen
+            name="account/followers"
+            options={{ title: FOLLOW_COPY.followers }}
+          />
+          <Stack.Screen
+            name="account/following"
+            options={{ title: FOLLOW_COPY.following }}
+          />
           <Stack.Screen name="movies/[id]" options={{ title: "" }} />
           <Stack.Screen name="shows/[id]" options={{ title: "" }} />
           <Stack.Screen

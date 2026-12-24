@@ -2,6 +2,7 @@ import type { V1PersonProfile } from "../api/v1/people";
 import { visibilityOption } from "../auth/messages";
 import type { LibraryType } from "../catalog/media-type";
 import { mediaNoun } from "../search/count";
+import { FOLLOW_COPY } from "./follow";
 import { spokenCounts } from "./profile-card";
 
 /**
@@ -60,6 +61,17 @@ export function personBadge(profile: V1PersonProfile): string | null {
 }
 
 /**
+ * "Follows you" for the header, or null (spec 0046, AC-7). A request that waits
+ * is not a follow; the request panel says that one.
+ */
+export function followsYou(profile: V1PersonProfile): string | null {
+  return profile.access !== "blocked_by_you" &&
+    profile.theirFollow === "following"
+    ? FOLLOW_COPY.followsYou
+    : null;
+}
+
+/**
  * A profile's header, and its counts where the viewer may see them, as one
  * sentence for a screen reader, like Account's card (spec 0045, AC-9). It
  * names only what the view shows: a private profile has follow counts alone,
@@ -70,8 +82,11 @@ export function personSummary(profile: V1PersonProfile): string {
   return [
     profile.username,
     visibilityOption(profile.visibility).label,
+    followsYou(profile),
     ...spokenCounts(profile),
-  ].join(", ");
+  ]
+    .filter(Boolean)
+    .join(", ");
 }
 
 /** A result row as it is heard: "anna, Public", with "You" on your own. */

@@ -412,14 +412,19 @@ jest.mock("@expo/ui/swift-ui", () => {
       title?: string;
       description?: string;
       actions?: unknown;
-    }) =>
-      React.createElement(
+    }) => {
+      // The native view keeps its last description when the prop goes away,
+      // since a missing value never reaches a plain Swift `String` field.
+      const kept = React.useRef("");
+      if (description != null) kept.current = description;
+      return React.createElement(
         View,
         null,
         title ? React.createElement(Text, null, title) : null,
-        description ? React.createElement(Text, null, description) : null,
+        kept.current ? React.createElement(Text, null, kept.current) : null,
         actions ?? null,
-      ),
+      );
+    },
     Picker: ({
       label,
       selection,
@@ -715,6 +720,7 @@ jest.mock("@expo/ui/jetpack-compose", () => {
   };
   ListItem.LeadingContent = Slot;
   ListItem.HeadlineContent = Slot;
+  ListItem.TrailingContent = Slot;
   // A checkbox with no handler is drawing only, hidden from screen readers.
   const Checkbox = ({
     value,
@@ -773,6 +779,7 @@ jest.mock("@expo/ui/jetpack-compose", () => {
   return {
     Button: MockButton,
     Checkbox,
+    Card: Box,
     Column: Box,
     DropdownMenu,
     DropdownMenuItem,
@@ -789,6 +796,7 @@ jest.mock("@expo/ui/jetpack-compose", () => {
     ModalBottomSheet,
     OutlinedButton: MockButton,
     OutlinedTextField,
+    RNHostView: Box,
     Row: Box,
     Spacer: () => null,
     Text: MockText,
@@ -796,6 +804,7 @@ jest.mock("@expo/ui/jetpack-compose", () => {
   };
 });
 jest.mock("@expo/ui/jetpack-compose/modifiers", () => ({
+  clickable: () => ({}),
   size: () => ({}),
   fillMaxWidth: () => ({}),
   padding: () => ({}),

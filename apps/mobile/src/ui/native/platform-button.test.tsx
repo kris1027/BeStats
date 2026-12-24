@@ -34,3 +34,33 @@ test("a busy button is disabled and keeps its name", async () => {
   await render(<PlatformButton label="Save" busy onPress={() => {}} />);
   expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
 });
+
+/**
+ * covers: spec 0046, AC-20. Compose reads a description on the button beside
+ * its label, so the name has to sit on the text to be heard once.
+ */
+describe("on Android", () => {
+  const { PlatformButton: AndroidButton } = jest.requireActual<
+    typeof import("./platform-button.android")
+  >("./platform-button.android");
+
+  test.each(["glass", "primary", "link"] as const)(
+    "a %s button says its spoken name once, with its hint after",
+    async (variant) => {
+      await render(
+        <AndroidButton
+          label="Requested"
+          accessibilityLabel="Requested, anna"
+          hint="Cancels your request"
+          variant={variant}
+          onPress={() => {}}
+        />,
+      );
+      expect(
+        screen.getByRole("button", {
+          name: "Requested, anna. Cancels your request",
+        }),
+      ).toHaveTextContent("Requested");
+    },
+  );
+});

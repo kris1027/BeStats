@@ -6,6 +6,8 @@ export type PlatformButtonProps = {
   onPress: () => void;
   /** The screen reader name when it differs from the visible label. */
   accessibilityLabel?: string;
+  /** What a tap does, when the label names a state instead of an action. */
+  hint?: string;
   /**
    * `link` opens a page in the browser: borderless, in the link colour, with
    * the outward arrow and the link trait.

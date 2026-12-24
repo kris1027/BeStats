@@ -13,6 +13,10 @@ import {
   VisibilitySheetGate,
   visibilitySheetDue,
 } from "@/features/account/visibility-sheet-gate";
+import {
+  rememberFollow,
+  takeWaitingFollow,
+} from "@/features/people/waiting-follow";
 import { ApiError } from "@/lib/api";
 import { deferred } from "@/test-utils/deferred";
 import {
@@ -344,6 +348,17 @@ describe("the one time sheet", () => {
       await screen.findByText(VISIBILITY_COPY.sheetTitle),
     ).toBeOnTheScreen();
     expect(mockApi.callsTo("PUT", PROMPT)).toEqual([]);
+  });
+
+  // covers: spec 0046, AC-5; AGENTS.md section 11
+  it("drops a follow that waits for the choice when the account signs out", async () => {
+    await launch();
+    await screen.findByText(VISIBILITY_COPY.sheetTitle);
+    const follow = { by: "user-a", userId: "anna-id" };
+    rememberFollow(follow);
+    await act(async () => setSession(null));
+    await waitFor(() => expect(sheetTitle()).toBeNull());
+    expect(takeWaitingFollow(follow)).toBe(false);
   });
 
   it("waits while a modal is up", async () => {
