@@ -84,11 +84,13 @@ export function ProfileLibrary({
 
   // As in Library: a failed first load or refresh fails the list, and a failed
   // next page keeps what loaded with its own footer. Lost access always fails
-  // it, wherever it was noticed.
-  const failed = lost || query.isLoadingError || query.isRefetchError;
+  // it, wherever it was noticed. A first load paused offline fails too, or its
+  // skeleton would never end (AC-12).
+  const paused = query.isPending && query.isPaused;
+  const failed = lost || paused || query.isLoadingError || query.isRefetchError;
   const loaded = failed ? [] : (query.data?.pages ?? []);
   const nextFailed = query.isFetchNextPageError && !lost;
-  const waiting = query.isPending || (lost && !rechecked);
+  const waiting = (query.isPending && !paused) || (lost && !rechecked);
   const retry = lost ? onRecheck : () => void query.refetch();
 
   const empty = waiting ? (

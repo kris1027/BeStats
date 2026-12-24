@@ -10,6 +10,7 @@ People search and the profile page (spec 0044), and the pieces of a profile that
 - Counts print through core's `formatCount` and are spoken through `profileCardSummary` (whole numbers, singular or plural). The words live in core's `PROFILE_CARD_COPY` (`people/profile-card.ts`).
 - `ProfileStatStrip` takes `surface` on a page of its own; inside a native grouped section it draws none, since the section is the plate. Its cells come from `ui/stat-cell.tsx`, shared with the title page's strip.
 - A lookup is one exact username, never a partial match, and each one counts toward an hourly cap in the database. So the search row and the page share one key (`peopleKeys.profile`, lower cased), and coming back online never repeats a lookup.
+- A library page paused offline with nothing cached is a failure with Retry, never a skeleton with no end.
 - Every key sits under `PRIVATE_QUERY_ROOT` and `PEOPLE_QUERY_KIND`: sign out wipes it, and it is never saved to disk, so a library does not stay readable after its owner goes private.
 - A missing person, someone who blocked you and an owner who has not chosen all read the same not found text. Never word them apart.
 - A library read answered `not_found` means access was lost: the page drops that person's library and looks the profile up again, and never shows an empty library.

@@ -1,4 +1,5 @@
 import type { V1PersonProfile } from "@bestats/core/api/v1/people";
+import { PROFILE_PAGE_COPY } from "@bestats/core/people/profile-page";
 import { onlineManager, type QueryClient } from "@tanstack/react-query";
 import {
   act,
@@ -233,6 +234,20 @@ describe("waiting and offline · AC-12", () => {
     ).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Retry" })).toBeOnTheScreen();
     expect(mockApi.calls).toEqual([]);
+  });
+
+  it("fails a library page opened offline, and loads it once back", async () => {
+    await open();
+    await screen.findByText("Nothing here yet");
+    await act(() => onlineManager.setOnline(false));
+    await userEvent.press(screen.getByRole("tab", { name: "Movies" }));
+    expect(
+      await screen.findByText(PROFILE_PAGE_COPY.listFailedTitle),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeOnTheScreen();
+    expect(screen.queryByLabelText("Loading Watchlist")).toBeNull();
+    await act(() => onlineManager.setOnline(true));
+    expect(await screen.findByText("Nothing here yet")).toBeOnTheScreen();
   });
 
   it("spends no lookup by itself when the connection comes back", async () => {
