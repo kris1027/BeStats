@@ -54,6 +54,17 @@ test("an error with no action of its own still offers a way out", async () => {
   expect(mockReplace).toHaveBeenCalledWith("/");
 });
 
+test("a description that goes away leaves the system's view", async () => {
+  onIos("27.2");
+  const panel = await render(
+    <StatePanel title="This profile is private" description="Request sent" />,
+  );
+  expect(screen.getByText("Request sent")).toBeOnTheScreen();
+  await panel.rerender(<StatePanel title="This profile is private" />);
+  expect(screen.queryByText("Request sent")).toBeNull();
+  expect(screen.getByText("This profile is private")).toBeOnTheScreen();
+});
+
 test("iOS 16, which has no such view, draws the flat grouped panel", async () => {
   onIos("16.4");
   await render(

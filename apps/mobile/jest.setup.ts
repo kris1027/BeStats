@@ -412,14 +412,19 @@ jest.mock("@expo/ui/swift-ui", () => {
       title?: string;
       description?: string;
       actions?: unknown;
-    }) =>
-      React.createElement(
+    }) => {
+      // The native view keeps its last description when the prop goes away,
+      // since a missing value never reaches a plain Swift `String` field.
+      const kept = React.useRef("");
+      if (description != null) kept.current = description;
+      return React.createElement(
         View,
         null,
         title ? React.createElement(Text, null, title) : null,
-        description ? React.createElement(Text, null, description) : null,
+        kept.current ? React.createElement(Text, null, kept.current) : null,
         actions ?? null,
-      ),
+      );
+    },
     Picker: ({
       label,
       selection,
