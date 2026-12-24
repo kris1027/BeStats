@@ -1,3 +1,4 @@
+import { V1_ERROR_MESSAGES } from "@bestats/core/api/v1/errors";
 import {
   type V1ListedPerson,
   type V1PeoplePage,
@@ -148,6 +149,20 @@ const codeOf = (error: unknown) =>
   error instanceof ApiError ? error.code : undefined;
 
 /**
+ * Whether the session that sent this write is still the one signed in. Sign out
+ * empties the mutation cache, so a write that is gone from it outlived its user.
+ */
+const isCurrent = (client: QueryClient, write: SentWrite) =>
+  client
+    .getMutationCache()
+    .findAll({ mutationKey: FOLLOW_WRITES })
+    .some(({ state }) => state.variables === write);
+
+/** Ends such a write as a 401 does: nothing changes and nothing is said. */
+const sessionEnded = () =>
+  new ApiError(401, "unauthenticated", V1_ERROR_MESSAGES.unauthenticated);
+
+/**
  * One send of a follow. Someone who cannot be followed is an outcome here, not
  * an error, so the first send and the one after a choice made elsewhere both
  * change the page instead of showing a toast (spec 0046, AC-17).
@@ -178,16 +193,23 @@ async function putFollow(userId: string): Promise<FollowOutcome> {
  * would keep the button on Saving and send the follow once back online, which
  * nobody asked for by then (AC-17). A read already out is stopped first, since
  * `fetchQuery` would join it, paused or older than the refusal.
+ *
+ * Each request takes whatever token is current, so the write must still belong
+ * to this session before every step after the first: otherwise someone who
+ * signed in meanwhile would send the last user's follow as their own (AGENTS.md
+ * section 11).
  */
 async function sendFollow(
   client: QueryClient,
-  { person, by }: SentWrite,
+  write: SentWrite,
 ): Promise<SentOutcome> {
+  const { person, by } = write;
   try {
     return await putFollow(person.userId);
   } catch (error) {
     if (reasonOf(error) !== "profile_not_ready") throw error;
   }
+  if (!isCurrent(client, write)) throw sessionEnded();
   holdVisibilitySheet(by);
   await client.cancelQueries({ queryKey: profileKey, exact: true });
   const profile = await client
@@ -201,6 +223,7 @@ async function sendFollow(
       if (codeOf(error) === "unauthenticated") throw error;
       throw new ApiError(0, "internal", FOLLOW_COPY.failed);
     });
+  if (!isCurrent(client, write)) throw sessionEnded();
   if (!profile.username) return "needs-username";
   if (!profile.visibilityChosen) return "needs-choice";
   return putFollow(person.userId);
@@ -279,11 +302,6 @@ export function useFollowWrite(
   const by = session?.user.id;
   const retry = useRef<(write: SentWrite) => void>(() => {});
 
-  const isCurrent = (write: SentWrite) =>
-    client
-      .getMutationCache()
-      .findAll({ mutationKey: FOLLOW_WRITES })
-      .some(({ state }) => state.variables === write);
   const complain = (
     write: SentWrite,
     message: string,
@@ -304,7 +322,7 @@ export function useFollowWrite(
     mutationKey: FOLLOW_WRITES,
     mutationFn: (write: SentWrite) => send(client, write),
     onSuccess: async (outcome, write) => {
-      if (!isCurrent(write)) return;
+      if (!isCurrent(client, write)) return;
       const { action, person } = write;
       if (outcome === "needs-username") {
         refusedWriteHaptic();
@@ -331,7 +349,8 @@ export function useFollowWrite(
       options.onSettled?.(outcome);
     },
     onError: (error, write) => {
-      if (codeOf(error) === "unauthenticated" || !isCurrent(write)) return;
+      if (codeOf(error) === "unauthenticated" || !isCurrent(client, write))
+        return;
       refusedWriteHaptic();
       const key = complain(
         write,
@@ -341,7 +360,7 @@ export function useFollowWrite(
               label: RETRY_ACTION_LABEL,
               onPress: () => {
                 toast.dismiss(key);
-                if (isCurrent(write)) retry.current(write);
+                if (isCurrent(client, write)) retry.current(write);
               },
             }
           : undefined,

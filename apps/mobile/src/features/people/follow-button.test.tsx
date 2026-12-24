@@ -312,6 +312,45 @@ describe("a write that outlives its session · AC-17", () => {
     announce.mockRestore();
   });
 
+  it("never goes on as the next user once the choice was refused · AC-5", async () => {
+    const answer = deferred<void>();
+    mockApi.on("PUT", FOLLOW, async () => {
+      await answer.promise;
+      return notReady();
+    });
+    await open(ANNA);
+    await press("Follow anna");
+    await signOut();
+    // The next user has chosen, so a reload would let the follow through.
+    const reads = mockApi.callsTo("GET", ME).length;
+    await act(async () => answer.settle());
+    await act(async () => {});
+    expect(follows()).toBe(1);
+    expect(mockApi.callsTo("GET", ME)).toHaveLength(reads);
+    expect(screen.queryByText(FOLLOW_COPY.failed)).toBeNull();
+  });
+
+  it("stops when the user signs out while their choice is read · AC-5", async () => {
+    const answer = deferred<void>();
+    mockApi.on("PUT", FOLLOW, notReady);
+    await open(ANNA);
+    await act(async () => {});
+    mockApi.on("GET", ME, async () => {
+      await answer.promise;
+      return CHOSEN;
+    });
+    const reads = mockApi.callsTo("GET", ME).length;
+    await press("Follow anna");
+    await waitFor(() =>
+      expect(mockApi.callsTo("GET", ME)).toHaveLength(reads + 1),
+    );
+    await signOut();
+    await act(async () => answer.settle());
+    await act(async () => {});
+    expect(follows()).toBe(1);
+    expect(screen.queryByText(FOLLOW_COPY.failed)).toBeNull();
+  });
+
   it("cannot be sent by a Retry left on screen", async () => {
     mockApi.on("PUT", FOLLOW, offline);
     await open(ANNA);
