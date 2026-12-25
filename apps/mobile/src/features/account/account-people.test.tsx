@@ -23,7 +23,7 @@ import {
 } from "@/test-utils/title-harness";
 
 /**
- * covers: spec 0046, AC-8 (Account's rows), AC-14 and AC-15 (the badge and the
+ * covers: spec 0047, AC-10; spec 0046, AC-8 (Account's rows), AC-14 and AC-15 (the badge and the
  * row read one answer, refreshed only when it is old), AC-16 (going public).
  */
 const mockApi = createApiMock();
@@ -86,6 +86,7 @@ const openAccount = () =>
       "account/follow-requests": () => null,
       "account/followers": () => null,
       "account/following": () => null,
+      "account/blocked": () => null,
       "users/[username]": () => null,
     },
     { initialUrl: "/account", wrapper: titleWrapper(client) },
@@ -205,6 +206,7 @@ describe("Account's people rows · AC-8", () => {
   it.each([
     ["Followers", "/account/followers"],
     ["Following", "/account/following"],
+    ["Blocked", "/account/blocked"],
   ])("opens %s, with no number on requests at zero", async (name, path) => {
     waiting(0);
     await openAccount();
@@ -237,7 +239,7 @@ describe("Account's people rows · AC-8", () => {
     expect(reads()).toBe(2);
   });
 
-  it("are not there without a username", async () => {
+  it("are Blocked alone without a username", async () => {
     waiting(0);
     mockApi.on("GET", PROFILE, () => ({
       ...NAMED,
@@ -246,7 +248,12 @@ describe("Account's people rows · AC-8", () => {
     }));
     await openAccount();
     await waitFor(() => expect(client.isFetching()).toBe(0));
-    expect(screen.queryByRole("button", { name: "Followers" })).toBeNull();
+    const blocked = await screen.findByRole("button", { name: "Blocked" });
+    for (const name of ["Follow requests", "Followers", "Following"]) {
+      expect(screen.queryByRole("button", { name })).toBeNull();
+    }
+    await userEvent.press(blocked);
+    expect(screen).toHavePathname("/account/blocked");
   });
 });
 

@@ -1,5 +1,5 @@
 import { formatCount } from "@bestats/core/format";
-import { FOLLOW_COPY } from "@bestats/core/people/follow";
+import { BLOCK_COPY, FOLLOW_COPY } from "@bestats/core/people/follow";
 import { useQueryClient } from "@tanstack/react-query";
 import { useIsFocused, useRouter } from "expo-router";
 import { useEffect } from "react";
@@ -10,12 +10,14 @@ import {
 } from "@/features/people/follows";
 
 /**
- * Account's Follow requests, Followers and Following rows (spec 0046, AC-8). The
+ * Account's Follow requests, Followers, Following and Blocked rows (spec 0046,
+ * AC-8; spec 0047, AC-10). Without a username nobody can follow the caller, but
+ * they can still block, so Blocked stands alone. The
  * number is the Account tab badge's own query, read again when Account opens
  * and it is old (AC-15); with none waiting, or no answer yet, there is no
  * number, never a guessed zero.
  */
-export function usePeopleRows(signedIn: boolean): GroupedRow[] {
+export function usePeopleRows(signedIn: boolean, named: boolean): GroupedRow[] {
   const router = useRouter();
   const client = useQueryClient();
   const waiting = useWaitingRequests(signedIn) ?? 0;
@@ -23,6 +25,11 @@ export function usePeopleRows(signedIn: boolean): GroupedRow[] {
   useEffect(() => {
     if (focused) refreshWaitingRequests(client);
   }, [focused, client]);
+  const blocked = {
+    label: BLOCK_COPY.blocked,
+    onPress: () => router.push("/account/blocked"),
+  };
+  if (!named) return [blocked];
   return [
     {
       label: FOLLOW_COPY.requests,
@@ -38,5 +45,6 @@ export function usePeopleRows(signedIn: boolean): GroupedRow[] {
       label: FOLLOW_COPY.following,
       onPress: () => router.push("/account/following"),
     },
+    blocked,
   ];
 }

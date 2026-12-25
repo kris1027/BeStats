@@ -94,11 +94,12 @@ export function AccountForm({ model }: { model: AccountFormModel }) {
           <>
             <UsernameForm section={model.username} />
             <Who model={model} />
+            <Rows rows={model.people} />
           </>
         ) : (
           <>
             <Who model={model} />
-            {model.people.length > 0 ? <Rows rows={model.people} /> : null}
+            <Rows rows={model.people} />
             <UsernameForm section={model.username} />
             {model.visibility?.notice ? (
               <Section>

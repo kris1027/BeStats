@@ -1,5 +1,5 @@
 import { CHANGE_PASSWORD_COPY } from "@bestats/core/auth/messages";
-import { FOLLOW_COPY } from "@bestats/core/people/follow";
+import { BLOCK_COPY, FOLLOW_COPY } from "@bestats/core/people/follow";
 import { PROFILE_PAGE_COPY } from "@bestats/core/people/profile-page";
 import { Stack, ThemeProvider, useTheme } from "expo-router";
 import { View } from "react-native";
@@ -88,6 +88,10 @@ export default function TabStack() {
           <Stack.Screen
             name="account/following"
             options={{ title: FOLLOW_COPY.following }}
+          />
+          <Stack.Screen
+            name="account/blocked"
+            options={{ title: BLOCK_COPY.blocked }}
           />
           <Stack.Screen name="movies/[id]" options={{ title: "" }} />
           <Stack.Screen name="shows/[id]" options={{ title: "" }} />
