@@ -99,6 +99,19 @@ test("a URL built from a missing config fails into the toast, not a throw", asyn
   expect(unhandled).toEqual([]);
 });
 
+test("a caller's own failure handler replaces the toast · spec 0047, AC-14", async () => {
+  jest.mocked(Linking.openURL).mockRejectedValueOnce(new Error("no handler"));
+  const { result } = await renderHook(() => useOpenLink(), {
+    wrapper: titleWrapper(testQueryClient()),
+  });
+  const onFailed = jest.fn();
+
+  result.current("mailto:a@example.test", onFailed);
+
+  await waitFor(() => expect(onFailed).toHaveBeenCalledTimes(1));
+  expect(screen.queryByText(OPEN_LINK_FAILED)).toBeNull();
+});
+
 test("an opened link shows no toast", async () => {
   jest.mocked(Linking.openURL).mockResolvedValueOnce(true);
   await render(

@@ -273,6 +273,28 @@ jest.mock("@expo/ui/swift-ui", () => {
           ),
       },
     ),
+    // A tap on the button, named by its modifier, opens or closes the items.
+    Menu: ({
+      modifiers,
+      children,
+    }: {
+      modifiers?: MockModifier[];
+      children?: unknown;
+    }) => {
+      const [open, setOpen] = React.useState(false);
+      return React.createElement(
+        React.Fragment,
+        null,
+        React.createElement(Pressable, {
+          accessibilityRole: "button",
+          accessibilityLabel: read(modifiers, "accessibilityLabel"),
+          onPress: () => setOpen(!open),
+        }),
+        open
+          ? React.createElement(View, { accessibilityRole: "menu" }, children)
+          : null,
+      );
+    },
     // A long press on the trigger opens the menu's items, as on a phone.
     ContextMenu: Object.assign(
       ({ children }: { children?: unknown }) => {
@@ -504,7 +526,8 @@ jest.mock("@expo/ui/swift-ui/modifiers", () => ({
   refreshable: () => ({}),
   accessibilityElement: () => ({}),
   accessibilityHidden: () => ({}),
-  shapes: { roundedRectangle: () => ({}) },
+  contentShape: () => ({}),
+  shapes: { rectangle: () => ({}), roundedRectangle: () => ({}) },
   textContentType: () => ({}),
   submitLabel: () => ({}),
 }));
@@ -559,11 +582,19 @@ jest.mock("@expo/ui/jetpack-compose", () => {
     const items = React.Children.toArray(children).filter(
       (child: { type?: unknown }) => child.type === Items,
     );
-    return expanded
-      ? React.createElement(View, { accessibilityRole: "menu" }, items)
-      : null;
+    const trigger = React.Children.toArray(children).filter(
+      (child: { type?: unknown }) => child.type === DropdownMenu.Trigger,
+    );
+    return React.createElement(
+      React.Fragment,
+      null,
+      trigger,
+      expanded
+        ? React.createElement(View, { accessibilityRole: "menu" }, items)
+        : null,
+    );
   };
-  const Items = Slot;
+  const Items = ({ children }: { children?: unknown }) => children;
   DropdownMenu.Trigger = Slot;
   DropdownMenu.Items = Items;
   const DropdownMenuItem = ({
@@ -786,7 +817,13 @@ jest.mock("@expo/ui/jetpack-compose", () => {
     FilterChip,
     FlowRow: Box,
     Host: Box,
-    Icon: () => null,
+    // Speaks its description, as an icon button's icon names the button.
+    Icon: ({ contentDescription }: { contentDescription?: string }) =>
+      contentDescription
+        ? React.createElement(View, {
+            accessibilityLabel: contentDescription,
+          })
+        : null,
     IconButton: MockButton,
     LazyColumn: Box,
     LinearProgressIndicator: () => null,
@@ -898,6 +935,47 @@ jest.mock("expo-router", () => {
       React.createElement(Text, null, name),
     );
   };
+  // The header's menu: a button that opens its actions, as a tap does.
+  Toolbar.Menu = ({
+    accessibilityLabel,
+    children,
+  }: {
+    accessibilityLabel?: string;
+    children?: unknown;
+  }) => {
+    const [open, setOpen] = React.useState(false);
+    return React.createElement(
+      View,
+      null,
+      React.createElement(Pressable, {
+        accessibilityRole: "button",
+        accessibilityLabel,
+        onPress: () => setOpen(!open),
+      }),
+      open
+        ? React.createElement(View, { accessibilityRole: "menu" }, children)
+        : null,
+    );
+  };
+  Toolbar.MenuAction = ({
+    disabled,
+    onPress,
+    children,
+  }: {
+    disabled?: boolean;
+    onPress?: () => void;
+    children?: string;
+  }) =>
+    React.createElement(
+      Pressable,
+      {
+        accessibilityRole: "menuitem",
+        accessibilityState: { disabled: Boolean(disabled) },
+        disabled,
+        onPress,
+      },
+      React.createElement(Text, null, children),
+    );
   Toolbar.Label = ({ children }: { children?: string }) => children ?? null;
   Toolbar.Badge = (_props: { children?: string }) => null;
   Toolbar.Icon = () => null;
