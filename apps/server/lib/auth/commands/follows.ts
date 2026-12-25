@@ -7,8 +7,8 @@ import { classifyFollowError } from "@/lib/auth/supabase-error";
 import type { TrackingDeps } from "@/lib/tracking/commands/run";
 
 /**
- * The follow actions behind `/api/v1/me/following`, `/me/follow-requests` and
- * `/me/followers` (spec 0046), beside the other profile commands. Every rule is
+ * The actions behind `/api/v1/me/following`, `/me/follow-requests`,
+ * `/me/followers` (spec 0046) and `/me/blocked` (spec 0047), beside the other profile commands. Every rule is
  * the database's (spec 0042): each function takes the caller from the token,
  * locks both people and decides, so `userId` only names the other side of the
  * caller's own relation (AGENTS.md section 11). None throws or logs.
@@ -61,6 +61,19 @@ export function removeFollowerCommand(deps: TrackingDeps, userId: string) {
 }
 
 /**
+ * Blocks someone, which ends every follow and request between the two. Anyone
+ * the caller cannot find, themselves included, is `not_found` (spec 0047, AC-7).
+ */
+export function blockCommand(deps: TrackingDeps, userId: string) {
+  return act(deps, "block_user", userId);
+}
+
+/** Ends the caller's own block. It brings no follow back (spec 0047, AC-9). */
+export function unblockCommand(deps: TrackingDeps, userId: string) {
+  return act(deps, "unblock_user", userId);
+}
+
+/**
  * An answer to a request that is not waiting any more is `request_gone`, a
  * reason of its own, since the person who was asked may know that (AC-11). The
  * sender's side never gets it.
@@ -82,7 +95,9 @@ async function act(
     | "unfollow_user"
     | "approve_follow"
     | "decline_follow"
-    | "remove_follower",
+    | "remove_follower"
+    | "block_user"
+    | "unblock_user",
   userId: string,
 ): Promise<ActionResult> {
   try {

@@ -19,7 +19,8 @@ import {
 } from "../test-kit";
 
 /**
- * covers: spec 0046, AC-2, AC-6, AC-9, AC-11, AC-12, AC-18; AGENTS.md
+ * covers: spec 0046, AC-2, AC-6, AC-9, AC-11, AC-12, AC-18; spec 0047, AC-7,
+ * AC-16; AGENTS.md
  * section 11. The bearer check and the database client are the boundaries; what
  * the functions themselves decide runs in `follows.local.ts`.
  */
@@ -33,6 +34,8 @@ const sent = await import("./sent-requests/route");
 const followOne = await import("./following/[userId]/route");
 const requestOne = await import("./follow-requests/[userId]/route");
 const followerOne = await import("./followers/[userId]/route");
+const blocked = await import("./blocked/route");
+const blockOne = await import("./blocked/[userId]/route");
 
 const ANNA = "11111111-1111-4111-8111-111111111111";
 
@@ -41,6 +44,7 @@ const LISTS = [
   ["followers", followers.GET, "my_followers"],
   ["follow-requests", requests.GET, "my_follow_requests"],
   ["sent-requests", sent.GET, "my_sent_requests"],
+  ["blocked", blocked.GET, "my_blocked"],
 ] as const;
 
 const ACTIONS = [
@@ -49,6 +53,8 @@ const ACTIONS = [
   ["PUT follow-requests", requestOne.PUT, "approve_follow"],
   ["DELETE follow-requests", requestOne.DELETE, "decline_follow"],
   ["DELETE followers", followerOne.DELETE, "remove_follower"],
+  ["PUT blocked", blockOne.PUT, "block_user"],
+  ["DELETE blocked", blockOne.DELETE, "unblock_user"],
 ] as const;
 
 type Action = (typeof ACTIONS)[number][1];
@@ -233,4 +239,15 @@ it.each([
   const response = await act(route);
   expect(response.status).toBe(404);
   expect((await errorOf(response)).reason).toBe("request_gone");
+});
+
+it("answers one 404 for anyone who cannot be blocked · spec 0047, AC-7", async () => {
+  setDbResult({ data: null, error: { code: "BS005" } });
+  const response = await act(blockOne.PUT);
+  expect(response.status).toBe(404);
+  expect(await errorOf(response)).toEqual({
+    code: "not_found",
+    reason: "not_found",
+    message: FOLLOW_ERROR_MESSAGES.not_found,
+  });
 });
