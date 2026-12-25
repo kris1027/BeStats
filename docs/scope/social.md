@@ -120,16 +120,16 @@ Follow, Requested and Unfollow on a profile; a Follow requests list with a count
 - [x] Document it: `/document following and follow requests`
 
 ### S6. Blocking · in-progress · GA
-spec [0047](../specs/0047-blocking/index.md)
+spec [0047](../specs/0047-blocking/index.md) · code in `apps/mobile/`, `apps/server/`, `packages/core/`
 
 Block from a profile or a follower row; a Blocked list in Account to unblock.
 **Done when:** a block removes follows both ways, a blocked user's requests are refused without notice and the blocker's profile looks absent to them; unblocking restores nothing automatically.
 - [x] Design it (spec): `/architect blocking`
 - [ ] Build it: `/develop blocking`
-  - [ ] Block and unblock from the profile end to end: contracts, `PUT` and `DELETE /me/blocked/{userId}`, the header menu, the blocked view (AC-1, AC-3 to AC-9, AC-15, AC-16)
-  - [ ] The Blocked list: its route, screen and Account row, with or without a username (AC-8 to AC-11)
-  - [ ] The row menu in Followers and Follow requests, Report, and the Blocked badge in Search (AC-2, AC-12 to AC-14)
-  - [ ] The local database suite, the legal pages and the store answers (AC-16 to AC-18)
+  - [x] Block and unblock from the profile end to end: contracts, `PUT` and `DELETE /me/blocked/{userId}`, the header menu, the blocked view (AC-1, AC-3 to AC-9, AC-15, AC-16)
+  - [x] The Blocked list: its route, screen and Account row, with or without a username (AC-8 to AC-11)
+  - [x] The row menu in Followers and Follow requests, Report, and the Blocked badge in Search (AC-2, AC-12 to AC-14)
+  - [x] The local database suite, the legal pages and the store answers (AC-16 to AC-18)
   - [ ] Accessibility on both platforms, `AGENTS.md` files and checks (AC-16, AC-19)
 - [ ] Verify it: `/check verify blocking`
 - [ ] Test it: `/test blocking`
