@@ -48,7 +48,7 @@ describe("/terms", () => {
     expect(text).toContain("offensive, hateful, sexual or unlawful");
     expect(text).toContain("We may reset a username that breaks these rules");
     expect(text).toContain(
-      `To report a username, email ${CONTACT_EMAIL} with the username and what is wrong with it. We look at every report within ${USERNAME_REPORT_DAYS} days.`,
+      `To report a username, email ${CONTACT_EMAIL} with the username and what is wrong with it. In the app, Report username in the menu on a profile opens that email for you. We look at every report within ${USERNAME_REPORT_DAYS} days.`,
     );
     expect(text).toContain("follow people in bulk");
   });

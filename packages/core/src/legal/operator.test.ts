@@ -5,6 +5,7 @@ import {
   CONTACT_EMAIL,
   DELETION_DAYS,
   LEGAL_LAST_UPDATED,
+  MESSAGE_RETENTION_MONTHS,
   MINIMUM_AGE,
   OPERATOR_COUNTRY,
   OPERATOR_GITHUB_URL,
@@ -34,13 +35,14 @@ describe("the operator facts", () => {
     ]) {
       expect(value.trim()).not.toBe("");
     }
-    for (const days of [
+    for (const count of [
       DELETION_DAYS,
       COMPLAINT_RESPONSE_DAYS,
       USERNAME_REPORT_DAYS,
+      MESSAGE_RETENTION_MONTHS,
       MINIMUM_AGE,
     ]) {
-      expect(Number.isInteger(days) && days > 0).toBe(true);
+      expect(Number.isInteger(count) && count > 0).toBe(true);
     }
   });
 

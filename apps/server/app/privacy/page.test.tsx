@@ -2,6 +2,7 @@ import {
   CONTACT_EMAIL,
   DELETION_DAYS,
   LEGAL_LAST_UPDATED,
+  MESSAGE_RETENTION_MONTHS,
   MINIMUM_AGE,
   OPERATOR_COUNTRY,
   OPERATOR_HANDLE,
@@ -106,6 +107,19 @@ describe("/privacy", () => {
     expect(text).toContain("We never record the name you looked up");
     expect(text).toContain("counts for one hour");
     expect(text).toContain("or with your account");
+  });
+
+  /** covers: spec 0047, AC-18 */
+  it("says what a message to the operator holds and how long it is kept", () => {
+    const { container } = render(<PrivacyPage />);
+    const text = (container.textContent ?? "").replace(/\s+/g, " ");
+
+    expect(text).toContain(
+      "Messages you send us: if you email us, we receive your email address and what you write. A report started in the app also names the username and account ID you are reporting. We use it only to answer you and act on it.",
+    );
+    expect(text).toContain(
+      `We delete messages you send us within ${MESSAGE_RETENTION_MONTHS} months of settling them.`,
+    );
   });
 
   /** covers: scope M4 */

@@ -70,7 +70,7 @@ export const MINIMUM_AGE = 16;
  * whenever the text changes materially. Pages format it in UTC and never read
  * the clock (spec 0017, AC-7).
  */
-export const LEGAL_LAST_UPDATED = "2026-12-23";
+export const LEGAL_LAST_UPDATED = "2026-12-25";
 
 /**
  * Where the production Supabase project stores your data, read from
@@ -143,6 +143,13 @@ export const IGDB_ATTRIBUTION = "Game data and images from IGDB.com";
 
 /** Days within which an account deletion request is completed. */
 export const DELETION_DAYS = 30;
+
+/**
+ * Months within which a message someone sent, a report included, is deleted
+ * once it is settled (spec 0047, AC-18). The operator's own commitment, kept by
+ * hand in the mailbox.
+ */
+export const MESSAGE_RETENTION_MONTHS = 12;
 
 /** How soon a GDPR rights request is answered (GDPR Art. 12(3)). */
 export const RIGHTS_RESPONSE = "one month";
