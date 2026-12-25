@@ -63,7 +63,8 @@ describe("a profile's spoken words · covers spec 0044 AC-2, AC-5, AC-9, AC-10",
     expect(personRowLabel({ ...full, access: "self" })).toBe(
       "anna, Public, You",
     );
-    expect(personRowLabel(blocked)).toBe("anna");
+    // covers: spec 0047, AC-12
+    expect(personRowLabel(blocked)).toBe("anna, Blocked");
   });
 
   it("uses fixtures the contract accepts", () => {
