@@ -9,6 +9,7 @@ import {
 import { FOLLOW_COPY } from "@bestats/core/people/follow";
 import { RETRY_ACTION_LABEL } from "@bestats/core/tracking/messages";
 import {
+  notifyManager,
   type QueryClient,
   useInfiniteQuery,
   useMutation,
@@ -262,11 +263,17 @@ function isWriting(client: QueryClient, userId: string): boolean {
     );
 }
 
-/** `isWriting`, followed live, for the controls to turn off (AC-2, AC-10). */
+/**
+ * `isWriting`, followed live, for the controls to turn off (AC-2, AC-10). News
+ * is passed on after the render that made it, as the library's own
+ * `useMutationState` does: `useMutation` tells the cache while its component
+ * renders, and React refuses an update to another component there.
+ */
 export function useFollowBusy(userId: string): boolean {
   const client = useQueryClient();
   return useSyncExternalStore(
-    (listener) => client.getMutationCache().subscribe(listener),
+    (listener) =>
+      client.getMutationCache().subscribe(notifyManager.batchCalls(listener)),
     () => isWriting(client, userId),
   );
 }
