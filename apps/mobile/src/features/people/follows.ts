@@ -45,8 +45,8 @@ import { useSession } from "@/lib/session";
 import { useToast } from "@/ui/toast";
 
 /**
- * One of the caller's follow lists, 50 people a page with infinite scroll (spec
- * 0046, AC-9).
+ * One of the caller's lists of people, 50 a page with infinite scroll (spec
+ * 0046, AC-9; spec 0047, AC-11).
  */
 export function useFollowList(list: FollowList, enabled: boolean) {
   return useInfiniteQuery({
@@ -144,7 +144,7 @@ function request<T>(
 }
 
 /** A person's one toast, whichever control about them it speaks for. */
-const toastId = (userId: string) => `follow-${userId}`;
+export const personToastId = (userId: string) => `follow-${userId}`;
 
 const reasonOf = (error: unknown) =>
   error instanceof ApiError ? error.reason : undefined;
@@ -238,6 +238,11 @@ async function send(
     return "done";
   } catch (error) {
     if (reasonOf(error) === "request_gone") return "gone";
+    // Someone who cannot be blocked is an outcome, as for a refused follow, so
+    // the page changes instead of showing a toast (spec 0047, AC-7).
+    if (write.action === "block" && codeOf(error) === "not_found") {
+      return "hidden";
+    }
     throw error;
   }
 }
@@ -267,8 +272,8 @@ export function useFollowBusy(userId: string): boolean {
 }
 
 /**
- * Sends one follow action and settles the app on the server's answer (spec
- * 0046). Nothing on screen moves before it (AGENTS.md section 11, no false
+ * Sends one follow or block action and settles the app on the server's answer
+ * (specs 0046 and 0047). Nothing on screen moves before it (AGENTS.md section 11, no false
  * success), unlike a tracking write, since only the database knows whether a
  * follow becomes Following or Requested. A failure keeps the last confirmed
  * state and shows the server's words; only a write that never reached the
@@ -287,7 +292,7 @@ export function useFollowBusy(userId: string): boolean {
 export function useFollowWrite(
   options: {
     onNeedsChoice?: (write: { by: string; userId: string }) => void;
-    onSettled?: (outcome: FollowOutcome) => void;
+    onSettled?: (outcome: FollowOutcome, write: FollowWrite) => void;
   } = {},
 ): (write: FollowWrite) => void {
   const client = useQueryClient();
@@ -302,7 +307,7 @@ export function useFollowWrite(
     action?: { label: string; onPress: () => void },
   ) =>
     toast.show({
-      id: toastId(write.person.userId),
+      id: personToastId(write.person.userId),
       message,
       tone: "error",
       action,
@@ -327,12 +332,13 @@ export function useFollowWrite(
         options.onNeedsChoice?.({ by: write.by, userId: person.userId });
         return;
       }
-      await settleProfiles(client, person.userId, action, outcome);
+      await settleProfiles(client, person, action, outcome);
       if (outcome === "gone") {
         refusedWriteHaptic();
         complain(write, FOLLOW_COPY.gone);
       } else if (outcome === "hidden") {
-        // No toast: the page looks the person up and changes itself (AC-17).
+        // No toast: the page looks the person up and changes itself (AC-17),
+        // and a list, which has no such page, says it in `onSettled`.
         refusedWriteHaptic();
       } else {
         confirmedWriteHaptic();
@@ -340,7 +346,7 @@ export function useFollowWrite(
         if (write.said) AccessibilityInfo.announceForAccessibility(write.said);
       }
       reload(write);
-      options.onSettled?.(outcome);
+      options.onSettled?.(outcome, write);
     },
     onError: (error, write) => {
       if (codeOf(error) === "unauthenticated" || !isCurrent(client, write))
@@ -365,7 +371,7 @@ export function useFollowWrite(
 
   const start = (write: SentWrite) => {
     if (isWriting(client, write.person.userId)) return;
-    toast.dismiss(toastId(write.person.userId));
+    toast.dismiss(personToastId(write.person.userId));
     mutate(write);
   };
   useEffect(() => {

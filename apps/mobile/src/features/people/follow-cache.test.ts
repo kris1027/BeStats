@@ -28,9 +28,13 @@ import {
 } from "@/test-utils/people-fixtures";
 import { testQueryClient } from "@/test-utils/title-harness";
 
-/** covers: spec 0046, Cached profile (AC-4, AC-7, AC-9, AC-10, AC-16). */
+/**
+ * covers: spec 0046, Cached profile (AC-4, AC-7, AC-9, AC-10, AC-16); spec 0047,
+ * Cached profile (AC-4, AC-5, AC-7, AC-9, AC-11).
+ */
 const BOB_ID = "22222222-2222-4222-8222-222222222222";
 const annaKey = peopleKeys.profile("anna");
+const ANNA_ROW: V1ListedPerson = { userId: ANNA_ID, username: "anna" };
 
 let client: QueryClient;
 beforeEach(() => {
@@ -160,7 +164,7 @@ describe("settleProfiles", () => {
     client.setQueryData(peopleKeys.profile("old_anna"), ANNA);
     const bob = { ...ANNA, userId: BOB_ID, username: "bob" };
     client.setQueryData(peopleKeys.profile("bob"), bob);
-    await settleProfiles(client, ANNA_ID, "follow", "following");
+    await settleProfiles(client, ANNA_ROW, "follow", "following");
     expect(cachedAnna()).toMatchObject({ myFollow: "following" });
     expect(client.getQueryState(annaKey)?.dataUpdatedAt).toBe(updatedAt);
     expect(client.getQueryData(peopleKeys.profile("old_anna"))).toMatchObject({
@@ -176,7 +180,7 @@ describe("settleProfiles", () => {
       myFollow: "following",
     });
     client.setQueryData([...peopleKeys.library(ANNA_ID), "tv"], "her shows");
-    await settleProfiles(client, ANNA_ID, "unfollow", "done");
+    await settleProfiles(client, ANNA_ROW, "unfollow", "done");
     expect(cachedAnna()).toBeUndefined();
     expect(
       client.getQueriesData({ queryKey: peopleKeys.library(ANNA_ID) }),
@@ -189,7 +193,7 @@ describe("settleProfiles", () => {
     const read = client
       .fetchQuery({ queryKey: annaKey, queryFn: () => old.promise })
       .catch(() => {});
-    await settleProfiles(client, ANNA_ID, "follow", "following");
+    await settleProfiles(client, ANNA_ROW, "follow", "following");
     old.settle(ANNA);
     await read;
     expect(cachedAnna()).toMatchObject({ myFollow: "following" });
@@ -205,7 +209,7 @@ describe("settleProfiles, for what it cannot settle", () => {
       queryFn: () => answers[asked++].promise,
     });
     const stop = observer.subscribe(() => {});
-    await settleProfiles(client, ANNA_ID, "follow", "following");
+    await settleProfiles(client, ANNA_ROW, "follow", "following");
     expect(asked).toBe(2);
     answers[1].settle({ ...ANNA, myFollow: "following" });
     await waitFor(() => expect(cachedAnna()?.access).toBe("full"));
@@ -220,13 +224,88 @@ describe("settleProfiles, for what it cannot settle", () => {
     ["someone you blocked", ANNA_BLOCKED],
   ])("leaves %s as it was", async (_, profile) => {
     client.setQueryData(annaKey, profile);
-    await settleProfiles(client, ANNA_ID, "unfollow", "done");
+    await settleProfiles(client, ANNA_ROW, "unfollow", "done");
     expect(cachedAnna()).toEqual(profile);
   });
 });
 
+describe("settleProfiles, for a block · spec 0047", () => {
+  const libraryKey = [...peopleKeys.library(ANNA_ID), "tv"];
+
+  it("shows the blocked view under every cached name, and drops the library", async () => {
+    client.setQueryData(annaKey, ANNA, { updatedAt: 1 });
+    client.setQueryData(peopleKeys.profile("old_anna"), ANNA);
+    const bob = { ...ANNA, userId: BOB_ID, username: "bob" };
+    client.setQueryData(peopleKeys.profile("bob"), bob);
+    client.setQueryData(libraryKey, "her shows");
+    await settleProfiles(client, ANNA_ROW, "block", "done");
+    expect(cachedAnna()).toEqual(ANNA_BLOCKED);
+    expect(client.getQueryData(peopleKeys.profile("old_anna"))).toEqual(
+      ANNA_BLOCKED,
+    );
+    expect(client.getQueryData(peopleKeys.profile("bob"))).toBe(bob);
+    expect(client.getQueryState(libraryKey)).toBeUndefined();
+    // As fresh as the answer, so Search does not look her up again.
+    expect(client.getQueryState(annaKey)?.dataUpdatedAt).toBeGreaterThan(1);
+  });
+
+  it("replaces a lookup that failed", async () => {
+    await client
+      .fetchQuery({
+        queryKey: annaKey,
+        queryFn: () => Promise.reject(new Error("limit")),
+        retry: false,
+      })
+      .catch(() => {});
+    await settleProfiles(client, ANNA_ROW, "block", "done");
+    expect(client.getQueryState(annaKey)).toMatchObject({
+      status: "success",
+      error: null,
+      data: ANNA_BLOCKED,
+    });
+  });
+
+  it("stops a first lookup still running, and asks no second time", async () => {
+    const answer = deferred<V1PersonProfile>();
+    const queryFn = jest.fn(() => answer.promise);
+    const observer = new QueryObserver<V1PersonProfile>(client, {
+      queryKey: annaKey,
+      queryFn,
+    });
+    const stop = observer.subscribe(() => {});
+    await settleProfiles(client, ANNA_ROW, "block", "done");
+    answer.settle(ANNA);
+    await Promise.resolve();
+    expect(cachedAnna()).toEqual(ANNA_BLOCKED);
+    expect(queryFn).toHaveBeenCalledTimes(1);
+    stop();
+  });
+
+  it.each([
+    ["a refused block", "block", "hidden", ANNA],
+    ["an unblock", "unblock", "done", ANNA_BLOCKED],
+  ] as const)(
+    "looks up once more after %s",
+    async (_, action, outcome, was) => {
+      client.setQueryData(annaKey, was);
+      client.setQueryData(libraryKey, "her shows");
+      const queryFn = jest.fn(async () => ANNA_PRIVATE);
+      const observer = new QueryObserver<V1PersonProfile>(client, {
+        queryKey: annaKey,
+        queryFn,
+        staleTime: Number.POSITIVE_INFINITY,
+      });
+      const stop = observer.subscribe(() => {});
+      await settleProfiles(client, ANNA_ROW, action, outcome);
+      await waitFor(() => expect(cachedAnna()).toEqual(ANNA_PRIVATE));
+      expect(queryFn).toHaveBeenCalledTimes(1);
+      expect(client.getQueryState(libraryKey)).toBeUndefined();
+      stop();
+    },
+  );
+});
+
 const BOB: V1ListedPerson = { userId: BOB_ID, username: "bob" };
-const ANNA_ROW: V1ListedPerson = { userId: ANNA_ID, username: "anna" };
 const pages = (...people: V1ListedPerson[][]): InfiniteData<V1PeoplePage> => ({
   pages: people.map((row, index) => ({
     people: row,
@@ -282,6 +361,32 @@ describe("leaveLists", () => {
     const before = pages([BOB]);
     client.setQueryData(key, before);
     await leaveLists(client, ANNA_ID, "approve");
+    expect(client.getQueryData(key)).toBe(before);
+  });
+
+  it("takes a blocked person off every list they are on · spec 0047, AC-5", async () => {
+    const lists = [
+      "following",
+      "sent-requests",
+      "follow-requests",
+      "followers",
+    ] as const;
+    for (const list of lists) {
+      client.setQueryData(followKeys.list(list), pages([ANNA_ROW, BOB]));
+    }
+    await leaveLists(client, ANNA_ID, "block");
+    for (const list of lists) {
+      expect(client.getQueryData(followKeys.list(list))).toMatchObject({
+        pages: [{ people: [BOB], total: 1 }],
+      });
+    }
+  });
+
+  it("keeps the waiting count for a blocked person on no loaded page · spec 0047, AC-5", async () => {
+    const key = followKeys.list("follow-requests");
+    const before = { pages: pages([BOB], [ANNA_ROW]).pages.slice(0, 1) };
+    client.setQueryData(key, before);
+    await leaveLists(client, ANNA_ID, "block");
     expect(client.getQueryData(key)).toBe(before);
   });
 
@@ -370,6 +475,15 @@ describe("matchProfileToList · AC-9", () => {
   ] as const)("drops one that disagrees with %s", (list) => {
     client.setQueryData(annaKey, ANNA);
     matchProfileToList(client, list, ANNA_ROW);
+    expect(cachedAnna()).toBeUndefined();
+  });
+
+  it("opens the Blocked list's people on the blocked view · spec 0047, AC-11", () => {
+    client.setQueryData(annaKey, ANNA_BLOCKED);
+    matchProfileToList(client, "blocked", ANNA_ROW);
+    expect(cachedAnna()).toEqual(ANNA_BLOCKED);
+    client.setQueryData(annaKey, ANNA);
+    matchProfileToList(client, "blocked", ANNA_ROW);
     expect(cachedAnna()).toBeUndefined();
   });
 

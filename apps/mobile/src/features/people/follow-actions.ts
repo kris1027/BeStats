@@ -1,5 +1,7 @@
 import type { V1ListedPerson } from "@bestats/core/api/v1/people";
 import {
+  BLOCK_COPY,
+  BLOCK_QUESTIONS,
   FOLLOW_COPY,
   FOLLOW_QUESTIONS,
   type FollowQuestion,
@@ -39,6 +41,25 @@ export const REQUEST_ACTIONS: readonly PersonAction[] = [
     question: FOLLOW_QUESTIONS.decline,
   },
 ];
+
+/** Block, the same in the profile's menu and in a row's (spec 0047, AC-3). */
+export const BLOCK_ACTION: PersonAction = {
+  action: "block",
+  label: BLOCK_COPY.block,
+  // A menu item is read after the button that opened it, which says whom.
+  spoken: () => BLOCK_COPY.block,
+  said: BLOCK_COPY.blockedSpoken,
+  question: BLOCK_QUESTIONS.block,
+};
+
+/** Unblock, the same on the blocked view and in the Blocked list (AC-8). */
+export const UNBLOCK_ACTION: PersonAction = {
+  action: "unblock",
+  label: BLOCK_COPY.unblock,
+  spoken: BLOCK_COPY.unblockSpoken,
+  said: BLOCK_COPY.unblockedSpoken,
+  question: BLOCK_QUESTIONS.unblock,
+};
 
 /** Does what a button says, after its question when it has one. */
 export function runPersonAction(
