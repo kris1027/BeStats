@@ -29,7 +29,7 @@ _2026-12-11: the decisions came from a grilling session on this date (plan `prom
 | S3 | Your own profile card | Profiles | done |
 | S4 | People search and profile pages | Profiles | done |
 | S5 | Following and follow requests | Connections | done |
-| S6 | Blocking | Connections | in-progress |
+| S6 | Blocking | Connections | done |
 
 ## Foundation
 
@@ -119,7 +119,7 @@ Follow, Requested and Unfollow on a profile; a Follow requests list with a count
 - [x] Review it (fresh model): `/check review following and follow requests`
 - [x] Document it: `/document following and follow requests`
 
-### S6. Blocking · in-progress · GA
+### S6. Blocking · done · GA
 spec [0047](../specs/0047-blocking/index.md) · code in `apps/mobile/`, `apps/server/`, `packages/core/`
 
 Block from a profile or a follower row; a Blocked list in Account to unblock.

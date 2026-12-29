@@ -1,7 +1,7 @@
 # 0047. Blocking
 
 **Date**: 2026-12-25
-**Status**: In Progress
+**Status**: Accepted
 
 Scope feature: [S6. Blocking](../../scope/social.md) · GA tier
 
