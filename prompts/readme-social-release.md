@@ -34,7 +34,7 @@ None needed: no schema, native or library code changes.
 - The top row of three becomes Library Up next, a show page and a profile page.
 - **Demo data:** invented accounts on the local stack only, with `.test` emails and made up usernames, filled through `/api/v1` as the app does. About 24 shows, 45 movies and 27 games on the main account, and a smaller library on the one whose profile is shown. Real catalog titles, invented marks and scores; the README says so, as it does now. The fill script stays in the scratchpad and is not committed.
 - **Local database:** adds rows to the local stack. Afterwards `pnpm exec supabase db reset` returns it to the clean seed that `pnpm test:db` needs. The cloud project is never touched.
-- **Version:** `0.2.0`, confirmed by the owner (they first asked for "0.200", which is not `major.minor.patch`). The bump script cannot jump from `0.0.116` to it, so the five files are written once with its own `withVersion`, with no script change. `MIN_APP_VERSION` stays.
+- **Version:** `0.2.0`, confirmed by the owner (they first asked for "0.200", which is not `major.minor.patch`). One run of the bump script cannot go from `0.0.116` to it (two `minor` runs would), so the five files are written once with its own `withVersion`, with no script change. `MIN_APP_VERSION` stays.
 - No Netlify deploy (it costs credits and nothing on the server changes) and no app store or EAS build.
 
 ## Expected files
@@ -42,6 +42,8 @@ None needed: no schema, native or library code changes.
 - `README.md`
 - `docs/screenshots/*.jpg` (eight replaced, four added)
 - `package.json`, `apps/server/package.json`, `packages/core/package.json`, `apps/mobile/package.json`, `apps/mobile/app.json` (version only)
+- `docs/scope/scope.md` (drop the Deferred line that calls the shipped social features planned)
+- `apps/mobile/AGENTS.md` (the score ring rule names its exception, the TMDB score in the iOS episode list)
 - this plan
 
 ## Requirements
@@ -72,7 +74,9 @@ Only invented accounts and `.test` emails appear in images. No env value, token 
 1. `docs(prompts): plan the README refresh and release`
 2. `docs(screenshots): retake the app screenshots with the social screens`
 3. `docs(readme): describe profiles, following and blocking`
-4. `chore(release): <version>` last
+4. `docs(scope): drop the social line, which has shipped`
+5. The fixes from the two axis review of the branch
+6. `chore(release): <version>` last
 
 Then a pull request with labels, assignee and project status. Merging stays the owner's call; the merge makes `release.yml` tag and publish the release.
 
