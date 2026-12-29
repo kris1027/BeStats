@@ -131,9 +131,9 @@ Block from a profile or a follower row; a Blocked list in Account to unblock.
   - [x] The row menu in Followers and Follow requests, Report, and the Blocked badge in Search (AC-2, AC-12 to AC-14)
   - [x] The local database suite, the legal pages and the store answers (AC-16 to AC-18)
   - [x] Accessibility on both platforms, `AGENTS.md` files and checks (AC-16, AC-19)
-- [ ] Verify it: `/check verify blocking`
-- [ ] Test it: `/test blocking`
-- [ ] Review it (fresh model): `/check review blocking`
+- [x] Verify it: `/check verify blocking`
+- [x] Test it: `/test blocking`
+- [x] Review it (fresh model): `/check review blocking`
 - [ ] Document it: `/document blocking`
 
 ## Deferred
