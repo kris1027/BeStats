@@ -23,16 +23,16 @@
 
 <p align="center">
   <img src="docs/screenshots/mobile-library-shows.jpg" alt="Library Up next page with tracked shows and the next episode of each" width="250">
-  <img src="docs/screenshots/mobile-show-page.jpg" alt="Severance title screen with Tracking, 15 of 19 episodes watched and the next episode" width="250">
-  <img src="docs/screenshots/mobile-game-page.jpg" alt="Baldur's Gate III set to Finished with a personal score of 10" width="250">
+  <img src="docs/screenshots/mobile-show-page.jpg" alt="Severance title screen with the TMDB rating, a calculated personal rating of 8.6, Tracking on and S02E07 up next" width="250">
+  <img src="docs/screenshots/mobile-profile-page.jpg" alt="A followed person's public profile with counts and the shows in their library" width="250">
 </p>
 
-BeStats is a tracker for TV shows, movies and games, inspired by TV Time, as an iOS and Android app backed by a small server. Browse and search the catalog, keep a private list of what you plan to watch or play, mark movies and episodes watched, and rate what you finish. It tracks what you watch and play; it never streams anything.
+BeStats is a tracker for TV shows, movies and games, inspired by TV Time, as an iOS and Android app backed by a small server. Browse and search the catalog, keep a list of what you plan to watch or play, mark movies and episodes watched, and rate what you finish. Follow friends to see what they watch, play and rate, and decide who sees yours. It tracks what you watch and play; it never streams anything.
 
 - **The app** ([apps/mobile/](apps/mobile/)): one Expo app for iOS and Android that reads the catalog and your data through the server's API.
 - **The server** ([apps/server/](apps/server/)): Next.js on Netlify, which answers the app's API and serves three small web pages.
 
-TMDB supplies movie and TV metadata, IGDB supplies game metadata, and Supabase stores accounts and your private data. The stack and product rules live in [AGENTS.md](AGENTS.md); installed versions live in each `package.json`.
+TMDB supplies movie and TV metadata, IGDB supplies game metadata, and Supabase stores accounts and your tracking data. The stack and product rules live in [AGENTS.md](AGENTS.md); installed versions live in each `package.json`.
 
 > [!NOTE]
 > BeStats is a mobile app. Its server answers the app's API (`/api/v1`) and serves three small pages: a home page about the app, `/privacy` and `/terms`.
@@ -50,25 +50,44 @@ TMDB supplies movie and TV metadata, IGDB supplies game metadata, and Supabase s
 - **Search:** title search with genre, year and minimum community rating filters for all three types, plus a Platforms filter for games.
 - **Library:** a SHOWS | MOVIES | GAMES switch. Shows and movies land on the right page by themselves, based on what you watched and what has aired; games follow the status you set.
 - **Ratings:** every personal rating is kept apart from the TMDB or IGDB community rating, and labelled that way.
-- **Accounts:** email and password sign in. Google sign in is planned but not built yet.
+- **Accounts:** email and password sign in. Google sign in is not built yet.
 
-**Platforms:** iOS and Android, from the same Expo code. Each platform draws its own native controls through `@expo/ui`: SwiftUI on iOS (Liquid Glass buttons, grouped forms, system sheets) and Material on Android (filled buttons, segmented buttons, dropdown menus, Material Symbols tab icons). iOS has had the most testing so far; Android runs in the Android emulator, and its filters and score sheets still use a plain React Native modal until scope M8 moves them to a Compose bottom sheet. The app takes the web's glass look (Inter type, frosted panels on iOS, opaque ones on Android, rating pills) with a native feel: large titles, long press menus on cards, swipe to mark episodes watched, haptics and a launch animation.
+### Profiles and following
+
+- **Public or private:** you choose at sign up (Public is preselected) and can switch any time in Account. An older account stays hidden until its owner chooses.
+- **What a profile shows:** your username, counts, ratings and library pages, to signed in people inside the app only. A private profile shows them only to followers you approved; everyone else sees your username and follow counts.
+- **What it never shows:** when you watched something, or your marks and scores on single episodes. A show's card does show which episode comes next for you.
+- **Finding people:** the People tab in Search finds one exact username. There are no suggestions and no partial matches.
+- **Following:** instant on a public profile, by request on a private one. Account lists your requests, followers and following.
+- **Blocking and reporting:** a block ends follows both ways and hides your profile from that person as if it did not exist. Report opens an email to the operator.
+
+There is no activity feed, no comments and no web profile.
+
+### Platforms
+
+iOS and Android, from the same Expo code. Each platform draws its own native controls through `@expo/ui`: SwiftUI on iOS (Liquid Glass buttons, grouped forms, system sheets) and Material on Android (filled buttons, segmented buttons, dropdown menus, bottom sheets, Material Symbols tab icons). iOS has had the most testing so far; Android runs in the Android emulator. Every score is a ring: cyan for yours, and red to green for the community's. The app is dark only, set in Inter over a slowly drifting background, with large titles, long press menus on cards, swipe to mark episodes watched, haptics and a launch animation.
 
 ## Screenshots
 
-The mobile app, captured on 2026-11-27 in the iOS Simulator with live TMDB and IGDB content. The library belongs to a local demo account, filled through the API with 24 tracked shows, about 45 movies and 27 games. Catalog titles and community ratings change over time.
+The mobile app, captured on 2026-12-29 in the iOS Simulator with live TMDB and IGDB content. Every person, library and score belongs to an invented demo account on a local database, filled through the API. Catalog titles and community ratings change over time.
 
 | Shows: Up next | Shows: Watched | Show page | Season page |
 | --- | --- | --- | --- |
-| ![Library Up next page with tracked shows and the next episode of each](docs/screenshots/mobile-library-shows.jpg) | ![Library Watched page with finished and caught up shows and their calculated show ratings](docs/screenshots/mobile-library-shows-watched.jpg) | ![Severance title screen with Tracking, 15 of 19 episodes watched and the next episode](docs/screenshots/mobile-show-page.jpg) | ![Severance season 1 watched, with a season rating of 9.0 from 9 rated episodes](docs/screenshots/mobile-season-page.jpg) |
+| ![Library Up next page with tracked shows and the next episode of each](docs/screenshots/mobile-library-shows.jpg) | ![Library Watched page with finished and caught up shows and their calculated show ratings](docs/screenshots/mobile-library-shows-watched.jpg) | ![Severance title screen with the TMDB rating, a calculated personal rating of 8.6, Tracking on and S02E07 up next](docs/screenshots/mobile-show-page.jpg) | ![Severance season 1 watched, with a season rating of 8.8 from 9 rated episodes](docs/screenshots/mobile-season-page.jpg) |
 
 | Movies: Watched | Movie page | Games: Finished | Game page |
 | --- | --- | --- | --- |
 | ![Library Watched movies page with a personal score on each poster](docs/screenshots/mobile-library-movies.jpg) | ![Dune: Part Two marked Watched with a personal score of 9](docs/screenshots/mobile-movie-page.jpg) | ![Library Finished games page with a personal score on each poster](docs/screenshots/mobile-library-games.jpg) | ![Baldur's Gate III set to Finished with a personal score of 10](docs/screenshots/mobile-game-page.jpg) |
 
+| Your profile | People search | Someone's profile | Follow requests |
+| --- | --- | --- | --- |
+| ![Account with your own profile card: private, follow counts and totals for movies, episodes, shows and games](docs/screenshots/mobile-own-profile.jpg) | ![Search on People with one public profile found by its exact username](docs/screenshots/mobile-people-search.jpg) | ![A followed person's public profile with counts and the shows in their library](docs/screenshots/mobile-profile-page.jpg) | ![Follow requests with Approve and Decline for three people](docs/screenshots/mobile-follow-requests.jpg) |
+
 ## Development status
 
-BeStats is turning mobile first; what changes and in what order is the [mobile first scope](docs/scope/scope.md) (M1 to M11). The web pages are gone (M2), the colour tokens live in core (M3), Netlify is now the only host (M4), and the repo is laid out app first with the backend in `apps/server` (M5). The decisions behind each feature are in [docs/specs/](docs/specs/), and the plans for smaller changes in [prompts/](prompts/).
+Both planned scopes are done: the [mobile first scope](docs/scope/scope.md) (M1 to M11), which made the app the product and shrank the web to the API and three pages, and the [Social scope](docs/scope/social.md) (S1 to S6), which added profiles, following and blocking. The app is not in the App Store or Google Play yet. Each scope ends with what was left out on purpose, such as push notifications, Google sign in and an activity feed.
+
+The decisions behind each feature are in [docs/specs/](docs/specs/), and the plans for smaller changes in [prompts/](prompts/).
 
 ## How it fits together
 
@@ -92,7 +111,7 @@ flowchart LR
   server --> supabase
 ```
 
-The mobile app signs in with Supabase Auth directly and reaches the catalog and your data only through `/api/v1`. The TMDB token and IGDB credentials stay on the server, and Postgres row level security keeps every user's data to its owner.
+The mobile app signs in with Supabase Auth directly and reaches the catalog and your data only through `/api/v1`. The TMDB token and IGDB credentials stay on the server, and Postgres row level security keeps every tracking row to its owner. What another person may see goes only through a few database functions that check the profile's visibility, follows and blocks first.
 
 ## Local setup
 
@@ -240,12 +259,13 @@ From the repository root unless noted.
 | `pnpm --filter @bestats/mobile test` | Run only the app's tests (Jest and React Native Testing Library). |
 | `pnpm test:db` | Run the pgTAP database tests against the local Supabase stack. |
 | `pnpm api:local` | Run the API routes against the local stack with both seeded users. |
-| `pnpm tokens` | Regenerate the app's copy of the colour tokens after a token change. |
+| `pnpm tokens` | Regenerate the server pages' CSS copy of the colour tokens after a token change. |
 | `pnpm db:types` | Regenerate the database types from local Supabase. |
 | `pnpm db:types:check` | Check the generated database types still match local Supabase. |
 | `pnpm tmdb:live` | Run the opt in live TMDB checks; needs network access and a real token. |
 | `pnpm igdb:live` | Run the opt in live IGDB checks; needs network access and real Twitch credentials. |
 | `pnpm build` | Create a production build of the server. |
+| `pnpm version:bump` | Raise the product version in all five files (`patch`, `minor` or `major`). |
 
 The live checks read their credentials from the environment or `apps/server/.env.local` and skip when none are set. A placeholder is not a valid credential, and passing fixture tests does not prove a live integration works.
 
