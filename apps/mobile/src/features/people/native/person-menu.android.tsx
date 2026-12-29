@@ -1,14 +1,8 @@
-import {
-  DropdownMenu,
-  DropdownMenuItem,
-  Host,
-  Icon,
-  IconButton,
-  Text,
-} from "@expo/ui/jetpack-compose";
+import { DropdownMenu, Host, Icon, IconButton } from "@expo/ui/jetpack-compose";
 import { useRecyclingState } from "@shopify/flash-list";
 
 import { MATERIAL_ICONS } from "@/ui/icons";
+import { ComposeMenuItems } from "@/ui/native/compose-menu-items";
 import { tokenColor } from "@/ui/theme/token-vars";
 
 import type { PersonMenuProps } from "./person-menu-props";
@@ -41,28 +35,7 @@ export function PersonMenu({ label, personId, items }: PersonMenuProps) {
           </IconButton>
         </DropdownMenu.Trigger>
         <DropdownMenu.Items>
-          {items.map((item) => (
-            <DropdownMenuItem
-              key={item.id}
-              enabled={!item.disabled}
-              elementColors={{
-                textColor: tokenColor(
-                  item.destructive
-                    ? "color-destructive"
-                    : "color-popover-foreground",
-                ),
-                disabledTextColor: tokenColor("color-muted-foreground"),
-              }}
-              onClick={() => {
-                setOpen(false);
-                item.onPress();
-              }}
-            >
-              <DropdownMenuItem.Text>
-                <Text>{item.title}</Text>
-              </DropdownMenuItem.Text>
-            </DropdownMenuItem>
-          ))}
+          <ComposeMenuItems items={items} onClose={() => setOpen(false)} />
         </DropdownMenu.Items>
       </DropdownMenu>
     </Host>

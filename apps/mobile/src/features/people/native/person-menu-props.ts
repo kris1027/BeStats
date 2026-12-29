@@ -1,11 +1,4 @@
-/** One action of the menu about a person, already bound to them. */
-export type PersonMenuItem = {
-  id: string;
-  title: string;
-  destructive?: boolean;
-  disabled?: boolean;
-  onPress: () => void;
-};
+import type { MenuItem } from "@/ui/native/menu-item";
 
 /** What a list row's "..." button takes on each platform. */
 export type PersonMenuProps = {
@@ -13,5 +6,5 @@ export type PersonMenuProps = {
   label: string;
   /** Whose row this is, since the list reuses its rows for other people. */
   personId: string;
-  items: readonly PersonMenuItem[];
+  items: readonly MenuItem[];
 };

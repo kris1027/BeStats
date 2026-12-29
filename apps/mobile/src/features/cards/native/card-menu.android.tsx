@@ -1,12 +1,7 @@
-import {
-  DropdownMenu,
-  DropdownMenuItem,
-  Host,
-  Spacer,
-  Text,
-} from "@expo/ui/jetpack-compose";
+import { DropdownMenu, Host, Spacer } from "@expo/ui/jetpack-compose";
 import { size } from "@expo/ui/jetpack-compose/modifiers";
 
+import { ComposeMenuItems } from "@/ui/native/compose-menu-items";
 import { tokenColor } from "@/ui/theme/token-vars";
 
 import type { CardMenuProps } from "./card-menu-props";
@@ -38,26 +33,7 @@ export function CardMenu({ actions, expanded, onDismiss }: CardMenuProps) {
           <Spacer modifiers={[size(1, 1)]} />
         </DropdownMenu.Trigger>
         <DropdownMenu.Items>
-          {actions.map((action) => (
-            <DropdownMenuItem
-              key={action.id}
-              enabled={!action.disabled}
-              elementColors={{
-                textColor: action.destructive
-                  ? tokenColor("color-destructive")
-                  : tokenColor("color-popover-foreground"),
-                disabledTextColor: tokenColor("color-muted-foreground"),
-              }}
-              onClick={() => {
-                onDismiss();
-                action.onPress();
-              }}
-            >
-              <DropdownMenuItem.Text>
-                <Text>{action.title}</Text>
-              </DropdownMenuItem.Text>
-            </DropdownMenuItem>
-          ))}
+          <ComposeMenuItems items={actions} onClose={onDismiss} />
         </DropdownMenu.Items>
       </DropdownMenu>
     </Host>

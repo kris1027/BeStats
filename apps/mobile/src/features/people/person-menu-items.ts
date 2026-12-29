@@ -6,7 +6,7 @@ import {
   runPersonAction,
 } from "@/features/people/follow-actions";
 import { type FollowWrite, useFollowBusy } from "@/features/people/follows";
-import type { PersonMenuItem } from "@/features/people/native/person-menu-props";
+import type { MenuItem } from "@/ui/native/menu-item";
 import { useOpenLink } from "@/ui/open-link";
 
 /**
@@ -20,10 +20,10 @@ import { useOpenLink } from "@/ui/open-link";
 export function usePersonMenuItems(
   person: V1ListedPerson,
   write: ((write: FollowWrite) => void) | null,
-): PersonMenuItem[] {
+): MenuItem[] {
   const busy = useFollowBusy(person.userId);
   const openLink = useOpenLink();
-  const report: PersonMenuItem = {
+  const report: MenuItem = {
     id: "report",
     title: REPORT_COPY.action,
     // Never tested first: iOS answers that only for an address the app lists.

@@ -7,7 +7,6 @@ import { airStatus } from "@bestats/core/tv/air-status";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { CardMenu } from "@/features/cards/native/card-menu";
-import type { CardMenuAction } from "@/features/cards/native/card-menu-props";
 import {
   EpisodeRow,
   EpisodeThumb,
@@ -21,6 +20,7 @@ import { SwipeRow } from "@/features/titles/swipe-row";
 import { formatCommunityRating } from "@/lib/community-rating";
 import { RatingStar } from "@/ui/glass-pill";
 import { WatchedIcon } from "@/ui/icons";
+import type { MenuItem } from "@/ui/native/menu-item";
 import { NATIVE_COPY } from "@/ui/native/native-copy";
 import { PlatformButton } from "@/ui/native/platform-button";
 import { Text } from "@/ui/text";
@@ -119,7 +119,7 @@ export function TrackedEpisode({
   upcomingNote: string | null;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const menu: CardMenuAction[] = [
+  const menu: MenuItem[] = [
     ...(actions.canMark
       ? [
           {
