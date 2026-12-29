@@ -31,7 +31,7 @@ People search and the profile page (spec 0044), and the pieces of a profile that
 
 ## Blocking and Report (spec 0047)
 
-- `block` and `unblock` are two more rows of `FOLLOW_ACTIONS`, sent by `useFollowWrite`, so they share its lock, toasts and session checks. Never write a second hook for them.
+- `block` and `unblock` are two more rows of `FOLLOW_ACTIONS`, sent by `useFollowWrite`, so they share its lock, toasts and session checks. They change the whole view, so their rows `settle` a cached profile where the others `change` it. Never write a second hook for them.
 - `usePersonMenuItems` decides what the "..." menu holds, for the header (`person-toolbar.tsx`, `Stack.Toolbar.Menu`) and for a row (`native/person-menu`). A running write turns Block off, never Report. Someone already blocked has Report alone, with `unblock-button.tsx` on the page.
 - A confirmed block writes the blocked view into the cached profile and drops their library, so it costs no lookup. An unblock looks them up again, since only the database knows what is visible now.
 - A block refused with 404 reads as someone who is gone: a list says so and reloads, the page looks them up. Never hint that they blocked first.
