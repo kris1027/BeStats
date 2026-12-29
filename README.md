@@ -55,7 +55,7 @@ TMDB supplies movie and TV metadata, IGDB supplies game metadata, and Supabase s
 ### Profiles and following
 
 - **Public or private:** you choose at sign up (Public is preselected) and can switch any time in Account. An older account stays hidden until its owner chooses.
-- **What a profile shows:** your username, counts, ratings and library pages, to signed in people inside the app only. A private profile shows them only to followers you approved; everyone else sees your username and follow counts.
+- **What a profile shows:** your username, counts, ratings and library pages, to signed in people inside the app only. A private profile shows them only to approved followers; everyone else sees your username and follow counts. Switching to private keeps the followers you already have.
 - **What it never shows:** when you watched something, or your marks and scores on single episodes. A show's card does show which episode comes next for you.
 - **Finding people:** the People tab in Search finds one exact username. There are no suggestions and no partial matches.
 - **Following:** instant on a public profile, by request on a private one. Account lists your requests, followers and following.
@@ -65,11 +65,11 @@ There is no activity feed, no comments and no web profile.
 
 ### Platforms
 
-iOS and Android, from the same Expo code. Each platform draws its own native controls through `@expo/ui`: SwiftUI on iOS (Liquid Glass buttons, grouped forms, system sheets) and Material on Android (filled buttons, segmented buttons, dropdown menus, bottom sheets, Material Symbols tab icons). iOS has had the most testing so far; Android runs in the Android emulator. Every score is a ring: cyan for yours, and red to green for the community's. The app is dark only, set in Inter over a slowly drifting background, with large titles, long press menus on cards, swipe to mark episodes watched, haptics and a launch animation.
+iOS and Android, from the same Expo code. Each platform draws its own native controls through `@expo/ui`: SwiftUI on iOS (Liquid Glass buttons, grouped forms, system sheets) and Material on Android (filled buttons, segmented buttons, dropdown menus, bottom sheets, Material Symbols tab icons). iOS has had the most testing so far; Android runs in the Android emulator. Most scores are drawn as rings: cyan for yours, and red to green for the community's. The app is dark only, set in Inter over a slowly drifting background, with large titles, long press menus on cards, swipe to mark episodes watched, haptics and a launch animation.
 
 ## Screenshots
 
-The mobile app, captured on 2026-12-29 in the iOS Simulator with live TMDB and IGDB content. Every person, library and score belongs to an invented demo account on a local database, filled through the API. Catalog titles and community ratings change over time.
+The mobile app, captured on 2026-12-29 in the iOS Simulator with live TMDB and IGDB content. Every person, library and personal score belongs to an invented demo account on a local database, filled through the API. Catalog titles and community ratings change over time.
 
 | Shows: Up next | Shows: Watched | Show page | Season page |
 | --- | --- | --- | --- |
