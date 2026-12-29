@@ -23,7 +23,7 @@ import {
   useFollowWrite,
 } from "@/features/people/follows";
 import { PersonMenu } from "@/features/people/native/person-menu";
-import type { FollowList } from "@/features/people/people";
+import type { PeopleListName } from "@/features/people/people";
 import { usePersonMenuItems } from "@/features/people/person-menu-items";
 import { useSession } from "@/lib/session";
 import { whileBusy } from "@/lib/while-busy";
@@ -57,7 +57,7 @@ export function PeopleList({
   menu,
   header,
 }: {
-  list: FollowList;
+  list: PeopleListName;
   label: string;
   empty: string;
   actions: readonly PersonAction[];

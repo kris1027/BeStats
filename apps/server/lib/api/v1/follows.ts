@@ -21,7 +21,7 @@ import { type V1Outcome, v1Fail, v1Ok } from "./with-v1";
  * The caller's own lists, each a function of spec 0042 that takes no ID. Whom
  * they blocked is one more (spec 0047).
  */
-type FollowList =
+type PeopleListName =
   | "my_following"
   | "my_followers"
   | "my_follow_requests"
@@ -41,7 +41,7 @@ const rowSchema = z.object({ user_id: z.guid(), username: z.string() });
  */
 export async function readFollowList(
   user: BearerUser,
-  list: FollowList,
+  list: PeopleListName,
   page: number,
 ): Promise<V1Outcome> {
   const read = await readCounted({

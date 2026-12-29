@@ -10,9 +10,9 @@ import {
   type QueryKey,
 } from "@tanstack/react-query";
 import {
-  type FollowList,
   followKeys,
   lookUpAgain,
+  type PeopleListName,
   peopleKeys,
   profileQueries,
 } from "@/features/people/people";
@@ -56,7 +56,7 @@ export function isOtherProfile(
 type FollowState = OtherProfile["myFollow"];
 
 /** The four lists a follow either way can put someone on. */
-const FOLLOW_LISTS: readonly FollowList[] = [
+const FOLLOW_LISTS: readonly PeopleListName[] = [
   "following",
   "sent-requests",
   "follow-requests",
@@ -65,11 +65,11 @@ const FOLLOW_LISTS: readonly FollowList[] = [
 
 type FollowRules = {
   /** `/api/v1/me/{list}/{userId}` and the method that asks for it. */
-  route: { method: "PUT" | "DELETE"; list: FollowList };
+  route: { method: "PUT" | "DELETE"; list: PeopleListName };
   /** The lists it can change, which reload once it ends. */
-  touches: readonly FollowList[];
+  touches: readonly PeopleListName[];
   /** The lists a confirmed one takes the person off. */
-  leaves: readonly FollowList[];
+  leaves: readonly PeopleListName[];
   /** The state it leaves, on the viewer's side or on the other person's. */
   change?: (outcome: FollowOutcome) => {
     myFollow?: FollowState;
@@ -375,7 +375,7 @@ export async function approveCachedRequests(
 }
 
 /** Whether a profile says what being on a list says (Cached profile). */
-function agrees(list: FollowList, profile: V1PersonProfile): boolean {
+function agrees(list: PeopleListName, profile: V1PersonProfile): boolean {
   if (list === "blocked") return profile.access === "blocked_by_you";
   if (!isOtherProfile(profile)) return false;
   switch (list) {
@@ -397,7 +397,7 @@ function agrees(list: FollowList, profile: V1PersonProfile): boolean {
  */
 export function matchProfileToList(
   client: QueryClient,
-  list: FollowList,
+  list: PeopleListName,
   person: V1ListedPerson,
 ): void {
   const cached = client.getQueryData<V1PersonProfile>(

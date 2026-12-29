@@ -35,7 +35,7 @@ export const peopleKeys = {
  * The caller's own lists of people, named as their routes are: the four of
  * spec 0046, and whom they blocked (spec 0047).
  */
-export type FollowList =
+export type PeopleListName =
   | "following"
   | "followers"
   | "follow-requests"
@@ -48,7 +48,7 @@ export type FollowList =
  * section 11).
  */
 export const followKeys = {
-  list: (list: FollowList) => [...ROOT, "follows", list] as const,
+  list: (list: PeopleListName) => [...ROOT, "follows", list] as const,
 };
 
 /**

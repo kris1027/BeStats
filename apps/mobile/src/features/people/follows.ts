@@ -31,7 +31,7 @@ import {
   reloadLists,
   settleProfiles,
 } from "@/features/people/follow-cache";
-import { type FollowList, followKeys } from "@/features/people/people";
+import { followKeys, type PeopleListName } from "@/features/people/people";
 import {
   confirmedWriteHaptic,
   refusedWriteHaptic,
@@ -49,7 +49,7 @@ import { useToast } from "@/ui/toast";
  * One of the caller's lists of people, 50 a page with infinite scroll (spec
  * 0046, AC-9; spec 0047, AC-11).
  */
-export function useFollowList(list: FollowList, enabled: boolean) {
+export function useFollowList(list: PeopleListName, enabled: boolean) {
   return useInfiniteQuery({
     queryKey: followKeys.list(list),
     queryFn: ({ pageParam }) =>
