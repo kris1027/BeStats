@@ -163,6 +163,7 @@ The signed out, loading and failed lines of the lists are spec 0046's, unchanged
 |---|---|
 | `/terms`, Usernames, after the sentence about reporting by email | In the app, Report username in the menu on a profile opens that email for you. |
 | `/privacy`, What we collect, a new last item | **Messages you send us:** if you email us, we receive your email address and what you write. A report started in the app also names the username and account ID you are reporting. We use it only to answer you and act on it. |
+| `/privacy`, Why we use it, a new last item | To answer the messages you send us and act on reports. The legal basis is our legitimate interest in helping you and keeping BeStats safe (GDPR Art. 6(1)(f)). |
 | `/privacy`, How long we keep it | We delete messages you send us within 12 months of settling them. |
 
 The 12 months is a new constant in `packages/core/src/legal/operator.ts`, beside `DELETION_DAYS`, since legal facts live only there.

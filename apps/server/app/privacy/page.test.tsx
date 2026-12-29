@@ -120,6 +120,9 @@ describe("/privacy", () => {
     expect(text).toContain(
       `We delete messages you send us within ${MESSAGE_RETENTION_MONTHS} months of settling them.`,
     );
+    expect(text).toContain(
+      "To answer the messages you send us and act on reports. The legal basis is our legitimate interest in helping you and keeping BeStats safe (GDPR Art. 6(1)(f)).",
+    );
   });
 
   /** covers: scope M4 */

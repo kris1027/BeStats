@@ -175,6 +175,11 @@ export default function PrivacyPage() {
             lookups, and logs. The legal basis is our legitimate interest in a
             safe service (GDPR Art. 6(1)(f)).
           </li>
+          <li>
+            To answer the messages you send us and act on reports. The legal
+            basis is our legitimate interest in helping you and keeping BeStats
+            safe (GDPR Art. 6(1)(f)).
+          </li>
         </LegalList>
         <p>
           We send no marketing emails, show no ads, run no analytics, do no
