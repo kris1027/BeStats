@@ -12,4 +12,6 @@ export const MATERIAL_ICONS = {
   chevronRight: require("../../../assets/icons/chevron_right.xml"),
   /** filter_list: Search's Filters toolbar button. */
   filterList: require("../../../assets/icons/filter_list.xml"),
+  /** more_vert: the menu about a person, in the header and on a row. */
+  moreVert: require("../../../assets/icons/more_vert.xml"),
 } as const;

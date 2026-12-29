@@ -174,7 +174,7 @@ describe("following", () => {
     mockApi.on("PUT", FOLLOW, () => answer.promise);
     await open(ANNA);
     await press("Follow anna");
-    const busy = await button(FOLLOW_COPY.saving);
+    const busy = await button(FOLLOW_COPY.savingSpoken("anna"));
     expect(busy).toBeDisabled();
     expect(screen.getByText("Follow")).toBeOnTheScreen();
     await act(async () => answer.settle({ ok: true, follow: "following" }));
@@ -648,7 +648,7 @@ describe("someone who follows you, or asked to · AC-7", () => {
     for (const name of [
       "Approve anna's request",
       "Decline anna's request",
-      FOLLOW_COPY.saving,
+      FOLLOW_COPY.savingSpoken("anna"),
     ]) {
       expect(await button(name)).toBeDisabled();
     }

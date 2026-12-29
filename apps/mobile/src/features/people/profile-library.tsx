@@ -42,6 +42,9 @@ export type OpenProfile = Extract<V1PersonProfile, { access: "self" | "full" }>;
  * A not found means access was lost (AC-13): the cards go and `onAccessLost`
  * decides, so a lost library never looks like an empty one.
  *
+ * @param writing A write about this person runs. A not found may then be the
+ *   block that write is saving, so the check waits for its end (spec 0047,
+ *   Cached profile).
  * @param rechecked The profile was just looked up again and still says the
  *   library is open, so a not found now shows an error instead of a wait.
  * @param onRefresh Looks the profile up again; false when the library is no
@@ -52,6 +55,7 @@ export function ProfileLibrary({
   header,
   place,
   onPlace,
+  writing,
   rechecked,
   onAccessLost,
   onRecheck,
@@ -61,6 +65,7 @@ export function ProfileLibrary({
   header: ReactNode;
   place: ProfileLibraryPlace;
   onPlace: (next: ProfileLibraryPlace) => void;
+  writing: boolean;
   rechecked: boolean;
   onAccessLost: () => void;
   onRecheck: () => void;
@@ -74,8 +79,8 @@ export function ProfileLibrary({
   const lost = isNotFound(query.error);
   const reportLost = useEffectEvent(onAccessLost);
   useEffect(() => {
-    if (lost) reportLost();
-  }, [lost]);
+    if (lost && !writing) reportLost();
+  }, [lost, writing]);
 
   // As in Library: a failed first load or refresh fails the list, and a failed
   // next page keeps what loaded with its own footer. Lost access always fails
@@ -85,7 +90,8 @@ export function ProfileLibrary({
   const failed = lost || paused || query.isLoadingError || query.isRefetchError;
   const loaded = failed ? [] : (query.data?.pages ?? []);
   const nextFailed = query.isFetchNextPageError && !lost;
-  const waiting = (query.isPending && !paused) || (lost && !rechecked);
+  const waiting =
+    (query.isPending && !paused) || (lost && (writing || !rechecked));
   const retry = lost ? onRecheck : () => void query.refetch();
 
   const empty = waiting ? (

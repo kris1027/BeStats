@@ -1,5 +1,9 @@
 import type { V1ListedPerson, V1PeoplePage } from "@bestats/core/api/v1/people";
-import { FOLLOW_COPY, FOLLOW_QUESTIONS } from "@bestats/core/people/follow";
+import {
+  BLOCK_COPY,
+  FOLLOW_COPY,
+  FOLLOW_QUESTIONS,
+} from "@bestats/core/people/follow";
 import { onlineManager, type QueryClient } from "@tanstack/react-query";
 import {
   act,
@@ -11,6 +15,7 @@ import {
 import { renderRouter } from "expo-router/testing-library";
 import { AccessibilityInfo, Alert } from "react-native";
 import {
+  BlockedScreen,
   FollowersScreen,
   FollowingScreen,
   FollowRequestsScreen,
@@ -25,7 +30,7 @@ import {
   titleWrapper,
 } from "@/test-utils/title-harness";
 
-/** covers: spec 0046, AC-9 to AC-13 and AC-17, on the three list screens. */
+/** covers: spec 0046, AC-9 to AC-13 and AC-17, and spec 0047, AC-11, on the list screens. */
 const mockApi = createApiMock();
 jest.mock("@/lib/api", () => ({
   ...jest.requireActual("@/lib/api"),
@@ -63,12 +68,15 @@ const fail = (status: number, code: "internal" | "network") => () => {
 let client: QueryClient;
 let alert: jest.SpyInstance;
 
-const open = (name: "follow-requests" | "followers" | "following") =>
+const open = (
+  name: "follow-requests" | "followers" | "following" | "blocked",
+) =>
   renderRouter(
     {
       "follow-requests": FollowRequestsScreen,
       followers: FollowersScreen,
       following: FollowingScreen,
+      blocked: BlockedScreen,
       "users/[username]": () => null,
       "sign-in": () => null,
     },
@@ -311,102 +319,106 @@ describe("opening someone · AC-9", () => {
   });
 });
 
-describe("the states · AC-13", () => {
-  it("loads, then reads empty", async () => {
-    const read = deferred<V1PeoplePage>();
-    mockApi.on("GET", list("followers"), () => read.promise);
-    await open("followers");
-    expect(screen.getByLabelText(FOLLOW_COPY.loading)).toBeOnTheScreen();
-    await act(async () => read.settle(page([])));
-    expect(
-      await screen.findByText(FOLLOW_COPY.emptyFollowers),
-    ).toBeOnTheScreen();
-  });
+describe.each([
+  ["followers", FOLLOW_COPY.followers, FOLLOW_COPY.emptyFollowers],
+  ["blocked", BLOCK_COPY.blocked, BLOCK_COPY.empty],
+] as const)(
+  "the states of %s · AC-13; spec 0047, AC-11",
+  (name, label, empty) => {
+    it("loads, then reads empty", async () => {
+      const read = deferred<V1PeoplePage>();
+      mockApi.on("GET", list(name), () => read.promise);
+      await open(name);
+      expect(screen.getByLabelText(FOLLOW_COPY.loading)).toBeOnTheScreen();
+      await act(async () => read.settle(page([])));
+      expect(await screen.findByText(empty)).toBeOnTheScreen();
+    });
 
-  it("fails with Retry", async () => {
-    mockApi.on("GET", list("followers"), fail(500, "internal"));
-    await open("followers");
-    expect(
-      await screen.findByText(FOLLOW_COPY.listFailedTitle),
-    ).toBeOnTheScreen();
-    answer("followers", page([ANNA_ROW]));
-    await press("Retry");
-    expect(await screen.findByText("anna")).toBeOnTheScreen();
-  });
+    it("fails with Retry", async () => {
+      mockApi.on("GET", list(name), fail(500, "internal"));
+      await open(name);
+      expect(
+        await screen.findByText(FOLLOW_COPY.listFailedTitle),
+      ).toBeOnTheScreen();
+      answer(name, page([ANNA_ROW]));
+      await press("Retry");
+      expect(await screen.findByText("anna")).toBeOnTheScreen();
+    });
 
-  it("fails offline, never an endless skeleton", async () => {
-    await act(() => onlineManager.setOnline(false));
-    await open("followers");
-    expect(
-      await screen.findByText(FOLLOW_COPY.listFailedTitle),
-    ).toBeOnTheScreen();
-    expect(screen.queryByLabelText(FOLLOW_COPY.loading)).toBeNull();
-  });
+    it("fails offline, never an endless skeleton", async () => {
+      await act(() => onlineManager.setOnline(false));
+      await open(name);
+      expect(
+        await screen.findByText(FOLLOW_COPY.listFailedTitle),
+      ).toBeOnTheScreen();
+      expect(screen.queryByLabelText(FOLLOW_COPY.loading)).toBeNull();
+    });
 
-  it("asks nothing signed out", async () => {
-    mockSession = null;
-    await open("followers");
-    expect(screen.getByText(FOLLOW_COPY.signedOutTitle)).toBeOnTheScreen();
-    expect(mockApi.calls).toEqual([]);
-    await press("Sign in");
-    expect(screen).toHavePathname("/sign-in");
-  });
+    it("asks nothing signed out", async () => {
+      mockSession = null;
+      await open(name);
+      expect(screen.getByText(FOLLOW_COPY.signedOutTitle)).toBeOnTheScreen();
+      expect(mockApi.calls).toEqual([]);
+      await press("Sign in");
+      expect(screen).toHavePathname("/sign-in");
+    });
 
-  it("reads the list again on a pull", async () => {
-    answer("followers", page([ANNA_ROW]));
-    await open("followers");
-    await screen.findByText("anna");
-    answer("followers", page([BOB, ANNA_ROW]));
-    const [scroll] = screen.container.queryAll(
-      (node) => node.props.refreshControl !== undefined,
-    );
-    await act(async () => scroll.props.refreshControl.props.onRefresh());
-    expect(await screen.findByText("bob")).toBeOnTheScreen();
-  });
+    it("reads the list again on a pull", async () => {
+      answer(name, page([ANNA_ROW]));
+      await open(name);
+      await screen.findByText("anna");
+      answer(name, page([BOB, ANNA_ROW]));
+      const [scroll] = screen.container.queryAll(
+        (node) => node.props.refreshControl !== undefined,
+      );
+      await act(async () => scroll.props.refreshControl.props.onRefresh());
+      expect(await screen.findByText("bob")).toBeOnTheScreen();
+    });
 
-  it("keeps the people when a pull fails, and says so", async () => {
-    answer("followers", page([ANNA_ROW]));
-    await open("followers");
-    await screen.findByText("anna");
-    mockApi.on("GET", list("followers"), fail(500, "internal"));
-    const [scroll] = screen.container.queryAll(
-      (node) => node.props.refreshControl !== undefined,
-    );
-    await act(async () => scroll.props.refreshControl.props.onRefresh());
-    // Once in the toast and once under the list, beside Retry.
-    await waitFor(() =>
-      expect(screen.getAllByText(FOLLOW_COPY.listFailed)).toHaveLength(2),
-    );
-    expect(screen.getByText("anna")).toBeOnTheScreen();
-  });
+    it("keeps the people when a pull fails, and says so", async () => {
+      answer(name, page([ANNA_ROW]));
+      await open(name);
+      await screen.findByText("anna");
+      mockApi.on("GET", list(name), fail(500, "internal"));
+      const [scroll] = screen.container.queryAll(
+        (node) => node.props.refreshControl !== undefined,
+      );
+      await act(async () => scroll.props.refreshControl.props.onRefresh());
+      // Once in the toast and once under the list, beside Retry.
+      await waitFor(() =>
+        expect(screen.getAllByText(FOLLOW_COPY.listFailed)).toHaveLength(2),
+      );
+      expect(screen.getByText("anna")).toBeOnTheScreen();
+    });
 
-  it("asks for no page past the last one", async () => {
-    answer("followers", page([ANNA_ROW]));
-    await open("followers");
-    await screen.findByText("anna");
-    await fireEvent(
-      screen.getByLabelText(FOLLOW_COPY.followers, { exact: true }),
-      "endReached",
-    );
-    expect(mockApi.calls).toHaveLength(1);
-  });
+    it("asks for no page past the last one", async () => {
+      answer(name, page([ANNA_ROW]));
+      await open(name);
+      await screen.findByText("anna");
+      await fireEvent(
+        screen.getByLabelText(label, { exact: true }),
+        "endReached",
+      );
+      expect(mockApi.calls).toHaveLength(1);
+    });
 
-  it("keeps the people when the next page fails, and shows nobody twice", async () => {
-    answer("followers", page([ANNA_ROW], { total: 2, nextPage: 2 }));
-    mockApi.on("GET", list("followers", 2), fail(500, "internal"));
-    await open("followers");
-    await screen.findByText("anna");
-    await fireEvent(
-      screen.getByLabelText(FOLLOW_COPY.followers, { exact: true }),
-      "endReached",
-    );
-    expect(await screen.findByText(FOLLOW_COPY.listFailed)).toBeOnTheScreen();
-    expect(screen.getByText("anna")).toBeOnTheScreen();
-    mockApi.on("GET", list("followers", 2), () =>
-      page([ANNA_ROW, BOB], { total: 2, page: 2 }),
-    );
-    await press("Retry");
-    expect(await screen.findByText("bob")).toBeOnTheScreen();
-    expect(screen.getAllByText("anna")).toHaveLength(1);
-  });
-});
+    it("keeps the people when the next page fails, and shows nobody twice", async () => {
+      answer(name, page([ANNA_ROW], { total: 2, nextPage: 2 }));
+      mockApi.on("GET", list(name, 2), fail(500, "internal"));
+      await open(name);
+      await screen.findByText("anna");
+      await fireEvent(
+        screen.getByLabelText(label, { exact: true }),
+        "endReached",
+      );
+      expect(await screen.findByText(FOLLOW_COPY.listFailed)).toBeOnTheScreen();
+      expect(screen.getByText("anna")).toBeOnTheScreen();
+      mockApi.on("GET", list(name, 2), () =>
+        page([ANNA_ROW, BOB], { total: 2, page: 2 }),
+      );
+      await press("Retry");
+      expect(await screen.findByText("bob")).toBeOnTheScreen();
+      expect(screen.getAllByText("anna")).toHaveLength(1);
+    });
+  },
+);

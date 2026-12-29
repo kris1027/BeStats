@@ -92,7 +92,9 @@ export function FollowButton({ profile }: { profile: OtherProfile }) {
         fill
         variant={myFollow === "none" ? "primary" : "glass"}
         label={button.label}
-        accessibilityLabel={busy ? FOLLOW_COPY.saving : button.spoken(username)}
+        accessibilityLabel={
+          busy ? FOLLOW_COPY.savingSpoken(username) : button.spoken(username)
+        }
         hint={"hint" in button ? button.hint : undefined}
         busy={busy}
         onPress={press}

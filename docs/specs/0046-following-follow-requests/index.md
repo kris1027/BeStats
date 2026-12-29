@@ -156,7 +156,7 @@ In core's `people/follow.ts`. `{name}` is the username.
 | Following screen segments | Following · Requested |
 | Button | Follow · Requested · Following |
 | Button, spoken | Follow {name} · Requested, {name} · Following {name} |
-| Button while busy, spoken | Saving |
+| Button while busy, spoken | Saving, {name} |
 | Row buttons | Approve · Decline · Remove · Unfollow · Cancel |
 | Row buttons, spoken | Approve {name}'s request · Decline {name}'s request · Remove {name} · Unfollow {name} · Cancel your request to {name} |
 | Row and panel actions once confirmed, spoken | Approved {name}'s request · Declined {name}'s request · Removed {name} · Unfollowed {name} · Canceled your request to {name} |

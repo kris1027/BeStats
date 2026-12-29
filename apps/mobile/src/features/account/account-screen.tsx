@@ -44,7 +44,7 @@ const LOCK_FORMAT: Intl.DateTimeFormatOptions = {
  * Signed in or out it is the platform's own grouped list
  * (`features/account/native/account-form.tsx`; prompts/mobile-native-segmented-switch.md at v0.0.105,
  * part 2, decision 11): your profile card (spec 0045) with Sign out, your people (spec 0046,
- * AC-8), the username field and Save, then the rows Change password (only for an account with an email
+ * AC-8; spec 0047, AC-10), the username field and Save, then the rows Change password (only for an account with an email
  * password), Delete account and About. While the username is unclaimed its
  * section comes first, with the taken notice when sign up lost the name in
  * between (`notice` param, only a known key shows anything, as on the web).
@@ -74,7 +74,10 @@ export function AccountScreen({ notice }: { notice?: string }) {
     session ? profile.data : undefined,
     session?.user.email ?? null,
   );
-  const people = usePeopleRows(Boolean(session));
+  const people = usePeopleRows(
+    Boolean(session),
+    Boolean(profile.data?.username),
+  );
   const aboutRow = {
     label: "About",
     onPress: () => router.push("/account/about"),
@@ -128,7 +131,7 @@ export function AccountScreen({ notice }: { notice?: string }) {
       model={{
         kind: "signed-in",
         card,
-        people: profile.data.username ? people : [],
+        people,
         email: session.user.email ?? "",
         onSignOut: signOut,
         usernameFirst: !profile.data.username,

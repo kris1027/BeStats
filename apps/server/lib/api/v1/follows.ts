@@ -17,17 +17,21 @@ import { readCounted } from "@/lib/tracking/library-lists";
 import { trackingAnswer } from "./tracking";
 import { type V1Outcome, v1Fail, v1Ok } from "./with-v1";
 
-/** The caller's own lists, each a function of spec 0042 that takes no ID. */
-type FollowList =
+/**
+ * The caller's own lists, each a function of spec 0042 that takes no ID. Whom
+ * they blocked is one more (spec 0047).
+ */
+type PeopleListName =
   | "my_following"
   | "my_followers"
   | "my_follow_requests"
-  | "my_sent_requests";
+  | "my_sent_requests"
+  | "my_blocked";
 
 const rowSchema = z.object({ user_id: z.guid(), username: z.string() });
 
 /**
- * One page of the caller's follow lists (spec 0046, API surface), newest first
+ * One page of the caller's own lists of people (spec 0046, API surface), newest first
  * by the position the function gives in place of a time (AGENTS.md section 7).
  * Rows are parsed, since the type generator marks a function's columns never
  * null, and one that does not fit fails the page rather than being dropped; the
@@ -37,7 +41,7 @@ const rowSchema = z.object({ user_id: z.guid(), username: z.string() });
  */
 export async function readFollowList(
   user: BearerUser,
-  list: FollowList,
+  list: PeopleListName,
   page: number,
 ): Promise<V1Outcome> {
   const read = await readCounted({

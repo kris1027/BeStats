@@ -257,11 +257,14 @@ it("goes back to the prompt when the text is cleared", async () => {
   expect(screen.getByText("Type someone's exact username.")).toBeOnTheScreen();
 });
 
-it("shows only the name of someone you blocked", async () => {
+it("badges someone you blocked, and shows no visibility · spec 0047, AC-12", async () => {
   mockApi.on("GET", PROFILE, () => ANNA_BLOCKED);
   await openPeople();
   await typed("anna");
-  expect(await screen.findByRole("button", { name: "anna" })).toBeOnTheScreen();
+  expect(
+    await screen.findByRole("button", { name: "anna, Blocked" }),
+  ).toBeOnTheScreen();
+  expect(screen.getByText("Blocked")).toBeOnTheScreen();
   expect(screen.queryByText("Public")).toBeNull();
   expect(screen.queryByText("Private")).toBeNull();
 });

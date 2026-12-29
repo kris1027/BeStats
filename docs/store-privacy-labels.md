@@ -2,7 +2,7 @@
 
 The answers to give App Store Connect (App Privacy) and the Google Play Console (Data safety) for the BeStats app, written so they match `/privacy` (spec [0033](specs/0033-mobile-app-expo/index.md), AC-15). Each answer names the `/privacy` text or the code it rests on, so when either changes you can see which answer moves with it.
 
-Recorded on 2026-12-23 against `LEGAL_LAST_UPDATED` 2026-12-23. That update added the hourly profile lookup limit (spec [0044](specs/0044-people-search-profile-pages/index.md), AC-19) and changes no answer here. The one before it, 2026-12-19, added profiles, follows and blocks (spec [0043](specs/0043-visibility-choice-legal-update/index.md), AC-15). If you change `PROCESSORS` or `/privacy`, read this file again in the same PR.
+Recorded on 2026-12-29 against `LEGAL_LAST_UPDATED` 2026-12-29. That update added the messages you send us, a report started in the app among them (spec [0047](specs/0047-blocking/index.md), AC-18), and changes no answer here: the report is an email you send from your own mail app, so the app itself collects nothing for it. The one before it, 2026-12-23, added the hourly profile lookup limit (spec [0044](specs/0044-people-search-profile-pages/index.md), AC-19) and changed no answer either. The one of 2026-12-19 added profiles, follows and blocks (spec [0043](specs/0043-visibility-choice-legal-update/index.md), AC-15). If you change `PROCESSORS` or `/privacy`, read this file again in the same PR.
 
 ## What the app actually collects
 
@@ -30,7 +30,7 @@ Not collected: no analytics, no crash reporting, no advertising ID, no precise l
 3. Leave everything else unselected. IP addresses seen only in provider logs, and the country read for one answer and not stored, count as processed briefly rather than collected under Apple's definitions, which matches `/privacy` saying it is not stored.
 4. **Privacy Policy URL**: `https://bestats-app.netlify.app/privacy`.
 5. **Account deletion** (guideline 5.1.1(v)): the app has it under Account, Delete account. Say so in the review notes.
-6. **Review notes for guideline 1.2** (user generated content): usernames are the only text one user shows another. Say that blocking exists (S6), that a username is reported by email to the contact address in `/terms` ("Usernames", answered within `USERNAME_REPORT_DAYS` days), and that the reserved names check is today's only filter.
+6. **Review notes for guideline 1.2** (user generated content): usernames are the only text one user shows another. Say that you block someone from the "..." menu on their profile, or on their row in Followers and Follow requests, and that Account, Blocked lists and unblocks them. Say that Report username in the same menu opens an email to the contact address in `/terms` with the username and account ID filled in ("Usernames", answered within `USERNAME_REPORT_DAYS` days), and shows the address when the phone has no mail app. The reserved names check is today's only filter.
 
 ## Google Play Console, Data safety
 
@@ -51,6 +51,6 @@ Not collected: no analytics, no crash reporting, no advertising ID, no precise l
 
 - A new processor, analytics, crash reporting or push notifications (spec 0033, Follow up) changes both labels: update `PROCESSORS`, `/privacy`, `LEGAL_LAST_UPDATED` and this file in one PR, then the two consoles.
 - Google or Apple sign in adds the provider's account ID to the data types.
-- S4's Report button, or a word filter for usernames, changes the guideline 1.2 review notes.
+- A report that goes anywhere but your own email, such as a form in the app, adds a data type here. That, or a word filter for usernames, also changes the guideline 1.2 review notes.
 - YouTube is in `PROCESSORS` for trailers, which the app opens on YouTube only after you press Trailer. The app has no trailer player of its own, so it adds no answer here; a player inside the app would.
 - `apps/server/lib/legal/boundary.test.ts` fails when a processor is missing from this file or the date in its second paragraph is not `LEGAL_LAST_UPDATED`, so a legal change makes you reread it.

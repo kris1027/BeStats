@@ -1,15 +1,20 @@
-import { FOLLOW_COPY, FOLLOW_QUESTIONS } from "@bestats/core/people/follow";
+import {
+  BLOCK_COPY,
+  FOLLOW_COPY,
+  FOLLOW_QUESTIONS,
+} from "@bestats/core/people/follow";
 import { useState } from "react";
 import {
   type PersonAction,
   REQUEST_ACTIONS,
+  UNBLOCK_ACTION,
 } from "@/features/people/follow-actions";
 import { PeopleList } from "@/features/people/people-list";
 import { Segments } from "@/ui/native/segments";
 
 /**
- * The caller's three people screens in Account (spec 0046, AC-8 to AC-13), each
- * a list with its own buttons. Only their owner can open them, and nothing here
+ * The caller's four people screens in Account (spec 0046, AC-8 to AC-13; spec
+ * 0047, AC-11), each a list with its own buttons. Only their owner can open them, and nothing here
  * says a request was declined (AGENTS.md section 7).
  */
 
@@ -42,6 +47,8 @@ const REQUESTED_ACTIONS: readonly PersonAction[] = [
   },
 ];
 
+const BLOCKED_ACTIONS: readonly PersonAction[] = [UNBLOCK_ACTION];
+
 /** The requests waiting for the caller, to approve or decline. */
 export function FollowRequestsScreen() {
   return (
@@ -50,6 +57,7 @@ export function FollowRequestsScreen() {
       label={FOLLOW_COPY.requests}
       empty={FOLLOW_COPY.emptyRequests}
       actions={REQUEST_ACTIONS}
+      menu
     />
   );
 }
@@ -62,6 +70,19 @@ export function FollowersScreen() {
       label={FOLLOW_COPY.followers}
       empty={FOLLOW_COPY.emptyFollowers}
       actions={FOLLOWER_ACTIONS}
+      menu
+    />
+  );
+}
+
+/** Whom the caller blocked, each with Unblock (spec 0047, AC-8, AC-11). */
+export function BlockedScreen() {
+  return (
+    <PeopleList
+      list="blocked"
+      label={BLOCK_COPY.blocked}
+      empty={BLOCK_COPY.empty}
+      actions={BLOCKED_ACTIONS}
     />
   );
 }

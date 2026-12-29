@@ -2,7 +2,7 @@ import type { V1PersonProfile } from "../api/v1/people";
 import { visibilityOption } from "../auth/messages";
 import type { LibraryType } from "../catalog/media-type";
 import { mediaNoun } from "../search/count";
-import { FOLLOW_COPY } from "./follow";
+import { BLOCK_COPY, FOLLOW_COPY } from "./follow";
 import { spokenCounts } from "./profile-card";
 
 /**
@@ -53,7 +53,10 @@ export const PROFILE_PAGE_COPY = {
   opensOwn: "Opens your profile",
 } as const;
 
-/** The header's badge, or none for someone the viewer blocked. */
+/**
+ * The header's badge, or none for someone the viewer blocked, since the panel
+ * under the header already says so.
+ */
 export function personBadge(profile: V1PersonProfile): string | null {
   return profile.access === "blocked_by_you"
     ? null
@@ -89,11 +92,16 @@ export function personSummary(profile: V1PersonProfile): string {
     .join(", ");
 }
 
+/** A result row's badge, which names a block, unlike the header's (spec 0047, AC-12). */
+export function personRowBadge(profile: V1PersonProfile): string {
+  return personBadge(profile) ?? BLOCK_COPY.blocked;
+}
+
 /** A result row as it is heard: "anna, Public", with "You" on your own. */
 export function personRowLabel(profile: V1PersonProfile): string {
   return [
     profile.username,
-    personBadge(profile),
+    personRowBadge(profile),
     profile.access === "self" ? PEOPLE_SEARCH_COPY.you : null,
   ]
     .filter(Boolean)

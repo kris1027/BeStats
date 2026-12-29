@@ -1,5 +1,5 @@
 import type { V1ListedPerson } from "@bestats/core/api/v1/people";
-import { FOLLOW_COPY } from "@bestats/core/people/follow";
+import { BLOCK_COPY, FOLLOW_COPY } from "@bestats/core/people/follow";
 import {
   RETRY_ACTION_LABEL,
   SIGN_IN_ACTION_LABEL,
@@ -16,11 +16,15 @@ import {
 } from "@/features/people/follow-actions";
 import { matchProfileToList } from "@/features/people/follow-cache";
 import {
+  type FollowWrite,
+  personToastId,
   useFollowBusy,
   useFollowList,
   useFollowWrite,
 } from "@/features/people/follows";
-import type { FollowList } from "@/features/people/people";
+import { PersonMenu } from "@/features/people/native/person-menu";
+import type { PeopleListName } from "@/features/people/people";
+import { usePersonMenuItems } from "@/features/people/person-menu-items";
 import { useSession } from "@/lib/session";
 import { whileBusy } from "@/lib/while-busy";
 import { LoadingState, StatePanel } from "@/ui/centered-state";
@@ -33,13 +37,16 @@ import { tokenColor } from "@/ui/theme/token-vars";
 import { useToast } from "@/ui/toast";
 
 /**
- * One of the caller's follow lists (spec 0046, AC-9 to AC-13): names newest
+ * One of the caller's lists of people (spec 0046, AC-9 to AC-13; spec 0047,
+ * AC-2, AC-11): names newest
  * first, each opening its profile, with its own visible buttons. A row leaves
  * only once the server confirmed the action. A first load paused offline is a
  * failure with Retry, never a skeleton with no end; a failed next page or
  * reload keeps the people already shown (AC-17), with Retry under them. A pull
  * that failed says so in a toast too, since that Retry may be far below.
  *
+ * @param menu Gives each row the "..." button with Report and Block, on the
+ *   lists where other people reach the caller.
  * @param header Scrolls above the list, such as the Following switch.
  */
 export function PeopleList({
@@ -47,20 +54,33 @@ export function PeopleList({
   label,
   empty,
   actions,
+  menu,
   header,
 }: {
-  list: FollowList;
+  list: PeopleListName;
   label: string;
   empty: string;
   actions: readonly PersonAction[];
+  menu?: boolean;
   header?: ReactNode;
 }) {
   const client = useQueryClient();
   const router = useRouter();
   const { session, loading } = useSession();
   const query = useFollowList(list, Boolean(session));
-  const write = useFollowWrite();
   const toast = useToast();
+  const write = useFollowWrite({
+    // A list has no page that changes, so it says who could not be blocked
+    // (spec 0047, AC-7).
+    onSettled: (outcome, { person }) => {
+      if (outcome !== "hidden") return;
+      toast.show({
+        id: personToastId(person.userId),
+        message: BLOCK_COPY.notFound,
+        tone: "error",
+      });
+    },
+  });
   const [pulling, setPulling] = useState(false);
 
   const waiting = loading || (query.isPending && !query.isPaused);
@@ -170,8 +190,9 @@ export function PeopleList({
         <PersonRow
           person={item}
           actions={actions}
+          menu={menu}
           onOpen={() => open(item)}
-          onAction={(action) => runPersonAction(action, item, write)}
+          write={write}
         />
       )}
     />
@@ -193,18 +214,22 @@ function joinPages(pages: V1ListedPerson[][] = []): V1ListedPerson[] {
 /**
  * One person: the name opens their profile and the buttons sit beside it, or
  * wrap under it when the two do not fit, as with a long name or large text. It
- * holds no state of its own, since the list recycles its rows.
+ * holds no state of its own, since the list recycles its rows. The "..." button
+ * stays on while a write about the person runs, unlike the others (spec 0047,
+ * AC-15).
  */
 function PersonRow({
   person,
   actions,
+  menu,
   onOpen,
-  onAction,
+  write,
 }: {
   person: V1ListedPerson;
   actions: readonly PersonAction[];
+  menu?: boolean;
   onOpen: () => void;
-  onAction: (action: PersonAction) => void;
+  write: (write: FollowWrite) => void;
 }) {
   const busy = useFollowBusy(person.userId);
   return (
@@ -223,20 +248,39 @@ function PersonRow({
               {person.username}
             </Text>
           </Pressable>
-          <View className="flex-row flex-wrap gap-2">
+          <View className="flex-row flex-wrap items-center gap-2">
             {actions.map((action) => (
               <PlatformButton
                 key={action.action}
                 label={action.label}
                 accessibilityLabel={action.spoken(person.username)}
                 disabled={busy}
-                onPress={() => onAction(action)}
+                onPress={() => runPersonAction(action, person, write)}
               />
             ))}
+            {menu ? <RowMenu person={person} write={write} /> : null}
           </View>
         </View>
       </GroupedSurface>
     </View>
+  );
+}
+
+/** The row's "..." button (spec 0047, AC-2). */
+function RowMenu({
+  person,
+  write,
+}: {
+  person: V1ListedPerson;
+  write: (write: FollowWrite) => void;
+}) {
+  const items = usePersonMenuItems(person, write);
+  return (
+    <PersonMenu
+      label={BLOCK_COPY.menuSpoken(person.username)}
+      personId={person.userId}
+      items={items}
+    />
   );
 }
 

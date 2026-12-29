@@ -119,7 +119,8 @@ export default function TermsPage() {
         </p>
         <p>
           To report a username, email <ContactEmail /> with the username and
-          what is wrong with it. We look at every report within{" "}
+          what is wrong with it. In the app, Report username in the menu on a
+          profile opens that email for you. We look at every report within{" "}
           {USERNAME_REPORT_DAYS} days.
         </p>
       </LegalSection>

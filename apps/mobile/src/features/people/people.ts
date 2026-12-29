@@ -31,20 +31,24 @@ export const peopleKeys = {
     [...ROOT, "library", userId, type, path] as const,
 };
 
-/** The caller's four follow lists, named as their routes are (spec 0046). */
-export type FollowList =
+/**
+ * The caller's own lists of people, named as their routes are: the four of
+ * spec 0046, and whom they blocked (spec 0047).
+ */
+export type PeopleListName =
   | "following"
   | "followers"
   | "follow-requests"
-  | "sent-requests";
+  | "sent-requests"
+  | "blocked";
 
 /**
- * Query keys of the caller's own follow lists. They name other people, so they
+ * Query keys of the caller's own lists of people. They name other people, so they
  * sit beside `peopleKeys`: wiped at sign out and never saved to disk (AGENTS.md
  * section 11).
  */
 export const followKeys = {
-  list: (list: FollowList) => [...ROOT, "follows", list] as const,
+  list: (list: PeopleListName) => [...ROOT, "follows", list] as const,
 };
 
 /**

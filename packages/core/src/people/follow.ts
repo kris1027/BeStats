@@ -22,12 +22,15 @@ const FAILED = "Something went wrong. Try again.";
 /** Said to the person who was asked, when the request is not there to answer. */
 const GONE = "This request is no longer waiting.";
 
+/** Said when a follow or a block names someone who cannot be found. */
+const NOT_FOUND = "We couldn't find that person.";
+
 /**
  * The English line each refusal answers with. The limit has its own, since the
  * shared `rate_limited` line promises a minute (spec 0046, AC-6).
  */
 export const FOLLOW_ERROR_MESSAGES: Record<FollowError, string> = {
-  not_found: "We couldn't find that person.",
+  not_found: NOT_FOUND,
   profile_not_ready: FAILED,
   blocked_by_you: "You blocked this person.",
   follow_limit_reached:
@@ -48,7 +51,6 @@ export const FOLLOW_COPY = {
   remove: "Remove",
   unfollow: "Unfollow",
   cancel: "Cancel",
-  saving: "Saving",
   noUsername: "Choose a username in Account first.",
   failed: FAILED,
   gone: GONE,
@@ -62,6 +64,8 @@ export const FOLLOW_COPY = {
   emptyFollowers: "No followers yet",
   emptyFollowing: "You don't follow anyone yet",
   emptyRequested: "No requests waiting for an answer",
+  /** Follow or Unblock while a write runs, still naming the person. */
+  savingSpoken: (name: string) => `Saving, ${name}`,
   asked: (name: string) => `${name} asked to follow you`,
   approveSpoken: (name: string) => `Approve ${name}'s request`,
   declineSpoken: (name: string) => `Decline ${name}'s request`,
@@ -129,6 +133,43 @@ export const FOLLOW_QUESTIONS = {
     title: `Remove ${name} as a follower?`,
     body: "They won't be told. If your profile is public, they can still see it and follow you again.",
     confirm: FOLLOW_COPY.remove,
+  }),
+} as const;
+
+/**
+ * The words of blocking and the menu it sits in (spec 0047, Copy). None of them
+ * ever reaches the person who was blocked (AGENTS.md section 7).
+ */
+export const BLOCK_COPY = {
+  /** The "..." button, which has no word of its own to read. */
+  menuSpoken: (name: string) => `More actions for ${name}`,
+  block: "Block",
+  unblock: "Unblock",
+  unblockSpoken: (name: string) => `Unblock ${name}`,
+  /** Said aloud once the server confirms, as `FOLLOW_COPY`'s are. */
+  blockedSpoken: (name: string) => `Blocked ${name}`,
+  unblockedSpoken: (name: string) => `Unblocked ${name}`,
+  /** Account's row, the screen's title and Search's badge. */
+  blocked: "Blocked",
+  empty: "You haven't blocked anyone",
+  /** A block answered 404, in a list, which has no page that changes. */
+  notFound: NOT_FOUND,
+} as const;
+
+/**
+ * Both ask first (spec 0047, AC-3, AC-8): a block ends follows that never come
+ * back, and an unblock lets the person find the caller again.
+ */
+export const BLOCK_QUESTIONS = {
+  block: (name: string): FollowQuestion => ({
+    title: `Block ${name}?`,
+    body: "They won't be able to find your profile or follow you, and any follow between you ends. They won't be told.",
+    confirm: BLOCK_COPY.block,
+  }),
+  unblock: (name: string): FollowQuestion => ({
+    title: `Unblock ${name}?`,
+    body: "They'll be able to find your profile again. Follows that ended won't come back.",
+    confirm: BLOCK_COPY.unblock,
   }),
 } as const;
 

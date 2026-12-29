@@ -2,7 +2,7 @@ import type { V1PersonProfile } from "@bestats/core/api/v1/people";
 import { usernameSchema } from "@bestats/core/auth/username";
 import {
   PEOPLE_SEARCH_COPY,
-  personBadge,
+  personRowBadge,
   personRowLabel,
 } from "@bestats/core/people/profile-page";
 import {
@@ -125,7 +125,7 @@ function PersonLoading() {
   );
 }
 
-/** One person found: the name, Public or Private, and You on your own. */
+/** One person found: the name, Public, Private or Blocked, and You on your own. */
 function PersonRow({
   profile,
   onPress,
@@ -133,7 +133,6 @@ function PersonRow({
   profile: V1PersonProfile;
   onPress: () => void;
 }) {
-  const badge = personBadge(profile);
   return (
     <View className="px-4 pt-2">
       <Pressable
@@ -150,7 +149,7 @@ function PersonRow({
             {profile.access === "self" ? (
               <ProfileBadge>{PEOPLE_SEARCH_COPY.you}</ProfileBadge>
             ) : null}
-            {badge ? <ProfileBadge>{badge}</ProfileBadge> : null}
+            <ProfileBadge>{personRowBadge(profile)}</ProfileBadge>
             <ChevronRightIcon
               size={18}
               color={tokenColor("color-text-secondary")}

@@ -2,6 +2,7 @@ import {
   DELETION_DAYS,
   HOSTING_PROVIDER,
   IGDB_HOME_URL,
+  MESSAGE_RETENTION_MONTHS,
   MINIMUM_AGE,
   OPERATOR_COUNTRY,
   PROCESSORS,
@@ -95,6 +96,12 @@ export default function PrivacyPage() {
             keep an hourly limit. We never record the name you looked up or who
             you found.
           </li>
+          <li>
+            <strong className="text-foreground">Messages you send us:</strong>{" "}
+            if you email us, we receive your email address and what you write. A
+            report started in the app also names the username and account ID you
+            are reporting. We use it only to answer you and act on it.
+          </li>
         </LegalList>
         <p>
           Nothing else. We collect no payment data, no contacts, and no location
@@ -167,6 +174,11 @@ export default function PrivacyPage() {
             limits, a daily limit on new follows, an hourly limit on profile
             lookups, and logs. The legal basis is our legitimate interest in a
             safe service (GDPR Art. 6(1)(f)).
+          </li>
+          <li>
+            To answer the messages you send us and act on reports. The legal
+            basis is our legitimate interest in helping you and keeping BeStats
+            safe (GDPR Art. 6(1)(f)).
           </li>
         </LegalList>
         <p>
@@ -261,6 +273,10 @@ export default function PrivacyPage() {
         <p>
           A record of a profile lookup counts for one hour. We delete it the
           next time you look someone up after that, or with your account.
+        </p>
+        <p>
+          We delete messages you send us within {MESSAGE_RETENTION_MONTHS}{" "}
+          months of settling them.
         </p>
       </LegalSection>
 

@@ -29,7 +29,7 @@ _2026-12-11: the decisions came from a grilling session on this date (plan `prom
 | S3 | Your own profile card | Profiles | done |
 | S4 | People search and profile pages | Profiles | done |
 | S5 | Following and follow requests | Connections | done |
-| S6 | Blocking | Connections | planned |
+| S6 | Blocking | Connections | done |
 
 ## Foundation
 
@@ -119,15 +119,28 @@ Follow, Requested and Unfollow on a profile; a Follow requests list with a count
 - [x] Review it (fresh model): `/check review following and follow requests`
 - [x] Document it: `/document following and follow requests`
 
-### S6. Blocking · planned · needs a decision · GA
+### S6. Blocking · done · GA
+spec [0047](../specs/0047-blocking/index.md) · code in `apps/mobile/`, `apps/server/`, `packages/core/`
+
 Block from a profile or a follower row; a Blocked list in Account to unblock.
 **Done when:** a block removes follows both ways, a blocked user's requests are refused without notice and the blocker's profile looks absent to them; unblocking restores nothing automatically.
-- [ ] Design it (spec): `/architect blocking`
+- [x] Design it (spec): `/architect blocking`
+- [x] Build it: `/develop blocking`
+  - [x] Block and unblock from the profile end to end: contracts, `PUT` and `DELETE /me/blocked/{userId}`, the header menu, the blocked view (AC-1, AC-3 to AC-9, AC-15, AC-16)
+  - [x] The Blocked list: its route, screen and Account row, with or without a username (AC-8 to AC-11)
+  - [x] The row menu in Followers and Follow requests, Report, and the Blocked badge in Search (AC-2, AC-12 to AC-14)
+  - [x] The local database suite, the legal pages and the store answers (AC-16 to AC-18)
+  - [x] Accessibility on both platforms, `AGENTS.md` files and checks (AC-16, AC-19)
+- [x] Verify it: `/check verify blocking`
+- [x] Test it: `/test blocking`
+- [x] Review it (fresh model): `/check review blocking`
+- [x] Document it: `/document blocking`
 
 ## Deferred
 Out of scope for this pass, kept so the plan stays honest.
 - **Activity feed**: what the people you follow watched or rated.
 - **User written content** (reviews, comments, likes): needs moderation, reporting and the App Store's user content rules (guideline 1.2).
+- **Stored username reports**: a report form with a way to work through them, if emails become frequent (from spec 0047).
 - **Follow back from the follower list**: rows would need your own follow state, so a migration (from spec 0046).
 - **Push for follow requests**: waits for push notifications (Deferred in [scope.md](scope.md)).
 - **Profile pages on the web**: a shareable link would add a fourth page, signed out access and SEO.

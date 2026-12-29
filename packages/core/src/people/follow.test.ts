@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { V1_ERROR_MESSAGES } from "../api/v1/errors";
 import { FOLLOW_ERROR_TO_V1 } from "../api/v1/people";
 import {
+  BLOCK_COPY,
+  BLOCK_QUESTIONS,
   FOLLOW_BUTTON,
   FOLLOW_COPY,
   FOLLOW_ERROR_MESSAGES,
@@ -44,7 +46,7 @@ it("has no refusal that names a decline", () => {
   expect(said).not.toMatch(/declin/i);
 });
 
-/** covers: spec 0046, AC-20: heard alone, a button still says about whom. */
+/** covers: spec 0046, AC-20; spec 0047, AC-19: heard alone, a button still says about whom. */
 it.each([
   ...Object.values(FOLLOW_BUTTON).map(({ spoken }) => spoken("anna")),
   FOLLOW_COPY.approveSpoken("anna"),
@@ -57,7 +59,12 @@ it.each([
   FOLLOW_COPY.removedSpoken("anna"),
   FOLLOW_COPY.unfollowedSpoken("anna"),
   FOLLOW_COPY.canceledSpoken("anna"),
+  BLOCK_COPY.menuSpoken("anna"),
+  BLOCK_COPY.unblockSpoken("anna"),
+  BLOCK_COPY.blockedSpoken("anna"),
+  BLOCK_COPY.unblockedSpoken("anna"),
   ...Object.values(FOLLOW_QUESTIONS).map((ask) => ask("anna").title),
+  ...Object.values(BLOCK_QUESTIONS).map((ask) => ask("anna").title),
 ])("names the person in %j", (words) => {
   expect(words).toContain("anna");
 });

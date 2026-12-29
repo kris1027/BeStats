@@ -77,13 +77,12 @@ export function AccountForm({ model }: { model: AccountFormModel }) {
           [
             <UsernameCard key="username" section={model.username} />,
             <Who key="who" model={model} />,
+            <Rows key="people" rows={model.people} />,
           ]
         ) : (
           [
             <Who key="who" model={model} />,
-            model.people.length > 0 ? (
-              <Rows key="people" rows={model.people} />
-            ) : null,
+            <Rows key="people" rows={model.people} />,
             <UsernameCard key="username" section={model.username} />,
             model.visibility?.notice ? (
               <Card

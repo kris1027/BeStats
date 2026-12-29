@@ -28,3 +28,12 @@ People search and the profile page (spec 0044), and the pieces of a profile that
 - A follow refused because its sender has not chosen a visibility waits in `waiting-follow.ts` while the sheet is up. It is in memory, for one user, and sent at most once. A follow whose user signed out stops before its next request, since each request takes whatever token is current.
 - Never tell a sender about a decline: Requested covers waiting and declined alike.
 - Decline, Remove, Unfollow in the list and Unfollow of a private person ask first (`ask-first.ts`).
+
+## Blocking and Report (spec 0047)
+
+- `block` and `unblock` are two more rows of `FOLLOW_ACTIONS`, sent by `useFollowWrite`, so they share its lock, toasts and session checks. They change the whole view, so their rows `settle` a cached profile where the others `change` it. Never write a second hook for them.
+- `usePersonMenuItems` decides what the "..." menu holds, for the header (`person-toolbar.tsx`, `Stack.Toolbar.Menu`) and for a row (`native/person-menu`). A running write turns Block off, never Report. Someone already blocked has Report alone, with `unblock-button.tsx` on the page.
+- A confirmed block writes the blocked view into the cached profile and drops their library, so it costs no lookup. An unblock looks them up again, since only the database knows what is visible now.
+- A block refused with 404 reads as someone who is gone: a list says so and reloads, the page looks them up. Never hint that they blocked first.
+- Report opens an email built by core's `reportUsernameUrl` and sends nothing itself. Never ask first whether the phone can open it: iOS answers that only for addresses the app lists. A failed open shows the address instead.
+- `useFollowBusy` hears the mutation cache through `notifyManager.batchCalls`: `useMutation` tells the cache while it renders, and React refuses an update to another component there.

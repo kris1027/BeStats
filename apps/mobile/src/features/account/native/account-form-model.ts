@@ -64,7 +64,7 @@ export type AccountFormModel =
       kind: "signed-in";
       /** The profile as others see it, or null with no username yet. */
       card: ProfileCardModel | null;
-      /** Follow requests, Followers and Following; none with no username yet. */
+      /** Follow requests, Followers, Following and Blocked, or Blocked alone. */
       people: GroupedRow[];
       /** Who is signed in, shown only while there is no card. */
       email: string;

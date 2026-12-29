@@ -19,6 +19,7 @@ import { useProfileSummary } from "@/features/account/account";
 import { FollowButton } from "@/features/people/follow-button";
 import { isOtherProfile } from "@/features/people/follow-cache";
 import { FollowRequestPanel } from "@/features/people/follow-request-panel";
+import { useFollowBusy } from "@/features/people/follows";
 import {
   hasLoadedLibrary,
   lookUpAgain,
@@ -26,6 +27,7 @@ import {
   personFailure,
   usePerson,
 } from "@/features/people/people";
+import { PersonToolbar } from "@/features/people/person-toolbar";
 import { ProfileHeader } from "@/features/people/profile-header";
 import {
   FIRST_LIBRARY_PLACE,
@@ -33,6 +35,7 @@ import {
   ProfileLibrary,
 } from "@/features/people/profile-library";
 import { ProfileStatStrip } from "@/features/people/profile-stat-strip";
+import { UnblockButton } from "@/features/people/unblock-button";
 import { useSession } from "@/lib/session";
 import { whileBusy } from "@/lib/while-busy";
 import { LoadingState, StatePanel } from "@/ui/centered-state";
@@ -69,6 +72,7 @@ export function ProfileScreen() {
   // Pages loaded while the profile was open are not this viewer's any more
   // once a lookup says otherwise, so they never wait in memory (AC-13).
   const known = person.data;
+  const writing = useFollowBusy(known?.userId ?? "");
   const failure = personFailure(person);
   const closedId =
     known && (failure === "not_found" || !isOpen(known)) ? known.userId : null;
@@ -147,12 +151,14 @@ export function ProfileScreen() {
         profile={profile}
         header={
           <>
+            <PersonToolbar profile={profile} />
             <ProfileTop profile={profile} />
             <FollowControls profile={profile} />
           </>
         }
         place={place}
         onPlace={setPlace}
+        writing={writing}
         rechecked={rechecked}
         onAccessLost={() => {
           // Once by itself for each time the library was really open, so two
@@ -172,6 +178,7 @@ export function ProfileScreen() {
   const blocked = profile.access === "blocked_by_you";
   return (
     <Page onRefresh={() => person.refetch()}>
+      <PersonToolbar profile={profile} />
       <View className="gap-3">
         <ProfileTop profile={profile} />
         <FollowControls profile={profile} />
@@ -224,10 +231,18 @@ function ProfileTop({ profile }: { profile: V1PersonProfile }) {
 
 /**
  * The request panel and the follow button, on another person's full and
- * limited view alone (spec 0046, AC-1, AC-7). They sit outside `ProfileTop`,
+ * limited view (spec 0046, AC-1, AC-7), or Unblock in their place on someone the
+ * viewer blocked (spec 0047, AC-8). Your own profile has none. They sit outside `ProfileTop`,
  * whose single accessible element would hide them from a screen reader.
  */
 function FollowControls({ profile }: { profile: V1PersonProfile }) {
+  if (profile.access === "blocked_by_you") {
+    return (
+      <View className="px-4">
+        <UnblockButton {...profile} />
+      </View>
+    );
+  }
   if (!isOtherProfile(profile)) return null;
   return (
     <View className="gap-3 px-4">
