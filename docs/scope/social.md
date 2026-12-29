@@ -134,7 +134,7 @@ Block from a profile or a follower row; a Blocked list in Account to unblock.
 - [x] Verify it: `/check verify blocking`
 - [x] Test it: `/test blocking`
 - [x] Review it (fresh model): `/check review blocking`
-- [ ] Document it: `/document blocking`
+- [x] Document it: `/document blocking`
 
 ## Deferred
 Out of scope for this pass, kept so the plan stays honest.
