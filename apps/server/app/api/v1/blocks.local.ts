@@ -8,7 +8,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { ctx, errorOf, req, VERSION } from "./test-kit";
 
 /**
- * covers: spec 0047, AC-5, AC-7, AC-9, AC-11, AC-16, AC-17; AGENTS.md section
+ * covers: spec 0047, AC-5, AC-6, AC-7, AC-9, AC-11, AC-16, AC-17; AGENTS.md section
  * 11 (a block and a missing account get the same answer)
  *
  * The real block routes, functions and policies against the local Supabase
@@ -22,6 +22,8 @@ const followers = await import("./me/followers/route");
 const requests = await import("./me/follow-requests/route");
 const sent = await import("./me/sent-requests/route");
 const followOne = await import("./me/following/[userId]/route");
+const followerOne = await import("./me/followers/[userId]/route");
+const requestOne = await import("./me/follow-requests/[userId]/route");
 const lookup = await import("./profiles/[profile]/route");
 const library = await import("./profiles/[profile]/library/route");
 const accountDelete = await import("./me/account/delete/route");
@@ -39,10 +41,8 @@ const NOBODY: Target = {
   username: "nobody_at_all",
 };
 
-async function signUp(
-  name: string,
-  visibility: "public" | "private",
-): Promise<Person> {
+/** An account as it is right after sign up: no username and no choice yet. */
+async function register(name: string): Promise<Person> {
   const client = createClient(API_URL, KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -55,6 +55,15 @@ async function signUp(
   const { id } = data.user;
   const person = { id, username, token: data.session.access_token, client };
   made.push(person);
+  return person;
+}
+
+async function signUp(
+  name: string,
+  visibility: "public" | "private",
+): Promise<Person> {
+  const person = await register(name);
+  const { id, username, client } = person;
   const named = await client.from("profiles").insert({ user_id: id, username });
   const chosen = await client.rpc("set_profile_visibility", {
     p_visibility: visibility,
@@ -75,6 +84,15 @@ const unblock = (me: Person, other: Target) =>
   blockOne.DELETE(...as(me, other.id));
 const follow = (me: Person, other: Target) =>
   followOne.PUT(...as(me, other.id));
+
+const unfollow = (me: Person, other: Target) =>
+  followOne.DELETE(...as(me, other.id));
+const removeFollower = (me: Person, other: Target) =>
+  followerOne.DELETE(...as(me, other.id));
+const approve = (me: Person, other: Target) =>
+  requestOne.PUT(...as(me, other.id));
+const decline = (me: Person, other: Target) =>
+  requestOne.DELETE(...as(me, other.id));
 
 const LISTS = {
   blocked: blocked.GET,
@@ -207,13 +225,18 @@ describe("a block", () => {
       expect(missing.status, name).toBe(404);
       expect(await errorOf(real), name).toEqual(await errorOf(missing));
     }
-    // An unblock always succeeds, so it tells nothing apart either.
-    const [real, missing] = [
-      await unblock(bea, anna),
-      await unblock(bea, NOBODY),
-    ];
-    expect(real.status).toBe(200);
-    expect(await real.json()).toEqual(await missing.json());
+    // These only end or answer what is there, and nothing is, so each says the
+    // same for both, whether that is a success or a refusal.
+    const others = { unblock, unfollow, removeFollower, decline, approve };
+    for (const [name, attempt] of Object.entries(others)) {
+      const [real, missing] = [
+        await attempt(bea, anna),
+        await attempt(bea, NOBODY),
+      ];
+      expect(real.status, name).toBe(name === "approve" ? 404 : 200);
+      expect(missing.status, name).toBe(real.status);
+      expect(await real.json(), name).toEqual(await missing.json());
+    }
     expect(await names(bea, "blocked")).toEqual([]);
   });
 
@@ -231,6 +254,14 @@ describe("a block", () => {
     const direct = await anna.client.from("user_blocks").select("*");
     expect(direct.error?.code).toBe("42501");
   });
+});
+
+it("needs no username and no visibility choice · AC-6", async () => {
+  const nameless = await register("blkn");
+  expect((await block(nameless, anna)).status).toBe(200);
+  expect(await names(nameless, "blocked")).toEqual([anna.username]);
+  expect((await unblock(nameless, anna)).status).toBe(200);
+  expect(await names(nameless, "blocked")).toEqual([]);
 });
 
 it("lists the newest block first", async () => {
