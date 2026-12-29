@@ -248,7 +248,7 @@ describe("blocking from the profile", () => {
     expect(screen.queryByText("You blocked this person")).toBeNull();
     expect(await item(BLOCK_COPY.block)).toBeDisabled();
     expect(await item(REPORT)).toBeEnabled();
-    expect(await button(FOLLOW_COPY.saving)).toBeDisabled();
+    expect(await button(FOLLOW_COPY.savingSpoken("anna"))).toBeDisabled();
     await act(async () => write.settle({ ok: true }));
     expect(
       await screen.findByText("You blocked this person"),
@@ -373,6 +373,17 @@ describe("unblocking from the profile · AC-8, AC-9", () => {
 
 describe("an unblock that is not confirmed", () => {
   beforeEach(() => mockApi.on("GET", PERSON, () => ANNA_BLOCKED));
+
+  it("still names the person while it runs · AC-19", async () => {
+    const write = deferred<object>();
+    mockApi.on("DELETE", BLOCK, () => write.promise);
+    await open("/users/anna");
+    await press("Unblock anna");
+    await answerQuestion(BLOCK_COPY.unblock);
+    expect(await button("Saving, anna")).toBeDisabled();
+    await act(async () => write.settle({ ok: true }));
+    expect(await button("Unblock anna")).toBeEnabled();
+  });
 
   it("sends nothing on Cancel · AC-8", async () => {
     await open("/users/anna");

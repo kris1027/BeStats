@@ -24,7 +24,9 @@ export function UnblockButton({ userId, username }: V1ListedPerson) {
         fill
         label={UNBLOCK_ACTION.label}
         accessibilityLabel={
-          busy ? FOLLOW_COPY.saving : UNBLOCK_ACTION.spoken(username)
+          busy
+            ? FOLLOW_COPY.savingSpoken(username)
+            : UNBLOCK_ACTION.spoken(username)
         }
         busy={busy}
         onPress={() =>

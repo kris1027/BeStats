@@ -51,7 +51,6 @@ export const FOLLOW_COPY = {
   remove: "Remove",
   unfollow: "Unfollow",
   cancel: "Cancel",
-  saving: "Saving",
   noUsername: "Choose a username in Account first.",
   failed: FAILED,
   gone: GONE,
@@ -65,6 +64,8 @@ export const FOLLOW_COPY = {
   emptyFollowers: "No followers yet",
   emptyFollowing: "You don't follow anyone yet",
   emptyRequested: "No requests waiting for an answer",
+  /** Follow or Unblock while a write runs, still naming the person. */
+  savingSpoken: (name: string) => `Saving, ${name}`,
   asked: (name: string) => `${name} asked to follow you`,
   approveSpoken: (name: string) => `Approve ${name}'s request`,
   declineSpoken: (name: string) => `Decline ${name}'s request`,

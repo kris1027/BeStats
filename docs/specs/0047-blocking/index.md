@@ -144,6 +144,7 @@ In core, beside `FOLLOW_COPY`. `{name}` is the username. `{email}` is `CONTACT_E
 | Block question | Block {name}? · They won't be able to find your profile or follow you, and any follow between you ends. They won't be told. |
 | Block dialog buttons | Cancel · Block |
 | Button on the blocked view and rows | Unblock (spoken: Unblock {name}) |
+| Unblock on the blocked view while busy, spoken | Saving, {name} |
 | Unblock question | Unblock {name}? · They'll be able to find your profile again. Follows that ended won't come back. |
 | Unblock dialog buttons | Cancel · Unblock |
 | Confirmed, spoken | Blocked {name} · Unblocked {name} |
