@@ -27,7 +27,8 @@ You need the local stack (`pnpm dev:docker`), the app on both platforms, and fiv
 
 ### Report
 - [x] Tap Report username with a mail app set up → a new email to `CONTACT_EMAIL` with the username, the account ID and a line asking what is wrong; the app never says a report was sent → AC-13
-- [x] Do it on a phone with no mail app (an iOS simulator has none) → a dialog gives the address, the username and `USERNAME_REPORT_DAYS` days → AC-14
+- [x] Do it on an iOS simulator, which has no mail app → a dialog gives the address, the username and `USERNAME_REPORT_DAYS` days → AC-14
+- [ ] Do it on a real iPhone with Mail removed → the same dialog, or an iOS prompt of its own; note here which one → AC-14
 
 ### Failure and accessibility
 - [x] In airplane mode, unblock someone → the page stays as it was, with the offline message and Retry → AC-15
