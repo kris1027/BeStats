@@ -152,6 +152,12 @@ const reasonOf = (error: unknown) =>
 const codeOf = (error: unknown) =>
   error instanceof ApiError ? error.code : undefined;
 
+/** Whether this refusal means the person cannot be found, an outcome. */
+const isHidden = (action: FollowAction, error: unknown) =>
+  FOLLOW_ACTIONS[action].hiddenBy?.some(
+    (refusal) => refusal === codeOf(error) || refusal === reasonOf(error),
+  ) ?? false;
+
 /**
  * Whether the session that sent this write is still the one signed in. Sign out
  * empties the mutation cache, so a write that is gone from it outlived its user.
@@ -176,9 +182,7 @@ async function putFollow(userId: string): Promise<FollowOutcome> {
     const answer = await request("follow", userId, v1FollowOkSchema);
     return answer.follow;
   } catch (error) {
-    if (codeOf(error) === "not_found" || reasonOf(error) === "blocked_by_you") {
-      return "hidden";
-    }
+    if (isHidden("follow", error)) return "hidden";
     throw error;
   }
 }
@@ -241,9 +245,7 @@ async function send(
     if (reasonOf(error) === "request_gone") return "gone";
     // Someone who cannot be blocked is an outcome, as for a refused follow, so
     // the page changes instead of showing a toast (spec 0047, AC-7).
-    if (write.action === "block" && codeOf(error) === "not_found") {
-      return "hidden";
-    }
+    if (isHidden(write.action, error)) return "hidden";
     throw error;
   }
 }

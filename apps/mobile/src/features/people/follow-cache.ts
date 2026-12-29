@@ -71,16 +71,26 @@ type FollowRules = {
   /** The lists a confirmed one takes the person off. */
   leaves: readonly FollowList[];
   /** The state it leaves, on the viewer's side or on the other person's. */
-  change: (outcome: FollowOutcome) => {
+  change?: (outcome: FollowOutcome) => {
     myFollow?: FollowState;
     theirFollow?: FollowState;
   };
+  /** What it does to cached profiles when it changes the whole view instead. */
+  settle?: (
+    client: QueryClient,
+    person: V1ListedPerson,
+    outcome: FollowOutcome,
+  ) => Promise<void>;
+  /** The refusals, by code or reason, that mean the person cannot be found. */
+  hiddenBy?: readonly ("not_found" | "blocked_by_you")[];
+  /** A confirmed one proves that a request waited, on a loaded page or not. */
+  provesRequest?: boolean;
 };
 
 /**
  * Everything that differs between the actions (specs 0046 and 0047), in one
- * place. Block and unblock change a whole view, not a follow, so what they do
- * to a cached profile is in `settleProfiles`.
+ * place. Block and unblock change a whole view, not a follow, so they `settle`
+ * a cached profile where the others `change` it.
  */
 export const FOLLOW_ACTIONS: Record<FollowAction, FollowRules> = {
   follow: {
@@ -91,6 +101,7 @@ export const FOLLOW_ACTIONS: Record<FollowAction, FollowRules> = {
       outcome === "following" || outcome === "requested"
         ? { myFollow: outcome }
         : {},
+    hiddenBy: ["not_found", "blocked_by_you"],
   },
   unfollow: {
     route: { method: "DELETE", list: "following" },
@@ -106,6 +117,7 @@ export const FOLLOW_ACTIONS: Record<FollowAction, FollowRules> = {
     change: (outcome) => ({
       theirFollow: outcome === "gone" ? "none" : "following",
     }),
+    provesRequest: true,
   },
   decline: {
     route: { method: "DELETE", list: "follow-requests" },
@@ -115,6 +127,7 @@ export const FOLLOW_ACTIONS: Record<FollowAction, FollowRules> = {
     change: (outcome) => ({
       theirFollow: outcome === "gone" ? "following" : "none",
     }),
+    provesRequest: true,
   },
   remove: {
     route: { method: "DELETE", list: "followers" },
@@ -126,13 +139,17 @@ export const FOLLOW_ACTIONS: Record<FollowAction, FollowRules> = {
     route: { method: "PUT", list: "blocked" },
     touches: [...FOLLOW_LISTS, "blocked"],
     leaves: FOLLOW_LISTS,
-    change: () => ({}),
+    settle: (client, person, outcome) =>
+      outcome === "done"
+        ? showBlocked(client, person)
+        : lookUpPerson(client, person),
+    hiddenBy: ["not_found"],
   },
   unblock: {
     route: { method: "DELETE", list: "blocked" },
     touches: ["blocked"],
     leaves: ["blocked"],
-    change: () => ({}),
+    settle: lookUpPerson,
   },
 };
 
@@ -162,7 +179,7 @@ export function profileAfter(
   const next = {
     myFollow: profile.myFollow,
     theirFollow: profile.theirFollow,
-    ...FOLLOW_ACTIONS[action].change(outcome),
+    ...FOLLOW_ACTIONS[action].change?.(outcome),
   };
   return {
     ...profile,
@@ -215,9 +232,8 @@ async function changeProfiles(
 
 /**
  * Puts a settled action on every cached copy of that person's profile, whatever
- * name it is keyed by (spec 0046, Cached profile). A confirmed block is known in
- * full, so it writes the blocked view; a refused block and an unblock are not
- * known at all, so the person is looked up again (spec 0047, Cached profile).
+ * name it is keyed by (spec 0046, Cached profile). An action that changes the
+ * whole view has a `settle` of its own (spec 0047, Cached profile).
  */
 export async function settleProfiles(
   client: QueryClient,
@@ -225,16 +241,8 @@ export async function settleProfiles(
   action: FollowAction,
   outcome: FollowOutcome,
 ): Promise<void> {
-  if (action === "block" && outcome === "done") {
-    return showBlocked(client, person);
-  }
-  if (action === "block" || action === "unblock") {
-    client.removeQueries({ queryKey: peopleKeys.library(person.userId) });
-    for (const queryKey of personKeys(client, person)) {
-      void client.resetQueries({ queryKey, exact: true });
-    }
-    return;
-  }
+  const { settle } = FOLLOW_ACTIONS[action];
+  if (settle) return settle(client, person, outcome);
   return changeProfiles(
     client,
     (profile) => profile.userId === person.userId,
@@ -285,23 +293,39 @@ async function showBlocked(
 }
 
 /**
+ * Looks the person up again under every name they are cached by, after a refused
+ * block or an unblock, since neither says what the viewer may see now (spec
+ * 0047, Cached profile).
+ */
+async function lookUpPerson(
+  client: QueryClient,
+  person: V1ListedPerson,
+): Promise<void> {
+  client.removeQueries({ queryKey: peopleKeys.library(person.userId) });
+  for (const queryKey of personKeys(client, person)) {
+    void client.resetQueries({ queryKey, exact: true });
+  }
+}
+
+/**
  * Takes a person off the lists a confirmed action ended, and lowers each total
  * in the same update, so the Account tab's badge is right even when the reload
  * after it fails (AC-10).
  *
  * A request can also be answered on the profile of someone whose page of the
  * list never loaded. The total counted them, so it falls too, but only while
- * pages remain: a list loaded to its end without them never did. A block proves
- * no request waited, so it lowers the total only for someone in the loaded pages,
- * and the reload corrects the rest (spec 0047, AC-5). The other lists keep their
- * total, which no screen shows and an unfollow cannot place.
+ * pages remain: a list loaded to its end without them never did. Any action
+ * that does not prove a request waited (`provesRequest`), such as a block, lowers
+ * a total only for someone in the loaded pages, and the reload corrects the rest
+ * (spec 0047, AC-5).
  */
 export async function leaveLists(
   client: QueryClient,
   userId: string,
   action: FollowAction,
 ): Promise<void> {
-  for (const list of FOLLOW_ACTIONS[action].leaves) {
+  const { leaves, provesRequest } = FOLLOW_ACTIONS[action];
+  for (const list of leaves) {
     const queryKey = followKeys.list(list);
     await client.cancelQueries({ queryKey, exact: true });
     client.setQueryData<InfiniteData<V1PeoplePage>>(queryKey, (data) => {
@@ -309,8 +333,8 @@ export async function leaveLists(
         page.people.some((person) => person.userId === userId),
       );
       const unloaded =
+        provesRequest &&
         list === "follow-requests" &&
-        action !== "block" &&
         data?.pages.at(-1)?.nextPage != null;
       if (!data || !(listed || unloaded)) return data;
       return {
