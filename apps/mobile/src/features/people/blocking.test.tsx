@@ -25,6 +25,7 @@ import {
 import { followKeys, peopleKeys } from "@/features/people/people";
 import { ProfileScreen } from "@/features/people/profile-screen";
 import { ApiError } from "@/lib/api";
+import { clearPrivateQueries } from "@/lib/query-client";
 import { deferred } from "@/test-utils/deferred";
 import {
   ANNA,
@@ -47,10 +48,11 @@ jest.mock("@/lib/api", () => ({
   apiRequest: (...args: [string, unknown, Record<string, unknown>]) =>
     mockApi.handle(...args),
 }));
-jest.mock("@/lib/session", () => {
-  const session = { user: { id: "user-a", email: "a@example.test" } };
-  return { useSession: () => ({ session, loading: false }) };
-});
+const SESSION = { user: { id: "user-a", email: "a@example.test" } };
+let mockSession: object | null = SESSION;
+jest.mock("@/lib/session", () => ({
+  useSession: () => ({ session: mockSession, loading: false }),
+}));
 jest.mock("expo-linking", () => ({
   ...jest.requireActual("expo-linking"),
   openURL: jest.fn(),
@@ -58,6 +60,7 @@ jest.mock("expo-linking", () => ({
 
 const PERSON = "/api/v1/profiles/anna";
 const BLOCK = `/api/v1/me/blocked/${ANNA_ID}`;
+const FOLLOW = `/api/v1/me/following/${ANNA_ID}`;
 const UP_NEXT = annaLibraryPath("tv", "/up-next");
 const MENU = BLOCK_COPY.menuSpoken("anna");
 const REPORT = REPORT_COPY.action;
@@ -131,6 +134,7 @@ const answerList = (name: string, people: V1ListedPerson[]) =>
 
 beforeEach(() => {
   client = testQueryClient();
+  mockSession = SESSION;
   mockApi.reset();
   mockApi.on("GET", PERSON, () => ANNA);
   mockApi.on("GET", UP_NEXT, () => profileLibrary("tv", "/up-next"));
@@ -181,6 +185,44 @@ describe("the menu on a profile · AC-1", () => {
     await open("/users/anna");
     await screen.findByText("No one with that username");
     expect(screen.queryByRole("button", { name: MENU })).toBeNull();
+  });
+
+  it("is not there while the profile loads, nor after it failed", async () => {
+    const lookup = deferred<void>();
+    mockApi.on("GET", PERSON, async () => {
+      await lookup.promise;
+      return offline();
+    });
+    await open("/users/anna");
+    expect(screen.getByLabelText("Loading profile")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: MENU })).toBeNull();
+    await act(async () => lookup.settle());
+    await screen.findByText("Couldn't load this profile");
+    expect(screen.queryByRole("button", { name: MENU })).toBeNull();
+  });
+
+  it("is not there signed out, even with the profile still cached", async () => {
+    mockSession = null;
+    client.setQueryData(peopleKeys.profile("anna"), ANNA);
+    await open("/users/anna");
+    await button("Sign in");
+    expect(screen.queryByRole("button", { name: MENU })).toBeNull();
+  });
+
+  it("turns Block off while a follow of the same person runs · AC-15", async () => {
+    const follow = deferred<object>();
+    mockApi.on("PUT", FOLLOW, () => follow.promise);
+    await open("/users/anna");
+    await press("Follow anna");
+    await press(MENU);
+    expect(await item(BLOCK_COPY.block)).toBeDisabled();
+    expect(await item(REPORT)).toBeEnabled();
+    await act(async () => follow.settle({ ok: true, follow: "following" }));
+    await waitFor(() =>
+      expect(
+        screen.getByRole("menuitem", { name: BLOCK_COPY.block }),
+      ).toBeEnabled(),
+    );
   });
 });
 
@@ -329,6 +371,65 @@ describe("unblocking from the profile · AC-8, AC-9", () => {
   });
 });
 
+describe("an unblock that is not confirmed", () => {
+  beforeEach(() => mockApi.on("GET", PERSON, () => ANNA_BLOCKED));
+
+  it("sends nothing on Cancel · AC-8", async () => {
+    await open("/users/anna");
+    await press("Unblock anna");
+    await answerQuestion(FOLLOW_COPY.cancel);
+    expect(mockApi.callsTo("DELETE", BLOCK)).toEqual([]);
+    expect(await button("Unblock anna")).toBeEnabled();
+  });
+
+  it("keeps the blocked view, and Retry sends it once more · AC-15", async () => {
+    mockApi.on("DELETE", BLOCK, offline);
+    await open("/users/anna");
+    await press("Unblock anna");
+    await answerQuestion(BLOCK_COPY.unblock);
+    expect(await screen.findByText("You're offline.")).toBeOnTheScreen();
+    expect(screen.getByText("You blocked this person")).toBeOnTheScreen();
+    expect(await button("Unblock anna")).toBeEnabled();
+    expect(lookups()).toBe(1);
+    expect(announce).not.toHaveBeenCalledWith("Unblocked anna");
+    mockApi.on("DELETE", BLOCK, () => ({ ok: true }));
+    mockApi.on("GET", PERSON, () => ANNA);
+    await press("Retry");
+    expect(await button("Follow anna")).toBeEnabled();
+    expect(mockApi.callsTo("DELETE", BLOCK)).toHaveLength(2);
+  });
+});
+
+describe("a block that outlives its session · AC-15", () => {
+  it.each<[string, () => unknown]>([
+    ["is confirmed", () => ({ ok: true })],
+    ["finds nobody", missing],
+    ["fails", offline],
+  ])(
+    "changes and says nothing for the next user when it %s",
+    async (_, reply) => {
+      const write = deferred<void>();
+      mockApi.on("PUT", BLOCK, async () => {
+        await write.promise;
+        return reply();
+      });
+      await open("/users/anna");
+      await blockFromProfile();
+      await act(() =>
+        clearPrivateQueries(client, { removeClient: async () => {} }),
+      );
+      announce.mockClear();
+      // The next user looks at the same person, whom they never blocked.
+      client.setQueryData(peopleKeys.profile("anna"), ANNA);
+      await act(async () => write.settle());
+      await act(async () => {});
+      expect(client.getQueryData(peopleKeys.profile("anna"))).toEqual(ANNA);
+      expect(screen.queryByText("You're offline.")).toBeNull();
+      expect(announce).not.toHaveBeenCalled();
+    },
+  );
+});
+
 describe("the menu on a row · AC-2", () => {
   it.each(["followers", "follow-requests"])("blocks from %s", async (name) => {
     const write = deferred<object>();
@@ -403,6 +504,27 @@ describe("the menu on a row · AC-2", () => {
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("menuitem")).toBeNull();
   });
+
+  it("closes on Android when the list reuses the row for someone else", async () => {
+    const { PersonMenu } = jest.requireActual<
+      typeof import("@/features/people/native/person-menu.android")
+    >("@/features/people/native/person-menu.android");
+    const menuOf = ({ userId, username }: V1ListedPerson) => (
+      <PersonMenu
+        label={BLOCK_COPY.menuSpoken(username)}
+        personId={userId}
+        items={[{ id: "block", title: "Block", onPress: () => {} }]}
+      />
+    );
+    await render(menuOf(ANNA_ROW));
+    await userEvent.press(screen.getByLabelText(MENU));
+    expect(await item("Block")).toBeOnTheScreen();
+    await screen.rerender(menuOf(BOB));
+    expect(
+      screen.getByLabelText(BLOCK_COPY.menuSpoken("bob")),
+    ).toBeOnTheScreen();
+    expect(screen.queryByRole("menuitem")).toBeNull();
+  });
 });
 
 describe("the Blocked list · AC-8, AC-11", () => {
@@ -423,6 +545,17 @@ describe("the Blocked list · AC-8, AC-11", () => {
     answerList("blocked", []);
     await open("/blocked");
     expect(await screen.findByText(BLOCK_COPY.empty)).toBeOnTheScreen();
+  });
+
+  it("keeps the row when the unblock fails · AC-15", async () => {
+    answerList("blocked", [ANNA_ROW]);
+    mockApi.on("DELETE", BLOCK, refuse(500, "internal", "It broke."));
+    await open("/blocked");
+    await press("Unblock anna");
+    await answerQuestion(BLOCK_COPY.unblock);
+    expect(await screen.findByText("It broke.")).toBeOnTheScreen();
+    expect(await button("Unblock anna")).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
   });
 
   it("opens a profile that says the same", async () => {
