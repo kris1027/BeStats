@@ -25,6 +25,7 @@ import {
 import { PersonMenu } from "@/features/people/native/person-menu";
 import type { PeopleListName } from "@/features/people/people";
 import { usePersonMenuItems } from "@/features/people/person-menu-items";
+import { updateMessage } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { whileBusy } from "@/lib/while-busy";
 import { LoadingState, StatePanel } from "@/ui/centered-state";
@@ -94,12 +95,14 @@ export function PeopleList({
   const loadingMore =
     query.isFetchingNextPage || (query.isRefetchError && query.isFetching);
 
+  const update = updateMessage(query.error);
+
   async function pull() {
-    const { isError } = await query.refetch();
+    const { isError, error } = await query.refetch();
     if (isError && people.length > 0) {
       toast.show({
         id: `people-${list}`,
-        message: FOLLOW_COPY.listFailed,
+        message: updateMessage(error) ?? FOLLOW_COPY.listFailed,
         tone: "error",
       });
     }
@@ -129,8 +132,8 @@ export function PeopleList({
     ) : failed ? (
       <StatePanel
         tone="error"
-        title={FOLLOW_COPY.listFailedTitle}
-        description={FOLLOW_COPY.listFailed}
+        title={update ?? FOLLOW_COPY.listFailedTitle}
+        description={update ? undefined : FOLLOW_COPY.listFailed}
         action={{
           label: RETRY_ACTION_LABEL,
           onPress: () => void query.refetch(),
@@ -167,7 +170,7 @@ export function PeopleList({
                 ? query.refetch()
                 : query.fetchNextPage())
             }
-            message={FOLLOW_COPY.listFailed}
+            message={update ?? FOLLOW_COPY.listFailed}
           />
         ) : undefined
       }

@@ -35,10 +35,14 @@ export function profileBadge(profile: {
     : PROFILE_CARD_COPY.notShared;
 }
 
-/** What a profile's counts are doing: on their way, refused, or here. */
+/**
+ * What a profile's counts are doing: on their way, refused, or here. A refusal
+ * may carry its own words in place of `PROFILE_CARD_COPY.failed`, such as the
+ * app needing an update (spec 0048, AC-8).
+ */
 export type ProfileCountsState =
   | { kind: "loading" }
-  | { kind: "error" }
+  | { kind: "error"; message?: string }
   | { kind: "ready"; counts: V1ProfileCounts };
 
 /**
@@ -98,7 +102,7 @@ export function profileCardSummary(card: {
     state.kind === "loading"
       ? [PROFILE_CARD_COPY.loading]
       : state.kind === "error"
-        ? [PROFILE_CARD_COPY.failed]
+        ? [state.message ?? PROFILE_CARD_COPY.failed]
         : spokenCounts(state.counts);
   return [card.username, card.badge, ...rest].join(", ");
 }

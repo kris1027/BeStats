@@ -3,7 +3,14 @@ import {
   type SearchParams,
 } from "@bestats/core/search/params";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, userEvent } from "@testing-library/react-native";
+import {
+  render,
+  screen,
+  userEvent,
+  waitFor,
+} from "@testing-library/react-native";
+import { ApiError } from "@/lib/api";
+import { outdated, UPDATE_LINE } from "@/test-utils/outdated-app";
 
 import { FiltersSheet } from "./filters-sheet";
 
@@ -14,10 +21,10 @@ import { FiltersSheet } from "./filters-sheet";
  * a movie search offers no Platforms)
  */
 const mockFetchPlatforms = jest.fn();
+const mockFetchGenres = jest.fn();
 jest.mock("@/features/catalog/catalog", () => ({
   ...jest.requireActual("@/features/catalog/catalog"),
-  fetchGenres: (type: string) =>
-    Promise.resolve({ type, genres: [{ id: 12, name: "Adventure" }] }),
+  fetchGenres: (type: string) => mockFetchGenres(type),
   fetchPlatforms: () => mockFetchPlatforms(),
 }));
 
@@ -43,6 +50,10 @@ async function renderSheet(
 }
 
 beforeEach(() => {
+  mockFetchGenres.mockReset();
+  mockFetchGenres.mockImplementation((type: string) =>
+    Promise.resolve({ type, genres: [{ id: 12, name: "Adventure" }] }),
+  );
   mockFetchPlatforms.mockReset();
   mockFetchPlatforms.mockResolvedValue({
     platforms: [{ id: 130, name: "Nintendo Switch" }],
@@ -93,4 +104,21 @@ test("a movie search offers no Platforms and never reads the list", async () => 
   ).toBeOnTheScreen();
   expect(screen.queryByText("Platforms")).toBeNull();
   expect(mockFetchPlatforms).not.toHaveBeenCalled();
+});
+
+// covers: spec 0048, AC-8
+test("Genres and Platforms ask for an update when the app is too old", async () => {
+  mockFetchGenres.mockRejectedValue(outdated());
+  mockFetchPlatforms.mockRejectedValue(outdated());
+  await renderSheet();
+  await waitFor(() => expect(screen.getAllByText(UPDATE_LINE)).toHaveLength(2));
+  expect(screen.queryByText(/unavailable/)).toBeNull();
+});
+
+test("a failed genre list says it is unavailable", async () => {
+  mockFetchGenres.mockRejectedValue(
+    new ApiError(502, "catalog_unavailable", "IGDB down"),
+  );
+  await renderSheet();
+  expect(await screen.findByText("Genres unavailable")).toBeOnTheScreen();
 });

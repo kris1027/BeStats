@@ -28,6 +28,7 @@ Everything below already works and is the ground this scope stands on: the TMDB 
 | M9 | Large screens split into sections | Mobile best practices | done |
 | M10 | Route error boundaries | Mobile best practices | done |
 | M11 | React Compiler cleanup and `expo-image` everywhere | Mobile best practices | done |
+| M12 | Version check on CDN cached answers | Store readiness | in-progress |
 
 ## Cleanup
 
@@ -132,9 +133,23 @@ React Compiler is on, so the hand written `useMemo` and `useCallback` it already
 **Done when:** no manual memo is left where the compiler handles it; no `Image` from `react-native`; tests and the look are unchanged.
 - [x] Build it: `/develop React Compiler cleanup and expo-image everywhere` (code in `apps/mobile/src/`, guarded by `src/ui/theme/react-compiler.test.ts` and `ui-boundary.test.ts`; plan `prompts/react-compiler-expo-image.md`)
 
+## Store readiness
+
+What has to be settled before the app is in the App Store and Google Play, when old versions stay on phones you do not control.
+
+### M12. Version check on CDN cached answers · in-progress
+A cached public `/api/v1` answer skips the 400 and 426 version check on a CDN hit, so an app below the minimum version can keep reading cached answers (old feature 30). Decide whether to close the gap, and where, or to accept it on purpose. Decided: a separate CDN copy per app version, and the app's failure messages ask for an update on a 426. Spec [0048](../specs/0048-version-check-cdn-cache.md).
+**Done when:** the decision is recorded; an app below `MIN_APP_VERSION` is treated as the decision says whether the CDN or the function answers, proved against the deployed Netlify site; public answers still come from the CDN for supported versions.
+- [x] Design it (spec): `/architect version check on CDN cached answers`
+- [ ] Build it: `/develop version check on CDN cached answers` (code in `apps/server/lib/api/v1/with-v1.ts` and `updateMessage` in `apps/mobile/src/lib/api.ts`; plan `prompts/version-check-cdn-cache.md`)
+  - [x] Server: the version in the CDN's cache key, set by `withV1`, with unit tests and the runbook steps (AC-4 to AC-7)
+  - [x] App: the update message on every failing surface, checked on the simulator; has to be in the first store build (AC-8)
+  - [ ] Live: production deploy once the owner agrees, then the curl check and its dated result (AC-1 to AC-3, AC-5, AC-7)
+- [ ] Verify it: `/check verify version check on CDN cached answers`
+- [ ] Test it: `/test version check on CDN cached answers`
+
 ## Deferred
 Out of scope for this pass, kept so the plan stays honest.
-- **Version check on CDN cached answers** (old feature 30): a cached public `/api/v1` answer skips the 400 and 426 version check on a CDN hit, so an app below the minimum version can keep reading cached answers. Needs a decision; matters once the app is in the stores.
 - **End to end tests on a simulator** (Maestro or similar): its own scope after this one.
 - **Error monitoring and product analytics**: not selected; either adds a processor, so `/privacy` changes with it.
 - **Push notifications** (from spec 0033): a new episode aired for a tracked show.

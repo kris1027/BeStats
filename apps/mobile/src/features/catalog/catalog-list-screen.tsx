@@ -8,7 +8,7 @@ import { PosterGrid } from "@/features/cards/poster-grid";
 import { catalogKeys, fetchList } from "@/features/catalog/catalog";
 import { cardDateLabel } from "@/features/catalog/dated-card";
 import { joinPageResults } from "@/features/catalog/page-results";
-import { ApiError } from "@/lib/api";
+import { ApiError, updateMessage } from "@/lib/api";
 import { LoadingState, StatePanel } from "@/ui/centered-state";
 import { PlatformButton } from "@/ui/native/platform-button";
 import { Text } from "@/ui/text";
@@ -33,6 +33,7 @@ export function CatalogListScreen({ list }: { list: CatalogList }) {
     getNextPageParam: (last: V1List) => last.nextPage ?? undefined,
   });
   const source = CATALOG_SOURCES[list.mediaType];
+  const update = updateMessage(query.error);
 
   const title = <Stack.Screen options={{ title: list.heading }} />;
 
@@ -52,8 +53,12 @@ export function CatalogListScreen({ list }: { list: CatalogList }) {
         {title}
         <StatePanel
           tone="error"
-          title={`Couldn't reach ${source}`}
-          description={`${source} didn't respond. Try again in a moment.`}
+          title={update ?? `Couldn't reach ${source}`}
+          description={
+            update
+              ? undefined
+              : `${source} didn't respond. Try again in a moment.`
+          }
           action={{ label: "Try again", onPress: () => query.refetch() }}
         />
       </View>
@@ -99,7 +104,7 @@ export function CatalogListScreen({ list }: { list: CatalogList }) {
                 className="items-center gap-3 py-6"
               >
                 <Text className="text-text-secondary">
-                  {source} didn't respond. Try again in a moment.
+                  {update ?? `${source} didn't respond. Try again in a moment.`}
                 </Text>
                 <PlatformButton
                   label="Try again"

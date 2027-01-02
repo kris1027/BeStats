@@ -32,6 +32,18 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * What to say when a failure means this app is too old for the API, else null,
+ * so the caller keeps its own line. Every surface that words a failure itself
+ * asks this first: "Couldn't reach TMDB" would blame the catalog and never say
+ * that an update helps (spec 0048, AC-8; AGENTS.md section 11).
+ */
+export function updateMessage(error: unknown): string | null {
+  return error instanceof ApiError && error.code === "upgrade_required"
+    ? V1_ERROR_MESSAGES.upgrade_required
+    : null;
+}
+
 let onSessionExpired: () => Promise<void> = async () => {};
 
 /**

@@ -36,6 +36,7 @@ import {
 } from "@/features/people/profile-library";
 import { ProfileStatStrip } from "@/features/people/profile-stat-strip";
 import { UnblockButton } from "@/features/people/unblock-button";
+import { updateMessage } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { whileBusy } from "@/lib/while-busy";
 import { LoadingState, StatePanel } from "@/ui/centered-state";
@@ -114,6 +115,7 @@ export function ProfileScreen() {
   // longer be this viewer's to see (the plan's decision 8).
   if (failure) {
     const limited = failure === "limit";
+    const update = updateMessage(person.error);
     return (
       <Page>
         <StatePanel
@@ -121,10 +123,10 @@ export function ProfileScreen() {
           title={
             limited
               ? PEOPLE_SEARCH_COPY.limitReached
-              : PEOPLE_SEARCH_COPY.failedTitle
+              : (update ?? PEOPLE_SEARCH_COPY.failedTitle)
           }
           description={
-            limited ? undefined : PEOPLE_SEARCH_COPY.failedDescription
+            limited || update ? undefined : PEOPLE_SEARCH_COPY.failedDescription
           }
           action={{
             label: RETRY_ACTION_LABEL,

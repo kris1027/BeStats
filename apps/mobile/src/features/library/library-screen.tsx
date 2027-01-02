@@ -37,6 +37,7 @@ import {
   LibrarySkeleton,
   PreListState,
 } from "@/features/library/library-states";
+import { updateMessage } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { LoadingState, StatePanel } from "@/ui/centered-state";
 import { gridCardWidth } from "@/ui/grid-layout";
@@ -141,6 +142,7 @@ export function LibraryScreen() {
     ? []
     : (query.data?.pages.flatMap((loaded) => loaded.entries) ?? []);
   const nextFailed = query.isFetchNextPageError;
+  const update = updateMessage(query.error);
   const copy = libraryCopy(page, type);
 
   const header = (
@@ -158,8 +160,8 @@ export function LibraryScreen() {
   ) : listFailed || !first ? (
     <StatePanel
       tone="error"
-      title={LIBRARY_LIST_FAILED_TITLE}
-      description={LIBRARY_LIST_FAILED}
+      title={update ?? LIBRARY_LIST_FAILED_TITLE}
+      description={update ? undefined : LIBRARY_LIST_FAILED}
       action={{ label: RETRY_ACTION_LABEL, onPress: () => query.refetch() }}
     />
   ) : first.failedCount > 0 ? null : (

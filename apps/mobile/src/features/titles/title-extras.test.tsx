@@ -6,6 +6,7 @@ import { renderRouter } from "expo-router/testing-library";
 
 import { GameScreen } from "@/features/titles/game-screen";
 import { MovieScreen } from "@/features/titles/movie-screen";
+import { refuseOutdated, UPDATE_LINE } from "@/test-utils/outdated-app";
 import {
   createApiMock,
   testQueryClient,
@@ -280,4 +281,29 @@ test("a game with no similar ids asks for none and shows no section", async () =
   expect(screen.queryByText("More like this")).toBeNull();
   expect(screen.queryByText("Trailer")).toBeNull();
   expect(mockApi.callsTo("GET", "/api/v1/games/1942/similar")).toHaveLength(0);
+});
+
+// covers: spec 0048, AC-8
+test("a movie's extras ask for an update when the app is too old", async () => {
+  mockApi.on("GET", EXTRAS_PATH, refuseOutdated);
+  await openMovie();
+  expect(await screen.findAllByText(UPDATE_LINE)).toHaveLength(2);
+  expect(screen.queryByText(/Couldn't load/)).toBeNull();
+  expect(screen.getByText("A hacker learns the truth.")).toBeOnTheScreen();
+});
+
+test.each([
+  ["the update", refuseOutdated, UPDATE_LINE],
+  [
+    "IGDB",
+    () => {
+      throw new Error("down");
+    },
+    "Couldn't load similar games from IGDB.",
+  ],
+])("a game's similar games name %s when they fail", async (_, fail, line) => {
+  mockApi.on("GET", "/api/v1/games/1942", () => GAME);
+  mockApi.on("GET", "/api/v1/games/1942/similar", fail);
+  await openGame();
+  expect(await screen.findByText(line)).toBeOnTheScreen();
 });

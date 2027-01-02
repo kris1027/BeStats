@@ -11,6 +11,7 @@ import {
   useProfileSummary,
 } from "@/features/account/account";
 import type { ProfileCardModel } from "@/features/account/profile-card";
+import { updateMessage } from "@/lib/api";
 
 /**
  * The profile card's rules (spec 0045): null with no username, since there is
@@ -51,7 +52,7 @@ export function useProfileCard(
     state: summary.data
       ? { kind: "ready", counts: summary.data }
       : summary.isError || summary.isPaused
-        ? { kind: "error" }
+        ? { kind: "error", message: updateMessage(summary.error) ?? undefined }
         : { kind: "loading" },
     empty: summary.data !== undefined && hasTrackedNothing(summary.data),
     onRetry: () => void summary.refetch(),
