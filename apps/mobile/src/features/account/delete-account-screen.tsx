@@ -7,7 +7,7 @@ import { Stack, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { BackHandler } from "react-native";
 import { deleteOwnAccount } from "@/features/account/account";
-import { ApiError } from "@/lib/api";
+import { ApiError, updateMessage } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { LoadingState, SignedOutState } from "@/ui/centered-state";
 import { useAnnounceRefusal } from "@/ui/form-alert";
@@ -64,7 +64,7 @@ export function DeleteAccountScreen() {
       // A 401 already signed out with its notice; anything else keeps you
       // signed in, with the copy that says the account is still there.
       if (!(caught instanceof ApiError && caught.code === "unauthenticated")) {
-        setError(DELETE_ACCOUNT_COPY.failed);
+        setError(updateMessage(caught) ?? DELETE_ACCOUNT_COPY.failed);
       }
       return;
     }

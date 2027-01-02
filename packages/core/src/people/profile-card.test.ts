@@ -83,6 +83,10 @@ describe("profileCardSummary · covers spec 0045 AC-9", () => {
     expect(profileCardSummary({ ...card, state: { kind: "error" } })).toBe(
       "kris, Public, Couldn't load your counts",
     );
+    // covers: spec 0048, AC-8
+    expect(
+      profileCardSummary({ ...card, state: { kind: "error", message: "Why" } }),
+    ).toBe("kris, Public, Why");
   });
 });
 

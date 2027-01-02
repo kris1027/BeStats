@@ -41,7 +41,7 @@ export function ProfileStatStrip({
       <Text
         className={surface ? "p-4 text-foreground" : "pt-3 text-foreground"}
       >
-        {PROFILE_CARD_COPY.failed}
+        {state.message ?? PROFILE_CARD_COPY.failed}
       </Text>
     ) : (
       <StatRow>

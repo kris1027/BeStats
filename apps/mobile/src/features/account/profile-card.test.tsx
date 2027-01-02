@@ -17,6 +17,7 @@ import { AccountScreen } from "@/features/account/account-screen";
 import { ApiError } from "@/lib/api";
 import { clearPrivateQueries } from "@/lib/query-client";
 import { deferred } from "@/test-utils/deferred";
+import { refuseOutdated, UPDATE_LINE } from "@/test-utils/outdated-app";
 import {
   createApiMock,
   testQueryClient,
@@ -208,6 +209,16 @@ describe("the profile card", () => {
     expect(await screen.findByLabelText(FAILED)).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Retry" })).toBeEnabled();
     expect(screen.queryByText("0")).toBeNull();
+  });
+
+  // covers: spec 0048, AC-8: seen on the strip and heard in the sentence
+  it("asks for an update when the app is too old for the counts", async () => {
+    mockApi.on("GET", SUMMARY, refuseOutdated);
+    await open();
+    const card = await screen.findByLabelText(`kris, Public, ${UPDATE_LINE}`);
+    expect(within(card).getByText(UPDATE_LINE)).toBeOnTheScreen();
+    expect(screen.queryByText(PROFILE_CARD_COPY.failed)).toBeNull();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeOnTheScreen();
   });
 
   it("reads as failed offline with nothing cached, not an endless skeleton", async () => {

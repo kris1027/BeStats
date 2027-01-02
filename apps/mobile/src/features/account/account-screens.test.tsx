@@ -26,6 +26,7 @@ import {
 import { peopleKeys } from "@/features/people/people";
 import { ApiError } from "@/lib/api";
 import { deferred } from "@/test-utils/deferred";
+import { refuseOutdated, UPDATE_LINE } from "@/test-utils/outdated-app";
 import { ANNA } from "@/test-utils/people-fixtures";
 import {
   createApiMock,
@@ -577,6 +578,20 @@ describe("Delete account", () => {
       await screen.findByText(DELETE_ACCOUNT_COPY.deleted),
     ).toBeOnTheScreen();
     spy.mockRestore();
+  });
+
+  // covers: spec 0048, AC-8
+  it("asks for an update when the app is too old to delete", async () => {
+    mockApi.on("POST", DELETE, refuseOutdated);
+    await openAccount("/account/delete");
+    await userEvent.type(
+      screen.getByLabelText(DELETE_ACCOUNT_COPY.confirmLabel),
+      "DELETE",
+    );
+    await confirmDelete();
+    expect(await screen.findByText(UPDATE_LINE)).toBeOnTheScreen();
+    expect(screen.queryByText(DELETE_ACCOUNT_COPY.failed)).toBeNull();
+    expect(mockEndLocalSession).not.toHaveBeenCalled();
   });
 
   it("keeps you signed in and says the account is still there on failure", async () => {
