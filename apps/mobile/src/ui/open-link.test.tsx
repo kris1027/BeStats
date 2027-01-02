@@ -43,6 +43,7 @@ const extras: V1TitleExtras = {
 const loaded = {
   isPending: false,
   isError: false,
+  error: null,
   data: extras,
   refetch: () => undefined,
 };

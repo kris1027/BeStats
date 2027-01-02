@@ -7,6 +7,7 @@ import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 
+import { updateMessage } from "@/lib/api";
 import { PlatformButton } from "@/ui/native/platform-button";
 import { Notice } from "@/ui/notice";
 import { Skeleton } from "@/ui/skeleton";
@@ -61,7 +62,10 @@ export function TrackingGate<T>({
   if (state.isError) {
     return (
       <View className="gap-3">
-        <Notice tone="error" message={TRACKING_READ_FAILED} />
+        <Notice
+          tone="error"
+          message={updateMessage(state.error) ?? TRACKING_READ_FAILED}
+        />
         <PlatformButton
           label={RETRY_ACTION_LABEL}
           onPress={() => state.refetch()}

@@ -14,6 +14,7 @@ import { JUSTWATCH_ATTRIBUTION } from "@bestats/core/legal/operator";
 import { View } from "react-native";
 import { useCardStates } from "@/features/cards/card-states";
 import { PosterCard } from "@/features/cards/poster-card";
+import { updateMessage } from "@/lib/api";
 import { HorizontalRow } from "@/ui/horizontal-row";
 import { NATIVE_COPY } from "@/ui/native/native-copy";
 import { PlatformButton } from "@/ui/native/platform-button";
@@ -37,28 +38,31 @@ const ROW_CARD = 120;
 type ReadState<T> = {
   isPending: boolean;
   isError: boolean;
+  error: unknown;
   data: T | undefined;
   refetch: () => unknown;
 };
 
 /**
  * A failed extras read inside its own section (decision 5): one line naming
- * what and from where, as the web's section error line, and Try again, which
- * refetches only the extras.
+ * what and from where, as the web's section error line, or the update message on
+ * a 426 (spec 0048, AC-8), and Try again, which refetches only the extras.
  */
 function SectionError({
   what,
   source,
+  error,
   retry,
 }: {
   what: string;
   source: string;
+  error: unknown;
   retry: () => unknown;
 }) {
   return (
     <View accessibilityRole="alert" className="items-start gap-3 px-4">
       <Text className="text-text-secondary">
-        Couldn't load {what} from {source}.
+        {updateMessage(error) ?? `Couldn't load ${what} from ${source}.`}
       </Text>
       <PlatformButton label="Try again" onPress={() => retry()} />
     </View>
@@ -106,6 +110,7 @@ export function WhereToWatch({ read }: { read: ReadState<V1TitleExtras> }) {
         <SectionError
           what="where to watch"
           source={CATALOG_SOURCES.movie}
+          error={read.error}
           retry={read.refetch}
         />
       </View>
@@ -233,6 +238,7 @@ export function MoreLikeThis({
         <SectionError
           what={type === "game" ? "similar games" : "recommendations"}
           source={CATALOG_SOURCES[type]}
+          error={read.error}
           retry={read.refetch}
         />
       ) : (
@@ -275,6 +281,7 @@ export function MoreLikeThisSlot({
         read={{
           isPending: read.isPending,
           isError: read.isError,
+          error: read.error,
           data: read.data?.recommendations,
           refetch: read.refetch,
         }}

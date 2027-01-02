@@ -176,6 +176,7 @@ export function GameScreen() {
                 read={{
                   isPending: similar.isPending,
                   isError: similar.isError,
+                  error: similar.error,
                   data: similar.data?.results,
                   refetch: similar.refetch,
                 }}
