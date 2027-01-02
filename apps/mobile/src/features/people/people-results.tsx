@@ -13,6 +13,7 @@ import { useRouter } from "expo-router";
 import { Pressable, ScrollView, View } from "react-native";
 import { personFailure, usePerson } from "@/features/people/people";
 import { ProfileBadge } from "@/features/people/profile-header";
+import { updateMessage } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { LoadingState, StatePanel } from "@/ui/centered-state";
 import { GroupedSurface } from "@/ui/grouped-surface";
@@ -87,11 +88,12 @@ function PersonLookup({ text }: { text: string }) {
     return <StatePanel title={PEOPLE_SEARCH_COPY.limitReached} />;
   }
   if (failure === "failed") {
+    const update = updateMessage(person.error);
     return (
       <StatePanel
         tone="error"
-        title={PEOPLE_SEARCH_COPY.failedTitle}
-        description={PEOPLE_SEARCH_COPY.failedDescription}
+        title={update ?? PEOPLE_SEARCH_COPY.failedTitle}
+        description={update ? undefined : PEOPLE_SEARCH_COPY.failedDescription}
         action={{
           label: RETRY_ACTION_LABEL,
           onPress: () => void person.refetch(),

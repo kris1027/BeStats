@@ -18,6 +18,7 @@ import { LibraryHeader } from "@/features/library/library-header";
 import { LibrarySkeleton } from "@/features/library/library-states";
 import { isNotFound, usePersonLibrary } from "@/features/people/people";
 import { ProfileLibraryCard } from "@/features/people/profile-library-card";
+import { updateMessage } from "@/lib/api";
 import { StatePanel } from "@/ui/centered-state";
 import { gridCardWidth } from "@/ui/grid-layout";
 
@@ -92,6 +93,7 @@ export function ProfileLibrary({
   const nextFailed = query.isFetchNextPageError && !lost;
   const waiting =
     (query.isPending && !paused) || (lost && (writing || !rechecked));
+  const update = updateMessage(query.error);
   const retry = lost ? onRecheck : () => void query.refetch();
 
   const empty = waiting ? (
@@ -102,8 +104,8 @@ export function ProfileLibrary({
   ) : failed ? (
     <StatePanel
       tone="error"
-      title={PROFILE_PAGE_COPY.listFailedTitle}
-      description={PROFILE_PAGE_COPY.listFailed}
+      title={update ?? PROFILE_PAGE_COPY.listFailedTitle}
+      description={update ? undefined : PROFILE_PAGE_COPY.listFailed}
       action={{ label: RETRY_ACTION_LABEL, onPress: retry }}
     />
   ) : loaded[0]?.failedCount ? null : (

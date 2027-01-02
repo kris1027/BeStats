@@ -22,6 +22,7 @@ import { MediaTypeProvider } from "@/features/catalog/media-type";
 import { libraryCardView } from "@/features/library/library-card-view";
 import { LibraryScreen } from "@/features/library/library-screen";
 import { ApiError } from "@/lib/api";
+import { refuseOutdated, UPDATE_LINE } from "@/test-utils/outdated-app";
 import {
   createApiMock,
   testQueryClient,
@@ -420,6 +421,29 @@ test("a failed next page keeps the cards and offers Retry, which reads it again"
     await screen.findByRole("link", { name: /^The Wire/ }),
   ).toBeOnTheScreen();
   expect(screen.queryByText(LIBRARY_LIST_FAILED)).toBeNull();
+});
+
+// covers: spec 0048, AC-8
+test("a library the app is too old to read asks for an update", async () => {
+  mockApi.on("GET", libraryPath("tv", "/up-next"), refuseOutdated);
+  await openLibrary();
+  expect(await screen.findByText(UPDATE_LINE)).toBeOnTheScreen();
+  expect(screen.queryByText(LIBRARY_LIST_FAILED_TITLE)).toBeNull();
+  expect(screen.queryByText(LIBRARY_LIST_FAILED)).toBeNull();
+  expect(screen.getByRole("button", { name: "Retry" })).toBeOnTheScreen();
+});
+
+test("a next page the app is too old to read asks for an update", async () => {
+  mockApi.on("GET", libraryPath("tv", "/up-next"), () =>
+    answer("tv", "/up-next", [UP_NEXT_SHOW], { total: 2, nextPage: 2 }),
+  );
+  mockApi.on("GET", libraryPath("tv", "/up-next", 2), refuseOutdated);
+  await openLibrary();
+  await screen.findByText("S02E03");
+  await fireEvent(screen.getByLabelText("Up next"), "endReached");
+  expect(await screen.findByText(UPDATE_LINE)).toBeOnTheScreen();
+  expect(screen.queryByText(LIBRARY_LIST_FAILED)).toBeNull();
+  expect(screen.getByText("S02E03")).toBeOnTheScreen();
 });
 
 test("an invalid page falls back to the type's first page", async () => {

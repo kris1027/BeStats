@@ -13,6 +13,7 @@ import { MediaTypeProvider } from "@/features/catalog/media-type";
 import { ProfileScreen } from "@/features/people/profile-screen";
 import { SearchScreen } from "@/features/search/search-screen";
 import { ApiError } from "@/lib/api";
+import { refuseOutdated, UPDATE_LINE } from "@/test-utils/outdated-app";
 import {
   ANNA,
   ANNA_BLOCKED,
@@ -205,6 +206,16 @@ it("offers Retry when the lookup failed", async () => {
   mockApi.on("GET", PROFILE, () => ANNA);
   await user.press(screen.getByRole("button", { name: "Retry" }));
   expect(await screen.findByLabelText("anna, Public")).toBeOnTheScreen();
+});
+
+// covers: spec 0048, AC-8
+it("asks for an update when the app is too old to look anyone up", async () => {
+  mockApi.on("GET", PROFILE, refuseOutdated);
+  await openPeople();
+  await typed("anna");
+  expect(await screen.findByText(UPDATE_LINE)).toBeOnTheScreen();
+  expect(screen.queryByText("Couldn't load this profile")).toBeNull();
+  expect(screen.getByRole("button", { name: "Retry" })).toBeOnTheScreen();
 });
 
 it("asks a signed out visitor to sign in, with no request", async () => {

@@ -1,5 +1,8 @@
 import type { V1PersonProfile } from "@bestats/core/api/v1/people";
-import { PROFILE_PAGE_COPY } from "@bestats/core/people/profile-page";
+import {
+  PEOPLE_SEARCH_COPY,
+  PROFILE_PAGE_COPY,
+} from "@bestats/core/people/profile-page";
 import { onlineManager, type QueryClient } from "@tanstack/react-query";
 import {
   act,
@@ -19,6 +22,7 @@ import {
 } from "@/features/people/people";
 import { ProfileScreen } from "@/features/people/profile-screen";
 import { ApiError } from "@/lib/api";
+import { refuseOutdated, UPDATE_LINE } from "@/test-utils/outdated-app";
 import {
   ANNA,
   ANNA_BLOCKED,
@@ -282,6 +286,40 @@ describe("moving around the full view", () => {
       await screen.findByLabelText("The Matrix, Their score 4"),
     ).toBeOnTheScreen();
     expect(screen.getByLabelText(CARD)).toBeOnTheScreen();
+  });
+});
+
+describe("an app too old for the API · spec 0048, AC-8", () => {
+  it("asks for an update in place of the profile", async () => {
+    mockApi.on("GET", PROFILE, refuseOutdated);
+    await open();
+    expect(await screen.findByText(UPDATE_LINE)).toBeOnTheScreen();
+    expect(screen.queryByText(PEOPLE_SEARCH_COPY.failedTitle)).toBeNull();
+    expect(screen.queryByText(PEOPLE_SEARCH_COPY.failedDescription)).toBeNull();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeOnTheScreen();
+  });
+
+  it("asks for an update in place of the library", async () => {
+    mockApi.on("GET", UP_NEXT, refuseOutdated);
+    await open();
+    expect(await screen.findByText(UPDATE_LINE)).toBeOnTheScreen();
+    expect(screen.queryByText(PROFILE_PAGE_COPY.listFailedTitle)).toBeNull();
+    expect(screen.queryByText(PROFILE_PAGE_COPY.listFailed)).toBeNull();
+  });
+
+  it("asks for an update under cards whose next page failed", async () => {
+    mockApi.on("GET", WATCHED, () =>
+      profileLibrary("movie", "/watched", [ANNA_MOVIE], { nextPage: 2 }),
+    );
+    mockApi.on("GET", annaLibraryPath("movie", "/watched", 2), refuseOutdated);
+    await openWatchedMovies();
+    await screen.findByLabelText(CARD);
+    await fireEvent(
+      screen.getByLabelText("Watched", { exact: true }),
+      "endReached",
+    );
+    expect(await screen.findByText(UPDATE_LINE)).toBeOnTheScreen();
+    expect(screen.queryByText(PROFILE_PAGE_COPY.listFailed)).toBeNull();
   });
 });
 

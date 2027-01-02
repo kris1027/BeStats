@@ -23,6 +23,7 @@ import {
 import { peopleKeys } from "@/features/people/people";
 import { ApiError } from "@/lib/api";
 import { deferred } from "@/test-utils/deferred";
+import { refuseOutdated, UPDATE_LINE } from "@/test-utils/outdated-app";
 import { ANNA, ANNA_ID } from "@/test-utils/people-fixtures";
 import {
   createApiMock,
@@ -388,6 +389,32 @@ describe.each([
       await waitFor(() =>
         expect(screen.getAllByText(FOLLOW_COPY.listFailed)).toHaveLength(2),
       );
+      expect(screen.getByText("anna")).toBeOnTheScreen();
+    });
+
+    // covers: spec 0048, AC-8
+    it("asks for an update when the app is too old", async () => {
+      mockApi.on("GET", list(name), refuseOutdated);
+      await open(name);
+      expect(await screen.findByText(UPDATE_LINE)).toBeOnTheScreen();
+      expect(screen.queryByText(FOLLOW_COPY.listFailedTitle)).toBeNull();
+      expect(screen.queryByText(FOLLOW_COPY.listFailed)).toBeNull();
+    });
+
+    it("asks for an update when a pull finds the app too old", async () => {
+      answer(name, page([ANNA_ROW]));
+      await open(name);
+      await screen.findByText("anna");
+      mockApi.on("GET", list(name), refuseOutdated);
+      const [scroll] = screen.container.queryAll(
+        (node) => node.props.refreshControl !== undefined,
+      );
+      await act(async () => scroll.props.refreshControl.props.onRefresh());
+      // Once in the toast and once under the list, beside Retry.
+      await waitFor(() =>
+        expect(screen.getAllByText(UPDATE_LINE)).toHaveLength(2),
+      );
+      expect(screen.queryByText(FOLLOW_COPY.listFailed)).toBeNull();
       expect(screen.getByText("anna")).toBeOnTheScreen();
     });
 
