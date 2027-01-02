@@ -2,6 +2,7 @@ import { catalogList } from "@bestats/core/catalog/lists";
 import { TMDB_APP_ATTRIBUTION } from "@bestats/core/legal/attribution";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
+  act,
   fireEvent,
   screen,
   userEvent,
@@ -16,6 +17,7 @@ import { HomeScreen } from "@/features/catalog/home-screen";
 import { MediaTypeProvider } from "@/features/catalog/media-type";
 import { SearchScreen } from "@/features/search/search-screen";
 import { ApiError } from "@/lib/api";
+import { outdated, UPDATE_LINE } from "@/test-utils/outdated-app";
 import { ToastProvider } from "@/ui/toast";
 
 /**
@@ -446,5 +448,104 @@ describe("on Android, the Filters button", () => {
       await screen.findByRole("button", { name: "Filters" }),
     ).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: /^Filters, / })).toBeNull();
+  });
+});
+
+describe("an app too old for the API · spec 0048, AC-8", () => {
+  const popular = catalogList("movie", "popular");
+  const down = () => new ApiError(502, "catalog_unavailable", "TMDB down");
+  const SILENT = "TMDB didn't respond. Try again in a moment.";
+  const openList = () =>
+    renderRouter(
+      { "movies/[id]": () => <CatalogListScreen list={popular} /> },
+      { initialUrl: "/movies/popular", wrapper },
+    );
+  const openSearch = () =>
+    renderRouter({ search: SearchScreen }, { initialUrl: "/search", wrapper });
+
+  it("asks for an update in each Home section", async () => {
+    mockFetchList.mockRejectedValue(outdated());
+    await renderRouter({ index: HomeScreen }, { initialUrl: "/", wrapper });
+    await waitFor(() =>
+      expect(screen.getAllByText(UPDATE_LINE).length).toBe(
+        screen.getAllByRole("button", { name: "Try again" }).length,
+      ),
+    );
+    expect(screen.queryByText(/Couldn't load/)).toBeNull();
+  });
+
+  it.each([
+    ["a list's", openList, mockFetchList],
+    ["Search's", openSearch, mockFetchSearch],
+  ])("words %s failed first page by its cause", async (_, open, read) => {
+    read.mockRejectedValue(outdated());
+    await open();
+    expect(await screen.findByText(UPDATE_LINE)).toBeOnTheScreen();
+    expect(screen.queryByText("Couldn't reach TMDB")).toBeNull();
+    expect(screen.queryByText(SILENT)).toBeNull();
+    read.mockRejectedValue(down());
+    await userEvent.press(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("Couldn't reach TMDB")).toBeOnTheScreen();
+    expect(screen.getByText(SILENT)).toBeOnTheScreen();
+    expect(screen.queryByText(UPDATE_LINE)).toBeNull();
+  });
+
+  it.each([
+    ["the update", outdated, UPDATE_LINE],
+    ["TMDB", down, SILENT],
+  ])("names %s under a list whose next page failed", async (_, error, line) => {
+    mockFetchList.mockImplementation(
+      (type: string, list: string, page: number) =>
+        page === 1
+          ? Promise.resolve(listPage(type, list, 1, 2))
+          : Promise.reject(error()),
+    );
+    await openList();
+    await screen.findByRole("link", { name: /^popular title 1/ });
+    await fireEvent(screen.getByLabelText(popular.heading), "endReached");
+    expect(await screen.findByText(line)).toBeOnTheScreen();
+  });
+
+  it.each([
+    ["the update", outdated, UPDATE_LINE],
+    ["TMDB", down, SILENT],
+  ])(
+    "names %s under results whose next page failed",
+    async (_, error, line) => {
+      mockFetchSearch.mockImplementation(
+        (params: { type: string }, page: number) =>
+          page === 1
+            ? Promise.resolve({
+                type: params.type,
+                mode: "browse",
+                page: 1,
+                pageSize: 24,
+                results: [item(7, "Found title")],
+                total: 100,
+                totalIsExact: true,
+                nextPage: 2,
+                scanned: null,
+              })
+            : Promise.reject(error()),
+      );
+      await openSearch();
+      await screen.findByRole("link", { name: /^Found title/ });
+      await fireEvent(screen.getByLabelText("Search results"), "endReached");
+      expect(await screen.findByText(line)).toBeOnTheScreen();
+    },
+  );
+
+  it.each([
+    ["the update", outdated, UPDATE_LINE, false],
+    ["TMDB", down, "Couldn't refresh from TMDB", true],
+  ])("names %s when results fail to refresh", async (_, error, line, old) => {
+    await openSearch();
+    await screen.findByRole("link", { name: /^Found title/ });
+    mockFetchSearch.mockRejectedValue(error());
+    await act(() => client.refetchQueries());
+    expect(await screen.findByText(line)).toBeOnTheScreen();
+    expect(
+      screen.queryByText("These results may be out of date.") !== null,
+    ).toBe(old);
   });
 });

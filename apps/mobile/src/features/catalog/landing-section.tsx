@@ -6,6 +6,7 @@ import { Pressable, useWindowDimensions, View } from "react-native";
 import { useCardStates } from "@/features/cards/card-states";
 import { cardHref, PosterCard } from "@/features/cards/poster-card";
 import { catalogKeys, fetchList } from "@/features/catalog/catalog";
+import { updateMessage } from "@/lib/api";
 import {
   communityRatingText,
   formatCommunityRating,
@@ -112,7 +113,7 @@ export function LandingSection({ list, count, variant, label, blurb }: Props) {
       ) : query.isError ? (
         <View accessibilityRole="alert" className="items-start gap-3 px-4">
           <Text className="text-text-secondary">
-            Couldn't load {list.rowTitle}
+            {updateMessage(query.error) ?? `Couldn't load ${list.rowTitle}`}
           </Text>
           <PlatformButton label="Try again" onPress={() => query.refetch()} />
         </View>

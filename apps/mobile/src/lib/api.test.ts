@@ -15,8 +15,13 @@ jest.mock("./env", () => ({
 }));
 jest.mock("expo-constants", () => ({ expoConfig: { version: "1.0.0" } }));
 
-const { API_TIMEOUT_MS, ApiError, apiRequest, setSessionExpiredHandler } =
-  require("./api") as typeof import("./api");
+const {
+  API_TIMEOUT_MS,
+  ApiError,
+  apiRequest,
+  setSessionExpiredHandler,
+  updateMessage,
+} = require("./api") as typeof import("./api");
 const { V1_ERROR_MESSAGES, V1_NETWORK_MESSAGE } =
   require("@bestats/core/api/v1/errors") as typeof import("@bestats/core/api/v1/errors");
 
@@ -138,6 +143,18 @@ test("turns a v1 error body into an ApiError with its reason", async () => {
     reason: "not_released",
     message: "This movie hasn't been released yet.",
   });
+});
+
+// covers: spec 0048, AC-8
+test("updateMessage speaks only for an app the API refused as too old", () => {
+  const error = (status: number, code: "upgrade_required" | "internal") =>
+    new ApiError(status, code, "server words");
+  expect(updateMessage(error(426, "upgrade_required"))).toBe(
+    V1_ERROR_MESSAGES.upgrade_required,
+  );
+  for (const other of [error(500, "internal"), new Error("x"), null]) {
+    expect(updateMessage(other)).toBeNull();
+  }
 });
 
 test("says offline when the request never leaves", async () => {

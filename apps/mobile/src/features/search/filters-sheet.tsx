@@ -20,6 +20,7 @@ import {
 
 import { ANY, type FiltersModel } from "@/features/search/native/filters-model";
 import { NativeFiltersSheet } from "@/features/search/native/filters-sheet";
+import { updateMessage } from "@/lib/api";
 
 type Filters = Pick<
   SearchParams,
@@ -133,7 +134,10 @@ export function FiltersSheet({
     genres: genres.isPending
       ? { state: "loading" }
       : genres.isError
-        ? { state: "failed", message: pickerUnavailable("Genres") }
+        ? {
+            state: "failed",
+            message: updateMessage(genres.error) ?? pickerUnavailable("Genres"),
+          }
         : {
             state: "ready",
             items: genres.data.genres.map((genre) => {
@@ -155,7 +159,7 @@ export function FiltersSheet({
               ? `Platforms (${current.platformIds.length})`
               : "Any platform",
           failedMessage: platforms.isError
-            ? pickerUnavailable("Platforms")
+            ? (updateMessage(platforms.error) ?? pickerUnavailable("Platforms"))
             : null,
           list: platforms.isError ? null : platforms.data?.platforms,
           selected: current.platformIds,

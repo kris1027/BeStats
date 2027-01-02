@@ -28,7 +28,7 @@ import {
   SearchSwitch,
 } from "@/features/search/search-switch";
 import { SearchToolbar } from "@/features/search/search-toolbar";
-import { ApiError } from "@/lib/api";
+import { ApiError, updateMessage } from "@/lib/api";
 import { LoadingState, StatePanel } from "@/ui/centered-state";
 import { PlatformButton } from "@/ui/native/platform-button";
 import { PinnedBar, usePinnedBar } from "@/ui/pinned-bar";
@@ -147,6 +147,7 @@ export function SearchScreen() {
   );
 
   const source = CATALOG_SOURCES[params.type];
+  const update = updateMessage(query.error);
 
   // One tree for every state, so the grid keeps its scroll position while a
   // new search loads.
@@ -170,8 +171,12 @@ export function SearchScreen() {
     ) : (
       <StatePanel
         tone="error"
-        title={`Couldn't reach ${source}`}
-        description={`${source} didn't respond. Try again in a moment.`}
+        title={update ?? `Couldn't reach ${source}`}
+        description={
+          update
+            ? undefined
+            : `${source} didn't respond. Try again in a moment.`
+        }
         action={{ label: "Try again", onPress: () => query.refetch() }}
       />
     );
@@ -181,8 +186,8 @@ export function SearchScreen() {
     status = (
       <StatePanel
         tone="error"
-        title={`Couldn't refresh from ${source}`}
-        description="These results may be out of date."
+        title={update ?? `Couldn't refresh from ${source}`}
+        description={update ? undefined : "These results may be out of date."}
         action={{ label: "Try again", onPress: () => query.refetch() }}
       />
     );
@@ -202,7 +207,7 @@ export function SearchScreen() {
   ) : nextFailed ? (
     <View accessibilityRole="alert" className="items-center gap-3 py-6">
       <Text className="text-text-secondary">
-        {source} didn't respond. Try again in a moment.
+        {update ?? `${source} didn't respond. Try again in a moment.`}
       </Text>
       <PlatformButton label="Try again" onPress={() => query.fetchNextPage()} />
     </View>
