@@ -179,13 +179,13 @@ A **CDN hit** is a `hit` on the `Netlify Edge` or the `Netlify Durable` entry of
 
 Two thin slices, in line with the Tracer Bullet approach. The server slice stands alone; the app slice has to be in the first store build, because a shipped version cannot gain it later.
 
-1. In `apps/server/lib/api/v1/with-v1.ts`, add the directive, built from `APP_VERSION_HEADER`, to public successes that ran the version check, the 204 branch included. Correct the JSDoc that says nothing varies on the header. Satisfies **AC-4**, **AC-5**, **AC-6**.
-2. In `apps/server/lib/api/v1/with-v1.test.ts`, cover the unit scenarios above and keep the existing cache assertions. Satisfies **AC-4**, **AC-5**, **AC-6**.
-3. Add the live check to `docs/deploy.md` section 13, and to section 8 the warning that publishing a deploy from before this change reopens the gap and brings back that deploy's minimum version, so the live check is due again. Add the header rule to the `/api/v1` section of `apps/server/app/AGENTS.md`. Satisfies **AC-7**.
-4. Add the app helper and use it on every surface in the table, with tests. Add the rule to `apps/mobile/AGENTS.md`, so a new error surface follows it. Satisfies **AC-8**.
-5. Check the app on the simulator: run it with `version` in `app.json` set to `0.0.1` against the local server, walk the surfaces, then put the version back. Satisfies **AC-8**.
-6. After the merge, ask the owner, then deploy to production (15 of 300 monthly credits). Satisfies **AC-1**, **AC-2**, **AC-3**.
-7. Run the live check and record its dated result in `docs/deploy.md`. Satisfies **AC-1**, **AC-2**, **AC-3**, **AC-5**, **AC-7**.
+1. [x] In `apps/server/lib/api/v1/with-v1.ts`, add the directive, built from `APP_VERSION_HEADER`, to public successes that ran the version check, the 204 branch included. Correct the JSDoc that says nothing varies on the header. Satisfies **AC-4**, **AC-5**, **AC-6**.
+2. [x] In `apps/server/lib/api/v1/with-v1.test.ts`, cover the unit scenarios above and keep the existing cache assertions. Satisfies **AC-4**, **AC-5**, **AC-6**.
+3. [x] Add the live check to `docs/deploy.md` section 13, and to section 8 the warning that publishing a deploy from before this change reopens the gap and brings back that deploy's minimum version, so the live check is due again. Add the header rule to the `/api/v1` section of `apps/server/app/AGENTS.md`. Satisfies **AC-7**.
+4. [x] Add the app helper and use it on every surface in the table, with tests. Add the rule to `apps/mobile/AGENTS.md`, so a new error surface follows it. Satisfies **AC-8**.
+5. [x] Check the app on the simulator: run it with `version` in `app.json` set to `0.0.1` against the local server, walk the surfaces, then put the version back. Satisfies **AC-8**.
+6. [ ] After the merge, ask the owner, then deploy to production (15 of 300 monthly credits). Satisfies **AC-1**, **AC-2**, **AC-3**.
+7. [ ] Run the live check and record its dated result in `docs/deploy.md`. Satisfies **AC-1**, **AC-2**, **AC-3**, **AC-5**, **AC-7**.
 
 If step 7 still serves an old version from the CDN, keep M12 open and return to this spec with Option 2, rather than patching around it. A local run has no CDN, so it cannot stand in for step 7.
 
