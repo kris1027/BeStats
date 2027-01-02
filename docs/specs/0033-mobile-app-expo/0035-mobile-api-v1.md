@@ -24,7 +24,7 @@ The catalog reads used by commands are the existing `use cache` reads with `cach
 
 Every handler under `/api/v1` is exported through `withV1({ auth: "public" | "bearer", ... })`; a test fails if a handler is not. It:
 
-1. Reads `X-BeStats-App-Version`. A missing or malformed header (not `major.minor.patch`) answers 400 `invalid_input`; a version below `MIN_APP_VERSION` (core, compared with `compareSemver` from core) answers 426 `upgrade_required` with `Cache-Control: no-store`. `/api/v1/config` is exempt. Public routes do the check but never `Vary` on the header, and a 426 is never cached, so a cached public success is never an upgrade page.
+1. Reads `X-BeStats-App-Version`. A missing or malformed header (not `major.minor.patch`) answers 400 `invalid_input`; a version below `MIN_APP_VERSION` (core, compared with `compareSemver` from core) answers 426 `upgrade_required` with `Cache-Control: no-store`. `/api/v1/config` is exempt. Public routes do the check, and a 426 is never cached, so a cached public success is never an upgrade page. Amended by [0048](../0048-version-check-cdn-cache.md): the CDN keeps a separate copy per app version, so a cached success never reaches an app below the minimum.
 2. For `bearer` routes, builds the user context (below) or answers 401.
 3. Parses inputs with the core Zod schemas, answering 400 on failure.
 4. Sets `Cache-Control` (Caching, below).
