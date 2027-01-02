@@ -122,7 +122,7 @@ There are no automatic backups on Free. If losing data would hurt, revisit the p
 
 ## 8. Rolling back
 
-- **Code:** in the Netlify site, Deploys, open the last good production deploy and choose Publish deploy (a rollback costs no credits). Then fix forward on a branch.
+- **Code:** in the Netlify site, Deploys, open the last good production deploy and choose Publish deploy (a rollback costs no credits). Then fix forward on a branch. A rollback also brings back that deploy's `MIN_APP_VERSION`, and a deploy from before spec 0048 lets the CDN hand stored answers to apps below the minimum again, so run the version live check (section 13) after one.
 - **Schema:** never edit or delete an applied migration. Write a new forward migration that undoes the change, push it (step 2), then merge.
 - **Auth settings:** check out the previous `supabase/config.toml` (`git show <good commit>:supabase/config.toml`), push it (step 3), then commit the revert so the repo matches production again.
 
@@ -216,6 +216,21 @@ The `X-BeStats-App-Version` value below is `MIN_APP_VERSION` from `packages/core
 3. Country: `curl -s https://bestats-app.netlify.app/api/v1/movies/550/extras -H "X-BeStats-App-Version: <version>"` lists your own country's watch providers. If it always lists the United States, Netlify sends no `x-country`, so report it.
 4. Rate limit: send about 310 quick requests to `/api/v1/config` from one address. The last ones answer `429`, and a minute later every `/api` route answers again. If any `/api` route fails while unthrottled (a `404`, or a loop), the self rewrite broke it: delete the rate limit rule from `netlify.toml` together with its test, redeploy, and note it here.
 5. Private answers stay private: `curl -sI` on a `me` route with a bearer token shows `cache-control: private, no-store` and no CDN cache hit in `cache-status`.
+
+### Check the version check on stored answers
+
+The CDN keeps one copy of a public answer per app version, so an app below `MIN_APP_VERSION` is refused even when the answer is stored ([spec 0048](specs/0048-version-check-cdn-cache.md)). Unit tests cannot see the CDN, so run this after the deploy that ships it, after a rollback, and after an update of Next.js or its Netlify adapter or a change of host. Send GET requests only, never `curl -I` (it sends HEAD), and finish within five minutes, while the stored answer is fresh. `<version>` is the `version` in `apps/mobile/app.json`, and `URL` is `https://bestats-app.netlify.app/api/v1/movies/550`.
+
+1. `curl -s -o /dev/null -D - "$URL" -H "X-BeStats-App-Version: <version>"` answers `200`.
+2. The same again answers `200` and is a CDN hit: a `hit` on the `Netlify Edge` or the `Netlify Durable` entry of `cache-status`. The `Next.js` entry does not count. Another edge server may answer, so repeat it up to five times before you call it a failure.
+3. With version `0.0.1`: `426` and `cache-control: no-store`.
+4. With no version header: `400` and `no-store`.
+5. With version `1.0` (malformed): `400` and `no-store`.
+6. `/api/v1/config` with no version header: `200`.
+
+If step 3, 4 or 5 answers `200`, the gap is open: return to spec 0048, Option 2.
+
+Result: owed, on the first deploy that carries spec 0048.
 
 ### Point the phone app at it
 
