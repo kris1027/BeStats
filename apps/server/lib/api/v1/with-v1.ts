@@ -30,6 +30,14 @@ export const PRIVATE_NO_STORE = "private, no-store";
 /** What every error, 426 included, answers on a public route. */
 const NO_STORE = "no-store";
 
+/**
+ * Makes the app version part of Netlify's cache key, so a stored answer only
+ * ever reaches the exact version that filled it, and an app below the minimum
+ * always reaches the check (spec 0048). It is Netlify's own header because
+ * Next.js manages `Vary` itself.
+ */
+const VARY_BY_VERSION = { "Netlify-Vary": `header=${APP_VERSION_HEADER}` };
+
 /** A refusal a handler returns instead of a body. */
 export type V1Failure = {
   kind: "failure";
@@ -115,9 +123,10 @@ export const V1_HANDLER = Symbol.for("bestats.v1.handler");
  * AC-4; child 0035, `withV1`). In order it:
  *
  * 1. checks `X-BeStats-App-Version`: missing or malformed answers 400, below
- *    `MIN_APP_VERSION` answers 426 with `no-store` (only `/config` skips it),
- *    and nothing varies on the header, so a cached success is never an
- *    upgrade page;
+ *    `MIN_APP_VERSION` answers 426 with `no-store` (only `/config` skips it).
+ *    A public success that ran the check tells the CDN to keep one copy per
+ *    version (`VARY_BY_VERSION`), since a stored answer never runs this
+ *    function; both read `skipVersion`, so they cannot drift (spec 0048);
  * 2. for a `bearer` route, verifies the token and answers 401 without one, so
  *    the user ID only ever comes from the verified `sub` claim (AGENTS.md
  *    section 5);
@@ -163,7 +172,7 @@ export function withV1<S extends V1InputSchemas = Record<never, never>>(
 
     try {
       let outcome: V1Outcome;
-      let successCache: string;
+      let successHeaders: Record<string, string>;
       if (options.auth === "bearer") {
         const user = await verifyBearer(request.headers.get("authorization"));
         if (!user) {
@@ -177,24 +186,24 @@ export function withV1<S extends V1InputSchemas = Record<never, never>>(
         const input = await parseInput(options.input, request, context);
         if (!input) return fail(v1Fail("invalid_input"));
         outcome = await options.handler({ request, input, user });
-        successCache = PRIVATE_NO_STORE;
+        successHeaders = { "Cache-Control": PRIVATE_NO_STORE };
       } else {
         const input = await parseInput(options.input, request, context);
         if (!input) return fail(v1Fail("invalid_input"));
         outcome = await options.handler({ request, input });
-        successCache = options.cache;
+        successHeaders = {
+          "Cache-Control": options.cache,
+          ...(skipVersion ? {} : VARY_BY_VERSION),
+        };
       }
       if (outcome.kind === "failure") return fail(outcome);
       // A 204 may carry no body at all; `Response.json` would write `null`.
       if (outcome.status === 204) {
-        return new Response(null, {
-          status: 204,
-          headers: { "Cache-Control": successCache },
-        });
+        return new Response(null, { status: 204, headers: successHeaders });
       }
       return Response.json(outcome.body, {
         status: outcome.status ?? 200,
-        headers: { "Cache-Control": successCache },
+        headers: successHeaders,
       });
     } catch {
       // The error is dropped on purpose: its message can carry request

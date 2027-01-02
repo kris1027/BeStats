@@ -131,6 +131,75 @@ describe("public routes", () => {
   });
 });
 
+/** covers: spec 0048, AC-4 to AC-6 */
+describe("the CDN's copy per app version", () => {
+  const VARY = "header=X-BeStats-App-Version";
+  const current = { "X-BeStats-App-Version": "1.0.0" };
+
+  it("is asked for on a public success that ran the check", async () => {
+    const response = await publicRoute(request(current), ctx());
+    expect(response.headers.get("Netlify-Vary")).toBe(VARY);
+    expect(response.headers.get("Cache-Control")).toBe("public, s-maxage=300");
+    expect(response.headers.get("Vary")).toBeNull();
+  });
+
+  it("is asked for on a public 204 too", async () => {
+    const route = withV1({
+      name: "test.empty",
+      auth: "public",
+      cache: "public, s-maxage=300",
+      handler: async () => v1Ok(null, 204),
+    });
+    const response = await route(request(current), ctx());
+    expect(response.status).toBe(204);
+    expect(response.headers.get("Netlify-Vary")).toBe(VARY);
+    expect(response.headers.get("Cache-Control")).toBe("public, s-maxage=300");
+  });
+
+  it("is not asked for by a route that skips the check", async () => {
+    const config = withV1({
+      name: "test.config",
+      auth: "public",
+      cache: "public, s-maxage=60",
+      skipVersionCheck: true,
+      handler: async () => v1Ok({}),
+    });
+    const response = await config(request(), ctx());
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Netlify-Vary")).toBeNull();
+  });
+
+  it("is never asked for by a refusal", async () => {
+    const failing = withV1({
+      name: "test.fail",
+      auth: "public",
+      cache: "public, s-maxage=300",
+      handler: async () => v1Fail("catalog_unavailable"),
+    });
+    for (const [route, headers, status] of [
+      [publicRoute, {}, 400],
+      [publicRoute, { "X-BeStats-App-Version": "0.0.99" }, 426],
+      [failing, current, 502],
+    ] as const) {
+      const response = await route(request(headers), ctx());
+      expect(response.status).toBe(status);
+      expect(response.headers.get("Netlify-Vary")).toBeNull();
+      expect(response.headers.get("Cache-Control")).toBe("no-store");
+    }
+  });
+
+  it("is never asked for by a bearer route", async () => {
+    verifyBearer.mockResolvedValue({ userId: "user-a", client: {} });
+    const response = await meRoute(
+      request({ ...current, Authorization: `Bearer ${TOKEN}` }),
+      ctx(),
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Netlify-Vary")).toBeNull();
+    expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+  });
+});
+
 describe("bearer routes", () => {
   it("answer 401 private, no-store when the token does not verify", async () => {
     verifyBearer.mockResolvedValue(null);
@@ -369,6 +438,16 @@ describe("every /api/v1 handler", () => {
       for (const method of methods) {
         expect(method[2], `${file} ${method[1]}`).toBeDefined();
       }
+    }
+  });
+
+  it("leaves the CDN's cache key to withV1 (spec 0048)", () => {
+    for (const file of routeFiles(root)) {
+      // `Netlify-Cache-ID` would keep an answer past a deploy, and with it an
+      // answer stored before the minimum version was raised.
+      expect(readFileSync(file, "utf8"), file).not.toMatch(
+        /netlify-(vary|cache-id)/i,
+      );
     }
   });
 
